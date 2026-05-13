@@ -1,4 +1,6 @@
 import type {
+  AuthSession,
+  AuthUser,
   CreatedProjectApiKey,
   CreateApiKeyInput,
   CreateProjectInput,
@@ -48,6 +50,41 @@ export class LingBaseClient {
   async createApiKey(projectId: string, input: CreateApiKeyInput): Promise<CreatedProjectApiKey> {
     const response = await this.request<{ data: CreatedProjectApiKey }>(
       `/v0/projects/${projectId}/api-keys`,
+      {
+        method: "POST",
+        body: JSON.stringify(input)
+      }
+    );
+    return response.data;
+  }
+
+  async listAuthUsers(projectId: string): Promise<AuthUser[]> {
+    const response = await this.request<{ data: AuthUser[] }>(
+      `/v0/projects/${projectId}/auth/users`
+    );
+    return response.data;
+  }
+
+  async signUp(
+    projectId: string,
+    input: { email: string; password: string }
+  ): Promise<AuthSession> {
+    const response = await this.request<{ data: AuthSession }>(
+      `/v0/projects/${projectId}/auth/signup`,
+      {
+        method: "POST",
+        body: JSON.stringify(input)
+      }
+    );
+    return response.data;
+  }
+
+  async signIn(
+    projectId: string,
+    input: { email: string; password: string }
+  ): Promise<AuthSession> {
+    const response = await this.request<{ data: AuthSession }>(
+      `/v0/projects/${projectId}/auth/signin`,
       {
         method: "POST",
         body: JSON.stringify(input)

@@ -28,3 +28,16 @@ create table if not exists lingbase_control.ai_provider_configs (
   enabled boolean not null default true,
   created_at timestamptz not null default now()
 );
+
+create table if not exists lingbase_control.auth_users (
+  id text primary key,
+  project_id text not null references lingbase_control.projects(id) on delete cascade,
+  email text not null,
+  password_hash text not null,
+  status text not null default 'active',
+  created_at timestamptz not null default now(),
+  last_sign_in_at timestamptz
+);
+
+create unique index if not exists auth_users_project_email_idx
+  on lingbase_control.auth_users (project_id, lower(email));

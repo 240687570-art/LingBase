@@ -182,6 +182,9 @@ Implemented prototype:
 - API key creation.
 - API key listing.
 - AI schema prompt generation.
+- Auth email/password signup.
+- Auth email/password signin.
+- Auth user listing.
 - Dashboard shell.
 - Dashboard project creation.
 - Dashboard project list.
@@ -193,7 +196,8 @@ Important limitation:
 
 - Project and API key data is now intended to use Postgres.
 - API keys are generated once and stored as hashes, but verification and revocation middleware is not finished yet.
-- Auth and Storage are not implemented yet.
+- Auth is a V0 prototype only. It still needs token verification middleware, refresh tokens, session revocation, and provider configuration.
+- Storage is not implemented yet.
 - Dashboard is still a one-screen prototype.
 
 ## 8. Next Engineering Tasks
@@ -201,10 +205,10 @@ Important limitation:
 Priority order:
 
 1. Add API key verification middleware and revocation endpoints.
-2. Add Auth signup/signin prototype.
+2. Add Auth token verification, refresh tokens, and signout.
 3. Add Storage bucket/object prototype.
 4. Add project Quickstart dashboard page.
-5. Expand SDK to Auth, Storage, AI, and table query builder shape.
+5. Expand SDK to Storage, AI, and table query builder shape.
 6. Add integration tests.
 7. Add API service to Docker Compose.
 

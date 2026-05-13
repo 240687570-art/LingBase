@@ -53,6 +53,63 @@ export async function registerRoutes(app: FastifyInstance, store: LingBaseStore)
     return reply.code(201).send({ data: key });
   });
 
+  app.get<{
+    Params: { projectId: string };
+  }>("/v0/projects/:projectId/auth/users", async (request, reply) => {
+    if (!(await store.getProject(request.params.projectId))) {
+      return reply.code(404).send({ error: "Project not found." });
+    }
+
+    return { data: await store.listAuthUsers(request.params.projectId) };
+  });
+
+  app.post<{
+    Params: { projectId: string };
+    Body: { email?: string; password?: string };
+  }>("/v0/projects/:projectId/auth/signup", async (request, reply) => {
+    if (!(await store.getProject(request.params.projectId))) {
+      return reply.code(404).send({ error: "Project not found." });
+    }
+
+    const email = request.body.email?.trim();
+    const password = request.body.password ?? "";
+
+    if (!email || !email.includes("@")) {
+      return reply.code(400).send({ error: "Valid email is required." });
+    }
+
+    if (password.length < 8) {
+      return reply.code(400).send({ error: "Password must be at least 8 characters." });
+    }
+
+    const session = await store.signUp(request.params.projectId, { email, password });
+    return reply.code(201).send({ data: session });
+  });
+
+  app.post<{
+    Params: { projectId: string };
+    Body: { email?: string; password?: string };
+  }>("/v0/projects/:projectId/auth/signin", async (request, reply) => {
+    if (!(await store.getProject(request.params.projectId))) {
+      return reply.code(404).send({ error: "Project not found." });
+    }
+
+    const email = request.body.email?.trim();
+    const password = request.body.password ?? "";
+
+    if (!email || !password) {
+      return reply.code(400).send({ error: "Email and password are required." });
+    }
+
+    const session = await store.signIn(request.params.projectId, { email, password });
+
+    if (!session) {
+      return reply.code(401).send({ error: "Invalid email or password." });
+    }
+
+    return { data: session };
+  });
+
   app.post<{
     Body: { appIdea?: string; target?: "web" | "mini-program" | "saas" | "internal-tool" };
   }>("/v0/ai/schema-prompt", async (request, reply) => {

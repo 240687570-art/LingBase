@@ -53,3 +53,15 @@ Docker currently starts dependencies only.
 Plan:
 
 Add API service after Postgres-backed configuration is ready.
+
+### Auth is a V0 prototype
+
+Status: Open
+
+Impact:
+
+Email/password signup and signin exist, but token verification middleware, refresh tokens, signout, session revocation, provider configuration, and audit logging are not implemented yet.
+
+Plan:
+
+Add Auth middleware and session lifecycle endpoints before treating Auth as usable for real projects.

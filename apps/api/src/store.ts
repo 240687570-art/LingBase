@@ -1,12 +1,18 @@
 import type {
+  AuthSession,
+  AuthUser,
   CreatedProjectApiKey,
   CreateApiKeyInput,
   CreateProjectInput,
   LingBaseProject,
-  ProjectApiKey
+  ProjectApiKey,
+  SignInInput,
+  SignUpInput
 } from "@lingbase/shared";
 import type { Pool } from "pg";
 import { createProjectApiKeySecret, getApiKeyPrefix, hashApiKey } from "./api-keys.js";
+import { hashPassword, verifyPassword } from "./passwords.js";
+import { createAccessToken } from "./tokens.js";
 
 interface ProjectRow {
   id: string;
@@ -22,6 +28,16 @@ interface ApiKeyRow {
   name: string;
   key_prefix: string;
   created_at: Date;
+}
+
+interface AuthUserRow {
+  id: string;
+  project_id: string;
+  email: string;
+  status: AuthUser["status"];
+  created_at: Date;
+  last_sign_in_at: Date | null;
+  password_hash?: string;
 }
 
 function createId(prefix: string): string {
@@ -48,10 +64,23 @@ function mapApiKey(row: ApiKeyRow): ProjectApiKey {
   };
 }
 
+function mapAuthUser(row: AuthUserRow): AuthUser {
+  return {
+    id: row.id,
+    projectId: row.project_id,
+    email: row.email,
+    status: row.status,
+    createdAt: row.created_at.toISOString(),
+    ...(row.last_sign_in_at ? { lastSignInAt: row.last_sign_in_at.toISOString() } : {})
+  };
+}
+
 export class LingBaseStore {
   constructor(
     private readonly pool: Pool,
-    private readonly apiKeyPepper: string
+    private readonly apiKeyPepper: string,
+    private readonly jwtSecret: string,
+    private readonly sessionTtlSeconds: number
   ) {}
 
   async listProjects(): Promise<LingBaseProject[]> {
@@ -125,6 +154,88 @@ export class LingBaseStore {
     return {
       ...mapApiKey(result.rows[0]!),
       rawKey
+    };
+  }
+
+  async listAuthUsers(projectId: string): Promise<AuthUser[]> {
+    const result = await this.pool.query<AuthUserRow>(
+      `
+        select id, project_id, email, status, created_at, last_sign_in_at
+        from lingbase_control.auth_users
+        where project_id = $1
+        order by created_at desc
+      `,
+      [projectId]
+    );
+
+    return result.rows.map(mapAuthUser);
+  }
+
+  async signUp(projectId: string, input: SignUpInput): Promise<AuthSession> {
+    const email = input.email.trim().toLowerCase();
+    const passwordHash = hashPassword(input.password);
+
+    const result = await this.pool.query<AuthUserRow>(
+      `
+        insert into lingbase_control.auth_users (id, project_id, email, password_hash, status)
+        values ($1, $2, $3, $4, 'active')
+        returning id, project_id, email, status, created_at, last_sign_in_at
+      `,
+      [createId("user"), projectId, email, passwordHash]
+    );
+
+    return this.createSession(mapAuthUser(result.rows[0]!));
+  }
+
+  async signIn(projectId: string, input: SignInInput): Promise<AuthSession | undefined> {
+    const email = input.email.trim().toLowerCase();
+    const result = await this.pool.query<AuthUserRow>(
+      `
+        select id, project_id, email, status, password_hash, created_at, last_sign_in_at
+        from lingbase_control.auth_users
+        where project_id = $1 and lower(email) = $2
+      `,
+      [projectId, email]
+    );
+    const row = result.rows[0];
+
+    if (!row?.password_hash || row.status !== "active") {
+      return undefined;
+    }
+
+    if (!verifyPassword(input.password, row.password_hash)) {
+      return undefined;
+    }
+
+    const updated = await this.pool.query<AuthUserRow>(
+      `
+        update lingbase_control.auth_users
+        set last_sign_in_at = now()
+        where id = $1
+        returning id, project_id, email, status, created_at, last_sign_in_at
+      `,
+      [row.id]
+    );
+
+    return this.createSession(mapAuthUser(updated.rows[0]!));
+  }
+
+  private createSession(user: AuthUser): AuthSession {
+    const expiresAt = new Date(Date.now() + this.sessionTtlSeconds * 1000);
+    const accessToken = createAccessToken(
+      {
+        sub: user.id,
+        projectId: user.projectId,
+        email: user.email,
+        exp: Math.floor(expiresAt.getTime() / 1000)
+      },
+      this.jwtSecret
+    );
+
+    return {
+      user,
+      accessToken,
+      expiresAt: expiresAt.toISOString()
     };
   }
 }

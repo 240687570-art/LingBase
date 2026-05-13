@@ -10,7 +10,12 @@ const app = Fastify({
   logger: true
 });
 const pool = createDbPool(config);
-const store = new LingBaseStore(pool, config.apiKeyPepper);
+const store = new LingBaseStore(
+  pool,
+  config.apiKeyPepper,
+  config.jwtSecret,
+  config.sessionTtlSeconds
+);
 
 await app.register(cors, {
   origin: true
@@ -24,6 +29,10 @@ app.setErrorHandler((error, _request, reply) => {
     return reply.code(503).send({
       error: "Database is unavailable. Start Postgres or update DATABASE_URL."
     });
+  }
+
+  if (maybeCode === "23505") {
+    return reply.code(409).send({ error: "Resource already exists." });
   }
 
   return reply.code(500).send({ error: "Internal server error." });
