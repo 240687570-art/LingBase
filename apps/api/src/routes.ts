@@ -1,14 +1,8 @@
 import { buildSchemaPrompt } from "@lingbase/ai-engine";
 import type { FastifyInstance } from "fastify";
-import {
-  createApiKey,
-  createProject,
-  getProject,
-  listApiKeys,
-  listProjects
-} from "./store.js";
+import type { LingBaseStore } from "./store.js";
 
-export async function registerRoutes(app: FastifyInstance): Promise<void> {
+export async function registerRoutes(app: FastifyInstance, store: LingBaseStore): Promise<void> {
   app.get("/health", async () => ({
     ok: true,
     service: "lingbase-api",
@@ -16,7 +10,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
   }));
 
   app.get("/v0/projects", async () => ({
-    data: listProjects()
+    data: await store.listProjects()
   }));
 
   app.post<{
@@ -28,25 +22,25 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
       return reply.code(400).send({ error: "Project name is required." });
     }
 
-    const project = createProject({ name, region: request.body.region });
+    const project = await store.createProject({ name, region: request.body.region });
     return reply.code(201).send({ data: project });
   });
 
   app.get<{
     Params: { projectId: string };
   }>("/v0/projects/:projectId/api-keys", async (request, reply) => {
-    if (!getProject(request.params.projectId)) {
+    if (!(await store.getProject(request.params.projectId))) {
       return reply.code(404).send({ error: "Project not found." });
     }
 
-    return { data: listApiKeys(request.params.projectId) };
+    return { data: await store.listApiKeys(request.params.projectId) };
   });
 
   app.post<{
     Params: { projectId: string };
     Body: { name?: string };
   }>("/v0/projects/:projectId/api-keys", async (request, reply) => {
-    if (!getProject(request.params.projectId)) {
+    if (!(await store.getProject(request.params.projectId))) {
       return reply.code(404).send({ error: "Project not found." });
     }
 
@@ -55,7 +49,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
       return reply.code(400).send({ error: "API key name is required." });
     }
 
-    const key = createApiKey(request.params.projectId, { name });
+    const key = await store.createApiKey(request.params.projectId, { name });
     return reply.code(201).send({ data: key });
   });
 
@@ -75,4 +69,3 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
     };
   });
 }
-

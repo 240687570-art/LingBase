@@ -16,6 +16,10 @@ export interface ProjectApiKey {
   createdAt: string;
 }
 
+export interface CreatedProjectApiKey extends ProjectApiKey {
+  rawKey: string;
+}
+
 export interface CreateProjectInput {
   name: string;
   region?: LingBaseProject["region"];
@@ -30,4 +34,3 @@ export interface HealthResponse {
   service: string;
   version: string;
 }
-

@@ -4,7 +4,7 @@
 
 ### In-memory API store
 
-Status: Open
+Status: Closed
 
 Impact:
 
@@ -14,17 +14,21 @@ Plan:
 
 Replace with Postgres-backed repositories.
 
-### API keys are not secure yet
+Resolution:
+
+API project and API key storage now uses Postgres through the `pg` client.
+
+### API keys need full lifecycle management
 
 Status: Open
 
 Impact:
 
-V0 currently returns key prefixes for prototype flow only. Production behavior requires raw key display once, hashing at rest, and revocation.
+V0 now generates raw API keys once and stores hashes at rest, but it still needs verification middleware, last-used tracking, revocation endpoints, and UI copy flows.
 
 Plan:
 
-Implement key generation, hashing, prefix storage, and one-time display.
+Implement API key verification middleware, revocation, last-used tracking, and project runtime auth.
 
 ### Dashboard is single-screen prototype
 
@@ -49,4 +53,3 @@ Docker currently starts dependencies only.
 Plan:
 
 Add API service after Postgres-backed configuration is ready.
-

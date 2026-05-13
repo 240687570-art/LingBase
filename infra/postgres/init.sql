@@ -16,7 +16,8 @@ create table if not exists lingbase_control.project_api_keys (
   name text not null,
   key_hash text not null,
   key_prefix text not null,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  revoked_at timestamptz
 );
 
 create table if not exists lingbase_control.ai_provider_configs (
@@ -27,4 +28,3 @@ create table if not exists lingbase_control.ai_provider_configs (
   enabled boolean not null default true,
   created_at timestamptz not null default now()
 );
-

@@ -22,6 +22,7 @@ For active development:
 - API smoke test
 - Review new technical debt
 - Update docs when behavior changes
+- Record meaningful verification results in `docs/operations/verification-log.md`
 
 ## Weekly Checks
 
@@ -57,4 +58,3 @@ Security upgrades:
 
 - Prioritize immediately.
 - Record impact and verification.
-

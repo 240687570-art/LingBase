@@ -1,18 +1,39 @@
 import cors from "@fastify/cors";
 import Fastify from "fastify";
 import { loadConfig } from "./config.js";
+import { createDbPool, ensureControlPlaneSchema } from "./db.js";
 import { registerRoutes } from "./routes.js";
+import { LingBaseStore } from "./store.js";
 
 const config = loadConfig();
 const app = Fastify({
   logger: true
 });
+const pool = createDbPool(config);
+const store = new LingBaseStore(pool, config.apiKeyPepper);
 
 await app.register(cors, {
   origin: true
 });
 
-await registerRoutes(app);
+app.setErrorHandler((error, _request, reply) => {
+  app.log.error(error);
+  const maybeCode = error instanceof Error && "code" in error ? error.code : undefined;
+
+  if (typeof maybeCode === "string" && maybeCode.startsWith("ECONN")) {
+    return reply.code(503).send({
+      error: "Database is unavailable. Start Postgres or update DATABASE_URL."
+    });
+  }
+
+  return reply.code(500).send({ error: "Internal server error." });
+});
+
+ensureControlPlaneSchema(pool).catch((error: unknown) => {
+  app.log.warn({ error }, "Postgres schema setup skipped. Database-backed routes may fail.");
+});
+
+await registerRoutes(app, store);
 
 try {
   await app.listen({
@@ -23,4 +44,3 @@ try {
   app.log.error(error);
   process.exit(1);
 }
-

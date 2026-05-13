@@ -1,5 +1,5 @@
 import { createClient } from "@lingbase/sdk-js";
-import type { LingBaseProject } from "@lingbase/shared";
+import type { CreatedProjectApiKey, LingBaseProject } from "@lingbase/shared";
 import {
   Activity,
   Bot,
@@ -30,6 +30,7 @@ export function App() {
   const [projectName, setProjectName] = useState("Demo SaaS");
   const [appIdea, setAppIdea] = useState("A membership SaaS with users, plans, orders, and payments");
   const [schemaPrompt, setSchemaPrompt] = useState("");
+  const [newApiKey, setNewApiKey] = useState<CreatedProjectApiKey | null>(null);
   const [status, setStatus] = useState("Connecting to LingBase API...");
 
   async function refreshProjects() {
@@ -59,7 +60,8 @@ export function App() {
       name: projectName,
       region: "local"
     });
-    await client.createApiKey(project.id, { name: "Default server key" });
+    const key = await client.createApiKey(project.id, { name: "Default server key" });
+    setNewApiKey(key);
     setProjectName("");
     await refreshProjects();
   }
@@ -134,6 +136,16 @@ export function App() {
             </form>
 
             <div className="project-list">
+              {newApiKey ? (
+                <article className="secret-box">
+                  <div>
+                    <strong>New API key</strong>
+                    <span>Copy now. The raw key is shown only once.</span>
+                  </div>
+                  <code>{newApiKey.rawKey}</code>
+                </article>
+              ) : null}
+
               {projects.length === 0 ? (
                 <p className="empty">No projects yet.</p>
               ) : (
@@ -175,4 +187,3 @@ export function App() {
     </main>
   );
 }
-

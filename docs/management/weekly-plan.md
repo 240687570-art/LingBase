@@ -16,13 +16,13 @@ AI team role:
 
 ## This Week Goals
 
-1. Replace in-memory project storage with Postgres.
-2. Implement hashed API keys with one-time raw key display.
-3. Add Auth signup/signin prototype.
-4. Add Storage bucket/object prototype.
-5. Create Quickstart dashboard structure.
-6. Add SDK clients for Auth, Storage, AI, and table query shape.
-7. Add first integration test path.
+1. Finish API key verification middleware and revocation endpoints.
+2. Add Auth signup/signin prototype.
+3. Add Storage bucket/object prototype.
+4. Create Quickstart dashboard structure.
+5. Add SDK clients for Auth, Storage, AI, and table query shape.
+6. Add first integration test path.
+7. Prepare Docker/API service integration.
 
 ## Weekly Cadence
 
@@ -57,4 +57,3 @@ Every major update should answer:
 - What is blocked?
 - What is risky?
 - What should happen next?
-

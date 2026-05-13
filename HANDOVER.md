@@ -91,6 +91,7 @@ Operations:
 
 - `docs/operations/maintenance-plan.md`
 - `docs/operations/release-process.md`
+- `docs/operations/verification-log.md`
 
 Growth and business:
 
@@ -190,8 +191,8 @@ Implemented prototype:
 
 Important limitation:
 
-- Project and API key data is currently in memory.
-- API keys are not secure yet.
+- Project and API key data is now intended to use Postgres.
+- API keys are generated once and stored as hashes, but verification and revocation middleware is not finished yet.
 - Auth and Storage are not implemented yet.
 - Dashboard is still a one-screen prototype.
 
@@ -199,14 +200,13 @@ Important limitation:
 
 Priority order:
 
-1. Replace in-memory API store with Postgres.
-2. Implement hashed API keys with one-time raw key display.
-3. Add Auth signup/signin prototype.
-4. Add Storage bucket/object prototype.
-5. Add project Quickstart dashboard page.
-6. Expand SDK to Auth, Storage, AI, and table query builder shape.
-7. Add integration tests.
-8. Add API service to Docker Compose.
+1. Add API key verification middleware and revocation endpoints.
+2. Add Auth signup/signin prototype.
+3. Add Storage bucket/object prototype.
+4. Add project Quickstart dashboard page.
+5. Expand SDK to Auth, Storage, AI, and table query builder shape.
+6. Add integration tests.
+7. Add API service to Docker Compose.
 
 ## 9. Approval Rules
 
@@ -342,4 +342,3 @@ Current project state:
 Immediate next action:
 
 - Continue V0 engineering by connecting API data to Postgres and implementing secure API key handling.
-

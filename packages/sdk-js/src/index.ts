@@ -1,4 +1,5 @@
 import type {
+  CreatedProjectApiKey,
   CreateApiKeyInput,
   CreateProjectInput,
   HealthResponse,
@@ -44,8 +45,8 @@ export class LingBaseClient {
     return response.data;
   }
 
-  async createApiKey(projectId: string, input: CreateApiKeyInput): Promise<ProjectApiKey> {
-    const response = await this.request<{ data: ProjectApiKey }>(
+  async createApiKey(projectId: string, input: CreateApiKeyInput): Promise<CreatedProjectApiKey> {
+    const response = await this.request<{ data: CreatedProjectApiKey }>(
       `/v0/projects/${projectId}/api-keys`,
       {
         method: "POST",
@@ -77,4 +78,3 @@ export class LingBaseClient {
 export function createClient(options: LingBaseClientOptions): LingBaseClient {
   return new LingBaseClient(options);
 }
-
