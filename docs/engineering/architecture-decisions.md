@@ -1,0 +1,50 @@
+# Architecture Decisions
+
+## ADR-0001: Monorepo
+
+Status: Accepted
+
+Decision:
+
+Use a TypeScript monorepo with npm workspaces.
+
+Reason:
+
+LingBase needs API, Dashboard, SDK, shared types, and AI engine packages to evolve together during V0.
+
+## ADR-0002: V0 API Framework
+
+Status: Accepted
+
+Decision:
+
+Use Fastify for the V0 API service.
+
+Reason:
+
+Fastify is lightweight, fast, TypeScript-friendly, and suitable for a modular backend API.
+
+## ADR-0003: Dashboard Framework
+
+Status: Accepted
+
+Decision:
+
+Use Vite, React, and TypeScript for the V0 Dashboard.
+
+Reason:
+
+V0 needs a fast local dashboard shell. A full production app framework can be reconsidered after the product loop is validated.
+
+## ADR-0004: Local Infrastructure
+
+Status: Accepted
+
+Decision:
+
+Use Postgres, Redis, and MinIO through Docker Compose for local/private deployment.
+
+Reason:
+
+This matches the target backend cloud foundation while keeping local deployment simple.
+

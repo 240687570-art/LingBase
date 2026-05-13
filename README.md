@@ -104,3 +104,16 @@ Verify:
 npm run typecheck
 npm run build
 ```
+
+## AI Organization
+
+LingBase is operated as an AI-first product team.
+
+The founder provides overall leadership. AI employees execute product planning, engineering, testing, maintenance, documentation, growth, and business preparation.
+
+See:
+
+- [AI_ORG.md](AI_ORG.md)
+- [AI team plan](docs/product/ai-team-plan.md)
+- [Weekly plan](docs/management/weekly-plan.md)
+- [Decision log](docs/management/decision-log.md)

@@ -1,0 +1,60 @@
+# Maintenance Plan
+
+## Maintenance Owners
+
+Primary:
+
+- AI COO
+- AI CTO
+- AI Maintenance Engineer
+- AI QA Engineer
+
+Founder:
+
+- Reviews strategic or risky maintenance decisions.
+
+## Daily Checks
+
+For active development:
+
+- `npm run typecheck`
+- `npm run build`
+- API smoke test
+- Review new technical debt
+- Update docs when behavior changes
+
+## Weekly Checks
+
+- Review roadmap progress.
+- Review open technical debt.
+- Verify local development setup.
+- Review dependencies for known issues.
+- Update weekly plan.
+- Draft founder briefing.
+
+## Monthly Checks
+
+- Prepare stable release notes.
+- Review architecture decisions.
+- Review security checklist.
+- Refresh product roadmap.
+- Update community/content plan.
+
+## Upgrade Policy
+
+Dependency upgrades:
+
+- Patch upgrades can be proposed and tested by AI.
+- Major upgrades require review if they affect framework behavior, build system, security, or deployment.
+
+Database upgrades:
+
+- Must include migration plan.
+- Must include rollback notes.
+- Must be tested locally before release.
+
+Security upgrades:
+
+- Prioritize immediately.
+- Record impact and verification.
+
