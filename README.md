@@ -114,6 +114,7 @@ The founder provides overall leadership. AI employees execute product planning, 
 See:
 
 - [AI_ORG.md](AI_ORG.md)
+- [HANDOVER.md](HANDOVER.md)
 - [AI team plan](docs/product/ai-team-plan.md)
 - [Weekly plan](docs/management/weekly-plan.md)
 - [Decision log](docs/management/decision-log.md)
