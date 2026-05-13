@@ -1,0 +1,80 @@
+import type {
+  CreateApiKeyInput,
+  CreateProjectInput,
+  HealthResponse,
+  LingBaseProject,
+  ProjectApiKey
+} from "@lingbase/shared";
+
+export interface LingBaseClientOptions {
+  baseUrl: string;
+  apiKey?: string;
+}
+
+export class LingBaseClient {
+  private readonly baseUrl: string;
+  private readonly apiKey?: string;
+
+  constructor(options: LingBaseClientOptions) {
+    this.baseUrl = options.baseUrl.replace(/\/$/, "");
+    this.apiKey = options.apiKey;
+  }
+
+  async health(): Promise<HealthResponse> {
+    return this.request<HealthResponse>("/health");
+  }
+
+  async listProjects(): Promise<LingBaseProject[]> {
+    const response = await this.request<{ data: LingBaseProject[] }>("/v0/projects");
+    return response.data;
+  }
+
+  async createProject(input: CreateProjectInput): Promise<LingBaseProject> {
+    const response = await this.request<{ data: LingBaseProject }>("/v0/projects", {
+      method: "POST",
+      body: JSON.stringify(input)
+    });
+    return response.data;
+  }
+
+  async listApiKeys(projectId: string): Promise<ProjectApiKey[]> {
+    const response = await this.request<{ data: ProjectApiKey[] }>(
+      `/v0/projects/${projectId}/api-keys`
+    );
+    return response.data;
+  }
+
+  async createApiKey(projectId: string, input: CreateApiKeyInput): Promise<ProjectApiKey> {
+    const response = await this.request<{ data: ProjectApiKey }>(
+      `/v0/projects/${projectId}/api-keys`,
+      {
+        method: "POST",
+        body: JSON.stringify(input)
+      }
+    );
+    return response.data;
+  }
+
+  private async request<T>(path: string, init: RequestInit = {}): Promise<T> {
+    const response = await fetch(`${this.baseUrl}${path}`, {
+      ...init,
+      headers: {
+        "content-type": "application/json",
+        ...(this.apiKey ? { authorization: `Bearer ${this.apiKey}` } : {}),
+        ...init.headers
+      }
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(errorText || `LingBase request failed with ${response.status}`);
+    }
+
+    return response.json() as Promise<T>;
+  }
+}
+
+export function createClient(options: LingBaseClientOptions): LingBaseClient {
+  return new LingBaseClient(options);
+}
+

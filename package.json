@@ -1,0 +1,22 @@
+{
+  "name": "lingbase",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI-native backend cloud for Chinese developers.",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace @lingbase/api",
+    "dev:api": "npm run dev --workspace @lingbase/api",
+    "dev:dashboard": "npm run dev --workspace @lingbase/dashboard",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present"
+  },
+  "engines": {
+    "node": ">=20.11.0"
+  }
+}
+

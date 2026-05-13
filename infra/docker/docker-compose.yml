@@ -1,0 +1,60 @@
+name: lingbase
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: lingbase-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: lingbase
+      POSTGRES_PASSWORD: lingbase
+      POSTGRES_DB: lingbase
+    ports:
+      - "5432:5432"
+    volumes:
+      - lingbase-postgres-data:/var/lib/postgresql/data
+      - ../postgres/init.sql:/docker-entrypoint-initdb.d/001-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lingbase -d lingbase"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: lingbase-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - lingbase-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  minio:
+    image: minio/minio:RELEASE.2025-04-22T22-12-26Z
+    container_name: lingbase-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: lingbase
+      MINIO_ROOT_PASSWORD: lingbase-secret
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - lingbase-minio-data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  lingbase-postgres-data:
+  lingbase-redis-data:
+  lingbase-minio-data:
+
