@@ -211,6 +211,7 @@ Implemented prototype:
 - SDK table query builder shape.
 - Node test runner setup for API, SDK, and AI engine packages.
 - Database row CRUD API for `app_*` tables.
+- Minimal app table creation and metadata API.
 - JS SDK client for health, projects, and API keys.
 - Docker Compose for Postgres, Redis, and MinIO.
 - Docker Compose API service.
@@ -229,7 +230,7 @@ Priority order:
 
 1. Add integration tests with Postgres and MinIO.
 2. Run Docker Compose end-to-end once Docker is available.
-3. Add minimal app table creation and table metadata routes.
+3. Add Dashboard Database panel for table creation and CRUD verification.
 4. Add richer Dashboard error/loading states.
 5. Add Auth provider configuration.
 

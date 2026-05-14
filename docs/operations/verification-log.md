@@ -342,3 +342,26 @@ Safety note:
 
 - Routes only allow table names prefixed with `app_`.
 - Table creation and table metadata routes are still pending.
+
+## 2026-05-14 App Table Creation API
+
+Scope:
+
+- `GET /v0/projects/:projectId/db/tables`.
+- `POST /v0/projects/:projectId/db/tables`.
+- Safe app table name and column type guards.
+- SDK `listTables` and `createTable`.
+
+Commands:
+
+```bash
+npm test
+npm run typecheck
+npm run build
+```
+
+Results:
+
+- Tests passed.
+- Typecheck passed.
+- Build passed.

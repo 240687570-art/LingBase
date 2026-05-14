@@ -3,6 +3,7 @@ import type {
   AuthUser,
   CreatedProjectApiKey,
   CreateApiKeyInput,
+  CreateAppTableInput,
   CreateProjectInput,
   CreateStorageBucketInput,
   CreateStorageObjectInput,
@@ -14,12 +15,14 @@ import type {
   SignUpInput,
   StorageBucket,
   StorageObject,
+  AppTable,
   VerifiedProjectApiKey
 } from "@lingbase/shared";
 import type { Pool } from "pg";
 import {
   assertAppTableName,
   assertColumnName,
+  assertColumnType,
   assertRowId,
   quoteIdentifier
 } from "./database-guards.js";
@@ -607,6 +610,80 @@ export class LingBaseStore {
     );
 
     return result.rows;
+  }
+
+  async listAppTables(): Promise<AppTable[]> {
+    const result = await this.pool.query<{
+      table_name: string;
+      column_name: string;
+      data_type: string;
+      is_nullable: "YES" | "NO";
+    }>(
+      `
+        select table_name, column_name, data_type, is_nullable
+        from information_schema.columns
+        where table_schema = 'public'
+          and table_name like 'app\\_%' escape '\\'
+        order by table_name, ordinal_position
+      `
+    );
+    const tables = new Map<string, AppTable>();
+
+    for (const row of result.rows) {
+      const table = tables.get(row.table_name) ?? {
+        tableName: row.table_name,
+        columns: []
+      };
+      table.columns.push({
+        name: row.column_name,
+        type: row.data_type,
+        nullable: row.is_nullable === "YES"
+      });
+      tables.set(row.table_name, table);
+    }
+
+    return [...tables.values()];
+  }
+
+  async createAppTable(input: CreateAppTableInput): Promise<AppTable> {
+    const tableName = assertAppTableName(input.tableName);
+    const columns = input.columns.map((column) => ({
+      name: assertColumnName(column.name),
+      type: assertColumnType(column.type),
+      nullable: column.nullable ?? true
+    }));
+
+    if (columns.length === 0) {
+      throw new Error("At least one table column is required.");
+    }
+
+    const columnSql = columns
+      .map(
+        (column) =>
+          `${quoteIdentifier(column.name)} ${column.type} ${column.nullable ? "" : "not null"}`.trim()
+      )
+      .join(", ");
+
+    await this.pool.query(`
+      create table if not exists ${quoteIdentifier(tableName)} (
+        id uuid primary key default gen_random_uuid(),
+        ${columnSql},
+        created_at timestamptz not null default now()
+      )
+    `);
+
+    return {
+      tableName,
+      columns: [
+        { name: "id", type: "uuid", nullable: false },
+        ...columns.map((column) => ({
+          name: column.name,
+          type: column.type,
+          nullable: column.nullable
+        })),
+        { name: "created_at", type: "timestamptz", nullable: false }
+      ]
+    };
   }
 
   async insertRow(tableNameInput: string, valuesInput: Record<string, unknown>): Promise<unknown> {

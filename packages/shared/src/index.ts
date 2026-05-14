@@ -138,3 +138,27 @@ export interface SignedDownloadUrl {
   url: string;
   expiresInSeconds: number;
 }
+
+export type AppColumnType = "text" | "integer" | "boolean" | "jsonb" | "timestamptz";
+
+export interface CreateAppTableColumnInput {
+  name: string;
+  type: AppColumnType;
+  nullable?: boolean;
+}
+
+export interface CreateAppTableInput {
+  tableName: string;
+  columns: CreateAppTableColumnInput[];
+}
+
+export interface AppTableColumn {
+  name: string;
+  type: string;
+  nullable: boolean;
+}
+
+export interface AppTable {
+  tableName: string;
+  columns: AppTableColumn[];
+}

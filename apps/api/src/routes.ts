@@ -533,6 +533,48 @@ export async function registerRoutes(
   });
 
   app.get<{
+    Params: { projectId: string };
+  }>("/v0/projects/:projectId/db/tables", async (request, reply) => {
+    if (!(await store.getProject(request.params.projectId))) {
+      return reply.code(404).send({ error: "Project not found." });
+    }
+
+    if (!(await requireProjectApiKey(request, reply, store))) {
+      return;
+    }
+
+    return { data: await store.listAppTables() };
+  });
+
+  app.post<{
+    Params: { projectId: string };
+    Body: { tableName?: string; columns?: Array<{ name: string; type: string; nullable?: boolean }> };
+  }>("/v0/projects/:projectId/db/tables", async (request, reply) => {
+    if (!(await store.getProject(request.params.projectId))) {
+      return reply.code(404).send({ error: "Project not found." });
+    }
+
+    if (!(await requireProjectApiKey(request, reply, store))) {
+      return;
+    }
+
+    if (!request.body.tableName || !request.body.columns) {
+      return reply.code(400).send({ error: "Table name and columns are required." });
+    }
+
+    const table = await store.createAppTable({
+      tableName: request.body.tableName,
+      columns: request.body.columns.map((column) => ({
+        name: column.name,
+        type: column.type as "text" | "integer" | "boolean" | "jsonb" | "timestamptz",
+        nullable: column.nullable
+      }))
+    });
+
+    return reply.code(201).send({ data: table });
+  });
+
+  app.get<{
     Params: { projectId: string; tableName: string };
     Querystring: Record<string, string | undefined>;
   }>("/v0/projects/:projectId/db/tables/:tableName/rows", async (request, reply) => {

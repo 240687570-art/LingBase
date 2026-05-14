@@ -1,4 +1,5 @@
 const identifierPattern = /^[a-z][a-z0-9_]{0,62}$/;
+const allowedColumnTypes = new Set(["text", "integer", "boolean", "jsonb", "timestamptz"]);
 
 export function assertAppTableName(tableName: string): string {
   if (!identifierPattern.test(tableName) || !tableName.startsWith("app_")) {
@@ -20,6 +21,14 @@ export function quoteIdentifier(identifier: string): string {
   return `"${identifier.replaceAll('"', '""')}"`;
 }
 
+export function assertColumnType(type: string): string {
+  if (!allowedColumnTypes.has(type)) {
+    throw new Error("Column type is not allowed.");
+  }
+
+  return type;
+}
+
 export function assertRowId(rowId: string): string {
   if (!rowId.trim()) {
     throw new Error("Row id is required.");
@@ -27,4 +36,3 @@ export function assertRowId(rowId: string): string {
 
   return rowId;
 }
-

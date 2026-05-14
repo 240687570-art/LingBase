@@ -1,6 +1,8 @@
 import type {
   AuthSession,
   AuthUser,
+  AppTable,
+  CreateAppTableInput,
   CreatedProjectApiKey,
   CreateApiKeyInput,
   CreateProjectInput,
@@ -101,6 +103,24 @@ export class LingBaseClient {
 
   from(projectId: string, tableName: string): TableQueryBuilder {
     return new TableQueryBuilder(this, projectId, tableName);
+  }
+
+  async listTables(projectId: string): Promise<AppTable[]> {
+    const response = await this.request<{ data: AppTable[] }>(
+      `/v0/projects/${projectId}/db/tables`
+    );
+    return response.data;
+  }
+
+  async createTable(projectId: string, input: CreateAppTableInput): Promise<AppTable> {
+    const response = await this.request<{ data: AppTable }>(
+      `/v0/projects/${projectId}/db/tables`,
+      {
+        method: "POST",
+        body: JSON.stringify(input)
+      }
+    );
+    return response.data;
   }
 
   async listProjects(): Promise<LingBaseProject[]> {
