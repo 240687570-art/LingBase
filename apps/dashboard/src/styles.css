@@ -702,6 +702,50 @@ button:disabled {
   padding-left: 18px;
 }
 
+.launch-grid {
+  display: grid;
+  gap: 10px;
+}
+
+.launch-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  border: 1px solid #d7d1c4;
+  background: #fff;
+  padding: 12px;
+}
+
+.launch-item.ready {
+  border-color: #9acb52;
+  background: #f7ffe8;
+}
+
+.launch-item.needs-approval {
+  border-color: #e0bd72;
+  background: #fff8e6;
+}
+
+.launch-item.blocked {
+  border-color: #d9a18d;
+  background: #fff4ef;
+}
+
+.launch-item span,
+.launch-item small,
+.launch-item em {
+  display: block;
+  margin-top: 4px;
+  color: rgba(20, 32, 29, 0.62);
+  font-size: 13px;
+  font-style: normal;
+}
+
+.launch-meta {
+  min-width: 120px;
+  text-align: right;
+}
+
 @media (max-width: 860px) {
   .shell {
     grid-template-columns: 1fr;
@@ -732,7 +776,13 @@ button:disabled {
   .run-item,
   .capability-grid,
   .service-grid,
-  .playbook-grid {
+  .playbook-grid,
+  .launch-item {
     grid-template-columns: 1fr;
+  }
+
+  .launch-meta {
+    min-width: 0;
+    text-align: left;
   }
 }

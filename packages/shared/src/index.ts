@@ -119,6 +119,15 @@ export interface AutomationPlaybook {
   status: "ready" | "needs-approval" | "blocked";
 }
 
+export interface AutomationLaunchReadinessItem {
+  id: string;
+  area: string;
+  status: "ready" | "needs-approval" | "blocked";
+  owner: string;
+  detail: string;
+  nextAction: string;
+}
+
 export interface AutomationStatusResponse {
   ok: true;
   mode: "heartbeat";
@@ -135,6 +144,7 @@ export interface AutomationStatusResponse {
   health: AutomationHealthSummary;
   serviceChecks: AutomationServiceCheck[];
   playbooks: AutomationPlaybook[];
+  launchReadiness: AutomationLaunchReadinessItem[];
 }
 
 export interface AuthUser {

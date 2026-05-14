@@ -39,8 +39,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add automation operating playbooks",
-      status: "running",
+      status: "done",
       detail: "Define repeatable AI staff routines for local development, verification, provider onboarding, and launch work."
+    },
+    {
+      label: "Add launch readiness tracking",
+      status: "running",
+      detail: "Track China-market launch blockers and ready items in the AI Control console."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -109,6 +114,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_14_automation_playbooks",
+      completedAt: "2026-05-14T08:53:27.978Z",
+      summary: "Added operating playbooks to make repeatable AI staff work visible in the control console.",
+      commit: "65bf641 feat: add automation playbooks",
+      verification: "typecheck, test, build passed; smoke skipped because API is not running"
+    },
     {
       id: "run_2026_05_14_service_next_actions",
       completedAt: "2026-05-14T08:55:00.000Z",
@@ -268,14 +280,56 @@ export function buildAutomationStatus(): AutomationStatusResponse {
       ]
     }
   ];
+  const launchReadiness: AutomationStatusResponse["launchReadiness"] = [
+    {
+      id: "launch_local_product_loop",
+      area: "Local product loop",
+      status: "ready",
+      owner: "Engineering Lead",
+      detail: "Projects, API keys, Auth, Database, Storage metadata, SDK, and Dashboard are implemented for local V0 demos.",
+      nextAction: "Keep tightening Dashboard workflows and SDK examples."
+    },
+    {
+      id: "launch_private_deployment",
+      area: "Private deployment package",
+      status: "needs-approval",
+      owner: "Reliability Operator",
+      detail: "Docker Compose exists, but full E2E verification needs Docker on this machine or a Docker-capable host.",
+      nextAction: "Choose whether to install Docker Desktop locally or verify on a separate host."
+    },
+    {
+      id: "launch_delivery_provider",
+      area: "Email and SMS delivery",
+      status: "needs-approval",
+      owner: "Reliability Operator",
+      detail: "Signed webhook delivery is available, but first-party provider choice and credentials require founder approval.",
+      nextAction: "Select Aliyun, Tencent Cloud, private SMTP, or customer notification gateway."
+    },
+    {
+      id: "launch_china_compliance",
+      area: "China market compliance",
+      status: "needs-approval",
+      owner: "Founder",
+      detail: "Domain, ICP, SMS signature, public claims, pricing, and customer contract wording need business decisions.",
+      nextAction: "Prepare founder decision checklist before public launch."
+    },
+    {
+      id: "launch_docs_handover",
+      area: "Docs and handover",
+      status: "ready",
+      owner: "Product Operator",
+      detail: "Automation notes, verification log, AI team plan, and operations docs are available for future staff handoff.",
+      nextAction: "Keep each completed automation run reflected in docs and recent run history."
+    }
+  ];
 
   return {
     ok: true,
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "19920f9 feat: add service check next actions",
-    nextRecommendedAction: "Add operating playbooks so repeatable AI staff work is explicit and reviewable.",
+    lastCompletedCommit: "65bf641 feat: add automation playbooks",
+    nextRecommendedAction: "Add launch readiness tracking so China-market blockers and ready items are visible.",
     staff: [
       {
         role: "Engineering Lead",
@@ -321,6 +375,7 @@ export function buildAutomationStatus(): AutomationStatusResponse {
       recentRuns: recentRuns.length
     },
     serviceChecks,
-    playbooks
+    playbooks,
+    launchReadiness
   };
 }

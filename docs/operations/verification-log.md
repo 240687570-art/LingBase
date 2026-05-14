@@ -585,6 +585,31 @@ Results:
 - Build passed.
 - Smoke skipped cleanly because the API is not running.
 
+## 2026-05-14 Launch Readiness Tracking
+
+Scope:
+
+- Added `launchReadiness` to automation status.
+- Added shared and SDK type/test coverage for launch readiness items.
+- Added Dashboard AI Control launch readiness cards for local product loop, private deployment, delivery provider, China compliance, and handover docs.
+- Updated API, automation, and AI team docs.
+
+Commands:
+
+```bash
+npm run typecheck
+npm test
+npm run build
+npm run test:smoke
+```
+
+Results:
+
+- Typecheck passed.
+- Tests passed.
+- Build passed.
+- Smoke skipped cleanly because the API is not running.
+
 ## 2026-05-14 Automation Service Checks
 
 Scope:

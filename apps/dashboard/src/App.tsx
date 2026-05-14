@@ -995,6 +995,7 @@ function AiControlPanel(props: {
   const capabilities = props.automationStatus?.capabilities ?? [];
   const serviceChecks = props.automationStatus?.serviceChecks ?? [];
   const playbooks = props.automationStatus?.playbooks ?? [];
+  const launchReadiness = props.automationStatus?.launchReadiness ?? [];
   const approvalGates = props.automationStatus?.approvalGates ?? aiDecisionGates;
   const activeWarnings = props.runtimeStatus?.warnings ?? [];
 
@@ -1156,6 +1157,32 @@ function AiControlPanel(props: {
                   <li key={step}>{step}</li>
                 ))}
               </ol>
+            </article>
+          ))}
+        </div>
+      </div>
+
+      <div className="panel">
+        <div className="panel-heading">
+          <div>
+            <p>Launch readiness</p>
+            <h2>China Market Checklist</h2>
+          </div>
+          <Shield size={20} />
+        </div>
+        <div className="launch-grid">
+          {launchReadiness.length === 0 ? <EmptyState text="Launch readiness will load after the API is available." /> : null}
+          {launchReadiness.map((item) => (
+            <article key={item.id} className={`launch-item ${item.status}`}>
+              <div>
+                <strong>{item.area}</strong>
+                <span>{item.detail}</span>
+                <small>{item.nextAction}</small>
+              </div>
+              <div className="launch-meta">
+                <em>{item.status}</em>
+                <small>{item.owner}</small>
+              </div>
             </article>
           ))}
         </div>

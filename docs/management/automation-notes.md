@@ -20,6 +20,8 @@ Service checks summarize the local operating surface, including API, Postgres, S
 
 Operating playbooks define repeatable AI staff routines for local development, Docker end-to-end verification, delivery provider onboarding, and launch operations drafting. They are intentionally non-secret and visible in the Dashboard so a future account, AI worker, or human operator can continue the project without reconstructing the process from chat history.
 
+Launch readiness items track what is ready for a China-market V0 and what still needs founder approval. The current checklist covers the local product loop, private deployment package, email/SMS delivery, China compliance decisions, and docs handover.
+
 ## What AI Employees Can Do Autonomously
 
 - Inspect the local repository state.

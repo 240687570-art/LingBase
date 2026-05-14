@@ -79,8 +79,8 @@ test("automation status reads AI control console state", async () => {
           mode: "heartbeat",
           cadence: "Every 30 minutes",
           manualCommand: "continue-lingbase-work",
-          lastCompletedCommit: "19920f9 feat: add service check next actions",
-          nextRecommendedAction: "Add operating playbooks",
+          lastCompletedCommit: "65bf641 feat: add automation playbooks",
+          nextRecommendedAction: "Add launch readiness tracking",
           staff: [
             {
               role: "Engineering Lead",
@@ -147,6 +147,16 @@ test("automation status reads AI control console state", async () => {
               status: "ready"
             }
           ],
+          launchReadiness: [
+            {
+              id: "launch_test",
+              area: "Local product loop",
+              status: "ready",
+              owner: "Engineering Lead",
+              detail: "Implemented",
+              nextAction: "Keep improving"
+            }
+          ],
           approvalGates: ["Cloud provider account"]
         }
       }),
@@ -162,7 +172,7 @@ test("automation status reads AI control console state", async () => {
 
     assert.equal(status.mode, "heartbeat");
     assert.equal(status.manualCommand, "continue-lingbase-work");
-    assert.match(status.lastCompletedCommit, /^19920f9/);
+    assert.match(status.lastCompletedCommit, /^65bf641/);
     assert.equal(status.staff[0]?.status, "active");
     assert.equal(status.queue[0]?.status, "running");
     assert.equal(status.recentRuns[0]?.verification, "passed");
@@ -173,6 +183,8 @@ test("automation status reads AI control console state", async () => {
     assert.equal(status.serviceChecks[0]?.nextAction, "Keep building");
     assert.equal(status.playbooks[0]?.status, "ready");
     assert.equal(status.playbooks[0]?.steps.length, 2);
+    assert.equal(status.launchReadiness[0]?.status, "ready");
+    assert.equal(status.launchReadiness[0]?.nextAction, "Keep improving");
   } finally {
     globalThis.fetch = originalFetch;
   }

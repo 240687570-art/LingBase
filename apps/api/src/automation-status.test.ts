@@ -8,13 +8,13 @@ test("builds automation status for the AI control console", () => {
   assert.equal(status.ok, true);
   assert.equal(status.mode, "heartbeat");
   assert.equal(status.manualCommand, "continue-lingbase-work");
-  assert.match(status.lastCompletedCommit, /^19920f9/);
-  assert.match(status.nextRecommendedAction, /operating playbooks/);
+  assert.match(status.lastCompletedCommit, /^65bf641/);
+  assert.match(status.nextRecommendedAction, /launch readiness/);
   assert.equal(status.staff.some((member) => member.status === "active"), true);
   assert.equal(status.queue.some((item) => item.status === "running"), true);
   assert.equal(status.queue.some((item) => item.status === "blocked"), true);
   assert.equal(status.recentRuns.length > 0, true);
-  assert.match(status.recentRuns[0]?.commit ?? "", /^19920f9/);
+  assert.match(status.recentRuns[0]?.commit ?? "", /^65bf641/);
   assert.equal(status.approvalRequests.some((request) => request.priority === "high"), true);
   assert.equal(status.capabilities.some((capability) => capability.status === "available"), true);
   assert.equal(status.capabilities.some((capability) => capability.status === "blocked"), true);
@@ -28,5 +28,8 @@ test("builds automation status for the AI control console", () => {
   assert.equal(status.playbooks.some((playbook) => playbook.status === "ready"), true);
   assert.equal(status.playbooks.some((playbook) => playbook.status === "blocked"), true);
   assert.equal(status.playbooks.every((playbook) => playbook.steps.length > 0), true);
+  assert.equal(status.launchReadiness.some((item) => item.status === "ready"), true);
+  assert.equal(status.launchReadiness.some((item) => item.status === "needs-approval"), true);
+  assert.equal(status.launchReadiness.every((item) => item.nextAction.length > 0), true);
   assert.equal(status.approvalGates.length > 0, true);
 });
