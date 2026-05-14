@@ -95,6 +95,20 @@ async function main() {
   });
   assertOk(me, "Auth me");
 
+  const disabledUser = await request(`/v0/projects/${project.id}/auth/users/${session.body.data.user.id}`, {
+    method: "PATCH",
+    headers: authHeaders,
+    body: JSON.stringify({ status: "disabled" })
+  });
+  assertOk(disabledUser, "Auth user disable");
+
+  const enabledUser = await request(`/v0/projects/${project.id}/auth/users/${session.body.data.user.id}`, {
+    method: "PATCH",
+    headers: authHeaders,
+    body: JSON.stringify({ status: "active" })
+  });
+  assertOk(enabledUser, "Auth user enable");
+
   const table = await request(`/v0/projects/${project.id}/db/tables`, {
     method: "POST",
     headers: authHeaders,

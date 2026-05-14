@@ -331,6 +331,23 @@ export function App() {
     });
   }
 
+  async function handleUpdateAuthUser(user: AuthUser) {
+    if (!selectedProjectId) return;
+
+    const nextStatus = user.status === "active" ? "disabled" : "active";
+    await runAction({
+      busyMessage: "Updating auth user...",
+      successMessage: `Auth user ${nextStatus}.`,
+      errorMessage: "Auth user update failed.",
+      action: async () => {
+        await authedClient.updateAuthUser(selectedProjectId, user.id, {
+          status: nextStatus
+        });
+        await refreshProjectData(selectedProjectId);
+      }
+    });
+  }
+
   async function handleCreateTodosTable() {
     if (!selectedProjectId) return;
 
@@ -604,6 +621,7 @@ export function App() {
             handleSignIn={handleSignIn}
             handleRefreshSession={handleRefreshSession}
             handleSaveAuthConfig={handleSaveAuthConfig}
+            handleUpdateAuthUser={handleUpdateAuthUser}
             refreshAuthConfigData={() => void runAction({
               busyMessage: "Loading auth config...",
               successMessage: "Auth config loaded.",
@@ -769,6 +787,7 @@ function AuthPanel(props: {
   handleSignIn: () => void;
   handleRefreshSession: () => void;
   handleSaveAuthConfig: (event: FormEvent<HTMLFormElement>) => void;
+  handleUpdateAuthUser: (user: AuthUser) => void;
   refreshAuthConfigData: () => void;
   disabled: boolean;
 }) {
@@ -847,7 +866,16 @@ function AuthPanel(props: {
                 <strong>{user.email}</strong>
                 <span>{user.id}</span>
               </div>
-              <em>{user.status}</em>
+              <div className="item-actions">
+                <em>{user.status}</em>
+                <button
+                  type="button"
+                  disabled={props.disabled}
+                  onClick={() => props.handleUpdateAuthUser(user)}
+                >
+                  {user.status === "active" ? "Disable" : "Enable"}
+                </button>
+              </div>
             </article>
           ))}
         </div>

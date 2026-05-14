@@ -103,6 +103,33 @@ export async function registerRoutes(
     return { data: await store.listAuthUsers(request.params.projectId) };
   });
 
+  app.patch<{
+    Params: { projectId: string; userId: string };
+    Body: { status?: "active" | "disabled" };
+  }>("/v0/projects/:projectId/auth/users/:userId", async (request, reply) => {
+    if (!(await store.getProject(request.params.projectId))) {
+      return reply.code(404).send({ error: "Project not found." });
+    }
+
+    if (!(await requireProjectApiKey(request, reply, store))) {
+      return;
+    }
+
+    if (request.body.status !== "active" && request.body.status !== "disabled") {
+      return reply.code(400).send({ error: "Valid user status is required." });
+    }
+
+    const user = await store.updateAuthUser(request.params.projectId, request.params.userId, {
+      status: request.body.status
+    });
+
+    if (!user) {
+      return reply.code(404).send({ error: "Auth user not found." });
+    }
+
+    return { data: user };
+  });
+
   app.get<{
     Params: { projectId: string };
   }>("/v0/projects/:projectId/auth/config", async (request, reply) => {

@@ -18,6 +18,7 @@ import type {
   StorageObject,
   AppTable,
   UpdateProjectAuthConfigInput,
+  UpdateAuthUserInput,
   VerifiedProjectApiKey
 } from "@lingbase/shared";
 import type { Pool } from "pg";
@@ -376,6 +377,25 @@ export class LingBaseStore {
         where project_id = $1 and id = $2
       `,
       [projectId, userId]
+    );
+
+    const row = result.rows[0];
+    return row ? mapAuthUser(row) : undefined;
+  }
+
+  async updateAuthUser(
+    projectId: string,
+    userId: string,
+    input: UpdateAuthUserInput
+  ): Promise<AuthUser | undefined> {
+    const result = await this.pool.query<AuthUserRow>(
+      `
+        update lingbase_control.auth_users
+        set status = $3
+        where project_id = $1 and id = $2
+        returning id, project_id, email, status, created_at, last_sign_in_at
+      `,
+      [projectId, userId, input.status]
     );
 
     const row = result.rows[0];

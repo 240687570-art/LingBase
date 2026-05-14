@@ -16,6 +16,7 @@ Endpoints:
 - `DELETE /v0/projects/:projectId/api-keys/:keyId`
 - `GET /v0/projects/:projectId/runtime/verify`
 - `GET /v0/projects/:projectId/auth/users`
+- `PATCH /v0/projects/:projectId/auth/users/:userId`
 - `GET /v0/projects/:projectId/auth/config`
 - `PATCH /v0/projects/:projectId/auth/config`
 - `POST /v0/projects/:projectId/auth/signup`

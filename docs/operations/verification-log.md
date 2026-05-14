@@ -484,3 +484,28 @@ Results:
 - Tests passed.
 - Typecheck passed.
 - Build passed.
+
+## 2026-05-14 Auth User Status Controls
+
+Scope:
+
+- `PATCH /v0/projects/:projectId/auth/users/:userId`.
+- SDK `updateAuthUser`.
+- Dashboard enable/disable controls for Auth users.
+- Smoke test user disable/enable coverage.
+
+Commands:
+
+```bash
+npm run typecheck
+npm test
+npm run test:smoke
+npm run build
+```
+
+Results:
+
+- Typecheck passed.
+- Tests passed.
+- Smoke skipped cleanly because the API is not running.
+- Build passed.

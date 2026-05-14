@@ -190,6 +190,7 @@ Implemented prototype:
 - Auth signout.
 - Auth access-token verification and `/auth/me`.
 - Auth user listing.
+- Auth user status management.
 - Auth provider config for email/password, sign-up, and session TTL.
 - Storage bucket metadata creation/listing/deletion.
 - Storage object metadata creation/listing/deletion.
@@ -207,6 +208,7 @@ Implemented prototype:
 - Dashboard API Key verification panel.
 - Dashboard Auth playground.
 - Dashboard Auth provider config controls.
+- Dashboard Auth user enable/disable controls.
 - Dashboard Storage validation panel.
 - Dashboard copy actions for keys, IDs, and storage URLs.
 - Dashboard Database panel for `app_todos` creation and CRUD verification.
@@ -225,7 +227,7 @@ Important limitation:
 
 - Project and API key data is now intended to use Postgres.
 - API keys are generated once, stored as hashes, can be verified, and can be revoked.
-- Auth is a V0 prototype with access-token verification, refresh token rotation, signout, and project-level provider configuration. It still needs audit logging and stronger session controls.
+- Auth is a V0 prototype with access-token verification, refresh token rotation, signout, user status management, and project-level provider configuration. It still needs audit logging and stronger session controls.
 - Storage can provision a shared S3-compatible physical bucket, generate signed upload URLs, confirm uploaded object metadata with provider HEAD checks, and generate signed download URLs. Real provider integration still needs end-to-end MinIO testing.
 - Dashboard is still a V0 single-page workspace, but it now includes project context, API Key, Database, Auth, Storage, AI panels, and clearer action feedback.
 
@@ -236,7 +238,7 @@ Priority order:
 1. Add integration tests with Postgres and MinIO.
 2. Run Docker Compose end-to-end once Docker is available.
 3. Extend Dashboard coverage for Auth/Storage/Database edge cases.
-4. Add Auth audit logging and account status controls.
+4. Add Auth audit logging.
 5. Extend smoke tests to cover Storage once Docker/MinIO is available.
 
 ## 9. Approval Rules

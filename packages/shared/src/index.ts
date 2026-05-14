@@ -53,6 +53,10 @@ export interface AuthUser {
   lastSignInAt?: string;
 }
 
+export interface UpdateAuthUserInput {
+  status: AuthUser["status"];
+}
+
 export interface SignUpInput {
   email: string;
   password: string;

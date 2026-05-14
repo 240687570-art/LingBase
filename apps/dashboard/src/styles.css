@@ -293,6 +293,21 @@ button:disabled {
   font-style: normal;
 }
 
+.item-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.item-actions button {
+  border: 1px solid #d7d1c4;
+  background: #fffaf1;
+  color: #102c2a;
+  min-height: 34px;
+  padding: 0 10px;
+  cursor: pointer;
+}
+
 .ai-form {
   display: grid;
   gap: 10px;

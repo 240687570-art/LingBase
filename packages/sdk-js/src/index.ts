@@ -18,6 +18,7 @@ import type {
   StorageObject,
   SignedDownloadUrl,
   SignedUploadUrl,
+  UpdateAuthUserInput,
   UpdateProjectAuthConfigInput
 } from "@lingbase/shared";
 
@@ -172,6 +173,21 @@ export class LingBaseClient {
   async listAuthUsers(projectId: string): Promise<AuthUser[]> {
     const response = await this.request<{ data: AuthUser[] }>(
       `/v0/projects/${projectId}/auth/users`
+    );
+    return response.data;
+  }
+
+  async updateAuthUser(
+    projectId: string,
+    userId: string,
+    input: UpdateAuthUserInput
+  ): Promise<AuthUser> {
+    const response = await this.request<{ data: AuthUser }>(
+      `/v0/projects/${projectId}/auth/users/${userId}`,
+      {
+        method: "PATCH",
+        body: JSON.stringify(input)
+      }
     );
     return response.data;
   }
