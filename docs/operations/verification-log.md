@@ -532,6 +532,24 @@ Results:
 - Tests passed.
 - Build passed.
 
+## 2026-05-14 SDK Usage Guide
+
+Scope:
+
+- Expanded JavaScript SDK README.
+- Added examples for runtime client setup, API keys, Auth, Database, Storage, and AI schema prompt.
+- Linked SDK guide from root README.
+
+Commands:
+
+```bash
+npm run typecheck
+```
+
+Results:
+
+- Typecheck passed.
+
 ## 2026-05-14 Dashboard Empty And Guard States
 
 Scope:
