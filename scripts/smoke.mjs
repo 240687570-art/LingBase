@@ -111,6 +111,35 @@ async function main() {
   });
   assertOk(enabledUser, "Auth user enable");
 
+  const passwordReset = await request(`/v0/projects/${project.id}/auth/password-reset/request`, {
+    method: "POST",
+    body: JSON.stringify({ email })
+  });
+  assertOk(passwordReset, "Auth password reset request");
+
+  const resetToken = passwordReset.body.data.resetToken;
+  if (!resetToken) {
+    throw new Error("Auth password reset did not return a V0 reset token.");
+  }
+
+  const resetConfirmed = await request(`/v0/projects/${project.id}/auth/password-reset/confirm`, {
+    method: "POST",
+    body: JSON.stringify({
+      resetToken,
+      password: "lingbase456"
+    })
+  });
+  assertOk(resetConfirmed, "Auth password reset confirm");
+
+  const resetSignIn = await request(`/v0/projects/${project.id}/auth/signin`, {
+    method: "POST",
+    body: JSON.stringify({
+      email,
+      password: "lingbase456"
+    })
+  });
+  assertOk(resetSignIn, "Auth signin after password reset");
+
   const auditLogs = await request(`/v0/projects/${project.id}/auth/audit-logs?limit=10`, {
     headers: authHeaders
   });

@@ -342,6 +342,62 @@ export async function registerRoutes(
     return reply.code(204).send();
   });
 
+  app.post<{
+    Params: { projectId: string };
+    Body: { email?: string };
+  }>("/v0/projects/:projectId/auth/password-reset/request", async (request, reply) => {
+    if (!(await store.getProject(request.params.projectId))) {
+      return reply.code(404).send({ error: "Project not found." });
+    }
+
+    const email = request.body.email?.trim();
+    if (!email || !email.includes("@")) {
+      return reply.code(400).send({ error: "Valid email is required." });
+    }
+
+    const limit = authEmailLimiter.check(
+      rateLimitKey(request.params.projectId, request.ip, `reset:${email}`)
+    );
+    if (!limit.allowed) {
+      return reply
+        .code(429)
+        .header("retry-after", Math.ceil((limit.resetAt.getTime() - Date.now()) / 1000))
+        .send({ error: "Too many password reset attempts. Try again later." });
+    }
+
+    return {
+      data: await store.requestPasswordReset(request.params.projectId, { email })
+    };
+  });
+
+  app.post<{
+    Params: { projectId: string };
+    Body: { resetToken?: string; password?: string };
+  }>("/v0/projects/:projectId/auth/password-reset/confirm", async (request, reply) => {
+    if (!(await store.getProject(request.params.projectId))) {
+      return reply.code(404).send({ error: "Project not found." });
+    }
+
+    const resetToken = request.body.resetToken?.trim();
+    const password = request.body.password ?? "";
+    if (!resetToken) {
+      return reply.code(400).send({ error: "Reset token is required." });
+    }
+    if (password.length < 8) {
+      return reply.code(400).send({ error: "Password must be at least 8 characters." });
+    }
+
+    const reset = await store.confirmPasswordReset(request.params.projectId, {
+      resetToken,
+      password
+    });
+    if (!reset) {
+      return reply.code(401).send({ error: "Invalid or expired reset token." });
+    }
+
+    return { data: { ok: true } };
+  });
+
   app.get<{
     Params: { projectId: string };
   }>("/v0/projects/:projectId/storage/buckets", async (request, reply) => {

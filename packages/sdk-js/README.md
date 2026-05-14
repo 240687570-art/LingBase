@@ -59,6 +59,17 @@ const auditLogs = await server.listAuthAuditLogs(project.id);
 await server.updateAuthUser(project.id, currentUser.id, {
   status: "disabled"
 });
+
+const reset = await lingbase.requestPasswordReset(project.id, {
+  email: "demo@lingbase.local"
+});
+
+if (reset.resetToken) {
+  await lingbase.confirmPasswordReset(project.id, {
+    resetToken: reset.resetToken,
+    password: "lingbase456"
+  });
+}
 ```
 
 ## Database

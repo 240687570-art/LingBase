@@ -97,6 +97,19 @@ export async function ensureControlPlaneSchema(pool: Pool): Promise<void> {
     create unique index if not exists auth_sessions_refresh_hash_idx
       on lingbase_control.auth_sessions (refresh_token_hash);
 
+    create table if not exists lingbase_control.auth_password_reset_tokens (
+      id text primary key,
+      project_id text not null references lingbase_control.projects(id) on delete cascade,
+      user_id text not null references lingbase_control.auth_users(id) on delete cascade,
+      token_hash text not null,
+      created_at timestamptz not null default now(),
+      expires_at timestamptz not null,
+      used_at timestamptz
+    );
+
+    create unique index if not exists auth_password_reset_tokens_hash_idx
+      on lingbase_control.auth_password_reset_tokens (token_hash);
+
     create table if not exists lingbase_control.storage_buckets (
       id text primary key,
       project_id text not null references lingbase_control.projects(id) on delete cascade,

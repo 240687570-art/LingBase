@@ -12,7 +12,10 @@ import type {
   LingBaseProject,
   ProjectApiKey,
   ProjectAuthConfig,
+  RequestedPasswordReset,
+  RequestPasswordResetInput,
   RefreshSessionInput,
+  ConfirmPasswordResetInput,
   SignInInput,
   SignOutInput,
   SignUpInput,
@@ -71,6 +74,10 @@ interface AuthUserRow {
 
 interface AuthSessionUserRow extends AuthUserRow {
   session_id: string;
+}
+
+interface PasswordResetTokenUserRow extends AuthUserRow {
+  reset_id: string;
 }
 
 interface ProjectAuthConfigRow {
@@ -714,6 +721,136 @@ export class LingBaseStore {
     }
 
     return signedOut;
+  }
+
+  async requestPasswordReset(
+    projectId: string,
+    input: RequestPasswordResetInput
+  ): Promise<RequestedPasswordReset> {
+    const email = input.email.trim().toLowerCase();
+    const userResult = await this.pool.query<AuthUserRow>(
+      `
+        select id, project_id, email, status, created_at, last_sign_in_at
+        from lingbase_control.auth_users
+        where project_id = $1 and lower(email) = $2
+      `,
+      [projectId, email]
+    );
+    const userRow = userResult.rows[0];
+
+    if (!userRow || userRow.status !== "active") {
+      await this.createAuthAuditLog({
+        projectId,
+        actorType: "system",
+        action: "auth.password_reset.failed",
+        metadata: { email, reason: "user_not_found_or_disabled" }
+      });
+      return { ok: true };
+    }
+
+    const user = mapAuthUser(userRow);
+    const resetToken = createOpaqueSecret("lb_reset");
+    const expiresAt = new Date(Date.now() + 30 * 60 * 1000);
+    await this.pool.query(
+      `
+        insert into lingbase_control.auth_password_reset_tokens (
+          id,
+          project_id,
+          user_id,
+          token_hash,
+          expires_at
+        )
+        values ($1, $2, $3, $4, $5)
+      `,
+      [
+        createId("reset"),
+        projectId,
+        user.id,
+        hashApiKey(resetToken, this.apiKeyPepper),
+        expiresAt
+      ]
+    );
+    await this.createAuthAuditLog({
+      projectId,
+      actorType: "auth_user",
+      actorId: user.id,
+      userId: user.id,
+      action: "auth.password_reset.requested",
+      metadata: { email: user.email }
+    });
+
+    return {
+      ok: true,
+      resetToken,
+      expiresAt: expiresAt.toISOString()
+    };
+  }
+
+  async confirmPasswordReset(
+    projectId: string,
+    input: ConfirmPasswordResetInput
+  ): Promise<boolean> {
+    const tokenHash = hashApiKey(input.resetToken, this.apiKeyPepper);
+    const result = await this.pool.query<PasswordResetTokenUserRow>(
+      `
+        select
+          t.id as reset_id,
+          u.id,
+          u.project_id,
+          u.email,
+          u.status,
+          u.created_at,
+          u.last_sign_in_at
+        from lingbase_control.auth_password_reset_tokens t
+        join lingbase_control.auth_users u on u.id = t.user_id
+        where t.project_id = $1
+          and t.token_hash = $2
+          and t.used_at is null
+          and t.expires_at > now()
+          and u.status = 'active'
+      `,
+      [projectId, tokenHash]
+    );
+    const row = result.rows[0];
+
+    if (!row) {
+      await this.createAuthAuditLog({
+        projectId,
+        actorType: "system",
+        action: "auth.password_reset.failed",
+        metadata: { reason: "invalid_or_expired_token" }
+      });
+      return false;
+    }
+
+    const user = mapAuthUser(row);
+    await this.pool.query(
+      `
+        update lingbase_control.auth_users
+        set password_hash = $3
+        where project_id = $1 and id = $2
+      `,
+      [projectId, user.id, hashPassword(input.password)]
+    );
+    await this.pool.query(
+      `
+        update lingbase_control.auth_password_reset_tokens
+        set used_at = now()
+        where id = $1
+      `,
+      [row.reset_id]
+    );
+    const revokedSessionCount = await this.revokeAuthUserSessions(projectId, user.id);
+    await this.createAuthAuditLog({
+      projectId,
+      actorType: "auth_user",
+      actorId: user.id,
+      userId: user.id,
+      action: "auth.password_reset.confirmed",
+      metadata: { revokedSessionCount }
+    });
+
+    return true;
   }
 
   async listStorageBuckets(projectId: string): Promise<StorageBucket[]> {

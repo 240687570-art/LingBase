@@ -82,6 +82,21 @@ export interface SignOutInput {
   refreshToken: string;
 }
 
+export interface RequestPasswordResetInput {
+  email: string;
+}
+
+export interface RequestedPasswordReset {
+  ok: true;
+  resetToken?: string;
+  expiresAt?: string;
+}
+
+export interface ConfirmPasswordResetInput {
+  resetToken: string;
+  password: string;
+}
+
 export interface ProjectAuthConfig {
   projectId: string;
   emailPasswordEnabled: boolean;
@@ -107,7 +122,10 @@ export type AuthAuditAction =
   | "auth.session.refresh_failed"
   | "auth.session.signed_out"
   | "auth.user.status_updated"
-  | "auth.user.sessions_revoked";
+  | "auth.user.sessions_revoked"
+  | "auth.password_reset.requested"
+  | "auth.password_reset.confirmed"
+  | "auth.password_reset.failed";
 
 export interface AuthAuditLog {
   id: string;

@@ -582,6 +582,32 @@ Results:
 - Build passed.
 - Smoke skipped cleanly because the API is not running.
 
+## 2026-05-14 Auth Password Reset Flow
+
+Scope:
+
+- Added password reset token table with hashed one-time token storage.
+- Added request and confirm password reset API endpoints.
+- Added SDK methods for password reset request and confirmation.
+- Password reset confirmation revokes active user sessions and writes audit logs.
+- Smoke test covers request, confirm, and sign-in with the new password.
+
+Commands:
+
+```bash
+npm run typecheck
+npm test
+npm run build
+npm run test:smoke
+```
+
+Results:
+
+- Typecheck passed.
+- Tests passed.
+- Build passed.
+- Smoke skipped cleanly because the API is not running.
+
 ## 2026-05-14 Auth Max Active Sessions
 
 Scope:

@@ -15,6 +15,7 @@ import type {
   LingBaseProject,
   ProjectApiKey,
   ProjectAuthConfig,
+  RequestedPasswordReset,
   StorageBucket,
   StorageObject,
   SignedDownloadUrl,
@@ -265,6 +266,34 @@ export class LingBaseClient {
       method: "POST",
       body: JSON.stringify(input)
     });
+  }
+
+  async requestPasswordReset(
+    projectId: string,
+    input: { email: string }
+  ): Promise<RequestedPasswordReset> {
+    const response = await this.request<{ data: RequestedPasswordReset }>(
+      `/v0/projects/${projectId}/auth/password-reset/request`,
+      {
+        method: "POST",
+        body: JSON.stringify(input)
+      }
+    );
+    return response.data;
+  }
+
+  async confirmPasswordReset(
+    projectId: string,
+    input: { resetToken: string; password: string }
+  ): Promise<{ ok: true }> {
+    const response = await this.request<{ data: { ok: true } }>(
+      `/v0/projects/${projectId}/auth/password-reset/confirm`,
+      {
+        method: "POST",
+        body: JSON.stringify(input)
+      }
+    );
+    return response.data;
   }
 
   async getAuthUser(projectId: string, accessToken: string): Promise<AuthUser> {
