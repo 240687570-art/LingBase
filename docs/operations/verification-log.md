@@ -536,6 +536,33 @@ Results:
 - Build passed.
 - Smoke skipped cleanly because the API is not running.
 
+## 2026-05-14 Auth Webhook Delivery
+
+Scope:
+
+- Added `AUTH_DELIVERY_PROVIDER=webhook` for Auth password reset and email verification delivery.
+- Added `AUTH_DELIVERY_WEBHOOK_URL` and optional `AUTH_DELIVERY_WEBHOOK_SECRET`.
+- Webhook delivery posts JSON events with `password_reset` or `email_verification` type.
+- Added `x-lingbase-signature` HMAC signing when a webhook secret is configured.
+- Added runtime status visibility for missing webhook URL configuration.
+- Updated API, architecture, technical debt, and handover docs.
+
+Commands:
+
+```bash
+npm run typecheck
+npm test
+npm run build
+npm run test:smoke
+```
+
+Results:
+
+- Typecheck passed.
+- Tests passed.
+- Build passed.
+- Smoke skipped cleanly because the API is not running.
+
 ## 2026-05-14 Runtime Status Surface
 
 Scope:

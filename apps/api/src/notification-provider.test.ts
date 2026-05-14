@@ -3,7 +3,10 @@ import assert from "node:assert/strict";
 import type { ApiConfig } from "./config.js";
 import { createAuthNotificationProvider } from "./notification-provider.js";
 
-function makeConfig(authDeliveryProvider: ApiConfig["authDeliveryProvider"]): ApiConfig {
+function makeConfig(
+  authDeliveryProvider: ApiConfig["authDeliveryProvider"],
+  input: Partial<ApiConfig> = {}
+): ApiConfig {
   return {
     port: 4300,
     host: "127.0.0.1",
@@ -13,12 +16,15 @@ function makeConfig(authDeliveryProvider: ApiConfig["authDeliveryProvider"]): Ap
     sessionTtlSeconds: 3600,
     authReturnTestTokens: true,
     authDeliveryProvider,
+    authDeliveryWebhookUrl: undefined,
+    authDeliveryWebhookSecret: undefined,
     s3Endpoint: "http://localhost:9000",
     s3Region: "local",
     s3AccessKey: "access",
     s3SecretKey: "secret",
     s3Bucket: "lingbase",
-    s3ForcePathStyle: true
+    s3ForcePathStyle: true,
+    ...input
   };
 }
 
@@ -58,4 +64,70 @@ test("none auth notification provider suppresses token logging", async () => {
   });
 
   assert.deepEqual(logs, []);
+});
+
+test("webhook auth notification provider posts signed delivery events", async () => {
+  const originalFetch = globalThis.fetch;
+  const requests: Array<{ url: string; body: string; signature?: string }> = [];
+  const provider = createAuthNotificationProvider(
+    makeConfig("webhook", {
+      authDeliveryWebhookUrl: "https://notify.example.com/auth",
+      authDeliveryWebhookSecret: "webhook-secret"
+    }),
+    {
+      info() {}
+    }
+  );
+
+  globalThis.fetch = async (input, init) => {
+    requests.push({
+      url: String(input),
+      body: String(init?.body),
+      signature: new Headers(init?.headers).get("x-lingbase-signature") ?? undefined
+    });
+    return new Response(null, { status: 204 });
+  };
+
+  try {
+    await provider.sendEmailVerification({
+      projectId: "proj_1",
+      email: "user@example.com",
+      token: "lb_verify_test",
+      expiresAt: "2026-05-14T00:00:00.000Z"
+    });
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+
+  assert.equal(requests.length, 1);
+  assert.equal(requests[0]?.url, "https://notify.example.com/auth");
+  assert.match(requests[0]?.signature ?? "", /^sha256=[a-f0-9]{64}$/);
+  assert.deepEqual(JSON.parse(requests[0]!.body), {
+    type: "email_verification",
+    projectId: "proj_1",
+    email: "user@example.com",
+    token: "lb_verify_test",
+    expiresAt: "2026-05-14T00:00:00.000Z"
+  });
+});
+
+test("webhook auth notification provider warns when URL is missing", async () => {
+  const warnings: Array<{ bindings: Record<string, unknown>; message: string }> = [];
+  const provider = createAuthNotificationProvider(makeConfig("webhook"), {
+    info() {},
+    warn(bindings, message) {
+      warnings.push({ bindings, message });
+    }
+  });
+
+  await provider.sendPasswordReset({
+    projectId: "proj_1",
+    email: "user@example.com",
+    token: "lb_reset_test",
+    expiresAt: "2026-05-14T00:00:00.000Z"
+  });
+
+  assert.equal(warnings.length, 1);
+  assert.equal(warnings[0]?.bindings.type, "password_reset");
+  assert.match(warnings[0]?.message ?? "", /webhook URL is not configured/i);
 });

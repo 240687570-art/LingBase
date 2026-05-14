@@ -12,6 +12,10 @@ export function buildRuntimeStatus(config: ApiConfig): RuntimeStatusResponse {
     warnings.push("Auth delivery provider is dev-log, so recovery and verification tokens are written to API logs.");
   }
 
+  if (config.authDeliveryProvider === "webhook" && !config.authDeliveryWebhookUrl) {
+    warnings.push("Auth delivery provider is webhook, but AUTH_DELIVERY_WEBHOOK_URL is not configured.");
+  }
+
   warnings.push("Auth rate limiting is in-memory and should be replaced with Redis before multi-node deployment.");
 
   return {
@@ -20,7 +24,8 @@ export function buildRuntimeStatus(config: ApiConfig): RuntimeStatusResponse {
     version: "0.1.0",
     auth: {
       returnTestTokens: config.authReturnTestTokens,
-      deliveryProvider: config.authDeliveryProvider
+      deliveryProvider: config.authDeliveryProvider,
+      deliveryWebhookConfigured: Boolean(config.authDeliveryWebhookUrl)
     },
     rateLimit: {
       provider: "memory"

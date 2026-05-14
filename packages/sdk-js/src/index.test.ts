@@ -42,7 +42,8 @@ test("runtime status reads operational warnings", async () => {
           version: "0.1.0",
           auth: {
             returnTestTokens: true,
-            deliveryProvider: "dev-log"
+            deliveryProvider: "dev-log",
+            deliveryWebhookConfigured: false
           },
           rateLimit: {
             provider: "memory"

@@ -13,6 +13,8 @@ function makeConfig(input: Partial<ApiConfig> = {}): ApiConfig {
     sessionTtlSeconds: 3600,
     authReturnTestTokens: true,
     authDeliveryProvider: "dev-log",
+    authDeliveryWebhookUrl: undefined,
+    authDeliveryWebhookSecret: undefined,
     s3Endpoint: "http://localhost:9000",
     s3Region: "local",
     s3AccessKey: "access",
@@ -28,6 +30,7 @@ test("runtime status reports local auth safety warnings", () => {
 
   assert.equal(status.auth.returnTestTokens, true);
   assert.equal(status.auth.deliveryProvider, "dev-log");
+  assert.equal(status.auth.deliveryWebhookConfigured, false);
   assert.equal(status.rateLimit.provider, "memory");
   assert.equal(status.warnings.length, 3);
 });
@@ -41,6 +44,22 @@ test("runtime status removes token warnings when auth delivery is locked down", 
   );
 
   assert.deepEqual(status.warnings, [
+    "Auth rate limiting is in-memory and should be replaced with Redis before multi-node deployment."
+  ]);
+});
+
+test("runtime status warns when webhook delivery has no URL", () => {
+  const status = buildRuntimeStatus(
+    makeConfig({
+      authReturnTestTokens: false,
+      authDeliveryProvider: "webhook"
+    })
+  );
+
+  assert.equal(status.auth.deliveryProvider, "webhook");
+  assert.equal(status.auth.deliveryWebhookConfigured, false);
+  assert.deepEqual(status.warnings, [
+    "Auth delivery provider is webhook, but AUTH_DELIVERY_WEBHOOK_URL is not configured.",
     "Auth rate limiting is in-memory and should be replaced with Redis before multi-node deployment."
   ]);
 });

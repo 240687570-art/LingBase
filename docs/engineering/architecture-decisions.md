@@ -54,8 +54,8 @@ Status: Accepted
 
 Decision:
 
-Password reset and email verification token generation stays in the Auth store, while token delivery goes through an `AuthNotificationProvider` boundary. V0 ships with `dev-log` for local development and `none` for non-delivery environments.
+Password reset and email verification token generation stays in the Auth store, while token delivery goes through an `AuthNotificationProvider` boundary. V0 ships with `dev-log` for local development, `none` for non-delivery environments, and `webhook` for posting signed delivery events to a customer-controlled notification gateway.
 
 Reason:
 
-China-market deployments may need different delivery channels by customer segment, including Aliyun email, Tencent Cloud SMS, enterprise WeChat, or private customer SMTP. Keeping delivery behind a provider boundary lets LingBase add those channels without changing Auth token lifecycle logic.
+China-market deployments may need different delivery channels by customer segment, including Aliyun email, Tencent Cloud SMS, enterprise WeChat, or private customer SMTP. Keeping delivery behind a provider boundary lets LingBase add those channels without changing Auth token lifecycle logic, and webhook delivery gives early customers a practical integration path before first-party adapters are finished.

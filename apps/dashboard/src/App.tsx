@@ -913,6 +913,9 @@ function RuntimeStatusStrip(props: { runtimeStatus: RuntimeStatusResponse }) {
       <Shield size={18} />
       <span>Auth {authMode}</span>
       <span>Delivery {props.runtimeStatus.auth.deliveryProvider}</span>
+      {props.runtimeStatus.auth.deliveryProvider === "webhook" ? (
+        <span>Webhook {props.runtimeStatus.auth.deliveryWebhookConfigured ? "configured" : "missing"}</span>
+      ) : null}
       <span>Rate limit {props.runtimeStatus.rateLimit.provider}</span>
       <strong>{warningCount > 0 ? `${warningCount} production note(s)` : "production-ready settings"}</strong>
     </section>

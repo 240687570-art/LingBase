@@ -50,7 +50,8 @@ export interface RuntimeStatusResponse {
   version: string;
   auth: {
     returnTestTokens: boolean;
-    deliveryProvider: "dev-log" | "none";
+    deliveryProvider: "dev-log" | "none" | "webhook";
+    deliveryWebhookConfigured: boolean;
   };
   rateLimit: {
     provider: "memory";

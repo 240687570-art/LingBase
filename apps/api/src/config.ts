@@ -1,4 +1,4 @@
-export type AuthDeliveryProvider = "dev-log" | "none";
+export type AuthDeliveryProvider = "dev-log" | "none" | "webhook";
 
 export interface ApiConfig {
   port: number;
@@ -9,6 +9,8 @@ export interface ApiConfig {
   sessionTtlSeconds: number;
   authReturnTestTokens: boolean;
   authDeliveryProvider: AuthDeliveryProvider;
+  authDeliveryWebhookUrl?: string;
+  authDeliveryWebhookSecret?: string;
   s3Endpoint: string;
   s3Region: string;
   s3AccessKey: string;
@@ -18,8 +20,8 @@ export interface ApiConfig {
 }
 
 function parseAuthDeliveryProvider(value: string | undefined): AuthDeliveryProvider {
-  if (value === "none") {
-    return "none";
+  if (value === "none" || value === "webhook") {
+    return value;
   }
 
   return "dev-log";
@@ -37,6 +39,8 @@ export function loadConfig(): ApiConfig {
     sessionTtlSeconds: Number(process.env.SESSION_TTL_SECONDS ?? 60 * 60 * 24 * 7),
     authReturnTestTokens: (process.env.AUTH_RETURN_TEST_TOKENS ?? "true") === "true",
     authDeliveryProvider: parseAuthDeliveryProvider(process.env.AUTH_DELIVERY_PROVIDER),
+    authDeliveryWebhookUrl: process.env.AUTH_DELIVERY_WEBHOOK_URL,
+    authDeliveryWebhookSecret: process.env.AUTH_DELIVERY_WEBHOOK_SECRET,
     s3Endpoint: process.env.S3_ENDPOINT ?? process.env.MINIO_ENDPOINT ?? "http://localhost:9000",
     s3Region: process.env.S3_REGION ?? "local",
     s3AccessKey: process.env.S3_ACCESS_KEY ?? process.env.MINIO_ACCESS_KEY ?? "lingbase",
