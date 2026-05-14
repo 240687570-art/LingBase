@@ -49,8 +49,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add deployment profile tracking",
-      status: "running",
+      status: "done",
       detail: "Compare local, private, and China-cloud deployment paths for V0 go-to-market planning."
+    },
+    {
+      label: "Add customer segment tracking",
+      status: "running",
+      detail: "Connect product work to China-market customer pains, promises, and next discovery actions."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -119,6 +124,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_14_deployment_profiles",
+      completedAt: "2026-05-14T09:53:28.977Z",
+      summary: "Added deployment profile tracking for local demo, private deployment, China cloud, and public SaaS paths.",
+      commit: "dca10df feat: add deployment profile tracking",
+      verification: "typecheck, test, build passed; smoke skipped because API is not running"
+    },
     {
       id: "run_2026_05_14_launch_readiness",
       completedAt: "2026-05-14T09:23:28.490Z",
@@ -387,14 +399,48 @@ export function buildAutomationStatus(): AutomationStatusResponse {
       nextAction: "Keep public SaaS blocked until founder approves pricing, compliance wording, and production operations."
     }
   ];
+  const customerSegments: AutomationStatusResponse["customerSegments"] = [
+    {
+      id: "segment_ai_app_builder",
+      name: "AI app builders",
+      pain: "They need Auth, Database, Storage, and API keys quickly, but many global backend tools are hard to access or localize.",
+      promise: "A China-friendly backend loop that lets builders ship AI apps without wiring every service from scratch.",
+      status: "ready",
+      nextAction: "Keep SDK examples and Dashboard Quickstart focused on a 10-minute app backend setup."
+    },
+    {
+      id: "segment_private_sme",
+      name: "Private-deployment SMEs",
+      pain: "They want modern backend capability but need data, notification gateways, and deployment control inside their own environment.",
+      promise: "A self-hostable backend stack with signed delivery webhooks and clear operations handover.",
+      status: "needs-discovery",
+      nextAction: "Interview likely customers about Docker host, database operations, backup, and internal notification gateway expectations."
+    },
+    {
+      id: "segment_system_integrator",
+      name: "System integrators",
+      pain: "They repeat project scaffolding, auth flows, storage setup, and custom customer handover across many clients.",
+      promise: "A reusable backend foundation that can be configured per customer and handed over with predictable docs.",
+      status: "needs-discovery",
+      nextAction: "Draft integration partner onboarding and identify which APIs need multi-project admin ergonomics."
+    },
+    {
+      id: "segment_public_saas_user",
+      name: "Public SaaS users",
+      pain: "They want a managed backend without operating infrastructure, but public compliance, billing, and trust signals matter.",
+      promise: "A hosted China-region backend platform after pricing, compliance, billing, and production operations are approved.",
+      status: "blocked",
+      nextAction: "Keep this segment blocked until founder approves public positioning, ICP/domain plan, and billing path."
+    }
+  ];
 
   return {
     ok: true,
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "8729a7f feat: add launch readiness tracking",
-    nextRecommendedAction: "Add deployment profiles so China-market delivery paths are explicit.",
+    lastCompletedCommit: "dca10df feat: add deployment profile tracking",
+    nextRecommendedAction: "Add customer segment tracking so product work maps to China-market demand.",
     staff: [
       {
         role: "Engineering Lead",
@@ -442,6 +488,7 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     serviceChecks,
     playbooks,
     launchReadiness,
-    deploymentProfiles
+    deploymentProfiles,
+    customerSegments
   };
 }

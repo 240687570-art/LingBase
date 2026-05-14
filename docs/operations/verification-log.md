@@ -635,6 +635,31 @@ Results:
 - Build passed.
 - Smoke skipped cleanly because the API is not running.
 
+## 2026-05-14 Customer Segment Tracking
+
+Scope:
+
+- Added `customerSegments` to automation status.
+- Added shared and SDK type/test coverage for customer pains, promises, statuses, and next actions.
+- Added Dashboard AI Control segment cards for AI app builders, private-deployment SMEs, system integrators, and public SaaS users.
+- Updated API, automation, and AI team docs.
+
+Commands:
+
+```bash
+npm run typecheck
+npm test
+npm run build
+npm run test:smoke
+```
+
+Results:
+
+- Typecheck passed.
+- Tests passed.
+- Build passed.
+- Smoke skipped cleanly because the API is not running.
+
 ## 2026-05-14 Automation Service Checks
 
 Scope:

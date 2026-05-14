@@ -24,6 +24,8 @@ Launch readiness items track what is ready for a China-market V0 and what still 
 
 Deployment profiles compare local demo, customer private deployment, China-cloud managed deployment, and public SaaS launch paths. This keeps delivery strategy visible without needing cloud credentials or commercial commitments in the repository.
 
+Customer segments connect automation work to market demand. The current segments are AI app builders, private-deployment SMEs, system integrators, and public SaaS users, each with a pain, promise, status, and next action.
+
 ## What AI Employees Can Do Autonomously
 
 - Inspect the local repository state.

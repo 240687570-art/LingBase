@@ -137,6 +137,15 @@ export interface AutomationDeploymentProfile {
   nextAction: string;
 }
 
+export interface AutomationCustomerSegment {
+  id: string;
+  name: string;
+  pain: string;
+  promise: string;
+  status: "ready" | "needs-discovery" | "blocked";
+  nextAction: string;
+}
+
 export interface AutomationStatusResponse {
   ok: true;
   mode: "heartbeat";
@@ -155,6 +164,7 @@ export interface AutomationStatusResponse {
   playbooks: AutomationPlaybook[];
   launchReadiness: AutomationLaunchReadinessItem[];
   deploymentProfiles: AutomationDeploymentProfile[];
+  customerSegments: AutomationCustomerSegment[];
 }
 
 export interface AuthUser {

@@ -997,6 +997,7 @@ function AiControlPanel(props: {
   const playbooks = props.automationStatus?.playbooks ?? [];
   const launchReadiness = props.automationStatus?.launchReadiness ?? [];
   const deploymentProfiles = props.automationStatus?.deploymentProfiles ?? [];
+  const customerSegments = props.automationStatus?.customerSegments ?? [];
   const approvalGates = props.automationStatus?.approvalGates ?? aiDecisionGates;
   const activeWarnings = props.runtimeStatus?.warnings ?? [];
 
@@ -1214,6 +1215,30 @@ function AiControlPanel(props: {
                 ))}
               </ul>
               <small>{profile.nextAction}</small>
+            </article>
+          ))}
+        </div>
+      </div>
+
+      <div className="panel">
+        <div className="panel-heading">
+          <div>
+            <p>Customer focus</p>
+            <h2>China Segments</h2>
+          </div>
+          <Bot size={20} />
+        </div>
+        <div className="segment-grid">
+          {customerSegments.length === 0 ? <EmptyState text="Customer segments will load after the API is available." /> : null}
+          {customerSegments.map((segment) => (
+            <article key={segment.id} className={`segment-item ${segment.status}`}>
+              <div className="segment-title">
+                <strong>{segment.name}</strong>
+                <em>{segment.status}</em>
+              </div>
+              <span>{segment.pain}</span>
+              <small>{segment.promise}</small>
+              <p>{segment.nextAction}</p>
             </article>
           ))}
         </div>

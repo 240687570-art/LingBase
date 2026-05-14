@@ -79,8 +79,8 @@ test("automation status reads AI control console state", async () => {
           mode: "heartbeat",
           cadence: "Every 30 minutes",
           manualCommand: "continue-lingbase-work",
-          lastCompletedCommit: "8729a7f feat: add launch readiness tracking",
-          nextRecommendedAction: "Add deployment profiles",
+          lastCompletedCommit: "dca10df feat: add deployment profile tracking",
+          nextRecommendedAction: "Add customer segment tracking",
           staff: [
             {
               role: "Engineering Lead",
@@ -167,6 +167,16 @@ test("automation status reads AI control console state", async () => {
               nextAction: "Keep improving"
             }
           ],
+          customerSegments: [
+            {
+              id: "segment_test",
+              name: "AI app builders",
+              pain: "Need backend",
+              promise: "Ship faster",
+              status: "ready",
+              nextAction: "Keep improving"
+            }
+          ],
           approvalGates: ["Cloud provider account"]
         }
       }),
@@ -182,7 +192,7 @@ test("automation status reads AI control console state", async () => {
 
     assert.equal(status.mode, "heartbeat");
     assert.equal(status.manualCommand, "continue-lingbase-work");
-    assert.match(status.lastCompletedCommit, /^8729a7f/);
+    assert.match(status.lastCompletedCommit, /^dca10df/);
     assert.equal(status.staff[0]?.status, "active");
     assert.equal(status.queue[0]?.status, "running");
     assert.equal(status.recentRuns[0]?.verification, "passed");
@@ -197,6 +207,8 @@ test("automation status reads AI control console state", async () => {
     assert.equal(status.launchReadiness[0]?.nextAction, "Keep improving");
     assert.equal(status.deploymentProfiles[0]?.status, "ready");
     assert.equal(status.deploymentProfiles[0]?.requirements[0], "Node.js");
+    assert.equal(status.customerSegments[0]?.status, "ready");
+    assert.equal(status.customerSegments[0]?.promise, "Ship faster");
   } finally {
     globalThis.fetch = originalFetch;
   }
