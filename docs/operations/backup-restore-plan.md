@@ -86,16 +86,17 @@ Minimum pilot restore drill:
 
 1. Confirm restore target environment.
 2. Stop API writes or isolate the restore test environment.
-3. Restore Postgres backup.
-4. Restore or reconnect object storage bucket.
-5. Start API and Dashboard.
-6. Run health and runtime status checks.
-7. Verify project list.
-8. Verify API key metadata without exposing raw keys.
-9. Verify Auth user list and audit logs.
-10. Verify app table list and sample row reads.
-11. Verify Storage bucket metadata and signed download URL creation.
-12. Record result in verification log.
+3. Run `npm run check:deployment` against the target environment.
+4. Restore Postgres backup.
+5. Restore or reconnect object storage bucket.
+6. Start API and Dashboard.
+7. Run health and runtime status checks.
+8. Verify project list.
+9. Verify API key metadata without exposing raw keys.
+10. Verify Auth user list and audit logs.
+11. Verify app table list and sample row reads.
+12. Verify Storage bucket metadata and signed download URL creation.
+13. Record result in verification log.
 
 ## Acceptance Criteria
 

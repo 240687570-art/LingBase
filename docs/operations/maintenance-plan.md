@@ -20,6 +20,7 @@ For active development:
 - `npm run typecheck`
 - `npm run build`
 - API smoke test
+- `npm run check:deployment` when preparing private deployment environments
 - Review new technical debt
 - Update docs when behavior changes
 - Record meaningful verification results in `docs/operations/verification-log.md`

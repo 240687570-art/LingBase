@@ -79,8 +79,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Draft backup and restore plan",
-      status: "running",
+      status: "done",
       detail: "Define backup ownership, restore drill, and acceptance criteria for private deployment pilots."
+    },
+    {
+      label: "Add private deployment environment check",
+      status: "running",
+      detail: "Provide a local command that detects missing or unsafe private deployment configuration."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -149,6 +154,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_14_backup_restore_plan",
+      completedAt: "2026-05-14T12:45:00.000Z",
+      summary: "Added backup and restore plan for private deployment pilots and recovery baseline planning.",
+      commit: "f61007c docs: add backup restore plan",
+      verification: "typecheck, test, build passed; smoke skipped because API is not running"
+    },
     {
       id: "run_2026_05_14_private_deployment_checklist",
       completedAt: "2026-05-14T12:20:00.000Z",
@@ -653,8 +665,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "e342138 docs: add private deployment checklist",
-    nextRecommendedAction: "Draft backup and restore plan so private deployment pilots have a recovery baseline.",
+    lastCompletedCommit: "f61007c docs: add backup restore plan",
+    nextRecommendedAction: "Add private deployment environment check so pilot readiness can be tested locally.",
     staff: [
       {
         role: "Engineering Lead",

@@ -804,6 +804,34 @@ Results:
 - Build passed.
 - Smoke skipped cleanly because the API is not running.
 
+## 2026-05-14 Private Deployment Environment Check
+
+Scope:
+
+- Added `npm run check:deployment`.
+- Added private deployment environment checker for required and recommended configuration.
+- Checker reports missing or invalid environment variables without printing secret values.
+- Linked deployment checker from private deployment, backup/restore, and maintenance docs.
+- Updated automation status to reflect the latest backup and restore plan work and next environment check.
+
+Commands:
+
+```bash
+npm run check:deployment
+npm run typecheck
+npm test
+npm run build
+npm run test:smoke
+```
+
+Results:
+
+- Deployment check returned blocked as expected because private deployment environment variables are not configured on this machine.
+- Typecheck passed.
+- Tests passed.
+- Build passed.
+- Smoke skipped cleanly because the API is not running.
+
 ## 2026-05-14 Automation Service Checks
 
 Scope:

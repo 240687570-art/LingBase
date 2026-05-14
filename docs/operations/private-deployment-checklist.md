@@ -60,16 +60,17 @@ Approval-gated:
 
 1. Confirm target host and runtime ownership.
 2. Prepare environment variables through the customer's secret manager or deployment process.
-3. Start Postgres, Redis, MinIO or compatible storage, API, and Dashboard.
-4. Run `npm run test:smoke` against the target API.
-5. Create a project.
-6. Generate a project API key and store the raw key in the customer-approved secret location.
-7. Verify runtime status warnings are understood.
-8. Exercise Auth signup, signin, refresh, password reset, and email verification flows.
-9. Exercise app table creation and row CRUD.
-10. Exercise Storage bucket metadata and signed URL paths.
-11. Send a signed Auth webhook to the customer notification gateway.
-12. Record all verification results in `docs/operations/verification-log.md`.
+3. Run `npm run check:deployment` to detect missing or unsafe private deployment settings.
+4. Start Postgres, Redis, MinIO or compatible storage, API, and Dashboard.
+5. Run `npm run test:smoke` against the target API.
+6. Create a project.
+7. Generate a project API key and store the raw key in the customer-approved secret location.
+8. Verify runtime status warnings are understood.
+9. Exercise Auth signup, signin, refresh, password reset, and email verification flows.
+10. Exercise app table creation and row CRUD.
+11. Exercise Storage bucket metadata and signed URL paths.
+12. Send a signed Auth webhook to the customer notification gateway.
+13. Record all verification results in `docs/operations/verification-log.md`.
 
 ## Handover Package
 
