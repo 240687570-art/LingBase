@@ -78,6 +78,7 @@ interface ProjectAuthConfigRow {
   email_password_enabled: boolean;
   sign_up_enabled: boolean;
   session_ttl_seconds: number;
+  max_active_sessions_per_user: number;
   updated_at: Date;
 }
 
@@ -156,6 +157,7 @@ function mapProjectAuthConfig(row: ProjectAuthConfigRow): ProjectAuthConfig {
     emailPasswordEnabled: row.email_password_enabled,
     signUpEnabled: row.sign_up_enabled,
     sessionTtlSeconds: row.session_ttl_seconds,
+    maxActiveSessionsPerUser: row.max_active_sessions_per_user,
     updatedAt: row.updated_at.toISOString()
   };
 }
@@ -326,9 +328,10 @@ export class LingBaseStore {
           project_id,
           email_password_enabled,
           sign_up_enabled,
-          session_ttl_seconds
+          session_ttl_seconds,
+          max_active_sessions_per_user
         )
-        values ($1, $2, $3, $4)
+        values ($1, $2, $3, $4, $5)
         on conflict (project_id) do update
         set project_id = excluded.project_id
         returning
@@ -336,13 +339,15 @@ export class LingBaseStore {
           email_password_enabled,
           sign_up_enabled,
           session_ttl_seconds,
+          max_active_sessions_per_user,
           updated_at
       `,
       [
         projectId,
         defaultAuthConfig.emailPasswordEnabled,
         defaultAuthConfig.signUpEnabled,
-        defaultAuthConfig.sessionTtlSeconds
+        defaultAuthConfig.sessionTtlSeconds,
+        defaultAuthConfig.maxActiveSessionsPerUser
       ]
     );
 
@@ -357,7 +362,8 @@ export class LingBaseStore {
     const next = normalizeAuthConfigUpdate({
       emailPasswordEnabled: input.emailPasswordEnabled ?? current.emailPasswordEnabled,
       signUpEnabled: input.signUpEnabled ?? current.signUpEnabled,
-      sessionTtlSeconds: input.sessionTtlSeconds ?? current.sessionTtlSeconds
+      sessionTtlSeconds: input.sessionTtlSeconds ?? current.sessionTtlSeconds,
+      maxActiveSessionsPerUser: input.maxActiveSessionsPerUser ?? current.maxActiveSessionsPerUser
     });
     const result = await this.pool.query<ProjectAuthConfigRow>(
       `
@@ -366,6 +372,7 @@ export class LingBaseStore {
           email_password_enabled = $2,
           sign_up_enabled = $3,
           session_ttl_seconds = $4,
+          max_active_sessions_per_user = $5,
           updated_at = now()
         where project_id = $1
         returning
@@ -373,9 +380,16 @@ export class LingBaseStore {
           email_password_enabled,
           sign_up_enabled,
           session_ttl_seconds,
+          max_active_sessions_per_user,
           updated_at
       `,
-      [projectId, next.emailPasswordEnabled, next.signUpEnabled, next.sessionTtlSeconds]
+      [
+        projectId,
+        next.emailPasswordEnabled,
+        next.signUpEnabled,
+        next.sessionTtlSeconds,
+        next.maxActiveSessionsPerUser
+      ]
     );
 
     const config = mapProjectAuthConfig(result.rows[0]!);
@@ -386,7 +400,8 @@ export class LingBaseStore {
       metadata: {
         emailPasswordEnabled: config.emailPasswordEnabled,
         signUpEnabled: config.signUpEnabled,
-        sessionTtlSeconds: config.sessionTtlSeconds
+        sessionTtlSeconds: config.sessionTtlSeconds,
+        maxActiveSessionsPerUser: config.maxActiveSessionsPerUser
       }
     });
 
@@ -553,7 +568,7 @@ export class LingBaseStore {
       }
     });
 
-    return this.createSession(user, authConfig.sessionTtlSeconds);
+    return this.createSession(user, authConfig);
   }
 
   async signIn(projectId: string, input: SignInInput): Promise<AuthSession | undefined> {
@@ -620,7 +635,7 @@ export class LingBaseStore {
       }
     });
 
-    return this.createSession(user, authConfig.sessionTtlSeconds);
+    return this.createSession(user, authConfig);
   }
 
   async refreshSession(projectId: string, input: RefreshSessionInput): Promise<AuthSession | undefined> {
@@ -675,7 +690,7 @@ export class LingBaseStore {
       action: "auth.session.refreshed"
     });
 
-    return this.createSession(user, authConfig.sessionTtlSeconds);
+    return this.createSession(user, authConfig);
   }
 
   async signOut(projectId: string, input: SignOutInput): Promise<boolean> {
@@ -1075,8 +1090,35 @@ export class LingBaseStore {
     return result.rowCount ?? 0;
   }
 
-  private async createSession(user: AuthUser, sessionTtlSeconds = this.sessionTtlSeconds): Promise<AuthSession> {
-    const expiresAt = new Date(Date.now() + sessionTtlSeconds * 1000);
+  private async enforceMaxActiveSessions(user: AuthUser, maxActiveSessionsPerUser: number): Promise<number> {
+    const result = await this.pool.query(
+      `
+        update lingbase_control.auth_sessions
+        set revoked_at = now()
+        where id in (
+          select id
+          from lingbase_control.auth_sessions
+          where project_id = $1
+            and user_id = $2
+            and revoked_at is null
+          order by created_at desc
+          offset $3
+        )
+      `,
+      [user.projectId, user.id, maxActiveSessionsPerUser]
+    );
+
+    return result.rowCount ?? 0;
+  }
+
+  private async createSession(
+    user: AuthUser,
+    authConfig: Pick<ProjectAuthConfig, "sessionTtlSeconds" | "maxActiveSessionsPerUser"> = {
+      sessionTtlSeconds: this.sessionTtlSeconds,
+      maxActiveSessionsPerUser: defaultAuthConfig.maxActiveSessionsPerUser
+    }
+  ): Promise<AuthSession> {
+    const expiresAt = new Date(Date.now() + authConfig.sessionTtlSeconds * 1000);
     const refreshToken = createOpaqueSecret("lb_refresh");
     const refreshTokenHash = hashApiKey(refreshToken, this.apiKeyPepper);
     const accessToken = createAccessToken(
@@ -1097,6 +1139,22 @@ export class LingBaseStore {
       `,
       [createId("sess"), user.projectId, user.id, refreshTokenHash, expiresAt]
     );
+    const revokedSessionCount = await this.enforceMaxActiveSessions(
+      user,
+      authConfig.maxActiveSessionsPerUser
+    );
+    if (revokedSessionCount > 0) {
+      await this.createAuthAuditLog({
+        projectId: user.projectId,
+        actorType: "system",
+        userId: user.id,
+        action: "auth.user.sessions_revoked",
+        metadata: {
+          reason: "max_active_sessions_per_user",
+          revokedSessionCount
+        }
+      });
+    }
 
     return {
       user,

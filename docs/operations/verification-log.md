@@ -582,6 +582,32 @@ Results:
 - Build passed.
 - Smoke skipped cleanly because the API is not running.
 
+## 2026-05-14 Auth Max Active Sessions
+
+Scope:
+
+- Added `maxActiveSessionsPerUser` to project Auth config.
+- Added schema column with migration-safe `alter table`.
+- Enforced max active refresh sessions when creating new sessions.
+- Revoked oldest excess sessions and wrote audit events.
+- Added Dashboard config input, SDK docs, smoke config coverage, and normalization tests.
+
+Commands:
+
+```bash
+npm run typecheck
+npm test
+npm run build
+npm run test:smoke
+```
+
+Results:
+
+- Typecheck passed.
+- Tests passed.
+- Build passed.
+- Smoke skipped cleanly because the API is not running.
+
 ## 2026-05-14 Status Documentation Refresh
 
 Scope:

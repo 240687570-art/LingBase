@@ -176,6 +176,7 @@ export async function registerRoutes(
       emailPasswordEnabled?: boolean;
       signUpEnabled?: boolean;
       sessionTtlSeconds?: number;
+      maxActiveSessionsPerUser?: number;
     };
   }>("/v0/projects/:projectId/auth/config", async (request, reply) => {
     if (!(await store.getProject(request.params.projectId))) {

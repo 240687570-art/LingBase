@@ -87,6 +87,7 @@ export interface ProjectAuthConfig {
   emailPasswordEnabled: boolean;
   signUpEnabled: boolean;
   sessionTtlSeconds: number;
+  maxActiveSessionsPerUser: number;
   updatedAt: string;
 }
 
@@ -94,6 +95,7 @@ export interface UpdateProjectAuthConfigInput {
   emailPasswordEnabled?: boolean;
   signUpEnabled?: boolean;
   sessionTtlSeconds?: number;
+  maxActiveSessionsPerUser?: number;
 }
 
 export type AuthAuditAction =

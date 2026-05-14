@@ -59,6 +59,7 @@ export function App() {
   const [authEmailPasswordEnabled, setAuthEmailPasswordEnabled] = useState(true);
   const [authSignUpEnabled, setAuthSignUpEnabled] = useState(true);
   const [authSessionTtlSeconds, setAuthSessionTtlSeconds] = useState(60 * 60 * 24 * 7);
+  const [authMaxActiveSessionsPerUser, setAuthMaxActiveSessionsPerUser] = useState(5);
   const [tables, setTables] = useState<AppTable[]>([]);
   const [todoTitle, setTodoTitle] = useState("Ship LingBase V0");
   const [todoRows, setTodoRows] = useState<unknown[]>([]);
@@ -191,6 +192,7 @@ export function App() {
       setAuthEmailPasswordEnabled(nextConfig.emailPasswordEnabled);
       setAuthSignUpEnabled(nextConfig.signUpEnabled);
       setAuthSessionTtlSeconds(nextConfig.sessionTtlSeconds);
+      setAuthMaxActiveSessionsPerUser(nextConfig.maxActiveSessionsPerUser);
     } catch {
       showNotice("Auth config needs a verified project API key.", "error");
     }
@@ -370,7 +372,8 @@ export function App() {
         const nextConfig = await authedClient.updateAuthConfig(selectedProjectId, {
           emailPasswordEnabled: authEmailPasswordEnabled,
           signUpEnabled: authSignUpEnabled,
-          sessionTtlSeconds: authSessionTtlSeconds
+          sessionTtlSeconds: authSessionTtlSeconds,
+          maxActiveSessionsPerUser: authMaxActiveSessionsPerUser
         });
         setAuthConfig(nextConfig);
         await refreshAuthAuditLogs();
@@ -714,9 +717,11 @@ export function App() {
             emailPasswordEnabled={authEmailPasswordEnabled}
             signUpEnabled={authSignUpEnabled}
             sessionTtlSeconds={authSessionTtlSeconds}
+            maxActiveSessionsPerUser={authMaxActiveSessionsPerUser}
             setEmailPasswordEnabled={setAuthEmailPasswordEnabled}
             setSignUpEnabled={setAuthSignUpEnabled}
             setSessionTtlSeconds={setAuthSessionTtlSeconds}
+            setMaxActiveSessionsPerUser={setAuthMaxActiveSessionsPerUser}
             users={authUsers}
             session={authSession}
             handleSignUp={handleSignUp}
@@ -894,9 +899,11 @@ function AuthPanel(props: {
   emailPasswordEnabled: boolean;
   signUpEnabled: boolean;
   sessionTtlSeconds: number;
+  maxActiveSessionsPerUser: number;
   setEmailPasswordEnabled: (value: boolean) => void;
   setSignUpEnabled: (value: boolean) => void;
   setSessionTtlSeconds: (value: number) => void;
+  setMaxActiveSessionsPerUser: (value: number) => void;
   users: AuthUser[];
   session: AuthSession | null;
   handleSignUp: (event: FormEvent<HTMLFormElement>) => void;
@@ -965,6 +972,13 @@ function AuthPanel(props: {
             max={60 * 60 * 24 * 30}
             value={props.sessionTtlSeconds}
             onChange={(event) => props.setSessionTtlSeconds(Number(event.target.value))}
+          />
+          <input
+            type="number"
+            min={1}
+            max={20}
+            value={props.maxActiveSessionsPerUser}
+            onChange={(event) => props.setMaxActiveSessionsPerUser(Number(event.target.value))}
           />
           <div className="button-row">
             <button type="button" disabled={configDisabled} onClick={props.refreshAuthConfigData}>Load config</button>

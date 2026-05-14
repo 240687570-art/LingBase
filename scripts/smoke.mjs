@@ -74,7 +74,8 @@ async function main() {
     body: JSON.stringify({
       emailPasswordEnabled: true,
       signUpEnabled: true,
-      sessionTtlSeconds: 3600
+      sessionTtlSeconds: 3600,
+      maxActiveSessionsPerUser: 5
     })
   });
   assertOk(updatedAuthConfig, "Auth config update");

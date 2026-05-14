@@ -43,7 +43,8 @@ console.log(key.rawKey); // only returned once
 await server.updateAuthConfig(project.id, {
   emailPasswordEnabled: true,
   signUpEnabled: true,
-  sessionTtlSeconds: 60 * 60 * 24 * 7
+  sessionTtlSeconds: 60 * 60 * 24 * 7,
+  maxActiveSessionsPerUser: 5
 });
 
 const session = await lingbase.signUp(project.id, {

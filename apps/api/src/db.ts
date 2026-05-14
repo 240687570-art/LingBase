@@ -63,8 +63,12 @@ export async function ensureControlPlaneSchema(pool: Pool): Promise<void> {
       email_password_enabled boolean not null default true,
       sign_up_enabled boolean not null default true,
       session_ttl_seconds integer not null default 604800,
+      max_active_sessions_per_user integer not null default 5,
       updated_at timestamptz not null default now()
     );
+
+    alter table lingbase_control.project_auth_configs
+      add column if not exists max_active_sessions_per_user integer not null default 5;
 
     create table if not exists lingbase_control.auth_audit_logs (
       id text primary key,

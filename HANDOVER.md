@@ -231,7 +231,7 @@ Important limitation:
 
 - Project and API key data is now intended to use Postgres.
 - API keys are generated once, stored as hashes, can be verified, and can be revoked.
-- Auth is a V0 prototype with access-token verification, refresh token rotation, signout, user status management, disabled-user session revocation, audit logging, in-memory rate limiting, and project-level provider configuration. It still needs stronger session policy controls and Redis-backed distributed limits.
+- Auth is a V0 prototype with access-token verification, refresh token rotation, signout, user status management, disabled-user session revocation, max-active-session enforcement, audit logging, in-memory rate limiting, and project-level provider configuration. It still needs Redis-backed distributed limits and broader security review.
 - Storage can provision a shared S3-compatible physical bucket, generate signed upload URLs, confirm uploaded object metadata with provider HEAD checks, and generate signed download URLs. Real provider integration still needs end-to-end MinIO testing.
 - Dashboard is still a V0 single-page workspace, but it now includes project context, API Key, Database, Auth, Storage, AI panels, and clearer action feedback.
 

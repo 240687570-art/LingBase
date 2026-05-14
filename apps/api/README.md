@@ -43,3 +43,5 @@ Endpoints:
 - `POST /v0/ai/schema-prompt`
 
 Auth signup, signin, and refresh endpoints use V0 in-memory rate limiting. Replace this with Redis-backed distributed limits before production deployment.
+
+Auth config supports email/password enablement, sign-up enablement, session TTL seconds, and max active sessions per user.
