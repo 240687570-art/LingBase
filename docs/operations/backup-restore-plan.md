@@ -86,7 +86,7 @@ Minimum pilot restore drill:
 
 1. Confirm restore target environment.
 2. Stop API writes or isolate the restore test environment.
-3. Run `npm run check:deployment` against the target environment. Use `node scripts/deployment-check.mjs --json` for machine-readable automation output.
+3. Run `npm run check:deployment` against the target environment. Use `node scripts/deployment-check.mjs --json` for machine-readable automation output, or `node scripts/deployment-check.mjs --env-file=deployment.env` for local file-based preflight.
 4. Restore Postgres backup.
 5. Restore or reconnect object storage bucket.
 6. Start API and Dashboard.

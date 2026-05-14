@@ -89,8 +89,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add machine-readable deployment check output",
-      status: "running",
+      status: "done",
       detail: "Allow CI and deployment tools to consume private deployment readiness without exposing secrets."
+    },
+    {
+      label: "Add env-file deployment check support",
+      status: "running",
+      detail: "Allow private deployment preflight checks against local environment files without printing secrets."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -159,6 +164,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_14_deployment_check_json",
+      completedAt: "2026-05-14T12:31:31.688Z",
+      summary: "Added JSON output and script tests for private deployment readiness checks.",
+      commit: "24bdcd7 feat: add deployment check json output",
+      verification: "deployment check tests passed; deployment check blocked as expected; typecheck, test, build passed; smoke skipped because API is not running"
+    },
     {
       id: "run_2026_05_14_deployment_environment_check",
       completedAt: "2026-05-14T12:31:31.688Z",
@@ -677,8 +689,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "25a0785 feat: add deployment environment check",
-    nextRecommendedAction: "Add machine-readable deployment check output so CI can consume private deployment readiness.",
+    lastCompletedCommit: "24bdcd7 feat: add deployment check json output",
+    nextRecommendedAction: "Add env-file deployment check support so private deployment preflight can read local files safely.",
     staff: [
       {
         role: "Engineering Lead",

@@ -62,6 +62,7 @@ Approval-gated:
 2. Prepare environment variables through the customer's secret manager or deployment process.
 3. Run `npm run check:deployment` to detect missing or unsafe private deployment settings.
    Use `node scripts/deployment-check.mjs --json` when CI or an external deployment tool needs machine-readable output.
+   Use `node scripts/deployment-check.mjs --env-file=deployment.env` to check a local environment file without loading it into the current shell.
 4. Start Postgres, Redis, MinIO or compatible storage, API, and Dashboard.
 5. Run `npm run test:smoke` against the target API.
 6. Create a project.

@@ -21,6 +21,7 @@ For active development:
 - `npm run build`
 - API smoke test
 - `npm run check:deployment` when preparing private deployment environments
+- `node scripts/deployment-check.mjs --env-file=deployment.env` when checking a local deployment file before loading it into a shell
 - Review new technical debt
 - Update docs when behavior changes
 - Record meaningful verification results in `docs/operations/verification-log.md`

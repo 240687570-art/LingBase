@@ -79,8 +79,8 @@ test("automation status reads AI control console state", async () => {
           mode: "heartbeat",
           cadence: "Every 30 minutes",
           manualCommand: "continue-lingbase-work",
-          lastCompletedCommit: "25a0785 feat: add deployment environment check",
-          nextRecommendedAction: "Add machine-readable deployment check output",
+          lastCompletedCommit: "24bdcd7 feat: add deployment check json output",
+          nextRecommendedAction: "Add env-file deployment check support",
           staff: [
             {
               role: "Engineering Lead",
@@ -224,7 +224,7 @@ test("automation status reads AI control console state", async () => {
 
     assert.equal(status.mode, "heartbeat");
     assert.equal(status.manualCommand, "continue-lingbase-work");
-    assert.match(status.lastCompletedCommit, /^25a0785/);
+    assert.match(status.lastCompletedCommit, /^24bdcd7/);
     assert.equal(status.staff[0]?.status, "active");
     assert.equal(status.queue[0]?.status, "running");
     assert.equal(status.recentRuns[0]?.verification, "passed");

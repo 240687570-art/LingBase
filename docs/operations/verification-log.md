@@ -863,6 +863,36 @@ Results:
 - Build passed.
 - Smoke skipped cleanly because the API is not running.
 
+## 2026-05-14 Env-file Deployment Check
+
+Scope:
+
+- Added `--env-file=...` support to `scripts/deployment-check.mjs`.
+- Added script test coverage for file-based deployment preflight.
+- File-based checks preserve the no-secret-output guarantee.
+- Updated private deployment, backup/restore, and maintenance docs.
+- Updated automation status to reflect the latest machine-readable deployment check work and next env-file support.
+
+Commands:
+
+```bash
+npm run test:deployment-check
+npm run check:deployment
+npm run typecheck
+npm test
+npm run build
+npm run test:smoke
+```
+
+Results:
+
+- Deployment check tests passed, including env-file coverage.
+- Deployment check returned blocked as expected because private deployment environment variables are not configured on this machine.
+- Typecheck passed.
+- Tests passed.
+- Build passed.
+- Smoke skipped cleanly because the API is not running.
+
 ## 2026-05-14 Automation Service Checks
 
 Scope:

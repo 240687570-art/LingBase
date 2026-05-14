@@ -1,5 +1,7 @@
 const env = process.env;
 const jsonOutput = process.argv.includes("--json");
+const envFileArg = process.argv.find((arg) => arg.startsWith("--env-file="));
+const envFilePath = envFileArg ? envFileArg.slice("--env-file=".length) : undefined;
 
 const required = [
   {
@@ -77,11 +79,43 @@ const approvals = [
   "Pilot pricing, SLA, and support commitments"
 ];
 
-function readVar(item) {
+async function loadEnvFile(path) {
+  if (!path) {
+    return {};
+  }
+
+  const { readFile } = await import("node:fs/promises");
+  const text = await readFile(path, "utf8");
+  const values = {};
+
+  for (const rawLine of text.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith("#")) {
+      continue;
+    }
+
+    const separator = line.indexOf("=");
+    if (separator === -1) {
+      continue;
+    }
+
+    const key = line.slice(0, separator).trim();
+    const rawValue = line.slice(separator + 1).trim();
+    if (!key) {
+      continue;
+    }
+
+    values[key] = rawValue.replace(/^["']|["']$/g, "");
+  }
+
+  return values;
+}
+
+function readVar(source, item) {
   const keys = [item.name, ...(item.aliases ?? [])];
-  const found = keys.find((key) => env[key] && env[key]?.trim() !== "");
+  const found = keys.find((key) => source[key] && source[key]?.trim() !== "");
   return found
-    ? { ok: true, key: found, value: env[found] }
+    ? { ok: true, key: found, value: source[found] }
     : { ok: false, key: item.name, value: undefined };
 }
 
@@ -89,14 +123,14 @@ function statusLine(status, name, detail) {
   return `${status} ${name} - ${detail}`;
 }
 
-function buildReport() {
+function buildReport(source) {
   const errors = [];
   const warnings = [];
   const requiredResults = [];
   const recommendedResults = [];
 
   for (const item of required) {
-    const result = readVar(item);
+    const result = readVar(source, item);
     if (!result.ok) {
       errors.push(item.name);
       requiredResults.push({
@@ -126,7 +160,7 @@ function buildReport() {
   }
 
   for (const item of recommended) {
-    const result = readVar(item);
+    const result = readVar(source, item);
     if (!result.ok) {
       warnings.push(item.name);
       recommendedResults.push({
@@ -150,6 +184,7 @@ function buildReport() {
     required: requiredResults,
     recommended: recommendedResults,
     approvals,
+    source: envFilePath ? "env-file" : "environment",
     summary: {
       missingOrInvalidRequired: errors.length,
       missingRecommended: warnings.length
@@ -205,8 +240,9 @@ function renderText(report) {
   return lines.join("\n");
 }
 
-function main() {
-  const report = buildReport();
+async function main() {
+  const envFileValues = await loadEnvFile(envFilePath);
+  const report = buildReport({ ...env, ...envFileValues });
 
   if (jsonOutput) {
     console.log(JSON.stringify(report, null, 2));
@@ -219,4 +255,12 @@ function main() {
   }
 }
 
-main();
+main().catch((error) => {
+  const message = error instanceof Error ? error.message : String(error);
+  if (jsonOutput) {
+    console.log(JSON.stringify({ ok: false, result: "error", error: message }, null, 2));
+  } else {
+    console.error(`Deployment check failed: ${message}`);
+  }
+  process.exitCode = 1;
+});
