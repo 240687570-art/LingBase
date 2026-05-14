@@ -495,15 +495,30 @@ export class LingBaseStore {
     }
 
     const user = mapAuthUser(row);
+    const revokedSessionCount = user.status === "disabled"
+      ? await this.revokeAuthUserSessions(projectId, user.id)
+      : 0;
     await this.createAuthAuditLog({
       projectId,
       actorType: "api_key",
       userId,
       action: "auth.user.status_updated",
       metadata: {
-        status: user.status
+        status: user.status,
+        revokedSessionCount
       }
     });
+    if (revokedSessionCount > 0) {
+      await this.createAuthAuditLog({
+        projectId,
+        actorType: "api_key",
+        userId,
+        action: "auth.user.sessions_revoked",
+        metadata: {
+          revokedSessionCount
+        }
+      });
+    }
 
     return user;
   }
@@ -1043,6 +1058,21 @@ export class LingBaseStore {
     const safeColumn = quoteIdentifier(assertColumnName(column ?? ""));
     const safeDirection = direction === "desc" ? "desc" : "asc";
     return `${safeColumn} ${safeDirection}`;
+  }
+
+  private async revokeAuthUserSessions(projectId: string, userId: string): Promise<number> {
+    const result = await this.pool.query(
+      `
+        update lingbase_control.auth_sessions
+        set revoked_at = now()
+        where project_id = $1
+          and user_id = $2
+          and revoked_at is null
+      `,
+      [projectId, userId]
+    );
+
+    return result.rowCount ?? 0;
   }
 
   private async createSession(user: AuthUser, sessionTtlSeconds = this.sessionTtlSeconds): Promise<AuthSession> {

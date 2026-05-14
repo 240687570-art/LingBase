@@ -510,6 +510,28 @@ Results:
 - Smoke skipped cleanly because the API is not running.
 - Build passed.
 
+## 2026-05-14 Auth Session Revocation On Disable
+
+Scope:
+
+- Disabling an Auth user revokes that user's active refresh sessions.
+- Auth audit metadata records revoked session count.
+- Additional `auth.user.sessions_revoked` audit event when sessions are revoked.
+
+Commands:
+
+```bash
+npm run typecheck
+npm test
+npm run build
+```
+
+Results:
+
+- Typecheck passed.
+- Tests passed.
+- Build passed.
+
 ## 2026-05-14 Auth Audit Logging
 
 Scope:

@@ -104,7 +104,8 @@ export type AuthAuditAction =
   | "auth.session.refreshed"
   | "auth.session.refresh_failed"
   | "auth.session.signed_out"
-  | "auth.user.status_updated";
+  | "auth.user.status_updated"
+  | "auth.user.sessions_revoked";
 
 export interface AuthAuditLog {
   id: string;
