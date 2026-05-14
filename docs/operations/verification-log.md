@@ -409,3 +409,26 @@ Results:
 
 - Smoke skipped cleanly because the API is not running.
 - Unit tests passed.
+
+## 2026-05-14 Dashboard Action Feedback
+
+Scope:
+
+- Shared dashboard action runner for busy, success, and error feedback.
+- Disabled action buttons while a request is running.
+- Copy feedback for empty and successful clipboard operations.
+- Auth, Database, Storage, API Key, Project, and AI Builder actions wrapped with clearer runtime notices.
+
+Commands:
+
+```bash
+npm test
+npm run typecheck
+npm run build
+```
+
+Results:
+
+- Tests passed.
+- Typecheck passed.
+- Build passed.

@@ -18,8 +18,8 @@ AI team role:
 
 1. Add integration tests with Postgres and MinIO.
 2. Run Docker Compose end-to-end once Docker is available.
-3. Add richer Dashboard error/loading states.
-4. Add Auth provider configuration.
+3. Add Auth provider configuration.
+4. Extend Dashboard coverage for Auth/Storage/Database edge cases.
 5. Extend smoke tests to cover Database/Auth/Storage once Docker is available.
 
 ## Weekly Cadence

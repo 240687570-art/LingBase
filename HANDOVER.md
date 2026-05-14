@@ -208,6 +208,7 @@ Implemented prototype:
 - Dashboard Storage validation panel.
 - Dashboard copy actions for keys, IDs, and storage URLs.
 - Dashboard Database panel for `app_todos` creation and CRUD verification.
+- Dashboard busy, success, error, and disabled-button states for main actions.
 - SDK AI schema prompt helper.
 - SDK table query builder shape.
 - Node test runner setup for API, SDK, and AI engine packages.
@@ -224,7 +225,7 @@ Important limitation:
 - API keys are generated once, stored as hashes, can be verified, and can be revoked.
 - Auth is a V0 prototype with access-token verification, refresh token rotation, and signout. It still needs provider configuration, audit logging, and stronger session controls.
 - Storage can provision a shared S3-compatible physical bucket, generate signed upload URLs, confirm uploaded object metadata with provider HEAD checks, and generate signed download URLs. Real provider integration still needs end-to-end MinIO testing.
-- Dashboard is still a V0 single-page workspace, but it now includes project context, API Key, Auth, Storage, and AI panels.
+- Dashboard is still a V0 single-page workspace, but it now includes project context, API Key, Database, Auth, Storage, AI panels, and clearer action feedback.
 
 ## 8. Next Engineering Tasks
 
@@ -232,8 +233,8 @@ Priority order:
 
 1. Add integration tests with Postgres and MinIO.
 2. Run Docker Compose end-to-end once Docker is available.
-3. Add richer Dashboard error/loading states.
-4. Add Auth provider configuration.
+3. Add Auth provider configuration.
+4. Extend Dashboard coverage for Auth/Storage/Database edge cases.
 5. Extend smoke tests to cover Database/Auth/Storage once Docker is available.
 
 ## 9. Approval Rules
@@ -363,10 +364,10 @@ Current project state:
 - Documents created.
 - AI organization created.
 - Monorepo scaffolded.
-- API and dashboard prototypes created.
+- API, dashboard, SDK, AI helper, Auth, Storage, and Database prototypes created.
 - Local Git initialized.
-- First two commits completed.
+- Local commit history is maintained in `D:\代码\LingBase`.
 
 Immediate next action:
 
-- Continue V0 engineering by connecting API data to Postgres and implementing secure API key handling.
+- Continue V0 engineering by adding Auth provider configuration, then Docker-based end-to-end verification when Docker is available.

@@ -27,6 +27,7 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 const apiUrl = import.meta.env.VITE_LINGBASE_API_URL ?? "http://localhost:4300";
 
 type Panel = "quickstart" | "keys" | "database" | "auth" | "storage" | "ai";
+type NoticeTone = "info" | "error" | "success";
 
 const navItems: Array<{ label: string; value: Panel; icon: typeof ListChecks }> = [
   { label: "Quickstart", value: "quickstart", icon: ListChecks },
@@ -64,6 +65,7 @@ export function App() {
   const [schemaPrompt, setSchemaPrompt] = useState("");
   const [status, setStatus] = useState("Connecting to LingBase API...");
   const [notice, setNotice] = useState("");
+  const [noticeTone, setNoticeTone] = useState<NoticeTone>("info");
   const [busy, setBusy] = useState("");
 
   const selectedProject = projects.find((project) => project.id === selectedProjectId);
@@ -72,6 +74,42 @@ export function App() {
     [apiKeyInput, newApiKey]
   );
 
+  function showNotice(message: string, tone: NoticeTone = "info") {
+    setNotice(message);
+    setNoticeTone(tone);
+  }
+
+  function getErrorMessage(error: unknown, fallback: string) {
+    if (error instanceof Error && error.message) {
+      return `${fallback} ${error.message}`;
+    }
+
+    return fallback;
+  }
+
+  async function runAction(options: {
+    busyMessage: string;
+    successMessage?: string;
+    errorMessage: string;
+    action: () => Promise<void>;
+  }) {
+    setBusy(options.busyMessage);
+    setNotice("");
+
+    try {
+      await options.action();
+      if (options.successMessage) {
+        showNotice(options.successMessage, "success");
+      }
+      return true;
+    } catch (error) {
+      showNotice(getErrorMessage(error, options.errorMessage), "error");
+      return false;
+    } finally {
+      setBusy("");
+    }
+  }
+
   async function refreshProjects() {
     try {
       const nextProjects = await publicClient.listProjects();
@@ -79,7 +117,7 @@ export function App() {
       setSelectedProjectId((current) => current || nextProjects[0]?.id || "");
       setNotice("");
     } catch {
-      setNotice("Database is unavailable. Start Postgres before using project data.");
+      showNotice("Database is unavailable. Start Postgres before using project data.", "error");
     }
   }
 
@@ -116,7 +154,7 @@ export function App() {
         setObjects(await authedClient.listObjects(selectedProjectId, activeBucketName));
       }
     } catch {
-      setNotice("Storage data needs a verified project API key.");
+      showNotice("Storage data needs a verified project API key.", "error");
     }
   }
 
@@ -129,7 +167,7 @@ export function App() {
       setTables(await authedClient.listTables(selectedProjectId));
       setTodoRows(await authedClient.from(selectedProjectId, "app_todos").select({ limit: 20 }));
     } catch {
-      setNotice("Database panel needs a verified API key and an app_todos table.");
+      showNotice("Database panel needs a verified API key and an app_todos table.", "error");
     }
   }
 
@@ -151,43 +189,54 @@ export function App() {
 
   async function handleCreateProject(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setBusy("Creating project...");
-
-    try {
-      const project = await publicClient.createProject({ name: projectName, region: "local" });
-      const key = await publicClient.createApiKey(project.id, { name: "Default server key" });
-      setNewApiKey(key);
-      setApiKeyInput(key.rawKey);
-      setSelectedProjectId(project.id);
-      setProjectName("");
-      await refreshProjects();
-      await refreshProjectData(project.id);
-    } catch {
-      setNotice("Project creation needs a running Postgres database.");
-    } finally {
-      setBusy("");
-    }
+    await runAction({
+      busyMessage: "Creating project...",
+      successMessage: "Project created. Default API key is ready to copy.",
+      errorMessage: "Project creation needs a running Postgres database.",
+      action: async () => {
+        const project = await publicClient.createProject({ name: projectName, region: "local" });
+        const key = await publicClient.createApiKey(project.id, { name: "Default server key" });
+        setNewApiKey(key);
+        setApiKeyInput(key.rawKey);
+        setSelectedProjectId(project.id);
+        setProjectName("");
+        await refreshProjects();
+        await refreshProjectData(project.id);
+      }
+    });
   }
 
   async function handleCreateKey(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!selectedProjectId) return;
 
-    setBusy("Creating API key...");
-    const key = await publicClient.createApiKey(selectedProjectId, { name: "Dashboard key" });
-    setNewApiKey(key);
-    setApiKeyInput(key.rawKey);
-    await refreshProjectData();
-    setBusy("");
+    await runAction({
+      busyMessage: "Creating API key...",
+      successMessage: "API key created. Copy the raw key now.",
+      errorMessage: "API key creation failed.",
+      action: async () => {
+        const key = await publicClient.createApiKey(selectedProjectId, { name: "Dashboard key" });
+        setNewApiKey(key);
+        setApiKeyInput(key.rawKey);
+        await refreshProjectData();
+      }
+    });
   }
 
   async function handleVerifyKey() {
     if (!selectedProjectId) return;
 
-    try {
-      await authedClient.verifyProjectApiKey(selectedProjectId);
-      setKeyStatus("API key verified for selected project.");
-    } catch {
+    setKeyStatus("Verifying API key...");
+    const verified = await runAction({
+      busyMessage: "Verifying API key...",
+      successMessage: "API key verified for selected project.",
+      errorMessage: "API key verification failed.",
+      action: async () => {
+        await authedClient.verifyProjectApiKey(selectedProjectId);
+        setKeyStatus("API key verified for selected project.");
+      }
+    });
+    if (!verified) {
       setKeyStatus("API key verification failed.");
     }
   }
@@ -196,107 +245,178 @@ export function App() {
     event.preventDefault();
     if (!selectedProjectId) return;
 
-    const session = await publicClient.signUp(selectedProjectId, {
-      email: authEmail,
-      password: authPassword
+    await runAction({
+      busyMessage: "Creating auth user...",
+      successMessage: "Auth user created and signed in.",
+      errorMessage: "Sign up failed.",
+      action: async () => {
+        const session = await publicClient.signUp(selectedProjectId, {
+          email: authEmail,
+          password: authPassword
+        });
+        setAuthSession(session);
+        await refreshProjectData();
+      }
     });
-    setAuthSession(session);
-    await refreshProjectData();
   }
 
   async function handleSignIn() {
     if (!selectedProjectId) return;
 
-    const session = await publicClient.signIn(selectedProjectId, {
-      email: authEmail,
-      password: authPassword
+    await runAction({
+      busyMessage: "Signing in...",
+      successMessage: "Signed in. Session token is available.",
+      errorMessage: "Sign in failed.",
+      action: async () => {
+        const session = await publicClient.signIn(selectedProjectId, {
+          email: authEmail,
+          password: authPassword
+        });
+        setAuthSession(session);
+      }
     });
-    setAuthSession(session);
   }
 
   async function handleRefreshSession() {
     if (!selectedProjectId || !authSession) return;
-    setAuthSession(await publicClient.refreshSession(selectedProjectId, {
-      refreshToken: authSession.refreshToken
-    }));
+    await runAction({
+      busyMessage: "Refreshing session...",
+      successMessage: "Session refreshed.",
+      errorMessage: "Session refresh failed.",
+      action: async () => {
+        setAuthSession(await publicClient.refreshSession(selectedProjectId, {
+          refreshToken: authSession.refreshToken
+        }));
+      }
+    });
   }
 
   async function handleCreateTodosTable() {
     if (!selectedProjectId) return;
 
-    await authedClient.createTable(selectedProjectId, {
-      tableName: "app_todos",
-      columns: [
-        { name: "title", type: "text", nullable: false },
-        { name: "done", type: "boolean", nullable: false }
-      ]
+    await runAction({
+      busyMessage: "Creating app_todos table...",
+      successMessage: "app_todos table is ready.",
+      errorMessage: "Creating app_todos failed.",
+      action: async () => {
+        await authedClient.createTable(selectedProjectId, {
+          tableName: "app_todos",
+          columns: [
+            { name: "title", type: "text", nullable: false },
+            { name: "done", type: "boolean", nullable: false }
+          ]
+        });
+        await refreshDatabaseData();
+      }
     });
-    await refreshDatabaseData();
   }
 
   async function handleInsertTodo(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!selectedProjectId) return;
 
-    await authedClient.from(selectedProjectId, "app_todos").insert({
-      title: todoTitle,
-      done: false
+    await runAction({
+      busyMessage: "Inserting row...",
+      successMessage: "Todo row inserted.",
+      errorMessage: "Insert failed.",
+      action: async () => {
+        await authedClient.from(selectedProjectId, "app_todos").insert({
+          title: todoTitle,
+          done: false
+        });
+        await refreshDatabaseData();
+      }
     });
-    await refreshDatabaseData();
   }
 
   async function handleCreateBucket(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!selectedProjectId) return;
 
-    await authedClient.createBucket(selectedProjectId, { name: bucketName, visibility: "private" });
-    await refreshStorageData();
+    await runAction({
+      busyMessage: "Creating bucket...",
+      successMessage: "Bucket created.",
+      errorMessage: "Bucket creation failed.",
+      action: async () => {
+        await authedClient.createBucket(selectedProjectId, { name: bucketName, visibility: "private" });
+        await refreshStorageData();
+      }
+    });
   }
 
   async function handleCreateUploadUrl() {
     if (!selectedProjectId) return;
 
-    const signed = await authedClient.createUploadUrl(selectedProjectId, {
-      bucketName,
-      path: objectPath,
-      contentType: "image/png"
+    await runAction({
+      busyMessage: "Creating upload URL...",
+      successMessage: "Upload URL created.",
+      errorMessage: "Upload URL creation failed.",
+      action: async () => {
+        const signed = await authedClient.createUploadUrl(selectedProjectId, {
+          bucketName,
+          path: objectPath,
+          contentType: "image/png"
+        });
+        setUploadUrl(signed.url);
+      }
     });
-    setUploadUrl(signed.url);
   }
 
   async function handleConfirmUpload() {
     if (!selectedProjectId) return;
 
-    try {
-      await authedClient.confirmUpload(selectedProjectId, {
-        bucketName,
-        path: objectPath,
-        contentType: "image/png"
-      });
-      await refreshStorageData();
-    } catch {
-      setNotice("Confirm upload requires the object to exist in MinIO.");
-    }
+    await runAction({
+      busyMessage: "Confirming upload...",
+      successMessage: "Upload confirmed.",
+      errorMessage: "Confirm upload requires the object to exist in MinIO.",
+      action: async () => {
+        await authedClient.confirmUpload(selectedProjectId, {
+          bucketName,
+          path: objectPath,
+          contentType: "image/png"
+        });
+        await refreshStorageData();
+      }
+    });
   }
 
   async function handleDownloadUrl() {
     if (!selectedProjectId) return;
 
-    const signed = await authedClient.createDownloadUrl(selectedProjectId, {
-      bucketName,
-      path: objectPath
+    await runAction({
+      busyMessage: "Creating download URL...",
+      successMessage: "Download URL created.",
+      errorMessage: "Download URL creation failed.",
+      action: async () => {
+        const signed = await authedClient.createDownloadUrl(selectedProjectId, {
+          bucketName,
+          path: objectPath
+        });
+        setDownloadUrl(signed.url);
+      }
     });
-    setDownloadUrl(signed.url);
   }
 
   async function handleGeneratePrompt(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setSchemaPrompt(await publicClient.createSchemaPrompt({ appIdea, target: "saas" }));
+    await runAction({
+      busyMessage: "Generating schema prompt...",
+      successMessage: "Schema prompt generated.",
+      errorMessage: "Schema prompt generation failed.",
+      action: async () => {
+        setSchemaPrompt(await publicClient.createSchemaPrompt({ appIdea, target: "saas" }));
+      }
+    });
   }
 
   async function copyText(value: string) {
+    if (!value) {
+      showNotice("Nothing to copy yet.", "info");
+      return;
+    }
+
     await navigator.clipboard.writeText(value);
-    setNotice("Copied to clipboard.");
+    showNotice("Copied to clipboard.", "success");
   }
 
   const quickstartItems = [
@@ -349,7 +469,7 @@ export function App() {
           </select>
         </header>
 
-        {notice ? <p className="error-text">{notice}</p> : null}
+        {notice ? <p className={`notice ${noticeTone}`}>{notice}</p> : null}
         {busy ? <p className="muted">{busy}</p> : null}
 
         <section className="quickstart">
@@ -379,6 +499,7 @@ export function App() {
               projects={projects}
               newApiKey={newApiKey}
               copyText={copyText}
+              disabled={Boolean(busy)}
             />
             <ApiKeyPanel
               apiKeyInput={apiKeyInput}
@@ -388,6 +509,7 @@ export function App() {
               handleCreateKey={handleCreateKey}
               handleVerifyKey={handleVerifyKey}
               copyText={copyText}
+              disabled={Boolean(busy)}
             />
           </section>
         ) : null}
@@ -401,6 +523,7 @@ export function App() {
             handleCreateKey={handleCreateKey}
             handleVerifyKey={handleVerifyKey}
             copyText={copyText}
+            disabled={Boolean(busy)}
           />
         ) : null}
 
@@ -412,7 +535,13 @@ export function App() {
             todoRows={todoRows}
             handleCreateTodosTable={handleCreateTodosTable}
             handleInsertTodo={handleInsertTodo}
-            refreshDatabaseData={refreshDatabaseData}
+            refreshDatabaseData={() => void runAction({
+              busyMessage: "Refreshing rows...",
+              successMessage: "Database data refreshed.",
+              errorMessage: "Database refresh failed.",
+              action: refreshDatabaseData
+            })}
+            disabled={Boolean(busy)}
           />
         ) : null}
 
@@ -427,6 +556,7 @@ export function App() {
             handleSignUp={handleSignUp}
             handleSignIn={handleSignIn}
             handleRefreshSession={handleRefreshSession}
+            disabled={Boolean(busy)}
           />
         ) : null}
 
@@ -445,6 +575,7 @@ export function App() {
             handleCreateUploadUrl={handleCreateUploadUrl}
             handleConfirmUpload={handleConfirmUpload}
             handleDownloadUrl={handleDownloadUrl}
+            disabled={Boolean(busy)}
           />
         ) : null}
 
@@ -454,6 +585,7 @@ export function App() {
             setAppIdea={setAppIdea}
             schemaPrompt={schemaPrompt}
             handleGeneratePrompt={handleGeneratePrompt}
+            disabled={Boolean(busy)}
           />
         ) : null}
 
@@ -475,6 +607,7 @@ function ProjectPanel(props: {
   projects: LingBaseProject[];
   newApiKey: CreatedProjectApiKey | null;
   copyText: (value: string) => Promise<void>;
+  disabled: boolean;
 }) {
   return (
     <div className="panel">
@@ -491,7 +624,7 @@ function ProjectPanel(props: {
           onChange={(event) => props.setProjectName(event.target.value)}
           placeholder="Project name"
         />
-        <button type="submit">Create</button>
+        <button type="submit" disabled={props.disabled}>Create</button>
       </form>
       <div className="project-list">
         {props.newApiKey ? (
@@ -501,7 +634,7 @@ function ProjectPanel(props: {
               <span>Copy now. The raw key is shown only once.</span>
             </div>
             <code>{props.newApiKey.rawKey}</code>
-            <button type="button" onClick={() => void props.copyText(props.newApiKey!.rawKey)}>Copy key</button>
+            <button type="button" disabled={props.disabled} onClick={() => void props.copyText(props.newApiKey!.rawKey)}>Copy key</button>
           </article>
         ) : null}
         {props.projects.map((project) => (
@@ -510,7 +643,7 @@ function ProjectPanel(props: {
               <strong>{project.name}</strong>
               <span>{project.id}</span>
             </div>
-            <button type="button" onClick={() => void props.copyText(project.id)}>Copy ID</button>
+            <button type="button" disabled={props.disabled} onClick={() => void props.copyText(project.id)}>Copy ID</button>
           </article>
         ))}
       </div>
@@ -526,6 +659,7 @@ function ApiKeyPanel(props: {
   handleCreateKey: (event: FormEvent<HTMLFormElement>) => void;
   handleVerifyKey: () => void;
   copyText: (value: string) => Promise<void>;
+  disabled: boolean;
 }) {
   return (
     <div className="panel">
@@ -538,7 +672,7 @@ function ApiKeyPanel(props: {
       </div>
       <form onSubmit={props.handleCreateKey} className="form-row">
         <input value="Dashboard key" readOnly />
-        <button type="submit">Create</button>
+        <button type="submit" disabled={props.disabled}>Create</button>
       </form>
       <div className="stack">
         <input
@@ -546,8 +680,8 @@ function ApiKeyPanel(props: {
           onChange={(event) => props.setApiKeyInput(event.target.value)}
           placeholder="Paste raw API key"
         />
-        <button type="button" onClick={() => void props.copyText(props.apiKeyInput)}>Copy raw key</button>
-        <button type="button" onClick={props.handleVerifyKey}>Test key</button>
+        <button type="button" disabled={props.disabled} onClick={() => void props.copyText(props.apiKeyInput)}>Copy raw key</button>
+        <button type="button" disabled={props.disabled} onClick={props.handleVerifyKey}>Test key</button>
         <p className="muted">{props.keyStatus}</p>
         {props.apiKeys.map((key) => (
           <article key={key.id} className="project-item">
@@ -573,6 +707,7 @@ function AuthPanel(props: {
   handleSignUp: (event: FormEvent<HTMLFormElement>) => void;
   handleSignIn: () => void;
   handleRefreshSession: () => void;
+  disabled: boolean;
 }) {
   return (
     <section className="grid">
@@ -588,9 +723,9 @@ function AuthPanel(props: {
           <input value={props.email} onChange={(event) => props.setEmail(event.target.value)} />
           <input value={props.password} onChange={(event) => props.setPassword(event.target.value)} />
           <div className="button-row">
-            <button type="submit">Sign up</button>
-            <button type="button" onClick={props.handleSignIn}>Sign in</button>
-            <button type="button" onClick={props.handleRefreshSession}>Refresh</button>
+            <button type="submit" disabled={props.disabled}>Sign up</button>
+            <button type="button" disabled={props.disabled} onClick={props.handleSignIn}>Sign in</button>
+            <button type="button" disabled={props.disabled || !props.session} onClick={props.handleRefreshSession}>Refresh</button>
           </div>
         </form>
         {props.session ? <code className="inline-code">{props.session.accessToken.slice(0, 48)}...</code> : null}
@@ -626,6 +761,7 @@ function DatabasePanel(props: {
   handleCreateTodosTable: () => void;
   handleInsertTodo: (event: FormEvent<HTMLFormElement>) => void;
   refreshDatabaseData: () => void;
+  disabled: boolean;
 }) {
   return (
     <section className="grid">
@@ -638,16 +774,16 @@ function DatabasePanel(props: {
           <Database size={20} />
         </div>
         <div className="stack">
-          <button type="button" onClick={props.handleCreateTodosTable}>Create app_todos</button>
+          <button type="button" disabled={props.disabled} onClick={props.handleCreateTodosTable}>Create app_todos</button>
           <form onSubmit={props.handleInsertTodo} className="form-row">
             <input
               value={props.todoTitle}
               onChange={(event) => props.setTodoTitle(event.target.value)}
               placeholder="Todo title"
             />
-            <button type="submit">Insert</button>
+            <button type="submit" disabled={props.disabled}>Insert</button>
           </form>
-          <button type="button" onClick={props.refreshDatabaseData}>Refresh rows</button>
+          <button type="button" disabled={props.disabled} onClick={props.refreshDatabaseData}>Refresh rows</button>
         </div>
       </div>
       <div className="panel">
@@ -688,6 +824,7 @@ function StoragePanel(props: {
   handleCreateUploadUrl: () => void;
   handleConfirmUpload: () => void;
   handleDownloadUrl: () => void;
+  disabled: boolean;
 }) {
   return (
     <section className="grid">
@@ -703,22 +840,22 @@ function StoragePanel(props: {
           <input value={props.bucketName} onChange={(event) => props.setBucketName(event.target.value)} />
           <input value={props.objectPath} onChange={(event) => props.setObjectPath(event.target.value)} />
           <div className="button-row">
-            <button type="submit">Create bucket</button>
-            <button type="button" onClick={props.handleCreateUploadUrl}>Upload URL</button>
-            <button type="button" onClick={props.handleConfirmUpload}>Confirm</button>
-            <button type="button" onClick={props.handleDownloadUrl}>Download URL</button>
+            <button type="submit" disabled={props.disabled}>Create bucket</button>
+            <button type="button" disabled={props.disabled} onClick={props.handleCreateUploadUrl}>Upload URL</button>
+            <button type="button" disabled={props.disabled} onClick={props.handleConfirmUpload}>Confirm</button>
+            <button type="button" disabled={props.disabled} onClick={props.handleDownloadUrl}>Download URL</button>
           </div>
         </form>
         {props.uploadUrl ? (
           <div className="stack">
             <pre className="prompt-output">curl -X PUT "{props.uploadUrl}" --upload-file ./avatar.png</pre>
-            <button type="button" onClick={() => void props.copyText(props.uploadUrl)}>Copy upload URL</button>
+            <button type="button" disabled={props.disabled} onClick={() => void props.copyText(props.uploadUrl)}>Copy upload URL</button>
           </div>
         ) : null}
         {props.downloadUrl ? (
           <div className="stack">
             <pre className="prompt-output">{props.downloadUrl}</pre>
-            <button type="button" onClick={() => void props.copyText(props.downloadUrl)}>Copy download URL</button>
+            <button type="button" disabled={props.disabled} onClick={() => void props.copyText(props.downloadUrl)}>Copy download URL</button>
           </div>
         ) : null}
       </div>
@@ -759,6 +896,7 @@ function AiPanel(props: {
   setAppIdea: (value: string) => void;
   schemaPrompt: string;
   handleGeneratePrompt: (event: FormEvent<HTMLFormElement>) => void;
+  disabled: boolean;
 }) {
   return (
     <div className="panel">
@@ -775,7 +913,7 @@ function AiPanel(props: {
           onChange={(event) => props.setAppIdea(event.target.value)}
           placeholder="Describe the app you want to build"
         />
-        <button type="submit">Generate</button>
+        <button type="submit" disabled={props.disabled}>Generate</button>
       </form>
       <pre className="prompt-output">{props.schemaPrompt || "Generated schema prompt will appear here."}</pre>
     </div>

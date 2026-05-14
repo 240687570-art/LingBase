@@ -232,10 +232,33 @@ textarea {
   margin-top: 18px;
 }
 
-.error-text {
+.notice {
   margin: 12px 0 0;
-  color: #a34225;
+  border: 1px solid #ddd5c6;
+  background: #fffaf1;
+  padding: 10px 12px;
   font-size: 13px;
+}
+
+.notice.error {
+  border-color: #d9a18d;
+  background: #fff4ef;
+  color: #a34225;
+}
+
+.notice.success {
+  border-color: #9acb52;
+  background: #f7ffe8;
+  color: #2d6b5f;
+}
+
+.notice.info {
+  color: rgba(20, 32, 29, 0.72);
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
 }
 
 .project-item {
