@@ -1,4 +1,5 @@
 const env = process.env;
+const jsonOutput = process.argv.includes("--json");
 
 const required = [
   {
@@ -88,62 +89,134 @@ function statusLine(status, name, detail) {
   return `${status} ${name} - ${detail}`;
 }
 
-function main() {
+function buildReport() {
   const errors = [];
   const warnings = [];
-  const lines = ["LingBase private deployment check", ""];
+  const requiredResults = [];
+  const recommendedResults = [];
 
-  lines.push("Required environment:");
   for (const item of required) {
     const result = readVar(item);
     if (!result.ok) {
       errors.push(item.name);
-      lines.push(statusLine("MISSING", item.name, item.detail));
+      requiredResults.push({
+        status: "missing",
+        name: item.name,
+        detail: item.detail
+      });
       continue;
     }
 
     if (item.expected && result.value !== item.expected) {
       errors.push(item.name);
-      lines.push(statusLine("INVALID", item.name, `expected ${item.expected}; ${item.detail}`));
+      requiredResults.push({
+        status: "invalid",
+        name: item.name,
+        expected: item.expected,
+        detail: item.detail
+      });
       continue;
     }
 
-    lines.push(statusLine("OK", result.key, item.detail));
+    requiredResults.push({
+      status: "ok",
+      name: result.key,
+      detail: item.detail
+    });
   }
 
-  lines.push("", "Recommended environment:");
   for (const item of recommended) {
     const result = readVar(item);
     if (!result.ok) {
       warnings.push(item.name);
+      recommendedResults.push({
+        status: "warning",
+        name: item.name,
+        detail: item.detail
+      });
+      continue;
+    }
+
+    recommendedResults.push({
+      status: "ok",
+      name: result.key,
+      detail: item.detail
+    });
+  }
+
+  return {
+    ok: errors.length === 0,
+    result: errors.length > 0 ? "blocked" : warnings.length > 0 ? "pass-with-warnings" : "pass",
+    required: requiredResults,
+    recommended: recommendedResults,
+    approvals,
+    summary: {
+      missingOrInvalidRequired: errors.length,
+      missingRecommended: warnings.length
+    }
+  };
+}
+
+function renderText(report) {
+  const lines = ["LingBase private deployment check", ""];
+
+  lines.push("Required environment:");
+  for (const item of report.required) {
+    if (item.status === "missing") {
+      lines.push(statusLine("MISSING", item.name, item.detail));
+      continue;
+    }
+
+    if (item.status === "invalid") {
+      lines.push(statusLine("INVALID", item.name, `expected ${item.expected}; ${item.detail}`));
+      continue;
+    }
+
+    lines.push(statusLine("OK", item.name, item.detail));
+  }
+
+  lines.push("", "Recommended environment:");
+  for (const item of report.recommended) {
+    if (item.status === "warning") {
       lines.push(statusLine("WARN", item.name, item.detail));
       continue;
     }
 
-    lines.push(statusLine("OK", result.key, item.detail));
+    lines.push(statusLine("OK", item.name, item.detail));
   }
 
   lines.push("", "Approval-gated items:");
-  for (const item of approvals) {
+  for (const item of report.approvals) {
     lines.push(`APPROVAL ${item}`);
   }
 
   lines.push("");
-  if (errors.length > 0) {
-    lines.push(`Result: blocked (${errors.length} required item(s) missing or invalid).`);
-    console.log(lines.join("\n"));
-    process.exitCode = 1;
-    return;
+  if (report.result === "blocked") {
+    lines.push(`Result: blocked (${report.summary.missingOrInvalidRequired} required item(s) missing or invalid).`);
+    return lines.join("\n");
   }
 
-  if (warnings.length > 0) {
-    lines.push(`Result: pass with warnings (${warnings.length} recommended item(s) missing).`);
-    console.log(lines.join("\n"));
-    return;
+  if (report.result === "pass-with-warnings") {
+    lines.push(`Result: pass with warnings (${report.summary.missingRecommended} recommended item(s) missing).`);
+    return lines.join("\n");
   }
 
   lines.push("Result: pass.");
-  console.log(lines.join("\n"));
+  return lines.join("\n");
+}
+
+function main() {
+  const report = buildReport();
+
+  if (jsonOutput) {
+    console.log(JSON.stringify(report, null, 2));
+  } else {
+    console.log(renderText(report));
+  }
+
+  if (!report.ok) {
+    process.exitCode = 1;
+  }
 }
 
 main();

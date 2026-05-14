@@ -15,6 +15,7 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "test:smoke": "node scripts/smoke.mjs",
+    "test:deployment-check": "node --test scripts/deployment-check.test.mjs",
     "check:deployment": "node scripts/deployment-check.mjs",
     "lint": "npm run lint --workspaces --if-present"
   },

@@ -61,6 +61,7 @@ Approval-gated:
 1. Confirm target host and runtime ownership.
 2. Prepare environment variables through the customer's secret manager or deployment process.
 3. Run `npm run check:deployment` to detect missing or unsafe private deployment settings.
+   Use `node scripts/deployment-check.mjs --json` when CI or an external deployment tool needs machine-readable output.
 4. Start Postgres, Redis, MinIO or compatible storage, API, and Dashboard.
 5. Run `npm run test:smoke` against the target API.
 6. Create a project.

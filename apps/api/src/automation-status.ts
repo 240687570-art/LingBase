@@ -84,8 +84,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add private deployment environment check",
-      status: "running",
+      status: "done",
       detail: "Provide a local command that detects missing or unsafe private deployment configuration."
+    },
+    {
+      label: "Add machine-readable deployment check output",
+      status: "running",
+      detail: "Allow CI and deployment tools to consume private deployment readiness without exposing secrets."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -154,6 +159,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_14_deployment_environment_check",
+      completedAt: "2026-05-14T12:31:31.688Z",
+      summary: "Added private deployment environment checker for required and recommended configuration.",
+      commit: "25a0785 feat: add deployment environment check",
+      verification: "deployment check blocked as expected; typecheck, test, build passed; smoke skipped because API is not running"
+    },
     {
       id: "run_2026_05_14_backup_restore_plan",
       completedAt: "2026-05-14T12:45:00.000Z",
@@ -665,8 +677,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "f61007c docs: add backup restore plan",
-    nextRecommendedAction: "Add private deployment environment check so pilot readiness can be tested locally.",
+    lastCompletedCommit: "25a0785 feat: add deployment environment check",
+    nextRecommendedAction: "Add machine-readable deployment check output so CI can consume private deployment readiness.",
     staff: [
       {
         role: "Engineering Lead",

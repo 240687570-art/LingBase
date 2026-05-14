@@ -832,6 +832,37 @@ Results:
 - Build passed.
 - Smoke skipped cleanly because the API is not running.
 
+## 2026-05-14 Machine-readable Deployment Check
+
+Scope:
+
+- Added `--json` output to `scripts/deployment-check.mjs`.
+- Added `npm run test:deployment-check`.
+- Added script tests for blocked and passing deployment readiness states.
+- Verified JSON output does not include secret values.
+- Updated private deployment and backup/restore docs for machine-readable check output.
+- Updated automation status to reflect the latest deployment environment check work and next machine-readable check output.
+
+Commands:
+
+```bash
+npm run test:deployment-check
+npm run check:deployment
+npm run typecheck
+npm test
+npm run build
+npm run test:smoke
+```
+
+Results:
+
+- Deployment check tests passed.
+- Deployment check returned blocked as expected because private deployment environment variables are not configured on this machine.
+- Typecheck passed.
+- Tests passed.
+- Build passed.
+- Smoke skipped cleanly because the API is not running.
+
 ## 2026-05-14 Automation Service Checks
 
 Scope:
