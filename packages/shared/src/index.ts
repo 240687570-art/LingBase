@@ -88,6 +88,13 @@ export interface AutomationApprovalRequest {
   blockedAction: string;
 }
 
+export interface AutomationCapability {
+  id: string;
+  label: string;
+  status: "available" | "needs-approval" | "blocked";
+  detail: string;
+}
+
 export interface AutomationStatusResponse {
   ok: true;
   mode: "heartbeat";
@@ -99,6 +106,7 @@ export interface AutomationStatusResponse {
   queue: AutomationQueueItem[];
   recentRuns: AutomationRunSummary[];
   approvalRequests: AutomationApprovalRequest[];
+  capabilities: AutomationCapability[];
   approvalGates: string[];
 }
 

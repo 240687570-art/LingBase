@@ -12,6 +12,8 @@ The API exposes this same non-secret operating state at `GET /v0/automation/stat
 
 Approval requests are structured separately from the general approval gates. They show the exact blocked action, priority, and reason so the founder can decide what to unlock next.
 
+Capabilities are also structured. They mark what AI staff can run autonomously, what requires founder approval, and what is blocked by local environment constraints.
+
 ## What AI Employees Can Do Autonomously
 
 - Inspect the local repository state.

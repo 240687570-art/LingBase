@@ -6,8 +6,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "f03f6e6 feat: add automation run history",
-    nextRecommendedAction: "Add structured approval requests so the founder can see exactly which blocked actions need a decision.",
+    lastCompletedCommit: "269685f feat: add automation approval requests",
+    nextRecommendedAction: "Expand autonomous capability tracking so the founder can see what AI staff can execute without review.",
     staff: [
       {
         role: "Engineering Lead",
@@ -57,8 +57,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
       },
       {
         label: "Add structured approval requests",
-        status: "running",
+        status: "done",
         detail: "Make founder decision gates actionable with priority, reason, and blocked action."
+      },
+      {
+        label: "Track autonomous capabilities",
+        status: "running",
+        detail: "Show which AI tasks can run immediately and which require founder approval."
       },
       {
         label: "Run Docker Compose end-to-end",
@@ -100,7 +105,46 @@ export function buildAutomationStatus(): AutomationStatusResponse {
         blockedAction: "Publish landing copy, pricing promises, and launch materials."
       }
     ],
+    capabilities: [
+      {
+        id: "cap_local_code",
+        label: "Local code implementation",
+        status: "available",
+        detail: "AI staff can edit code, add tests, run local checks, and commit scoped changes."
+      },
+      {
+        id: "cap_docs_ops",
+        label: "Documentation and operations planning",
+        status: "available",
+        detail: "AI staff can update handover, verification logs, release notes, pricing drafts, and operating plans."
+      },
+      {
+        id: "cap_dashboard_iteration",
+        label: "Dashboard and SDK iteration",
+        status: "available",
+        detail: "AI staff can improve local UI, shared types, and SDK ergonomics without external services."
+      },
+      {
+        id: "cap_cloud_setup",
+        label: "Cloud service setup",
+        status: "needs-approval",
+        detail: "Cloud accounts, paid services, domains, ICP, SMS, email sender, and production secrets need founder approval."
+      },
+      {
+        id: "cap_e2e_docker",
+        label: "Docker end-to-end verification",
+        status: "blocked",
+        detail: "This machine needs Docker before Postgres, Redis, and MinIO integration tests can run locally."
+      }
+    ],
     recentRuns: [
+      {
+        id: "run_2026_05_14_approval_requests",
+        completedAt: "2026-05-14T08:00:00.000Z",
+        summary: "Added structured approval requests to AI Control with priority, reason, and blocked action.",
+        commit: "269685f feat: add automation approval requests",
+        verification: "typecheck, test, build passed; smoke skipped because API is not running"
+      },
       {
         id: "run_2026_05_14_run_history",
         completedAt: "2026-05-14T07:53:23.897Z",

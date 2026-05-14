@@ -992,6 +992,7 @@ function AiControlPanel(props: {
   const queue = props.automationStatus?.queue ?? aiExecutionQueue;
   const recentRuns = props.automationStatus?.recentRuns ?? [];
   const approvalRequests = props.automationStatus?.approvalRequests ?? [];
+  const capabilities = props.automationStatus?.capabilities ?? [];
   const approvalGates = props.automationStatus?.approvalGates ?? aiDecisionGates;
   const activeWarnings = props.runtimeStatus?.warnings ?? [];
 
@@ -1073,6 +1074,26 @@ function AiControlPanel(props: {
           </div>
         </div>
       </section>
+
+      <div className="panel">
+        <div className="panel-heading">
+          <div>
+            <p>Autonomy</p>
+            <h2>Execution Capabilities</h2>
+          </div>
+          <Activity size={20} />
+        </div>
+        <div className="capability-grid">
+          {capabilities.length === 0 ? <EmptyState text="Capability status will load after the API is available." /> : null}
+          {capabilities.map((capability) => (
+            <article key={capability.id} className={`capability-item ${capability.status}`}>
+              <strong>{capability.label}</strong>
+              <span>{capability.detail}</span>
+              <em>{capability.status}</em>
+            </article>
+          ))}
+        </div>
+      </div>
 
       <div className="panel">
         <div className="panel-heading">
