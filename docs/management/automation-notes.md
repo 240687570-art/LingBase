@@ -8,7 +8,7 @@ The heartbeat is a scheduled continuation mechanism, not a permanently running b
 
 The Dashboard also includes an `AI Control` console. It is the product-facing control surface for this operating model: AI staff roles, execution queue, runtime safety posture, human approval gates, and the manual continuation command are visible in one place.
 
-The API exposes this same non-secret operating state at `GET /v0/automation/status`, and the Dashboard uses it when the API is available. The manual continuation command is `continue-lingbase-work`, which is stable across locale and terminal encodings.
+The API exposes this same non-secret operating state at `GET /v0/automation/status`, and the Dashboard uses it when the API is available. The response includes recent run summaries so the founder can inspect completed automation work without reading git logs first. The manual continuation command is `continue-lingbase-work`, which is stable across locale and terminal encodings.
 
 ## What AI Employees Can Do Autonomously
 

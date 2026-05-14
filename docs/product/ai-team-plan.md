@@ -122,5 +122,5 @@ This console is the first version of the AI project execution cockpit. Future ve
 
 Current data source:
 
-- `GET /v0/automation/status` returns non-secret staff, queue, approval-gate, cadence, latest completed commit, next recommended action, and manual command state.
+- `GET /v0/automation/status` returns non-secret staff, queue, approval-gate, cadence, recent run history, latest completed commit, next recommended action, and manual command state.
 - Dashboard falls back to local console data if the API is not running.

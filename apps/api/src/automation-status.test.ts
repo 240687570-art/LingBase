@@ -13,5 +13,7 @@ test("builds automation status for the AI control console", () => {
   assert.equal(status.staff.some((member) => member.status === "active"), true);
   assert.equal(status.queue.some((item) => item.status === "running"), true);
   assert.equal(status.queue.some((item) => item.status === "blocked"), true);
+  assert.equal(status.recentRuns.length > 0, true);
+  assert.match(status.recentRuns[0]?.commit ?? "", /^50a9094/);
   assert.equal(status.approvalGates.length > 0, true);
 });

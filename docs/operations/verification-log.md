@@ -536,6 +536,31 @@ Results:
 - Build passed.
 - Smoke skipped cleanly because the API is not running.
 
+## 2026-05-14 Automation Run History
+
+Scope:
+
+- Added `recentRuns` to automation status.
+- Added shared and SDK type/test coverage for automation run summaries.
+- Added Dashboard AI Control run history list with commit, timestamp, summary, and verification result.
+- Updated API and automation docs.
+
+Commands:
+
+```bash
+npm run typecheck
+npm test
+npm run build
+npm run test:smoke
+```
+
+Results:
+
+- Typecheck passed.
+- Tests passed.
+- Build passed.
+- Smoke skipped cleanly because the API is not running.
+
 ## 2026-05-14 Automation Run Summary
 
 Scope:

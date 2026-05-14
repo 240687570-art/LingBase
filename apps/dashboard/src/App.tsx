@@ -990,6 +990,7 @@ function AiControlPanel(props: {
   const automationCommand = props.automationStatus?.manualCommand ?? "continue-lingbase-work";
   const staff = props.automationStatus?.staff ?? aiStaff;
   const queue = props.automationStatus?.queue ?? aiExecutionQueue;
+  const recentRuns = props.automationStatus?.recentRuns ?? [];
   const approvalGates = props.automationStatus?.approvalGates ?? aiDecisionGates;
   const activeWarnings = props.runtimeStatus?.warnings ?? [];
 
@@ -1071,6 +1072,29 @@ function AiControlPanel(props: {
           </div>
         </div>
       </section>
+
+      <div className="panel">
+        <div className="panel-heading">
+          <div>
+            <p>Run history</p>
+            <h2>Recent Automation</h2>
+          </div>
+          <TerminalSquare size={20} />
+        </div>
+        <div className="stack">
+          {recentRuns.length === 0 ? <EmptyState text="Run history will load after the API is available." /> : null}
+          {recentRuns.map((run) => (
+            <article key={run.id} className="run-item">
+              <div>
+                <strong>{run.summary}</strong>
+                <span>{new Date(run.completedAt).toLocaleString()}</span>
+              </div>
+              <code>{run.commit}</code>
+              <em>{run.verification}</em>
+            </article>
+          ))}
+        </div>
+      </div>
 
       <section className="grid">
         <div className="panel">

@@ -96,6 +96,15 @@ test("automation status reads AI control console state", async () => {
               detail: "In progress"
             }
           ],
+          recentRuns: [
+            {
+              id: "run_test",
+              completedAt: "2026-05-14T07:22:23.408Z",
+              summary: "Test run",
+              commit: "50a9094 feat: add automation status api",
+              verification: "passed"
+            }
+          ],
           approvalGates: ["Cloud provider account"]
         }
       }),
@@ -114,6 +123,7 @@ test("automation status reads AI control console state", async () => {
     assert.match(status.lastCompletedCommit, /^50a9094/);
     assert.equal(status.staff[0]?.status, "active");
     assert.equal(status.queue[0]?.status, "running");
+    assert.equal(status.recentRuns[0]?.verification, "passed");
   } finally {
     globalThis.fetch = originalFetch;
   }

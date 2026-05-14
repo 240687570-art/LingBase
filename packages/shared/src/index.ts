@@ -72,6 +72,14 @@ export interface AutomationQueueItem {
   detail: string;
 }
 
+export interface AutomationRunSummary {
+  id: string;
+  completedAt: string;
+  summary: string;
+  commit: string;
+  verification: string;
+}
+
 export interface AutomationStatusResponse {
   ok: true;
   mode: "heartbeat";
@@ -81,6 +89,7 @@ export interface AutomationStatusResponse {
   nextRecommendedAction: string;
   staff: AutomationStaffMember[];
   queue: AutomationQueueItem[];
+  recentRuns: AutomationRunSummary[];
   approvalGates: string[];
 }
 

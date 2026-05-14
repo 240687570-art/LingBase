@@ -523,6 +523,32 @@ button:disabled {
   background: #fff4ef;
 }
 
+.run-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(180px, 0.55fr) minmax(180px, 0.8fr);
+  gap: 12px;
+  align-items: start;
+  border: 1px solid #e6dfd2;
+  background: #fff;
+  padding: 12px;
+}
+
+.run-item span,
+.run-item em {
+  display: block;
+  color: rgba(20, 32, 29, 0.62);
+  font-size: 13px;
+  font-style: normal;
+}
+
+.run-item code {
+  overflow-wrap: anywhere;
+  border: 1px solid #d7d1c4;
+  background: #fffaf1;
+  padding: 8px;
+  font-size: 12px;
+}
+
 @media (max-width: 860px) {
   .shell {
     grid-template-columns: 1fr;
@@ -549,7 +575,8 @@ button:disabled {
   }
 
   .control-metrics,
-  .control-command {
+  .control-command,
+  .run-item {
     grid-template-columns: 1fr;
   }
 }

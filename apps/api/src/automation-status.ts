@@ -71,6 +71,29 @@ export function buildAutomationStatus(): AutomationStatusResponse {
       "Domain, ICP, email sender, and SMS signature approvals",
       "Production secrets, API keys, and customer data access",
       "Public pricing, launch promises, and legal/compliance wording"
+    ],
+    recentRuns: [
+      {
+        id: "run_2026_05_14_automation_status",
+        completedAt: "2026-05-14T06:52:22.837Z",
+        summary: "Added Automation Status API and wired Dashboard AI Control to API-backed state.",
+        commit: "50a9094 feat: add automation status api",
+        verification: "typecheck, test, build passed; smoke skipped because API is not running"
+      },
+      {
+        id: "run_2026_05_14_control_console",
+        completedAt: "2026-05-14T06:30:00.000Z",
+        summary: "Added Dashboard AI Control console with staff, queue, approval gates, and runtime posture.",
+        commit: "55d6c2a feat: add ai execution control console",
+        verification: "typecheck, test, build passed; smoke skipped because API is not running"
+      },
+      {
+        id: "run_2026_05_14_webhook_delivery",
+        completedAt: "2026-05-14T05:40:00.000Z",
+        summary: "Added signed Auth webhook delivery for China-market notification gateway integration.",
+        commit: "3a2579e feat: add auth webhook delivery",
+        verification: "typecheck, test, build passed; smoke skipped because API is not running"
+      }
     ]
   };
 }
