@@ -13,10 +13,12 @@ import type {
   HealthResponse,
   LingBaseProject,
   ProjectApiKey,
+  ProjectAuthConfig,
   StorageBucket,
   StorageObject,
   SignedDownloadUrl,
-  SignedUploadUrl
+  SignedUploadUrl,
+  UpdateProjectAuthConfigInput
 } from "@lingbase/shared";
 
 export interface LingBaseClientOptions {
@@ -170,6 +172,27 @@ export class LingBaseClient {
   async listAuthUsers(projectId: string): Promise<AuthUser[]> {
     const response = await this.request<{ data: AuthUser[] }>(
       `/v0/projects/${projectId}/auth/users`
+    );
+    return response.data;
+  }
+
+  async getAuthConfig(projectId: string): Promise<ProjectAuthConfig> {
+    const response = await this.request<{ data: ProjectAuthConfig }>(
+      `/v0/projects/${projectId}/auth/config`
+    );
+    return response.data;
+  }
+
+  async updateAuthConfig(
+    projectId: string,
+    input: UpdateProjectAuthConfigInput
+  ): Promise<ProjectAuthConfig> {
+    const response = await this.request<{ data: ProjectAuthConfig }>(
+      `/v0/projects/${projectId}/auth/config`,
+      {
+        method: "PATCH",
+        body: JSON.stringify(input)
+      }
     );
     return response.data;
   }

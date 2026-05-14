@@ -9,6 +9,7 @@ import type {
   CreateStorageObjectInput,
   LingBaseProject,
   ProjectApiKey,
+  ProjectAuthConfig,
   RefreshSessionInput,
   SignInInput,
   SignOutInput,
@@ -16,6 +17,7 @@ import type {
   StorageBucket,
   StorageObject,
   AppTable,
+  UpdateProjectAuthConfigInput,
   VerifiedProjectApiKey
 } from "@lingbase/shared";
 import type { Pool } from "pg";
@@ -34,6 +36,7 @@ import {
 } from "./api-keys.js";
 import { hashPassword, verifyPassword } from "./passwords.js";
 import { createAccessToken } from "./tokens.js";
+import { defaultAuthConfig, normalizeAuthConfigUpdate } from "./auth-config.js";
 
 interface ProjectRow {
   id: string;
@@ -65,6 +68,14 @@ interface AuthUserRow {
 
 interface AuthSessionUserRow extends AuthUserRow {
   session_id: string;
+}
+
+interface ProjectAuthConfigRow {
+  project_id: string;
+  email_password_enabled: boolean;
+  sign_up_enabled: boolean;
+  session_ttl_seconds: number;
+  updated_at: Date;
 }
 
 interface StorageBucketRow {
@@ -122,6 +133,16 @@ function mapAuthUser(row: AuthUserRow): AuthUser {
     status: row.status,
     createdAt: row.created_at.toISOString(),
     ...(row.last_sign_in_at ? { lastSignInAt: row.last_sign_in_at.toISOString() } : {})
+  };
+}
+
+function mapProjectAuthConfig(row: ProjectAuthConfigRow): ProjectAuthConfig {
+  return {
+    projectId: row.project_id,
+    emailPasswordEnabled: row.email_password_enabled,
+    signUpEnabled: row.sign_up_enabled,
+    sessionTtlSeconds: row.session_ttl_seconds,
+    updatedAt: row.updated_at.toISOString()
   };
 }
 
@@ -271,6 +292,68 @@ export class LingBaseStore {
     };
   }
 
+  async getAuthConfig(projectId: string): Promise<ProjectAuthConfig> {
+    const result = await this.pool.query<ProjectAuthConfigRow>(
+      `
+        insert into lingbase_control.project_auth_configs (
+          project_id,
+          email_password_enabled,
+          sign_up_enabled,
+          session_ttl_seconds
+        )
+        values ($1, $2, $3, $4)
+        on conflict (project_id) do update
+        set project_id = excluded.project_id
+        returning
+          project_id,
+          email_password_enabled,
+          sign_up_enabled,
+          session_ttl_seconds,
+          updated_at
+      `,
+      [
+        projectId,
+        defaultAuthConfig.emailPasswordEnabled,
+        defaultAuthConfig.signUpEnabled,
+        defaultAuthConfig.sessionTtlSeconds
+      ]
+    );
+
+    return mapProjectAuthConfig(result.rows[0]!);
+  }
+
+  async updateAuthConfig(
+    projectId: string,
+    input: UpdateProjectAuthConfigInput
+  ): Promise<ProjectAuthConfig> {
+    const current = await this.getAuthConfig(projectId);
+    const next = normalizeAuthConfigUpdate({
+      emailPasswordEnabled: input.emailPasswordEnabled ?? current.emailPasswordEnabled,
+      signUpEnabled: input.signUpEnabled ?? current.signUpEnabled,
+      sessionTtlSeconds: input.sessionTtlSeconds ?? current.sessionTtlSeconds
+    });
+    const result = await this.pool.query<ProjectAuthConfigRow>(
+      `
+        update lingbase_control.project_auth_configs
+        set
+          email_password_enabled = $2,
+          sign_up_enabled = $3,
+          session_ttl_seconds = $4,
+          updated_at = now()
+        where project_id = $1
+        returning
+          project_id,
+          email_password_enabled,
+          sign_up_enabled,
+          session_ttl_seconds,
+          updated_at
+      `,
+      [projectId, next.emailPasswordEnabled, next.signUpEnabled, next.sessionTtlSeconds]
+    );
+
+    return mapProjectAuthConfig(result.rows[0]!);
+  }
+
   async listAuthUsers(projectId: string): Promise<AuthUser[]> {
     const result = await this.pool.query<AuthUserRow>(
       `
@@ -300,6 +383,11 @@ export class LingBaseStore {
   }
 
   async signUp(projectId: string, input: SignUpInput): Promise<AuthSession> {
+    const authConfig = await this.getAuthConfig(projectId);
+    if (!authConfig.emailPasswordEnabled || !authConfig.signUpEnabled) {
+      throw new Error("Email/password sign up is disabled for this project.");
+    }
+
     const email = input.email.trim().toLowerCase();
     const passwordHash = hashPassword(input.password);
 
@@ -312,10 +400,15 @@ export class LingBaseStore {
       [createId("user"), projectId, email, passwordHash]
     );
 
-    return this.createSession(mapAuthUser(result.rows[0]!));
+    return this.createSession(mapAuthUser(result.rows[0]!), authConfig.sessionTtlSeconds);
   }
 
   async signIn(projectId: string, input: SignInInput): Promise<AuthSession | undefined> {
+    const authConfig = await this.getAuthConfig(projectId);
+    if (!authConfig.emailPasswordEnabled) {
+      return undefined;
+    }
+
     const email = input.email.trim().toLowerCase();
     const result = await this.pool.query<AuthUserRow>(
       `
@@ -345,10 +438,11 @@ export class LingBaseStore {
       [row.id]
     );
 
-    return this.createSession(mapAuthUser(updated.rows[0]!));
+    return this.createSession(mapAuthUser(updated.rows[0]!), authConfig.sessionTtlSeconds);
   }
 
   async refreshSession(projectId: string, input: RefreshSessionInput): Promise<AuthSession | undefined> {
+    const authConfig = await this.getAuthConfig(projectId);
     const refreshTokenHash = hashApiKey(input.refreshToken, this.apiKeyPepper);
     const result = await this.pool.query<AuthSessionUserRow>(
       `
@@ -385,7 +479,7 @@ export class LingBaseStore {
       [row.session_id]
     );
 
-    return this.createSession(mapAuthUser(row));
+    return this.createSession(mapAuthUser(row), authConfig.sessionTtlSeconds);
   }
 
   async signOut(projectId: string, input: SignOutInput): Promise<boolean> {
@@ -761,8 +855,8 @@ export class LingBaseStore {
     return `${safeColumn} ${safeDirection}`;
   }
 
-  private async createSession(user: AuthUser): Promise<AuthSession> {
-    const expiresAt = new Date(Date.now() + this.sessionTtlSeconds * 1000);
+  private async createSession(user: AuthUser, sessionTtlSeconds = this.sessionTtlSeconds): Promise<AuthSession> {
+    const expiresAt = new Date(Date.now() + sessionTtlSeconds * 1000);
     const refreshToken = createOpaqueSecret("lb_refresh");
     const refreshTokenHash = hashApiKey(refreshToken, this.apiKeyPepper);
     const accessToken = createAccessToken(

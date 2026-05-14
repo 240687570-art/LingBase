@@ -315,6 +315,33 @@ Results:
 - Typecheck passed.
 - Build passed.
 
+## 2026-05-14 Auth Provider Config
+
+Scope:
+
+- Project-level auth config table.
+- `GET /v0/projects/:projectId/auth/config`.
+- `PATCH /v0/projects/:projectId/auth/config`.
+- Email/password enabled flag.
+- Sign-up enabled flag.
+- Session TTL seconds with 5-minute to 30-day clamp.
+- SDK `getAuthConfig` and `updateAuthConfig`.
+- Dashboard Auth config controls.
+
+Commands:
+
+```bash
+npm test
+npm run typecheck
+npm run build
+```
+
+Results:
+
+- Tests passed.
+- Typecheck passed.
+- Build passed.
+
 ## 2026-05-14 Database Row API
 
 Scope:

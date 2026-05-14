@@ -103,6 +103,47 @@ export async function registerRoutes(
     return { data: await store.listAuthUsers(request.params.projectId) };
   });
 
+  app.get<{
+    Params: { projectId: string };
+  }>("/v0/projects/:projectId/auth/config", async (request, reply) => {
+    if (!(await store.getProject(request.params.projectId))) {
+      return reply.code(404).send({ error: "Project not found." });
+    }
+
+    if (!(await requireProjectApiKey(request, reply, store))) {
+      return;
+    }
+
+    return { data: await store.getAuthConfig(request.params.projectId) };
+  });
+
+  app.patch<{
+    Params: { projectId: string };
+    Body: {
+      emailPasswordEnabled?: boolean;
+      signUpEnabled?: boolean;
+      sessionTtlSeconds?: number;
+    };
+  }>("/v0/projects/:projectId/auth/config", async (request, reply) => {
+    if (!(await store.getProject(request.params.projectId))) {
+      return reply.code(404).send({ error: "Project not found." });
+    }
+
+    if (!(await requireProjectApiKey(request, reply, store))) {
+      return;
+    }
+
+    try {
+      return {
+        data: await store.updateAuthConfig(request.params.projectId, request.body)
+      };
+    } catch (error) {
+      return reply.code(400).send({
+        error: error instanceof Error ? error.message : "Invalid auth configuration."
+      });
+    }
+  });
+
   app.post<{
     Params: { projectId: string };
     Body: { email?: string; password?: string };
@@ -122,6 +163,11 @@ export async function registerRoutes(
       return reply.code(400).send({ error: "Password must be at least 8 characters." });
     }
 
+    const authConfig = await store.getAuthConfig(request.params.projectId);
+    if (!authConfig.emailPasswordEnabled || !authConfig.signUpEnabled) {
+      return reply.code(403).send({ error: "Email/password sign up is disabled for this project." });
+    }
+
     const session = await store.signUp(request.params.projectId, { email, password });
     return reply.code(201).send({ data: session });
   });
@@ -139,6 +185,11 @@ export async function registerRoutes(
 
     if (!email || !password) {
       return reply.code(400).send({ error: "Email and password are required." });
+    }
+
+    const authConfig = await store.getAuthConfig(request.params.projectId);
+    if (!authConfig.emailPasswordEnabled) {
+      return reply.code(403).send({ error: "Email/password sign in is disabled for this project." });
     }
 
     const session = await store.signIn(request.params.projectId, { email, password });

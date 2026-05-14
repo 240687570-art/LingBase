@@ -6,6 +6,7 @@ import type {
   CreatedProjectApiKey,
   LingBaseProject,
   ProjectApiKey,
+  ProjectAuthConfig,
   StorageBucket,
   StorageObject
 } from "@lingbase/shared";
@@ -52,6 +53,10 @@ export function App() {
   const [authEmail, setAuthEmail] = useState("demo@lingbase.local");
   const [authPassword, setAuthPassword] = useState("lingbase123");
   const [authSession, setAuthSession] = useState<AuthSession | null>(null);
+  const [authConfig, setAuthConfig] = useState<ProjectAuthConfig | null>(null);
+  const [authEmailPasswordEnabled, setAuthEmailPasswordEnabled] = useState(true);
+  const [authSignUpEnabled, setAuthSignUpEnabled] = useState(true);
+  const [authSessionTtlSeconds, setAuthSessionTtlSeconds] = useState(60 * 60 * 24 * 7);
   const [tables, setTables] = useState<AppTable[]>([]);
   const [todoTitle, setTodoTitle] = useState("Ship LingBase V0");
   const [todoRows, setTodoRows] = useState<unknown[]>([]);
@@ -171,6 +176,22 @@ export function App() {
     }
   }
 
+  async function refreshAuthConfigData() {
+    if (!selectedProjectId || !apiKeyInput && !newApiKey?.rawKey) {
+      return;
+    }
+
+    try {
+      const nextConfig = await authedClient.getAuthConfig(selectedProjectId);
+      setAuthConfig(nextConfig);
+      setAuthEmailPasswordEnabled(nextConfig.emailPasswordEnabled);
+      setAuthSignUpEnabled(nextConfig.signUpEnabled);
+      setAuthSessionTtlSeconds(nextConfig.sessionTtlSeconds);
+    } catch {
+      showNotice("Auth config needs a verified project API key.", "error");
+    }
+  }
+
   useEffect(() => {
     publicClient
       .health()
@@ -287,6 +308,25 @@ export function App() {
         setAuthSession(await publicClient.refreshSession(selectedProjectId, {
           refreshToken: authSession.refreshToken
         }));
+      }
+    });
+  }
+
+  async function handleSaveAuthConfig(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!selectedProjectId) return;
+
+    await runAction({
+      busyMessage: "Saving auth config...",
+      successMessage: "Auth config saved.",
+      errorMessage: "Auth config save failed.",
+      action: async () => {
+        const nextConfig = await authedClient.updateAuthConfig(selectedProjectId, {
+          emailPasswordEnabled: authEmailPasswordEnabled,
+          signUpEnabled: authSignUpEnabled,
+          sessionTtlSeconds: authSessionTtlSeconds
+        });
+        setAuthConfig(nextConfig);
       }
     });
   }
@@ -551,11 +591,25 @@ export function App() {
             password={authPassword}
             setEmail={setAuthEmail}
             setPassword={setAuthPassword}
+            authConfig={authConfig}
+            emailPasswordEnabled={authEmailPasswordEnabled}
+            signUpEnabled={authSignUpEnabled}
+            sessionTtlSeconds={authSessionTtlSeconds}
+            setEmailPasswordEnabled={setAuthEmailPasswordEnabled}
+            setSignUpEnabled={setAuthSignUpEnabled}
+            setSessionTtlSeconds={setAuthSessionTtlSeconds}
             users={authUsers}
             session={authSession}
             handleSignUp={handleSignUp}
             handleSignIn={handleSignIn}
             handleRefreshSession={handleRefreshSession}
+            handleSaveAuthConfig={handleSaveAuthConfig}
+            refreshAuthConfigData={() => void runAction({
+              busyMessage: "Loading auth config...",
+              successMessage: "Auth config loaded.",
+              errorMessage: "Auth config load failed.",
+              action: refreshAuthConfigData
+            })}
             disabled={Boolean(busy)}
           />
         ) : null}
@@ -702,11 +756,20 @@ function AuthPanel(props: {
   password: string;
   setEmail: (value: string) => void;
   setPassword: (value: string) => void;
+  authConfig: ProjectAuthConfig | null;
+  emailPasswordEnabled: boolean;
+  signUpEnabled: boolean;
+  sessionTtlSeconds: number;
+  setEmailPasswordEnabled: (value: boolean) => void;
+  setSignUpEnabled: (value: boolean) => void;
+  setSessionTtlSeconds: (value: number) => void;
   users: AuthUser[];
   session: AuthSession | null;
   handleSignUp: (event: FormEvent<HTMLFormElement>) => void;
   handleSignIn: () => void;
   handleRefreshSession: () => void;
+  handleSaveAuthConfig: (event: FormEvent<HTMLFormElement>) => void;
+  refreshAuthConfigData: () => void;
   disabled: boolean;
 }) {
   return (
@@ -729,6 +792,46 @@ function AuthPanel(props: {
           </div>
         </form>
         {props.session ? <code className="inline-code">{props.session.accessToken.slice(0, 48)}...</code> : null}
+      </div>
+      <div className="panel">
+        <div className="panel-heading">
+          <div>
+            <p>Provider config</p>
+            <h2>Email Password</h2>
+          </div>
+        </div>
+        <form onSubmit={props.handleSaveAuthConfig} className="stack">
+          <label className="toggle-row">
+            <input
+              type="checkbox"
+              checked={props.emailPasswordEnabled}
+              onChange={(event) => props.setEmailPasswordEnabled(event.target.checked)}
+            />
+            <span>Email/password enabled</span>
+          </label>
+          <label className="toggle-row">
+            <input
+              type="checkbox"
+              checked={props.signUpEnabled}
+              onChange={(event) => props.setSignUpEnabled(event.target.checked)}
+            />
+            <span>Sign up enabled</span>
+          </label>
+          <input
+            type="number"
+            min={300}
+            max={60 * 60 * 24 * 30}
+            value={props.sessionTtlSeconds}
+            onChange={(event) => props.setSessionTtlSeconds(Number(event.target.value))}
+          />
+          <div className="button-row">
+            <button type="button" disabled={props.disabled} onClick={props.refreshAuthConfigData}>Load config</button>
+            <button type="submit" disabled={props.disabled}>Save config</button>
+          </div>
+          <p className="muted">
+            {props.authConfig ? `Updated ${new Date(props.authConfig.updatedAt).toLocaleString()}` : "Load config after verifying a project API key."}
+          </p>
+        </form>
       </div>
       <div className="panel">
         <div className="panel-heading">

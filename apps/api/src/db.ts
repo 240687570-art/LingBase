@@ -58,6 +58,14 @@ export async function ensureControlPlaneSchema(pool: Pool): Promise<void> {
     create unique index if not exists auth_users_project_email_idx
       on lingbase_control.auth_users (project_id, lower(email));
 
+    create table if not exists lingbase_control.project_auth_configs (
+      project_id text primary key references lingbase_control.projects(id) on delete cascade,
+      email_password_enabled boolean not null default true,
+      sign_up_enabled boolean not null default true,
+      session_ttl_seconds integer not null default 604800,
+      updated_at timestamptz not null default now()
+    );
+
     create table if not exists lingbase_control.auth_sessions (
       id text primary key,
       project_id text not null references lingbase_control.projects(id) on delete cascade,

@@ -78,6 +78,20 @@ export interface SignOutInput {
   refreshToken: string;
 }
 
+export interface ProjectAuthConfig {
+  projectId: string;
+  emailPasswordEnabled: boolean;
+  signUpEnabled: boolean;
+  sessionTtlSeconds: number;
+  updatedAt: string;
+}
+
+export interface UpdateProjectAuthConfigInput {
+  emailPasswordEnabled?: boolean;
+  signUpEnabled?: boolean;
+  sessionTtlSeconds?: number;
+}
+
 export interface StorageBucket {
   id: string;
   projectId: string;
