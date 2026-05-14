@@ -1,0 +1,117 @@
+# Private Deployment Checklist
+
+Purpose:
+
+- Prepare LingBase for a customer-owned private deployment pilot.
+- Keep implementation, operations, and founder approval boundaries visible.
+- Avoid promising production readiness before Docker E2E, provider setup, and commercial approvals are complete.
+
+## Deployment Scope
+
+Target package:
+
+- LingBase API.
+- LingBase Dashboard.
+- Postgres control-plane database.
+- Redis for future distributed rate limits and queues.
+- MinIO or S3-compatible object storage.
+- Customer-controlled notification gateway through signed Auth delivery webhooks.
+
+Current readiness:
+
+- API, Dashboard, SDK, Auth, Database, Storage metadata, and AI schema helper exist.
+- Docker Compose includes local infrastructure pieces.
+- Docker is not installed on this machine, so full E2E verification is still blocked.
+
+## Preflight Requirements
+
+Infrastructure:
+
+- Docker-capable host.
+- Persistent disk for Postgres.
+- Persistent disk or managed bucket for object storage.
+- Network path from API to notification gateway.
+- Backup location.
+
+Configuration:
+
+- `DATABASE_URL`
+- `API_KEY_PEPPER`
+- `AUTH_TOKEN_SECRET`
+- `AUTH_RETURN_TEST_TOKENS=false`
+- `AUTH_DELIVERY_PROVIDER=webhook`
+- `AUTH_DELIVERY_WEBHOOK_URL`
+- `AUTH_DELIVERY_WEBHOOK_SECRET`
+- `S3_ENDPOINT`
+- `S3_ACCESS_KEY_ID`
+- `S3_SECRET_ACCESS_KEY`
+- `S3_BUCKET`
+
+Approval-gated:
+
+- Customer cloud or host choice.
+- Production secrets.
+- Provider credentials.
+- Domain, ICP, SMS signature, email sender, and public claims.
+- Price, SLA, and support commitments.
+
+## Deployment Steps
+
+1. Confirm target host and runtime ownership.
+2. Prepare environment variables through the customer's secret manager or deployment process.
+3. Start Postgres, Redis, MinIO or compatible storage, API, and Dashboard.
+4. Run `npm run test:smoke` against the target API.
+5. Create a project.
+6. Generate a project API key and store the raw key in the customer-approved secret location.
+7. Verify runtime status warnings are understood.
+8. Exercise Auth signup, signin, refresh, password reset, and email verification flows.
+9. Exercise app table creation and row CRUD.
+10. Exercise Storage bucket metadata and signed URL paths.
+11. Send a signed Auth webhook to the customer notification gateway.
+12. Record all verification results in `docs/operations/verification-log.md`.
+
+## Handover Package
+
+Provide:
+
+- Project ID list.
+- API key rotation instructions.
+- Auth configuration summary.
+- Database table list.
+- Storage bucket list.
+- Notification gateway signing rules.
+- Backup and restore owner.
+- Known warnings and blocked items.
+- Upgrade process.
+- Support escalation path.
+
+Do not include:
+
+- Raw secrets in docs.
+- Provider credentials.
+- Customer data.
+- Private keys.
+
+## Acceptance Checks
+
+Minimum pilot acceptance:
+
+- API health returns OK.
+- Dashboard can reach API.
+- Project creation works.
+- API key verification works.
+- Auth signup and signin work.
+- Auth delivery webhook is received and signature can be verified.
+- App table create, insert, and list work.
+- Storage bucket metadata and signed URL creation work.
+- Smoke test passes or has documented environment-specific exceptions.
+- Handover package is complete.
+
+## Remaining Product Gaps
+
+- Docker E2E verification needs a Docker-capable environment.
+- Durable webhook retry/outbox is not yet implemented.
+- Redis-backed distributed rate limiting is not yet implemented.
+- Role-based Dashboard access is not yet implemented.
+- Backup and restore procedures need environment-specific validation.
+- Production pricing and SLA require founder approval.

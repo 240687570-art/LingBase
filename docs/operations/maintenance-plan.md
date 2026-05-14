@@ -23,6 +23,7 @@ For active development:
 - Review new technical debt
 - Update docs when behavior changes
 - Record meaningful verification results in `docs/operations/verification-log.md`
+- Keep private deployment checklist current when runtime, storage, Auth delivery, or handover behavior changes.
 
 ## Weekly Checks
 

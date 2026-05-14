@@ -754,6 +754,31 @@ Results:
 
 - Typecheck passed.
 
+## 2026-05-14 Private Deployment Checklist
+
+Scope:
+
+- Added private deployment checklist for customer-owned pilot delivery.
+- Documented preflight requirements, environment variables, deployment steps, handover package, acceptance checks, and remaining product gaps.
+- Linked the checklist from enterprise offer and maintenance docs.
+- Updated automation status to reflect the latest completed sales asset drafts and next private deployment checklist work.
+
+Commands:
+
+```bash
+npm run typecheck
+npm test
+npm run build
+npm run test:smoke
+```
+
+Results:
+
+- Typecheck passed.
+- Tests passed.
+- Build passed.
+- Smoke skipped cleanly because the API is not running.
+
 ## 2026-05-14 Automation Service Checks
 
 Scope:

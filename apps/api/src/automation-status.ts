@@ -69,8 +69,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add sales asset tracking",
-      status: "running",
+      status: "done",
       detail: "Identify demo scripts, discovery questionnaires, partner kits, quote outlines, and launch briefs AI staff can draft."
+    },
+    {
+      label: "Draft private deployment checklist",
+      status: "running",
+      detail: "Prepare customer-owned deployment preflight, verification, and handover steps for private pilots."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -139,6 +144,20 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_14_sales_asset_drafts",
+      completedAt: "2026-05-14T11:53:31.031Z",
+      summary: "Added Builder demo, private deployment discovery, and integrator partner kit sales asset drafts.",
+      commit: "5aae98f docs: add sales asset drafts",
+      verification: "typecheck passed"
+    },
+    {
+      id: "run_2026_05_14_sales_assets",
+      completedAt: "2026-05-14T11:23:30.533Z",
+      summary: "Added sales asset tracking for demo scripts, discovery questionnaires, partner kits, quote outlines, and launch briefs.",
+      commit: "fe00630 feat: add sales asset tracking",
+      verification: "typecheck, test, build passed; smoke skipped because API is not running"
+    },
     {
       id: "run_2026_05_14_go_to_market_actions",
       completedAt: "2026-05-14T11:23:30.533Z",
@@ -622,8 +641,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "a74dc68 feat: add go-to-market action tracking",
-    nextRecommendedAction: "Add sales asset tracking so go-to-market actions turn into draftable operating materials.",
+    lastCompletedCommit: "5aae98f docs: add sales asset drafts",
+    nextRecommendedAction: "Draft the private deployment checklist so enterprise pilot handover is explicit.",
     staff: [
       {
         role: "Engineering Lead",
