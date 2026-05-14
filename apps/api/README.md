@@ -60,4 +60,4 @@ Webhook delivery events include `eventId`, `type`, `projectId`, `email`, `token`
 
 `GET /v0/runtime/status` returns non-secret operational flags and production-readiness warnings for the dashboard and deployment checks.
 
-`GET /v0/automation/status` returns non-secret AI staff, queue, approval-gate, recent run history, recent commit, next recommended action, and manual continuation state for the Dashboard AI Control console.
+`GET /v0/automation/status` returns non-secret AI staff, queue, structured approval requests, approval gates, recent run history, recent commit, next recommended action, and manual continuation state for the Dashboard AI Control console.

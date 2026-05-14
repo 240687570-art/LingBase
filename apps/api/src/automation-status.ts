@@ -6,8 +6,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "50a9094 feat: add automation status api",
-    nextRecommendedAction: "Persist automation run history and approval decisions after the V0 control surface is stable.",
+    lastCompletedCommit: "f03f6e6 feat: add automation run history",
+    nextRecommendedAction: "Add structured approval requests so the founder can see exactly which blocked actions need a decision.",
     staff: [
       {
         role: "Engineering Lead",
@@ -52,8 +52,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
       },
       {
         label: "Add automation run history",
-        status: "running",
+        status: "done",
         detail: "Track recent commits, verification results, and next recommended action in the control console."
+      },
+      {
+        label: "Add structured approval requests",
+        status: "running",
+        detail: "Make founder decision gates actionable with priority, reason, and blocked action."
       },
       {
         label: "Run Docker Compose end-to-end",
@@ -72,7 +77,37 @@ export function buildAutomationStatus(): AutomationStatusResponse {
       "Production secrets, API keys, and customer data access",
       "Public pricing, launch promises, and legal/compliance wording"
     ],
+    approvalRequests: [
+      {
+        id: "approval_docker_host",
+        title: "Choose Docker-capable verification environment",
+        priority: "medium",
+        reason: "Postgres, Redis, and MinIO end-to-end smoke tests cannot run on this machine until Docker is available.",
+        blockedAction: "Run Docker Compose end-to-end verification for API, Database, and Storage flows."
+      },
+      {
+        id: "approval_delivery_provider",
+        title: "Choose first real notification provider",
+        priority: "high",
+        reason: "Auth password reset and email verification can send signed webhooks, but first-party email or SMS delivery needs provider credentials and sender approval.",
+        blockedAction: "Connect Aliyun, Tencent Cloud, private SMTP, or customer notification gateway for production delivery."
+      },
+      {
+        id: "approval_public_positioning",
+        title: "Confirm public launch positioning",
+        priority: "low",
+        reason: "Docs and growth plans can be drafted locally, but public claims and pricing should match the founder's strategy.",
+        blockedAction: "Publish landing copy, pricing promises, and launch materials."
+      }
+    ],
     recentRuns: [
+      {
+        id: "run_2026_05_14_run_history",
+        completedAt: "2026-05-14T07:53:23.897Z",
+        summary: "Added automation run history to AI Control with commit, timestamp, summary, and verification result.",
+        commit: "f03f6e6 feat: add automation run history",
+        verification: "typecheck, test, build passed; smoke skipped because API is not running"
+      },
       {
         id: "run_2026_05_14_automation_status",
         completedAt: "2026-05-14T06:52:22.837Z",

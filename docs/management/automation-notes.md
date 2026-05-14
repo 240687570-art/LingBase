@@ -10,6 +10,8 @@ The Dashboard also includes an `AI Control` console. It is the product-facing co
 
 The API exposes this same non-secret operating state at `GET /v0/automation/status`, and the Dashboard uses it when the API is available. The response includes recent run summaries so the founder can inspect completed automation work without reading git logs first. The manual continuation command is `continue-lingbase-work`, which is stable across locale and terminal encodings.
 
+Approval requests are structured separately from the general approval gates. They show the exact blocked action, priority, and reason so the founder can decide what to unlock next.
+
 ## What AI Employees Can Do Autonomously
 
 - Inspect the local repository state.

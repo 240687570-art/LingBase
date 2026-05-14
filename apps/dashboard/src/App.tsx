@@ -991,6 +991,7 @@ function AiControlPanel(props: {
   const staff = props.automationStatus?.staff ?? aiStaff;
   const queue = props.automationStatus?.queue ?? aiExecutionQueue;
   const recentRuns = props.automationStatus?.recentRuns ?? [];
+  const approvalRequests = props.automationStatus?.approvalRequests ?? [];
   const approvalGates = props.automationStatus?.approvalGates ?? aiDecisionGates;
   const activeWarnings = props.runtimeStatus?.warnings ?? [];
 
@@ -1106,6 +1107,20 @@ function AiControlPanel(props: {
             <Shield size={20} />
           </div>
           <div className="stack">
+            {approvalRequests.length > 0 ? (
+              <>
+                {approvalRequests.map((request) => (
+                  <article key={request.id} className={`approval-request ${request.priority}`}>
+                    <div>
+                      <strong>{request.title}</strong>
+                      <span>{request.reason}</span>
+                      <small>{request.blockedAction}</small>
+                    </div>
+                    <em>{request.priority}</em>
+                  </article>
+                ))}
+              </>
+            ) : null}
             {approvalGates.map((gate) => (
               <article key={gate} className="project-item">
                 <div>

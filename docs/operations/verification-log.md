@@ -536,6 +536,31 @@ Results:
 - Build passed.
 - Smoke skipped cleanly because the API is not running.
 
+## 2026-05-14 Automation Approval Requests
+
+Scope:
+
+- Added `approvalRequests` to automation status.
+- Added shared and SDK type/test coverage for structured approval requests.
+- Added Dashboard AI Control cards for prioritized founder decisions.
+- Updated API and automation docs.
+
+Commands:
+
+```bash
+npm run typecheck
+npm test
+npm run build
+npm run test:smoke
+```
+
+Results:
+
+- Typecheck passed.
+- Tests passed.
+- Build passed.
+- Smoke skipped cleanly because the API is not running.
+
 ## 2026-05-14 Automation Run History
 
 Scope:

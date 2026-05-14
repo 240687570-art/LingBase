@@ -80,6 +80,14 @@ export interface AutomationRunSummary {
   verification: string;
 }
 
+export interface AutomationApprovalRequest {
+  id: string;
+  title: string;
+  priority: "low" | "medium" | "high";
+  reason: string;
+  blockedAction: string;
+}
+
 export interface AutomationStatusResponse {
   ok: true;
   mode: "heartbeat";
@@ -90,6 +98,7 @@ export interface AutomationStatusResponse {
   staff: AutomationStaffMember[];
   queue: AutomationQueueItem[];
   recentRuns: AutomationRunSummary[];
+  approvalRequests: AutomationApprovalRequest[];
   approvalGates: string[];
 }
 
