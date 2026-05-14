@@ -128,6 +128,15 @@ export interface AutomationLaunchReadinessItem {
   nextAction: string;
 }
 
+export interface AutomationDeploymentProfile {
+  id: string;
+  name: string;
+  fit: string;
+  status: "ready" | "needs-approval" | "blocked";
+  requirements: string[];
+  nextAction: string;
+}
+
 export interface AutomationStatusResponse {
   ok: true;
   mode: "heartbeat";
@@ -145,6 +154,7 @@ export interface AutomationStatusResponse {
   serviceChecks: AutomationServiceCheck[];
   playbooks: AutomationPlaybook[];
   launchReadiness: AutomationLaunchReadinessItem[];
+  deploymentProfiles: AutomationDeploymentProfile[];
 }
 
 export interface AuthUser {

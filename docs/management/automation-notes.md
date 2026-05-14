@@ -22,6 +22,8 @@ Operating playbooks define repeatable AI staff routines for local development, D
 
 Launch readiness items track what is ready for a China-market V0 and what still needs founder approval. The current checklist covers the local product loop, private deployment package, email/SMS delivery, China compliance decisions, and docs handover.
 
+Deployment profiles compare local demo, customer private deployment, China-cloud managed deployment, and public SaaS launch paths. This keeps delivery strategy visible without needing cloud credentials or commercial commitments in the repository.
+
 ## What AI Employees Can Do Autonomously
 
 - Inspect the local repository state.

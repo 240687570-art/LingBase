@@ -996,6 +996,7 @@ function AiControlPanel(props: {
   const serviceChecks = props.automationStatus?.serviceChecks ?? [];
   const playbooks = props.automationStatus?.playbooks ?? [];
   const launchReadiness = props.automationStatus?.launchReadiness ?? [];
+  const deploymentProfiles = props.automationStatus?.deploymentProfiles ?? [];
   const approvalGates = props.automationStatus?.approvalGates ?? aiDecisionGates;
   const activeWarnings = props.runtimeStatus?.warnings ?? [];
 
@@ -1183,6 +1184,36 @@ function AiControlPanel(props: {
                 <em>{item.status}</em>
                 <small>{item.owner}</small>
               </div>
+            </article>
+          ))}
+        </div>
+      </div>
+
+      <div className="panel">
+        <div className="panel-heading">
+          <div>
+            <p>Deployment paths</p>
+            <h2>Delivery Profiles</h2>
+          </div>
+          <TerminalSquare size={20} />
+        </div>
+        <div className="deployment-grid">
+          {deploymentProfiles.length === 0 ? <EmptyState text="Deployment profiles will load after the API is available." /> : null}
+          {deploymentProfiles.map((profile) => (
+            <article key={profile.id} className={`deployment-item ${profile.status}`}>
+              <div className="deployment-title">
+                <div>
+                  <strong>{profile.name}</strong>
+                  <span>{profile.fit}</span>
+                </div>
+                <em>{profile.status}</em>
+              </div>
+              <ul>
+                {profile.requirements.map((requirement) => (
+                  <li key={requirement}>{requirement}</li>
+                ))}
+              </ul>
+              <small>{profile.nextAction}</small>
             </article>
           ))}
         </div>

@@ -610,6 +610,31 @@ Results:
 - Build passed.
 - Smoke skipped cleanly because the API is not running.
 
+## 2026-05-14 Deployment Profile Tracking
+
+Scope:
+
+- Added `deploymentProfiles` to automation status.
+- Added shared and SDK type/test coverage for delivery profile requirements.
+- Added Dashboard AI Control delivery profile cards for local demo, customer private deployment, China cloud, and public SaaS paths.
+- Updated API, automation, and AI team docs.
+
+Commands:
+
+```bash
+npm run typecheck
+npm test
+npm run build
+npm run test:smoke
+```
+
+Results:
+
+- Typecheck passed.
+- Tests passed.
+- Build passed.
+- Smoke skipped cleanly because the API is not running.
+
 ## 2026-05-14 Automation Service Checks
 
 Scope:

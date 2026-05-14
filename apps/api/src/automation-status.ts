@@ -44,8 +44,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add launch readiness tracking",
-      status: "running",
+      status: "done",
       detail: "Track China-market launch blockers and ready items in the AI Control console."
+    },
+    {
+      label: "Add deployment profile tracking",
+      status: "running",
+      detail: "Compare local, private, and China-cloud deployment paths for V0 go-to-market planning."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -114,6 +119,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_14_launch_readiness",
+      completedAt: "2026-05-14T09:23:28.490Z",
+      summary: "Added China-market launch readiness tracking to the AI Control console.",
+      commit: "8729a7f feat: add launch readiness tracking",
+      verification: "typecheck, test, build passed; smoke skipped because API is not running"
+    },
     {
       id: "run_2026_05_14_automation_playbooks",
       completedAt: "2026-05-14T08:53:27.978Z",
@@ -322,14 +334,67 @@ export function buildAutomationStatus(): AutomationStatusResponse {
       nextAction: "Keep each completed automation run reflected in docs and recent run history."
     }
   ];
+  const deploymentProfiles: AutomationStatusResponse["deploymentProfiles"] = [
+    {
+      id: "deploy_local_demo",
+      name: "Local founder demo",
+      fit: "Fast demos, product walkthroughs, and early customer discovery.",
+      status: "ready",
+      requirements: [
+        "Node.js workspace dependencies",
+        "Local API and Dashboard processes",
+        "Development Postgres or mocked route coverage"
+      ],
+      nextAction: "Keep Dashboard workflows demo-friendly and update smoke tests with each new feature."
+    },
+    {
+      id: "deploy_private_stack",
+      name: "Customer private deployment",
+      fit: "Chinese SMEs or regulated teams that want data and services inside their own environment.",
+      status: "needs-approval",
+      requirements: [
+        "Docker-capable host",
+        "Postgres, Redis, and MinIO runtime",
+        "Customer-controlled notification gateway",
+        "Backup and restore procedure"
+      ],
+      nextAction: "Run Docker Compose E2E after Docker is available, then document a private deployment checklist."
+    },
+    {
+      id: "deploy_china_cloud",
+      name: "China cloud managed deployment",
+      fit: "Hosted LingBase control plane for customers who prefer managed operations in mainland regions.",
+      status: "needs-approval",
+      requirements: [
+        "Cloud account and region choice",
+        "Domain and ICP plan",
+        "Email or SMS provider approval",
+        "Production secret management"
+      ],
+      nextAction: "Founder chooses target cloud, domain posture, and first delivery provider before implementation."
+    },
+    {
+      id: "deploy_public_saas",
+      name: "Public SaaS launch",
+      fit: "Self-serve acquisition after compliance, billing, and public positioning are approved.",
+      status: "blocked",
+      requirements: [
+        "Confirmed pricing",
+        "Billing and invoicing flow",
+        "Legal/compliance wording",
+        "Production observability and incident process"
+      ],
+      nextAction: "Keep public SaaS blocked until founder approves pricing, compliance wording, and production operations."
+    }
+  ];
 
   return {
     ok: true,
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "65bf641 feat: add automation playbooks",
-    nextRecommendedAction: "Add launch readiness tracking so China-market blockers and ready items are visible.",
+    lastCompletedCommit: "8729a7f feat: add launch readiness tracking",
+    nextRecommendedAction: "Add deployment profiles so China-market delivery paths are explicit.",
     staff: [
       {
         role: "Engineering Lead",
@@ -376,6 +441,7 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     serviceChecks,
     playbooks,
-    launchReadiness
+    launchReadiness,
+    deploymentProfiles
   };
 }
