@@ -79,8 +79,8 @@ test("automation status reads AI control console state", async () => {
           mode: "heartbeat",
           cadence: "Every 30 minutes",
           manualCommand: "continue-lingbase-work",
-          lastCompletedCommit: "269685f feat: add automation approval requests",
-          nextRecommendedAction: "Expand autonomous capability tracking",
+          lastCompletedCommit: "ab982e9 feat: add automation capability tracking",
+          nextRecommendedAction: "Use the automation health summary",
           staff: [
             {
               role: "Engineering Lead",
@@ -122,6 +122,12 @@ test("automation status reads AI control console state", async () => {
               detail: "Can run locally"
             }
           ],
+          health: {
+            availableCapabilities: 1,
+            approvalRequests: 1,
+            blockedItems: 0,
+            recentRuns: 1
+          },
           approvalGates: ["Cloud provider account"]
         }
       }),
@@ -137,12 +143,13 @@ test("automation status reads AI control console state", async () => {
 
     assert.equal(status.mode, "heartbeat");
     assert.equal(status.manualCommand, "continue-lingbase-work");
-    assert.match(status.lastCompletedCommit, /^269685f/);
+    assert.match(status.lastCompletedCommit, /^ab982e9/);
     assert.equal(status.staff[0]?.status, "active");
     assert.equal(status.queue[0]?.status, "running");
     assert.equal(status.recentRuns[0]?.verification, "passed");
     assert.equal(status.approvalRequests[0]?.priority, "high");
     assert.equal(status.capabilities[0]?.status, "available");
+    assert.equal(status.health.availableCapabilities, 1);
   } finally {
     globalThis.fetch = originalFetch;
   }

@@ -1012,8 +1012,21 @@ function AiControlPanel(props: {
             value={props.automationStatus?.mode.toUpperCase() ?? "LOCAL"}
             detail={props.automationStatus?.cadence ?? "Fallback console data"}
           />
-          <MetricTile label="AI Staff" value={`${staff.length}`} detail="Roles tracked in this console" />
-          <MetricTile label="Queue" value={`${queue.length}`} detail="Work items under operator control" />
+          <MetricTile
+            label="Can Run"
+            value={`${props.automationStatus?.health.availableCapabilities ?? capabilities.filter((capability) => capability.status === "available").length}`}
+            detail="Autonomous capabilities available now"
+          />
+          <MetricTile
+            label="Approvals"
+            value={`${props.automationStatus?.health.approvalRequests ?? approvalRequests.length}`}
+            detail="Founder decisions currently needed"
+          />
+          <MetricTile
+            label="Blocked"
+            value={`${props.automationStatus?.health.blockedItems ?? queue.filter((item) => item.status === "blocked").length}`}
+            detail="Items waiting on environment or approval"
+          />
           <MetricTile label="Warnings" value={`${activeWarnings.length}`} detail="Runtime production notes" />
         </div>
         <div className="control-command">

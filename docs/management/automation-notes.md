@@ -14,6 +14,8 @@ Approval requests are structured separately from the general approval gates. The
 
 Capabilities are also structured. They mark what AI staff can run autonomously, what requires founder approval, and what is blocked by local environment constraints.
 
+The `health` summary rolls those lists into quick operating metrics: available capabilities, approval requests, blocked items, and recent runs.
+
 ## What AI Employees Can Do Autonomously
 
 - Inspect the local repository state.

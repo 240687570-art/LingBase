@@ -536,6 +536,31 @@ Results:
 - Build passed.
 - Smoke skipped cleanly because the API is not running.
 
+## 2026-05-14 Automation Health Summary
+
+Scope:
+
+- Added `health` to automation status.
+- Health summary reports available capabilities, approval requests, blocked items, and recent run count.
+- Dashboard AI Control top metrics now use health summary counts.
+- Updated API, SDK test coverage, and automation docs.
+
+Commands:
+
+```bash
+npm run typecheck
+npm test
+npm run build
+npm run test:smoke
+```
+
+Results:
+
+- Typecheck passed.
+- Tests passed.
+- Build passed.
+- Smoke skipped cleanly because the API is not running.
+
 ## 2026-05-14 Automation Capability Tracking
 
 Scope:

@@ -95,6 +95,13 @@ export interface AutomationCapability {
   detail: string;
 }
 
+export interface AutomationHealthSummary {
+  availableCapabilities: number;
+  approvalRequests: number;
+  blockedItems: number;
+  recentRuns: number;
+}
+
 export interface AutomationStatusResponse {
   ok: true;
   mode: "heartbeat";
@@ -108,6 +115,7 @@ export interface AutomationStatusResponse {
   approvalRequests: AutomationApprovalRequest[];
   capabilities: AutomationCapability[];
   approvalGates: string[];
+  health: AutomationHealthSummary;
 }
 
 export interface AuthUser {

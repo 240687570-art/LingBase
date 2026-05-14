@@ -1,13 +1,160 @@
 import type { AutomationStatusResponse } from "@lingbase/shared";
 
 export function buildAutomationStatus(): AutomationStatusResponse {
+  const queue: AutomationStatusResponse["queue"] = [
+    {
+      label: "Build runnable V0 backend loop",
+      status: "done",
+      detail: "Projects, API keys, Auth, Database, Storage, SDK, and Dashboard are in place."
+    },
+    {
+      label: "Harden Auth delivery for China-market integration",
+      status: "done",
+      detail: "Signed webhook delivery supports customer notification gateways."
+    },
+    {
+      label: "Add operator control surface",
+      status: "done",
+      detail: "AI Control now has a dashboard surface and API-backed status."
+    },
+    {
+      label: "Add automation run history",
+      status: "done",
+      detail: "Track recent commits, verification results, and next recommended action in the control console."
+    },
+    {
+      label: "Add structured approval requests",
+      status: "done",
+      detail: "Make founder decision gates actionable with priority, reason, and blocked action."
+    },
+    {
+      label: "Track autonomous capabilities",
+      status: "done",
+      detail: "Show which AI tasks can run immediately and which require founder approval."
+    },
+    {
+      label: "Add automation health summary",
+      status: "running",
+      detail: "Summarize available capabilities, approvals, blockers, and recent runs for the control console."
+    },
+    {
+      label: "Run Docker Compose end-to-end",
+      status: "blocked",
+      detail: "Waiting for Docker on this machine or a Docker-capable host."
+    },
+    {
+      label: "Connect first real delivery provider",
+      status: "blocked",
+      detail: "Needs cloud account, sender approval, SMS signature, or email credentials."
+    }
+  ];
+  const approvalRequests: AutomationStatusResponse["approvalRequests"] = [
+    {
+      id: "approval_docker_host",
+      title: "Choose Docker-capable verification environment",
+      priority: "medium",
+      reason: "Postgres, Redis, and MinIO end-to-end smoke tests cannot run on this machine until Docker is available.",
+      blockedAction: "Run Docker Compose end-to-end verification for API, Database, and Storage flows."
+    },
+    {
+      id: "approval_delivery_provider",
+      title: "Choose first real notification provider",
+      priority: "high",
+      reason: "Auth password reset and email verification can send signed webhooks, but first-party email or SMS delivery needs provider credentials and sender approval.",
+      blockedAction: "Connect Aliyun, Tencent Cloud, private SMTP, or customer notification gateway for production delivery."
+    },
+    {
+      id: "approval_public_positioning",
+      title: "Confirm public launch positioning",
+      priority: "low",
+      reason: "Docs and growth plans can be drafted locally, but public claims and pricing should match the founder's strategy.",
+      blockedAction: "Publish landing copy, pricing promises, and launch materials."
+    }
+  ];
+  const capabilities: AutomationStatusResponse["capabilities"] = [
+    {
+      id: "cap_local_code",
+      label: "Local code implementation",
+      status: "available",
+      detail: "AI staff can edit code, add tests, run local checks, and commit scoped changes."
+    },
+    {
+      id: "cap_docs_ops",
+      label: "Documentation and operations planning",
+      status: "available",
+      detail: "AI staff can update handover, verification logs, release notes, pricing drafts, and operating plans."
+    },
+    {
+      id: "cap_dashboard_iteration",
+      label: "Dashboard and SDK iteration",
+      status: "available",
+      detail: "AI staff can improve local UI, shared types, and SDK ergonomics without external services."
+    },
+    {
+      id: "cap_cloud_setup",
+      label: "Cloud service setup",
+      status: "needs-approval",
+      detail: "Cloud accounts, paid services, domains, ICP, SMS, email sender, and production secrets need founder approval."
+    },
+    {
+      id: "cap_e2e_docker",
+      label: "Docker end-to-end verification",
+      status: "blocked",
+      detail: "This machine needs Docker before Postgres, Redis, and MinIO integration tests can run locally."
+    }
+  ];
+  const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_14_capability_tracking",
+      completedAt: "2026-05-14T08:23:24.407Z",
+      summary: "Added autonomous capability tracking to AI Control with available, approval-required, and blocked states.",
+      commit: "ab982e9 feat: add automation capability tracking",
+      verification: "typecheck, test, build passed; smoke skipped because API is not running"
+    },
+    {
+      id: "run_2026_05_14_approval_requests",
+      completedAt: "2026-05-14T08:00:00.000Z",
+      summary: "Added structured approval requests to AI Control with priority, reason, and blocked action.",
+      commit: "269685f feat: add automation approval requests",
+      verification: "typecheck, test, build passed; smoke skipped because API is not running"
+    },
+    {
+      id: "run_2026_05_14_run_history",
+      completedAt: "2026-05-14T07:53:23.897Z",
+      summary: "Added automation run history to AI Control with commit, timestamp, summary, and verification result.",
+      commit: "f03f6e6 feat: add automation run history",
+      verification: "typecheck, test, build passed; smoke skipped because API is not running"
+    },
+    {
+      id: "run_2026_05_14_automation_status",
+      completedAt: "2026-05-14T06:52:22.837Z",
+      summary: "Added Automation Status API and wired Dashboard AI Control to API-backed state.",
+      commit: "50a9094 feat: add automation status api",
+      verification: "typecheck, test, build passed; smoke skipped because API is not running"
+    },
+    {
+      id: "run_2026_05_14_control_console",
+      completedAt: "2026-05-14T06:30:00.000Z",
+      summary: "Added Dashboard AI Control console with staff, queue, approval gates, and runtime posture.",
+      commit: "55d6c2a feat: add ai execution control console",
+      verification: "typecheck, test, build passed; smoke skipped because API is not running"
+    },
+    {
+      id: "run_2026_05_14_webhook_delivery",
+      completedAt: "2026-05-14T05:40:00.000Z",
+      summary: "Added signed Auth webhook delivery for China-market notification gateway integration.",
+      commit: "3a2579e feat: add auth webhook delivery",
+      verification: "typecheck, test, build passed; smoke skipped because API is not running"
+    }
+  ];
+
   return {
     ok: true,
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "269685f feat: add automation approval requests",
-    nextRecommendedAction: "Expand autonomous capability tracking so the founder can see what AI staff can execute without review.",
+    lastCompletedCommit: "ab982e9 feat: add automation capability tracking",
+    nextRecommendedAction: "Use the automation health summary to prioritize local work while approval-gated items wait for founder input.",
     staff: [
       {
         role: "Engineering Lead",
@@ -34,145 +181,23 @@ export function buildAutomationStatus(): AutomationStatusResponse {
         focus: "Docs, content calendar, community tasks, and onboarding copy"
       }
     ],
-    queue: [
-      {
-        label: "Build runnable V0 backend loop",
-        status: "done",
-        detail: "Projects, API keys, Auth, Database, Storage, SDK, and Dashboard are in place."
-      },
-      {
-        label: "Harden Auth delivery for China-market integration",
-        status: "done",
-        detail: "Signed webhook delivery supports customer notification gateways."
-      },
-      {
-        label: "Add operator control surface",
-        status: "done",
-        detail: "AI Control now has a dashboard surface and API-backed status."
-      },
-      {
-        label: "Add automation run history",
-        status: "done",
-        detail: "Track recent commits, verification results, and next recommended action in the control console."
-      },
-      {
-        label: "Add structured approval requests",
-        status: "done",
-        detail: "Make founder decision gates actionable with priority, reason, and blocked action."
-      },
-      {
-        label: "Track autonomous capabilities",
-        status: "running",
-        detail: "Show which AI tasks can run immediately and which require founder approval."
-      },
-      {
-        label: "Run Docker Compose end-to-end",
-        status: "blocked",
-        detail: "Waiting for Docker on this machine or a Docker-capable host."
-      },
-      {
-        label: "Connect first real delivery provider",
-        status: "blocked",
-        detail: "Needs cloud account, sender approval, SMS signature, or email credentials."
-      }
-    ],
+    queue,
     approvalGates: [
       "Cloud provider account and paid service choices",
       "Domain, ICP, email sender, and SMS signature approvals",
       "Production secrets, API keys, and customer data access",
       "Public pricing, launch promises, and legal/compliance wording"
     ],
-    approvalRequests: [
-      {
-        id: "approval_docker_host",
-        title: "Choose Docker-capable verification environment",
-        priority: "medium",
-        reason: "Postgres, Redis, and MinIO end-to-end smoke tests cannot run on this machine until Docker is available.",
-        blockedAction: "Run Docker Compose end-to-end verification for API, Database, and Storage flows."
-      },
-      {
-        id: "approval_delivery_provider",
-        title: "Choose first real notification provider",
-        priority: "high",
-        reason: "Auth password reset and email verification can send signed webhooks, but first-party email or SMS delivery needs provider credentials and sender approval.",
-        blockedAction: "Connect Aliyun, Tencent Cloud, private SMTP, or customer notification gateway for production delivery."
-      },
-      {
-        id: "approval_public_positioning",
-        title: "Confirm public launch positioning",
-        priority: "low",
-        reason: "Docs and growth plans can be drafted locally, but public claims and pricing should match the founder's strategy.",
-        blockedAction: "Publish landing copy, pricing promises, and launch materials."
-      }
-    ],
-    capabilities: [
-      {
-        id: "cap_local_code",
-        label: "Local code implementation",
-        status: "available",
-        detail: "AI staff can edit code, add tests, run local checks, and commit scoped changes."
-      },
-      {
-        id: "cap_docs_ops",
-        label: "Documentation and operations planning",
-        status: "available",
-        detail: "AI staff can update handover, verification logs, release notes, pricing drafts, and operating plans."
-      },
-      {
-        id: "cap_dashboard_iteration",
-        label: "Dashboard and SDK iteration",
-        status: "available",
-        detail: "AI staff can improve local UI, shared types, and SDK ergonomics without external services."
-      },
-      {
-        id: "cap_cloud_setup",
-        label: "Cloud service setup",
-        status: "needs-approval",
-        detail: "Cloud accounts, paid services, domains, ICP, SMS, email sender, and production secrets need founder approval."
-      },
-      {
-        id: "cap_e2e_docker",
-        label: "Docker end-to-end verification",
-        status: "blocked",
-        detail: "This machine needs Docker before Postgres, Redis, and MinIO integration tests can run locally."
-      }
-    ],
-    recentRuns: [
-      {
-        id: "run_2026_05_14_approval_requests",
-        completedAt: "2026-05-14T08:00:00.000Z",
-        summary: "Added structured approval requests to AI Control with priority, reason, and blocked action.",
-        commit: "269685f feat: add automation approval requests",
-        verification: "typecheck, test, build passed; smoke skipped because API is not running"
-      },
-      {
-        id: "run_2026_05_14_run_history",
-        completedAt: "2026-05-14T07:53:23.897Z",
-        summary: "Added automation run history to AI Control with commit, timestamp, summary, and verification result.",
-        commit: "f03f6e6 feat: add automation run history",
-        verification: "typecheck, test, build passed; smoke skipped because API is not running"
-      },
-      {
-        id: "run_2026_05_14_automation_status",
-        completedAt: "2026-05-14T06:52:22.837Z",
-        summary: "Added Automation Status API and wired Dashboard AI Control to API-backed state.",
-        commit: "50a9094 feat: add automation status api",
-        verification: "typecheck, test, build passed; smoke skipped because API is not running"
-      },
-      {
-        id: "run_2026_05_14_control_console",
-        completedAt: "2026-05-14T06:30:00.000Z",
-        summary: "Added Dashboard AI Control console with staff, queue, approval gates, and runtime posture.",
-        commit: "55d6c2a feat: add ai execution control console",
-        verification: "typecheck, test, build passed; smoke skipped because API is not running"
-      },
-      {
-        id: "run_2026_05_14_webhook_delivery",
-        completedAt: "2026-05-14T05:40:00.000Z",
-        summary: "Added signed Auth webhook delivery for China-market notification gateway integration.",
-        commit: "3a2579e feat: add auth webhook delivery",
-        verification: "typecheck, test, build passed; smoke skipped because API is not running"
-      }
-    ]
+    approvalRequests,
+    capabilities,
+    recentRuns,
+    health: {
+      availableCapabilities: capabilities.filter((capability) => capability.status === "available").length,
+      approvalRequests: approvalRequests.length,
+      blockedItems:
+        queue.filter((item) => item.status === "blocked").length +
+        capabilities.filter((capability) => capability.status === "blocked").length,
+      recentRuns: recentRuns.length
+    }
   };
 }
