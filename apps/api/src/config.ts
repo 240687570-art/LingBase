@@ -9,6 +9,7 @@ export interface ApiConfig {
   s3Region: string;
   s3AccessKey: string;
   s3SecretKey: string;
+  s3Bucket: string;
   s3ForcePathStyle: boolean;
 }
 
@@ -26,6 +27,7 @@ export function loadConfig(): ApiConfig {
     s3Region: process.env.S3_REGION ?? "local",
     s3AccessKey: process.env.S3_ACCESS_KEY ?? process.env.MINIO_ACCESS_KEY ?? "lingbase",
     s3SecretKey: process.env.S3_SECRET_KEY ?? process.env.MINIO_SECRET_KEY ?? "lingbase-secret",
+    s3Bucket: process.env.S3_BUCKET ?? process.env.MINIO_BUCKET ?? "lingbase",
     s3ForcePathStyle: (process.env.S3_FORCE_PATH_STYLE ?? "true") === "true"
   };
 }

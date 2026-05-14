@@ -44,7 +44,7 @@ ensureControlPlaneSchema(pool).catch((error: unknown) => {
   app.log.warn({ error }, "Postgres schema setup skipped. Database-backed routes may fail.");
 });
 
-await registerRoutes(app, store, storageProvider);
+await registerRoutes(app, store, storageProvider, config);
 
 try {
   await app.listen({

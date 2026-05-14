@@ -121,6 +121,8 @@ export interface SignedUploadUrl {
   bucketName: string;
   path: string;
   url: string;
+  method: "PUT";
+  headers: Record<string, string>;
   expiresInSeconds: number;
 }
 

@@ -1,13 +1,16 @@
 import { buildSchemaPrompt } from "@lingbase/ai-engine";
 import type { FastifyInstance } from "fastify";
 import { requireProjectApiKey } from "./authz.js";
-import type { S3StorageProvider } from "./storage-provider.js";
+import type { ApiConfig } from "./config.js";
+import { buildStorageObjectKey, normalizeExpiresInSeconds, normalizeStoragePath } from "./storage-paths.js";
+import type { StorageProvider } from "./storage-provider.js";
 import type { LingBaseStore } from "./store.js";
 
 export async function registerRoutes(
   app: FastifyInstance,
   store: LingBaseStore,
-  storageProvider: S3StorageProvider
+  storageProvider: StorageProvider,
+  config: ApiConfig
 ): Promise<void> {
   app.get("/health", async () => ({
     ok: true,
@@ -219,7 +222,7 @@ export async function registerRoutes(
       return reply.code(400).send({ error: "Bucket name is required." });
     }
 
-    await storageProvider.ensureBucket(name);
+    await storageProvider.ensureBucket(config.s3Bucket);
     const bucket = await store.createStorageBucket(request.params.projectId, {
       name,
       visibility: request.body.visibility ?? "private"
@@ -319,23 +322,41 @@ export async function registerRoutes(
     }
 
     const bucketName = request.body.bucketName?.trim();
-    const path = request.body.path?.trim();
 
-    if (!bucketName || !path) {
+    if (!bucketName || !request.body.path?.trim()) {
       return reply.code(400).send({ error: "Bucket name and object path are required." });
     }
 
+    const bucket = await store.getStorageBucket(request.params.projectId, bucketName);
+
+    if (!bucket) {
+      return reply.code(404).send({ error: "Bucket not found." });
+    }
+
+    let path: string;
+    try {
+      path = normalizeStoragePath(request.body.path);
+    } catch (error) {
+      return reply.code(400).send({ error: error instanceof Error ? error.message : "Invalid path." });
+    }
+
     const upload = await storageProvider.createUploadUrl({
-      bucketName,
-      objectKey: path,
+      bucketName: config.s3Bucket,
+      objectKey: buildStorageObjectKey({
+        projectId: request.params.projectId,
+        bucketName,
+        path
+      }),
       contentType: request.body.contentType,
-      expiresInSeconds: request.body.expiresInSeconds
+      expiresInSeconds: normalizeExpiresInSeconds(request.body.expiresInSeconds)
     });
 
     return {
       data: {
         bucketName,
         path,
+        method: "PUT",
+        headers: request.body.contentType ? { "content-type": request.body.contentType } : {},
         ...upload
       }
     };
@@ -354,16 +375,41 @@ export async function registerRoutes(
     }
 
     const bucketName = request.body.bucketName?.trim();
-    const path = request.body.path?.trim();
 
-    if (!bucketName || !path) {
+    if (!bucketName || !request.body.path?.trim()) {
       return reply.code(400).send({ error: "Bucket name and object path are required." });
+    }
+
+    const bucket = await store.getStorageBucket(request.params.projectId, bucketName);
+
+    if (!bucket) {
+      return reply.code(404).send({ error: "Bucket not found." });
+    }
+
+    let path: string;
+    try {
+      path = normalizeStoragePath(request.body.path);
+    } catch (error) {
+      return reply.code(400).send({ error: error instanceof Error ? error.message : "Invalid path." });
+    }
+
+    const head = await storageProvider.headObject(
+      config.s3Bucket,
+      buildStorageObjectKey({
+        projectId: request.params.projectId,
+        bucketName,
+        path
+      })
+    );
+
+    if (!head) {
+      return reply.code(404).send({ error: "Uploaded object was not found in storage provider." });
     }
 
     const object = await store.createStorageObject(request.params.projectId, bucketName, {
       path,
-      size: request.body.size ?? 0,
-      contentType: request.body.contentType
+      size: head.size,
+      contentType: head.contentType ?? request.body.contentType
     });
 
     if (!object) {
@@ -386,10 +432,16 @@ export async function registerRoutes(
     }
 
     const bucketName = request.body.bucketName?.trim();
-    const path = request.body.path?.trim();
 
-    if (!bucketName || !path) {
+    if (!bucketName || !request.body.path?.trim()) {
       return reply.code(400).send({ error: "Bucket name and object path are required." });
+    }
+
+    let path: string;
+    try {
+      path = normalizeStoragePath(request.body.path);
+    } catch (error) {
+      return reply.code(400).send({ error: error instanceof Error ? error.message : "Invalid path." });
     }
 
     const object = await store.getStorageObject(request.params.projectId, bucketName, path);
@@ -399,9 +451,13 @@ export async function registerRoutes(
     }
 
     const download = await storageProvider.createDownloadUrl({
-      bucketName,
-      objectKey: path,
-      expiresInSeconds: request.body.expiresInSeconds
+      bucketName: config.s3Bucket,
+      objectKey: buildStorageObjectKey({
+        projectId: request.params.projectId,
+        bucketName,
+        path
+      }),
+      expiresInSeconds: normalizeExpiresInSeconds(request.body.expiresInSeconds)
     });
 
     return {
@@ -425,13 +481,27 @@ export async function registerRoutes(
       return;
     }
 
-    const path = request.query.path?.trim();
+    const rawPath = request.query.path?.trim();
 
-    if (!path) {
+    if (!rawPath) {
       return reply.code(400).send({ error: "Object path query parameter is required." });
     }
 
-    await storageProvider.deleteObject(request.params.bucketName, path);
+    let path: string;
+    try {
+      path = normalizeStoragePath(rawPath);
+    } catch (error) {
+      return reply.code(400).send({ error: error instanceof Error ? error.message : "Invalid path." });
+    }
+
+    await storageProvider.deleteObject(
+      config.s3Bucket,
+      buildStorageObjectKey({
+        projectId: request.params.projectId,
+        bucketName: request.params.bucketName,
+        path
+      })
+    );
     const deleted = await store.deleteStorageObject(
       request.params.projectId,
       request.params.bucketName,

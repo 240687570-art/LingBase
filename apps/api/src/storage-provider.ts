@@ -3,6 +3,7 @@ import {
   DeleteObjectCommand,
   GetObjectCommand,
   HeadBucketCommand,
+  HeadObjectCommand,
   PutObjectCommand,
   S3Client
 } from "@aws-sdk/client-s3";
@@ -14,7 +15,31 @@ export interface SignedStorageUrl {
   expiresInSeconds: number;
 }
 
-export class S3StorageProvider {
+export interface StorageObjectHead {
+  size: number;
+  contentType?: string;
+  etag?: string;
+  lastModified?: string;
+}
+
+export interface StorageProvider {
+  ensureBucket(bucketName: string): Promise<void>;
+  createUploadUrl(input: {
+    bucketName: string;
+    objectKey: string;
+    contentType?: string;
+    expiresInSeconds?: number;
+  }): Promise<SignedStorageUrl>;
+  createDownloadUrl(input: {
+    bucketName: string;
+    objectKey: string;
+    expiresInSeconds?: number;
+  }): Promise<SignedStorageUrl>;
+  headObject(bucketName: string, objectKey: string): Promise<StorageObjectHead | undefined>;
+  deleteObject(bucketName: string, objectKey: string): Promise<void>;
+}
+
+export class S3StorageProvider implements StorageProvider {
   private readonly client: S3Client;
 
   constructor(config: ApiConfig) {
@@ -71,6 +96,26 @@ export class S3StorageProvider {
       url: await getSignedUrl(this.client, command, { expiresIn: expiresInSeconds }),
       expiresInSeconds
     };
+  }
+
+  async headObject(bucketName: string, objectKey: string): Promise<StorageObjectHead | undefined> {
+    try {
+      const result = await this.client.send(
+        new HeadObjectCommand({
+          Bucket: bucketName,
+          Key: objectKey
+        })
+      );
+
+      return {
+        size: result.ContentLength ?? 0,
+        ...(result.ContentType ? { contentType: result.ContentType } : {}),
+        ...(result.ETag ? { etag: result.ETag } : {}),
+        ...(result.LastModified ? { lastModified: result.LastModified.toISOString() } : {})
+      };
+    } catch {
+      return undefined;
+    }
   }
 
   async deleteObject(bucketName: string, objectKey: string): Promise<void> {

@@ -195,6 +195,8 @@ Implemented prototype:
 - Storage signed upload URL generation.
 - Storage upload confirmation.
 - Storage signed download URL generation.
+- Storage project bucket ownership validation.
+- Storage physical object key isolation under `projects/{projectId}/buckets/{bucketName}/...`.
 - Dashboard shell.
 - Dashboard project creation.
 - Dashboard project list.
@@ -208,16 +210,16 @@ Important limitation:
 - Project and API key data is now intended to use Postgres.
 - API keys are generated once, stored as hashes, can be verified, and can be revoked.
 - Auth is a V0 prototype only. It still needs access-token verification middleware, provider configuration, audit logging, and stronger session controls.
-- Storage can provision S3-compatible buckets, generate signed upload URLs, confirm uploaded object metadata, and generate signed download URLs. Real provider integration still needs end-to-end MinIO testing.
+- Storage can provision a shared S3-compatible physical bucket, generate signed upload URLs, confirm uploaded object metadata with provider HEAD checks, and generate signed download URLs. Real provider integration still needs end-to-end MinIO testing.
 - Dashboard is still a one-screen prototype.
 
 ## 8. Next Engineering Tasks
 
 Priority order:
 
-1. Add Auth access-token verification middleware.
-2. Add project API Key/Auth/Storage dashboard panels.
-3. Add integration tests with Postgres and MinIO.
+1. Add project API Key/Auth/Storage dashboard panels.
+2. Add integration tests with Postgres and MinIO.
+3. Add Auth access-token verification middleware.
 4. Expand SDK to AI and table query builder shape.
 5. Add API service to Docker Compose.
 

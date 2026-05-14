@@ -175,3 +175,30 @@ npm run build
 Environment note:
 
 - MinIO is not running in this environment, so provider calls require later integration testing.
+
+## 2026-05-14 Storage Tenant Isolation Hardening
+
+Scope:
+
+- Storage bucket ownership validation before signed upload.
+- Shared physical bucket config through `S3_BUCKET`.
+- Project-isolated physical object keys.
+- Path normalization and expiry clamping.
+- Confirm upload now checks provider object metadata before writing DB metadata.
+- Storage provider interface boundary.
+
+Commands:
+
+```bash
+npm run typecheck
+npm run build
+```
+
+Results:
+
+- Typecheck passed.
+- Build passed.
+
+Environment note:
+
+- MinIO is not running in this environment, so provider calls still need later integration testing.

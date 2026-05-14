@@ -393,6 +393,23 @@ export class LingBaseStore {
     return result.rows.map(mapStorageBucket);
   }
 
+  async getStorageBucket(
+    projectId: string,
+    bucketName: string
+  ): Promise<StorageBucket | undefined> {
+    const result = await this.pool.query<StorageBucketRow>(
+      `
+        select id, project_id, name, visibility, provider, created_at
+        from lingbase_control.storage_buckets
+        where project_id = $1 and name = $2
+      `,
+      [projectId, bucketName]
+    );
+
+    const row = result.rows[0];
+    return row ? mapStorageBucket(row) : undefined;
+  }
+
   async createStorageBucket(
     projectId: string,
     input: CreateStorageBucketInput
