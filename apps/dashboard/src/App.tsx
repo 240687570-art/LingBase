@@ -55,6 +55,7 @@ export function App() {
   const [authEmail, setAuthEmail] = useState("demo@lingbase.local");
   const [authPassword, setAuthPassword] = useState("lingbase123");
   const [authResetToken, setAuthResetToken] = useState("");
+  const [authVerificationToken, setAuthVerificationToken] = useState("");
   const [authNewPassword, setAuthNewPassword] = useState("lingbase456");
   const [authSession, setAuthSession] = useState<AuthSession | null>(null);
   const [authConfig, setAuthConfig] = useState<ProjectAuthConfig | null>(null);
@@ -397,6 +398,51 @@ export function App() {
         setAuthPassword(authNewPassword);
         setAuthResetToken("");
         setAuthSession(null);
+        await refreshAuthAuditLogs();
+      }
+    });
+  }
+
+  async function handleRequestEmailVerification() {
+    if (!selectedProjectId) {
+      showNotice("Create or select a project first.", "info");
+      return;
+    }
+
+    await runAction({
+      busyMessage: "Requesting email verification...",
+      successMessage: "Email verification token created.",
+      errorMessage: "Email verification request failed.",
+      action: async () => {
+        const verification = await publicClient.requestEmailVerification(selectedProjectId, {
+          email: authEmail
+        });
+        setAuthVerificationToken(verification.verificationToken ?? "");
+        await refreshAuthAuditLogs();
+      }
+    });
+  }
+
+  async function handleConfirmEmailVerification() {
+    if (!selectedProjectId) {
+      showNotice("Create or select a project first.", "info");
+      return;
+    }
+    if (!authVerificationToken) {
+      showNotice("Request an email verification token first.", "info");
+      return;
+    }
+
+    await runAction({
+      busyMessage: "Confirming email verification...",
+      successMessage: "Email verified.",
+      errorMessage: "Email verification confirm failed.",
+      action: async () => {
+        await publicClient.confirmEmailVerification(selectedProjectId, {
+          verificationToken: authVerificationToken
+        });
+        setAuthVerificationToken("");
+        await refreshProjectData(selectedProjectId);
         await refreshAuthAuditLogs();
       }
     });
@@ -760,10 +806,12 @@ export function App() {
             email={authEmail}
             password={authPassword}
             resetToken={authResetToken}
+            verificationToken={authVerificationToken}
             newPassword={authNewPassword}
             setEmail={setAuthEmail}
             setPassword={setAuthPassword}
             setResetToken={setAuthResetToken}
+            setVerificationToken={setAuthVerificationToken}
             setNewPassword={setAuthNewPassword}
             authConfig={authConfig}
             auditLogs={authAuditLogs}
@@ -782,6 +830,8 @@ export function App() {
             handleRefreshSession={handleRefreshSession}
             handleRequestPasswordReset={handleRequestPasswordReset}
             handleConfirmPasswordReset={handleConfirmPasswordReset}
+            handleRequestEmailVerification={handleRequestEmailVerification}
+            handleConfirmEmailVerification={handleConfirmEmailVerification}
             handleSaveAuthConfig={handleSaveAuthConfig}
             handleUpdateAuthUser={handleUpdateAuthUser}
             refreshAuthAuditLogs={() => void runAction({
@@ -948,10 +998,12 @@ function AuthPanel(props: {
   email: string;
   password: string;
   resetToken: string;
+  verificationToken: string;
   newPassword: string;
   setEmail: (value: string) => void;
   setPassword: (value: string) => void;
   setResetToken: (value: string) => void;
+  setVerificationToken: (value: string) => void;
   setNewPassword: (value: string) => void;
   authConfig: ProjectAuthConfig | null;
   auditLogs: AuthAuditLog[];
@@ -970,6 +1022,8 @@ function AuthPanel(props: {
   handleRefreshSession: () => void;
   handleRequestPasswordReset: () => void;
   handleConfirmPasswordReset: () => void;
+  handleRequestEmailVerification: () => void;
+  handleConfirmEmailVerification: () => void;
   handleSaveAuthConfig: (event: FormEvent<HTMLFormElement>) => void;
   handleUpdateAuthUser: (user: AuthUser) => void;
   refreshAuthAuditLogs: () => void;
@@ -1070,6 +1124,22 @@ function AuthPanel(props: {
       <div className="panel">
         <div className="panel-heading">
           <div>
+            <p>Verification</p>
+            <h2>Email Verify</h2>
+          </div>
+        </div>
+        <div className="stack">
+          <input value={props.verificationToken} onChange={(event) => props.setVerificationToken(event.target.value)} placeholder="Verification token" />
+          <div className="button-row">
+            <button type="button" disabled={authDisabled} onClick={props.handleRequestEmailVerification}>Request verify</button>
+            <button type="button" disabled={authDisabled || !props.verificationToken} onClick={props.handleConfirmEmailVerification}>Confirm verify</button>
+          </div>
+          <p className="muted">V0 returns verification tokens directly for local testing only.</p>
+        </div>
+      </div>
+      <div className="panel">
+        <div className="panel-heading">
+          <div>
             <p>Users</p>
             <h2>{props.users.length} user(s)</h2>
           </div>
@@ -1080,7 +1150,7 @@ function AuthPanel(props: {
             <article key={user.id} className="project-item">
               <div>
                 <strong>{user.email}</strong>
-                <span>{user.id}</span>
+                <span>{user.emailVerifiedAt ? "verified" : "unverified"} · {user.id}</span>
               </div>
               <div className="item-actions">
                 <em>{user.status}</em>

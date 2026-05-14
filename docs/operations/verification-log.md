@@ -582,6 +582,26 @@ Results:
 - Build passed.
 - Smoke skipped cleanly because the API is not running.
 
+## 2026-05-14 Dashboard Email Verification Controls
+
+Scope:
+
+- Added Auth panel controls for email verification request and confirmation.
+- Dashboard stores V0 verification token once for local testing.
+- Auth users list now shows verified/unverified status.
+
+Commands:
+
+```bash
+npm run typecheck
+npm run build
+```
+
+Results:
+
+- Typecheck passed.
+- Build passed.
+
 ## 2026-05-14 Auth Email Verification Flow
 
 Scope:
