@@ -20,14 +20,14 @@ Duration: 2 weeks
 
 Deliverables:
 
-- Monorepo setup
-- Dashboard shell
-- API service shell
-- Postgres, Redis, and MinIO with Docker Compose
-- Platform login
-- Project creation
-- API key generation
-- Project metadata model
+- Monorepo setup: Done
+- Dashboard shell: Done
+- API service shell: Done
+- Postgres, Redis, MinIO, and API with Docker Compose: Built, pending Docker verification
+- Platform login: Pending
+- Project creation: Done
+- API key generation: Done
+- Project metadata model: Done
 
 ## Phase 2: Backend Loop
 
@@ -36,11 +36,11 @@ Duration: 2 weeks
 Deliverables:
 
 - Project database access
-- Basic auto API
-- JavaScript SDK prototype
-- Auth email/password
-- Storage upload/download
-- Basic logs
+- Basic auto API: V0 app table CRUD done
+- JavaScript SDK prototype: Done
+- Auth email/password: Done
+- Storage upload/download: Signed URL flow done, pending MinIO e2e verification
+- Basic logs: Auth audit logs done
 
 ## Phase 3: AI Loop
 
@@ -80,4 +80,3 @@ Ship a private alpha where a developer can:
 5. Register/login a user.
 6. Upload a file.
 7. View data in the dashboard.
-

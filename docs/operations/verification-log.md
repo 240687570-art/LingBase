@@ -557,6 +557,23 @@ Results:
 - Tests passed.
 - Build passed.
 
+## 2026-05-14 Status Documentation Refresh
+
+Scope:
+
+- Updated technical debt status for API key authorization, Dashboard, Docker Compose API service, and Auth.
+- Updated roadmap Phase 1 and Phase 2 deliverable status.
+
+Commands:
+
+```bash
+npm run typecheck
+```
+
+Results:
+
+- Typecheck passed.
+
 ## 2026-05-14 SDK Usage Guide
 
 Scope:

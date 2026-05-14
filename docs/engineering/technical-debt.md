@@ -20,15 +20,15 @@ API project and API key storage now uses Postgres through the `pg` client.
 
 ### API keys need runtime adoption across services
 
-Status: Open
+Status: Closed
 
 Impact:
 
-V0 now generates raw API keys once, stores hashes at rest, verifies keys, tracks last usage, and supports revocation. Runtime Database/Auth/Storage routes still need to consistently use this authorization path.
+V0 now generates raw API keys once, stores hashes at rest, verifies keys, tracks last usage, supports revocation, and uses project API key verification across Database, Storage, and privileged Auth configuration/admin routes.
 
-Plan:
+Resolution:
 
-Use project API key verification across Database, Storage, and other project runtime APIs.
+Keep expanding authorization checks as new runtime services are added.
 
 ### Dashboard is single-screen prototype
 
@@ -36,23 +36,23 @@ Status: Open
 
 Impact:
 
-The dashboard does not yet have full Quickstart, API Keys, Database, Auth, Storage, Logs, and Settings pages.
+The dashboard now has Quickstart, API Keys, Database, Auth, Storage, and AI Builder panels, but it is still a single-screen V0 workspace rather than a production-grade console with routing, deep links, table browser depth, and settings pages.
 
 Plan:
 
-Introduce project layout and Quickstart-first navigation.
+Introduce production navigation, route-level pages, richer data browsers, logs, and settings once the V0 backend loop is stable.
 
 ### Docker Compose does not yet run API
 
-Status: Open
+Status: Partially Closed
 
 Impact:
 
-Docker currently starts dependencies only.
+Docker Compose includes the API service, Postgres, Redis, and MinIO, but this machine does not have Docker installed, so end-to-end verification has not run locally.
 
 Plan:
 
-Add API service after Postgres-backed configuration is ready.
+Run Docker Compose end-to-end on a machine with Docker and record results.
 
 ### Auth is a V0 prototype
 
@@ -60,11 +60,11 @@ Status: Open
 
 Impact:
 
-Email/password signup, signin, refresh token rotation, and signout exist, but access-token verification middleware, provider configuration, and audit logging are not implemented yet.
+Email/password signup, signin, access-token verification, refresh token rotation, signout, provider configuration, user status controls, disabled-user session revocation, and audit logging exist. Auth still needs production-grade policy controls, rate limiting, email verification, password reset, and provider expansion.
 
 Plan:
 
-Add Auth middleware and session lifecycle endpoints before treating Auth as usable for real projects.
+Add rate limiting, email verification, password reset, MFA/provider expansion, and stronger security review before treating Auth as production-ready.
 
 ### Storage upload flow is partial
 
