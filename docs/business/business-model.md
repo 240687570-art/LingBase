@@ -58,3 +58,11 @@ Potential package:
 - Draft an integrator partner kit outline and identify missing multi-project admin ergonomics.
 - Keep private pilot quote work waiting on Docker verification and founder-approved pricing.
 - Keep public SaaS launch blocked until compliance, billing, cloud, domain, and pricing decisions are approved.
+
+## Sales Assets
+
+- Builder Starter demo script: ready to draft from the current local product loop.
+- Private deployment discovery questionnaire: ready to draft without pricing or SLA promises.
+- Integrator Partner Kit outline: ready to draft around templates, admin workflows, and handover docs.
+- Private Deployment Pilot quote outline: approval-gated until pricing and Docker E2E verification are available.
+- Managed SaaS launch brief: blocked until compliance, billing, ICP/domain, and production operations are approved.

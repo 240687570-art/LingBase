@@ -30,6 +30,8 @@ Offer packages translate those segments into commercial drafts. They make it cle
 
 Go-to-market actions break offer packages into executable operating work such as builder demos, private deployment discovery, partner enablement, pilot quote preparation, and later public SaaS launch work.
 
+Sales assets identify draftable materials for those actions: demo scripts, discovery questionnaires, partner kit outlines, quote outlines, and launch briefs. Assets that imply pricing, SLA, compliance, or public claims remain approval-gated.
+
 ## What AI Employees Can Do Autonomously
 
 - Inspect the local repository state.

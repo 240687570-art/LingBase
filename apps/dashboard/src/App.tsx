@@ -1000,6 +1000,7 @@ function AiControlPanel(props: {
   const customerSegments = props.automationStatus?.customerSegments ?? [];
   const offerPackages = props.automationStatus?.offerPackages ?? [];
   const goToMarketActions = props.automationStatus?.goToMarketActions ?? [];
+  const salesAssets = props.automationStatus?.salesAssets ?? [];
   const approvalGates = props.automationStatus?.approvalGates ?? aiDecisionGates;
   const activeWarnings = props.runtimeStatus?.warnings ?? [];
 
@@ -1298,6 +1299,32 @@ function AiControlPanel(props: {
               </div>
               <small>{action.objective}</small>
               <p>{action.nextAction}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+
+      <div className="panel">
+        <div className="panel-heading">
+          <div>
+            <p>Sales enablement</p>
+            <h2>Draftable Assets</h2>
+          </div>
+          <ListChecks size={20} />
+        </div>
+        <div className="asset-grid">
+          {salesAssets.length === 0 ? <EmptyState text="Sales assets will load after the API is available." /> : null}
+          {salesAssets.map((asset) => (
+            <article key={asset.id} className={`asset-item ${asset.status}`}>
+              <div className="asset-title">
+                <div>
+                  <strong>{asset.title}</strong>
+                  <span>{asset.linkedAction}</span>
+                </div>
+                <em>{asset.status}</em>
+              </div>
+              <small>{asset.format} - {asset.owner}</small>
+              <p>{asset.nextAction}</p>
             </article>
           ))}
         </div>

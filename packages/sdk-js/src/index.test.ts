@@ -79,8 +79,8 @@ test("automation status reads AI control console state", async () => {
           mode: "heartbeat",
           cadence: "Every 30 minutes",
           manualCommand: "continue-lingbase-work",
-          lastCompletedCommit: "3672a9c feat: add offer package tracking",
-          nextRecommendedAction: "Add go-to-market action tracking",
+          lastCompletedCommit: "a74dc68 feat: add go-to-market action tracking",
+          nextRecommendedAction: "Add sales asset tracking",
           staff: [
             {
               role: "Engineering Lead",
@@ -198,6 +198,17 @@ test("automation status reads AI control console state", async () => {
               nextAction: "Draft script"
             }
           ],
+          salesAssets: [
+            {
+              id: "asset_test",
+              title: "Builder demo script",
+              linkedAction: "Builder demo",
+              format: "demo-script",
+              owner: "Growth Operator",
+              status: "ready-to-draft",
+              nextAction: "Draft script"
+            }
+          ],
           approvalGates: ["Cloud provider account"]
         }
       }),
@@ -213,7 +224,7 @@ test("automation status reads AI control console state", async () => {
 
     assert.equal(status.mode, "heartbeat");
     assert.equal(status.manualCommand, "continue-lingbase-work");
-    assert.match(status.lastCompletedCommit, /^3672a9c/);
+    assert.match(status.lastCompletedCommit, /^a74dc68/);
     assert.equal(status.staff[0]?.status, "active");
     assert.equal(status.queue[0]?.status, "running");
     assert.equal(status.recentRuns[0]?.verification, "passed");
@@ -234,6 +245,8 @@ test("automation status reads AI control console state", async () => {
     assert.equal(status.offerPackages[0]?.deliverables[0], "Quickstart");
     assert.equal(status.goToMarketActions[0]?.status, "ready");
     assert.equal(status.goToMarketActions[0]?.channel, "Builder demo");
+    assert.equal(status.salesAssets[0]?.status, "ready-to-draft");
+    assert.equal(status.salesAssets[0]?.format, "demo-script");
   } finally {
     globalThis.fetch = originalFetch;
   }

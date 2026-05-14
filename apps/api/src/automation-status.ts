@@ -64,8 +64,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add go-to-market action tracking",
-      status: "running",
+      status: "done",
       detail: "Break offer packages into executable demo, discovery, partner, and pilot operating actions."
+    },
+    {
+      label: "Add sales asset tracking",
+      status: "running",
+      detail: "Identify demo scripts, discovery questionnaires, partner kits, quote outlines, and launch briefs AI staff can draft."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -134,6 +139,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_14_go_to_market_actions",
+      completedAt: "2026-05-14T11:23:30.533Z",
+      summary: "Added go-to-market action tracking for demos, discovery, partner enablement, pilot quotes, and public SaaS launch.",
+      commit: "a74dc68 feat: add go-to-market action tracking",
+      verification: "typecheck, test, build passed; smoke skipped because API is not running"
+    },
     {
       id: "run_2026_05_14_offer_packages",
       completedAt: "2026-05-14T10:53:30.035Z",
@@ -557,14 +569,61 @@ export function buildAutomationStatus(): AutomationStatusResponse {
       nextAction: "Keep public SaaS launch blocked until compliance and billing foundations are approved."
     }
   ];
+  const salesAssets: AutomationStatusResponse["salesAssets"] = [
+    {
+      id: "asset_builder_demo_script",
+      title: "Builder Starter 10-minute demo script",
+      linkedAction: "Builder demo",
+      format: "demo-script",
+      owner: "Growth Operator",
+      status: "ready-to-draft",
+      nextAction: "Draft a step-by-step script covering project creation, API key, Auth, Database, Storage, and SDK calls."
+    },
+    {
+      id: "asset_private_discovery_questions",
+      title: "Private deployment discovery questionnaire",
+      linkedAction: "Private deployment discovery",
+      format: "questionnaire",
+      owner: "Product Operator",
+      status: "ready-to-draft",
+      nextAction: "Draft questions about Docker host, data control, backups, notification gateway, and handover expectations."
+    },
+    {
+      id: "asset_integrator_partner_kit",
+      title: "Integrator Partner Kit outline",
+      linkedAction: "Integrator partner enablement",
+      format: "partner-kit",
+      owner: "Growth Operator",
+      status: "ready-to-draft",
+      nextAction: "Draft an outline for reusable customer project templates, admin workflows, and handover docs."
+    },
+    {
+      id: "asset_private_pilot_quote",
+      title: "Private Deployment Pilot quote outline",
+      linkedAction: "Private pilot quote",
+      format: "quote-outline",
+      owner: "Founder",
+      status: "needs-approval",
+      nextAction: "Wait for founder-approved price range and Docker E2E verification before drafting commercial commitments."
+    },
+    {
+      id: "asset_public_saas_launch_brief",
+      title: "Managed SaaS public launch brief",
+      linkedAction: "Public SaaS launch",
+      format: "launch-brief",
+      owner: "Founder",
+      status: "blocked",
+      nextAction: "Keep blocked until ICP/domain, billing, compliance wording, and production operations are approved."
+    }
+  ];
 
   return {
     ok: true,
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "3672a9c feat: add offer package tracking",
-    nextRecommendedAction: "Add go-to-market action tracking so offer packages map to executable operating work.",
+    lastCompletedCommit: "a74dc68 feat: add go-to-market action tracking",
+    nextRecommendedAction: "Add sales asset tracking so go-to-market actions turn into draftable operating materials.",
     staff: [
       {
         role: "Engineering Lead",
@@ -615,6 +674,7 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     deploymentProfiles,
     customerSegments,
     offerPackages,
-    goToMarketActions
+    goToMarketActions,
+    salesAssets
   };
 }

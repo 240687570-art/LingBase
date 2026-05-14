@@ -710,6 +710,31 @@ Results:
 - Build passed.
 - Smoke skipped cleanly because the API is not running.
 
+## 2026-05-14 Sales Asset Tracking
+
+Scope:
+
+- Added `salesAssets` to automation status.
+- Added shared and SDK type/test coverage for asset formats, linked actions, owners, statuses, and next actions.
+- Added Dashboard AI Control sales asset cards for demo script, discovery questionnaire, partner kit, quote outline, and launch brief.
+- Updated API, automation, AI team, and business model docs.
+
+Commands:
+
+```bash
+npm run typecheck
+npm test
+npm run build
+npm run test:smoke
+```
+
+Results:
+
+- Typecheck passed.
+- Tests passed.
+- Build passed.
+- Smoke skipped cleanly because the API is not running.
+
 ## 2026-05-14 Automation Service Checks
 
 Scope:

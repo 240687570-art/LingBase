@@ -165,6 +165,16 @@ export interface AutomationGoToMarketAction {
   nextAction: string;
 }
 
+export interface AutomationSalesAsset {
+  id: string;
+  title: string;
+  linkedAction: string;
+  format: "demo-script" | "questionnaire" | "partner-kit" | "quote-outline" | "launch-brief";
+  owner: string;
+  status: "ready-to-draft" | "needs-approval" | "blocked";
+  nextAction: string;
+}
+
 export interface AutomationStatusResponse {
   ok: true;
   mode: "heartbeat";
@@ -186,6 +196,7 @@ export interface AutomationStatusResponse {
   customerSegments: AutomationCustomerSegment[];
   offerPackages: AutomationOfferPackage[];
   goToMarketActions: AutomationGoToMarketAction[];
+  salesAssets: AutomationSalesAsset[];
 }
 
 export interface AuthUser {
