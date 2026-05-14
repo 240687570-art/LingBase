@@ -276,6 +276,20 @@ export class LingBaseStore {
     return result.rows.map(mapAuthUser);
   }
 
+  async getAuthUser(projectId: string, userId: string): Promise<AuthUser | undefined> {
+    const result = await this.pool.query<AuthUserRow>(
+      `
+        select id, project_id, email, status, created_at, last_sign_in_at
+        from lingbase_control.auth_users
+        where project_id = $1 and id = $2
+      `,
+      [projectId, userId]
+    );
+
+    const row = result.rows[0];
+    return row ? mapAuthUser(row) : undefined;
+  }
+
   async signUp(projectId: string, input: SignUpInput): Promise<AuthSession> {
     const email = input.email.trim().toLowerCase();
     const passwordHash = hashPassword(input.password);

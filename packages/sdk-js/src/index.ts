@@ -132,6 +132,18 @@ export class LingBaseClient {
     });
   }
 
+  async getAuthUser(projectId: string, accessToken: string): Promise<AuthUser> {
+    const response = await this.request<{ data: AuthUser }>(
+      `/v0/projects/${projectId}/auth/me`,
+      {
+        headers: {
+          authorization: `Bearer ${accessToken}`
+        }
+      }
+    );
+    return response.data;
+  }
+
   async listBuckets(projectId: string): Promise<StorageBucket[]> {
     const response = await this.request<{ data: StorageBucket[] }>(
       `/v0/projects/${projectId}/storage/buckets`

@@ -1,5 +1,6 @@
 import { buildSchemaPrompt } from "@lingbase/ai-engine";
 import type { FastifyInstance } from "fastify";
+import { requireAuthUser } from "./auth-tokens.js";
 import { requireProjectApiKey } from "./authz.js";
 import type { ApiConfig } from "./config.js";
 import { buildStorageObjectKey, normalizeExpiresInSeconds, normalizeStoragePath } from "./storage-paths.js";
@@ -147,6 +148,22 @@ export async function registerRoutes(
     }
 
     return { data: session };
+  });
+
+  app.get<{
+    Params: { projectId: string };
+  }>("/v0/projects/:projectId/auth/me", async (request, reply) => {
+    if (!(await store.getProject(request.params.projectId))) {
+      return reply.code(404).send({ error: "Project not found." });
+    }
+
+    const user = await requireAuthUser(request, reply, store, config);
+
+    if (!user) {
+      return;
+    }
+
+    return { data: user };
   });
 
   app.post<{

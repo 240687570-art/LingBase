@@ -18,6 +18,7 @@ Endpoints:
 - `GET /v0/projects/:projectId/auth/users`
 - `POST /v0/projects/:projectId/auth/signup`
 - `POST /v0/projects/:projectId/auth/signin`
+- `GET /v0/projects/:projectId/auth/me`
 - `POST /v0/projects/:projectId/auth/refresh`
 - `POST /v0/projects/:projectId/auth/signout`
 - `GET /v0/projects/:projectId/storage/buckets`

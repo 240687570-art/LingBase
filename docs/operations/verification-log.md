@@ -225,3 +225,24 @@ Results:
 
 - Typecheck passed.
 - Build passed.
+
+## 2026-05-14 Auth Access Token Verification
+
+Scope:
+
+- HMAC access token verification.
+- Auth user lookup by token.
+- `GET /v0/projects/:projectId/auth/me`.
+- SDK `getAuthUser`.
+
+Commands:
+
+```bash
+npm run typecheck
+npm run build
+```
+
+Results:
+
+- Typecheck passed.
+- Build passed.

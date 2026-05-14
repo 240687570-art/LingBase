@@ -188,6 +188,7 @@ Implemented prototype:
 - Auth email/password signin.
 - Auth refresh token rotation.
 - Auth signout.
+- Auth access-token verification and `/auth/me`.
 - Auth user listing.
 - Storage bucket metadata creation/listing/deletion.
 - Storage object metadata creation/listing/deletion.
@@ -212,7 +213,7 @@ Important limitation:
 
 - Project and API key data is now intended to use Postgres.
 - API keys are generated once, stored as hashes, can be verified, and can be revoked.
-- Auth is a V0 prototype only. It still needs access-token verification middleware, provider configuration, audit logging, and stronger session controls.
+- Auth is a V0 prototype with access-token verification, refresh token rotation, and signout. It still needs provider configuration, audit logging, and stronger session controls.
 - Storage can provision a shared S3-compatible physical bucket, generate signed upload URLs, confirm uploaded object metadata with provider HEAD checks, and generate signed download URLs. Real provider integration still needs end-to-end MinIO testing.
 - Dashboard is still a V0 single-page workspace, but it now includes project context, API Key, Auth, Storage, and AI panels.
 
@@ -221,10 +222,10 @@ Important limitation:
 Priority order:
 
 1. Add integration tests with Postgres and MinIO.
-2. Add Auth access-token verification middleware.
-3. Add API service to Docker Compose.
-4. Expand SDK to AI and table query builder shape.
-5. Add Dashboard error/loading states and copy buttons.
+2. Add API service to Docker Compose.
+3. Expand SDK to AI and table query builder shape.
+4. Add Dashboard error/loading states and copy buttons.
+5. Add Auth provider configuration.
 
 ## 9. Approval Rules
 

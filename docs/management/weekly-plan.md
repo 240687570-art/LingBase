@@ -17,10 +17,10 @@ AI team role:
 ## This Week Goals
 
 1. Add integration tests with Postgres and MinIO.
-2. Add Auth access-token verification middleware.
-3. Add API service to Docker Compose.
-4. Expand SDK to AI and table query builder shape.
-5. Add Dashboard error/loading states and copy buttons.
+2. Add API service to Docker Compose.
+3. Expand SDK to AI and table query builder shape.
+4. Add Dashboard error/loading states and copy buttons.
+5. Add Auth provider configuration.
 
 ## Weekly Cadence
 
