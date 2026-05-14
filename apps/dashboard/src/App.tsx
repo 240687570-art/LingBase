@@ -2,6 +2,7 @@ import { createClient } from "@lingbase/sdk-js";
 import type {
   AuthSession,
   AuthUser,
+  AppTable,
   CreatedProjectApiKey,
   LingBaseProject,
   ProjectApiKey,
@@ -12,6 +13,7 @@ import {
   Bot,
   Braces,
   CheckCircle2,
+  Database,
   FolderPlus,
   KeyRound,
   Layers,
@@ -24,11 +26,12 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 
 const apiUrl = import.meta.env.VITE_LINGBASE_API_URL ?? "http://localhost:4300";
 
-type Panel = "quickstart" | "keys" | "auth" | "storage" | "ai";
+type Panel = "quickstart" | "keys" | "database" | "auth" | "storage" | "ai";
 
 const navItems: Array<{ label: string; value: Panel; icon: typeof ListChecks }> = [
   { label: "Quickstart", value: "quickstart", icon: ListChecks },
   { label: "API Keys", value: "keys", icon: KeyRound },
+  { label: "Database", value: "database", icon: Database },
   { label: "Auth", value: "auth", icon: Shield },
   { label: "Storage", value: "storage", icon: UploadCloud },
   { label: "AI Builder", value: "ai", icon: Bot }
@@ -48,6 +51,9 @@ export function App() {
   const [authEmail, setAuthEmail] = useState("demo@lingbase.local");
   const [authPassword, setAuthPassword] = useState("lingbase123");
   const [authSession, setAuthSession] = useState<AuthSession | null>(null);
+  const [tables, setTables] = useState<AppTable[]>([]);
+  const [todoTitle, setTodoTitle] = useState("Ship LingBase V0");
+  const [todoRows, setTodoRows] = useState<unknown[]>([]);
   const [buckets, setBuckets] = useState<StorageBucket[]>([]);
   const [objects, setObjects] = useState<StorageObject[]>([]);
   const [bucketName, setBucketName] = useState("avatars");
@@ -111,6 +117,19 @@ export function App() {
       }
     } catch {
       setNotice("Storage data needs a verified project API key.");
+    }
+  }
+
+  async function refreshDatabaseData() {
+    if (!selectedProjectId || !apiKeyInput && !newApiKey?.rawKey) {
+      return;
+    }
+
+    try {
+      setTables(await authedClient.listTables(selectedProjectId));
+      setTodoRows(await authedClient.from(selectedProjectId, "app_todos").select({ limit: 20 }));
+    } catch {
+      setNotice("Database panel needs a verified API key and an app_todos table.");
     }
   }
 
@@ -202,6 +221,30 @@ export function App() {
     }));
   }
 
+  async function handleCreateTodosTable() {
+    if (!selectedProjectId) return;
+
+    await authedClient.createTable(selectedProjectId, {
+      tableName: "app_todos",
+      columns: [
+        { name: "title", type: "text", nullable: false },
+        { name: "done", type: "boolean", nullable: false }
+      ]
+    });
+    await refreshDatabaseData();
+  }
+
+  async function handleInsertTodo(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!selectedProjectId) return;
+
+    await authedClient.from(selectedProjectId, "app_todos").insert({
+      title: todoTitle,
+      done: false
+    });
+    await refreshDatabaseData();
+  }
+
   async function handleCreateBucket(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!selectedProjectId) return;
@@ -259,6 +302,7 @@ export function App() {
   const quickstartItems = [
     { label: "Project", done: Boolean(selectedProject), detail: selectedProject?.name || "Create a project." },
     { label: "API Key", done: Boolean(apiKeyInput || newApiKey), detail: keyStatus },
+    { label: "Database", done: tables.some((table) => table.tableName === "app_todos"), detail: `${tables.length} app table(s).` },
     { label: "Auth", done: authUsers.length > 0, detail: `${authUsers.length} test user(s).` },
     { label: "Storage", done: buckets.length > 0, detail: `${buckets.length} bucket(s).` },
     { label: "AI Schema", done: Boolean(schemaPrompt), detail: "Generate a schema prompt." },
@@ -357,6 +401,18 @@ export function App() {
             handleCreateKey={handleCreateKey}
             handleVerifyKey={handleVerifyKey}
             copyText={copyText}
+          />
+        ) : null}
+
+        {activePanel === "database" ? (
+          <DatabasePanel
+            tables={tables}
+            todoTitle={todoTitle}
+            setTodoTitle={setTodoTitle}
+            todoRows={todoRows}
+            handleCreateTodosTable={handleCreateTodosTable}
+            handleInsertTodo={handleInsertTodo}
+            refreshDatabaseData={refreshDatabaseData}
           />
         ) : null}
 
@@ -556,6 +612,62 @@ function AuthPanel(props: {
               <em>{user.status}</em>
             </article>
           ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function DatabasePanel(props: {
+  tables: AppTable[];
+  todoTitle: string;
+  setTodoTitle: (value: string) => void;
+  todoRows: unknown[];
+  handleCreateTodosTable: () => void;
+  handleInsertTodo: (event: FormEvent<HTMLFormElement>) => void;
+  refreshDatabaseData: () => void;
+}) {
+  return (
+    <section className="grid">
+      <div className="panel">
+        <div className="panel-heading">
+          <div>
+            <p>Database</p>
+            <h2>app_todos</h2>
+          </div>
+          <Database size={20} />
+        </div>
+        <div className="stack">
+          <button type="button" onClick={props.handleCreateTodosTable}>Create app_todos</button>
+          <form onSubmit={props.handleInsertTodo} className="form-row">
+            <input
+              value={props.todoTitle}
+              onChange={(event) => props.setTodoTitle(event.target.value)}
+              placeholder="Todo title"
+            />
+            <button type="submit">Insert</button>
+          </form>
+          <button type="button" onClick={props.refreshDatabaseData}>Refresh rows</button>
+        </div>
+      </div>
+      <div className="panel">
+        <div className="panel-heading">
+          <div>
+            <p>Tables & rows</p>
+            <h2>{props.tables.length} table(s)</h2>
+          </div>
+        </div>
+        <div className="stack">
+          {props.tables.map((table) => (
+            <article key={table.tableName} className="project-item">
+              <div>
+                <strong>{table.tableName}</strong>
+                <span>{table.columns.length} column(s)</span>
+              </div>
+              <em>app</em>
+            </article>
+          ))}
+          <pre className="prompt-output">{JSON.stringify(props.todoRows, null, 2)}</pre>
         </div>
       </div>
     </section>

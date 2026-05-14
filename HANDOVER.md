@@ -207,6 +207,7 @@ Implemented prototype:
 - Dashboard Auth playground.
 - Dashboard Storage validation panel.
 - Dashboard copy actions for keys, IDs, and storage URLs.
+- Dashboard Database panel for `app_todos` creation and CRUD verification.
 - SDK AI schema prompt helper.
 - SDK table query builder shape.
 - Node test runner setup for API, SDK, and AI engine packages.
@@ -230,9 +231,9 @@ Priority order:
 
 1. Add integration tests with Postgres and MinIO.
 2. Run Docker Compose end-to-end once Docker is available.
-3. Add Dashboard Database panel for table creation and CRUD verification.
-4. Add richer Dashboard error/loading states.
-5. Add Auth provider configuration.
+3. Add richer Dashboard error/loading states.
+4. Add Auth provider configuration.
+5. Add Postgres/MinIO integration test automation.
 
 ## 9. Approval Rules
 

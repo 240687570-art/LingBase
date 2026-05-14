@@ -365,3 +365,24 @@ Results:
 - Tests passed.
 - Typecheck passed.
 - Build passed.
+
+## 2026-05-14 Dashboard Database Panel
+
+Scope:
+
+- Dashboard navigation entry for Database.
+- `app_todos` table creation action.
+- Todo insert action through SDK table query builder.
+- Row refresh and JSON preview.
+
+Commands:
+
+```bash
+npm run typecheck
+npm run build
+```
+
+Results:
+
+- Typecheck passed.
+- Build passed.

@@ -18,9 +18,9 @@ AI team role:
 
 1. Add integration tests with Postgres and MinIO.
 2. Run Docker Compose end-to-end once Docker is available.
-3. Add Dashboard Database panel for table creation and CRUD verification.
-4. Add richer Dashboard error/loading states.
-5. Add Auth provider configuration.
+3. Add richer Dashboard error/loading states.
+4. Add Auth provider configuration.
+5. Add Postgres/MinIO integration test automation.
 
 ## Weekly Cadence
 
