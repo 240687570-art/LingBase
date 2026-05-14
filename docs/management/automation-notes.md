@@ -28,6 +28,8 @@ Customer segments connect automation work to market demand. The current segments
 
 Offer packages translate those segments into commercial drafts. They make it clear which packages are ready for demo copy, which need founder pricing approval, and which remain blocked until compliance, billing, or production operations exist.
 
+Go-to-market actions break offer packages into executable operating work such as builder demos, private deployment discovery, partner enablement, pilot quote preparation, and later public SaaS launch work.
+
 ## What AI Employees Can Do Autonomously
 
 - Inspect the local repository state.

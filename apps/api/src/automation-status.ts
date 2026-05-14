@@ -59,8 +59,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add offer package tracking",
-      status: "running",
+      status: "done",
       detail: "Turn customer segments into sellable draft packages for discovery, private deployment, partners, and SaaS."
+    },
+    {
+      label: "Add go-to-market action tracking",
+      status: "running",
+      detail: "Break offer packages into executable demo, discovery, partner, and pilot operating actions."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -129,6 +134,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_14_offer_packages",
+      completedAt: "2026-05-14T10:53:30.035Z",
+      summary: "Added offer package tracking for commercial drafts, deliverables, pricing notes, and approval status.",
+      commit: "3672a9c feat: add offer package tracking",
+      verification: "typecheck, test, build passed; smoke skipped because API is not running"
+    },
     {
       id: "run_2026_05_14_customer_segments",
       completedAt: "2026-05-14T10:23:29.495Z",
@@ -503,14 +515,56 @@ export function buildAutomationStatus(): AutomationStatusResponse {
       nextAction: "Keep as a later package after private pilots validate demand."
     }
   ];
+  const goToMarketActions: AutomationStatusResponse["goToMarketActions"] = [
+    {
+      id: "gtm_builder_demo",
+      channel: "Builder demo",
+      objective: "Show an AI app builder how to create a project, generate an API key, use Auth, add app data, and call the SDK quickly.",
+      owner: "Growth Operator",
+      status: "ready",
+      nextAction: "Draft a 10-minute demo script around the Builder Starter offer."
+    },
+    {
+      id: "gtm_private_discovery",
+      channel: "Private deployment discovery",
+      objective: "Learn how target SMEs expect Docker, database operations, backups, notification gateways, and handover to work.",
+      owner: "Product Operator",
+      status: "drafting",
+      nextAction: "Prepare discovery questions that do not promise pricing, SLA, or compliance outcomes."
+    },
+    {
+      id: "gtm_integrator_partner",
+      channel: "Integrator partner enablement",
+      objective: "Explain how a system integrator can reuse LingBase across multiple customer projects with predictable handover docs.",
+      owner: "Growth Operator",
+      status: "ready",
+      nextAction: "Draft partner kit outline and map missing multi-project admin needs."
+    },
+    {
+      id: "gtm_private_pilot_quote",
+      channel: "Private pilot quote",
+      objective: "Turn Private Deployment Pilot into a quoteable package after Docker verification and founder pricing approval.",
+      owner: "Founder",
+      status: "needs-approval",
+      nextAction: "Wait for Docker-capable verification and founder-approved pilot price range."
+    },
+    {
+      id: "gtm_public_saas_launch",
+      channel: "Public SaaS launch",
+      objective: "Prepare public acquisition only after compliance, billing, cloud, domain, and pricing decisions are approved.",
+      owner: "Founder",
+      status: "blocked",
+      nextAction: "Keep public SaaS launch blocked until compliance and billing foundations are approved."
+    }
+  ];
 
   return {
     ok: true,
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "5a5f079 feat: add customer segment tracking",
-    nextRecommendedAction: "Add offer package tracking so customer segments map to sellable discovery and deployment packages.",
+    lastCompletedCommit: "3672a9c feat: add offer package tracking",
+    nextRecommendedAction: "Add go-to-market action tracking so offer packages map to executable operating work.",
     staff: [
       {
         role: "Engineering Lead",
@@ -560,6 +614,7 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     launchReadiness,
     deploymentProfiles,
     customerSegments,
-    offerPackages
+    offerPackages,
+    goToMarketActions
   };
 }

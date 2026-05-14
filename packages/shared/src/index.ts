@@ -156,6 +156,15 @@ export interface AutomationOfferPackage {
   nextAction: string;
 }
 
+export interface AutomationGoToMarketAction {
+  id: string;
+  channel: string;
+  objective: string;
+  owner: string;
+  status: "ready" | "drafting" | "needs-approval" | "blocked";
+  nextAction: string;
+}
+
 export interface AutomationStatusResponse {
   ok: true;
   mode: "heartbeat";
@@ -176,6 +185,7 @@ export interface AutomationStatusResponse {
   deploymentProfiles: AutomationDeploymentProfile[];
   customerSegments: AutomationCustomerSegment[];
   offerPackages: AutomationOfferPackage[];
+  goToMarketActions: AutomationGoToMarketAction[];
 }
 
 export interface AuthUser {

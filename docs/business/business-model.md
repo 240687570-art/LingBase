@@ -50,3 +50,11 @@ Potential package:
 - Private Deployment Pilot: an early paid package for SMEs that need data control, customer-owned notification delivery, and operations handover.
 - Integrator Partner Kit: reusable templates and handover material for system integrators serving multiple customer projects.
 - Managed SaaS Plan: a later public hosted package blocked until pricing, billing, ICP/domain, compliance copy, and production operations are approved.
+
+## Go-to-market Actions
+
+- Draft a Builder Starter demo script around a 10-minute backend setup loop.
+- Prepare private deployment discovery questions before promising price, SLA, or compliance outcomes.
+- Draft an integrator partner kit outline and identify missing multi-project admin ergonomics.
+- Keep private pilot quote work waiting on Docker verification and founder-approved pricing.
+- Keep public SaaS launch blocked until compliance, billing, cloud, domain, and pricing decisions are approved.

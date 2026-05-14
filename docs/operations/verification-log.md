@@ -685,6 +685,31 @@ Results:
 - Build passed.
 - Smoke skipped cleanly because the API is not running.
 
+## 2026-05-14 Go-to-market Action Tracking
+
+Scope:
+
+- Added `goToMarketActions` to automation status.
+- Added shared and SDK type/test coverage for channels, objectives, owners, statuses, and next actions.
+- Added Dashboard AI Control go-to-market cards for builder demos, private discovery, partner enablement, pilot quotes, and public SaaS launch.
+- Updated API, automation, AI team, and business model docs.
+
+Commands:
+
+```bash
+npm run typecheck
+npm test
+npm run build
+npm run test:smoke
+```
+
+Results:
+
+- Typecheck passed.
+- Tests passed.
+- Build passed.
+- Smoke skipped cleanly because the API is not running.
+
 ## 2026-05-14 Automation Service Checks
 
 Scope:

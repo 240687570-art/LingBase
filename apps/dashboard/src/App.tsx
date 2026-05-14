@@ -999,6 +999,7 @@ function AiControlPanel(props: {
   const deploymentProfiles = props.automationStatus?.deploymentProfiles ?? [];
   const customerSegments = props.automationStatus?.customerSegments ?? [];
   const offerPackages = props.automationStatus?.offerPackages ?? [];
+  const goToMarketActions = props.automationStatus?.goToMarketActions ?? [];
   const approvalGates = props.automationStatus?.approvalGates ?? aiDecisionGates;
   const activeWarnings = props.runtimeStatus?.warnings ?? [];
 
@@ -1271,6 +1272,32 @@ function AiControlPanel(props: {
               </ul>
               <small>{offer.pricingNote}</small>
               <p>{offer.nextAction}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+
+      <div className="panel">
+        <div className="panel-heading">
+          <div>
+            <p>Growth operations</p>
+            <h2>Go-to-market Actions</h2>
+          </div>
+          <Activity size={20} />
+        </div>
+        <div className="gtm-grid">
+          {goToMarketActions.length === 0 ? <EmptyState text="Go-to-market actions will load after the API is available." /> : null}
+          {goToMarketActions.map((action) => (
+            <article key={action.id} className={`gtm-item ${action.status}`}>
+              <div className="gtm-title">
+                <div>
+                  <strong>{action.channel}</strong>
+                  <span>{action.owner}</span>
+                </div>
+                <em>{action.status}</em>
+              </div>
+              <small>{action.objective}</small>
+              <p>{action.nextAction}</p>
             </article>
           ))}
         </div>
