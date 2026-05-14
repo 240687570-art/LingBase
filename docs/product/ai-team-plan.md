@@ -116,11 +116,12 @@ The Dashboard includes an `AI Control` module for the founder/operator role. It 
 - The autonomous execution queue.
 - Work blocked by Docker, cloud accounts, paid services, compliance, or production secrets.
 - Runtime safety status from the API.
+- Repeatable operating playbooks for AI staff workflows.
 - The manual continuation command for immediate execution.
 
 This console is the first version of the AI project execution cockpit. Future versions should connect it to persisted tasks, run history, automation events, and approval workflows.
 
 Current data source:
 
-- `GET /v0/automation/status` returns non-secret staff, queue, autonomous capabilities, service checks with next actions, health summary, structured approval requests, approval gates, cadence, recent run history, latest completed commit, next recommended action, and manual command state.
+- `GET /v0/automation/status` returns non-secret staff, queue, autonomous capabilities, service checks with next actions, operating playbooks, health summary, structured approval requests, approval gates, cadence, recent run history, latest completed commit, next recommended action, and manual command state.
 - Dashboard falls back to local console data if the API is not running.

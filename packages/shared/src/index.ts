@@ -110,6 +110,15 @@ export interface AutomationServiceCheck {
   nextAction: string;
 }
 
+export interface AutomationPlaybook {
+  id: string;
+  title: string;
+  trigger: string;
+  steps: string[];
+  owner: string;
+  status: "ready" | "needs-approval" | "blocked";
+}
+
 export interface AutomationStatusResponse {
   ok: true;
   mode: "heartbeat";
@@ -125,6 +134,7 @@ export interface AutomationStatusResponse {
   approvalGates: string[];
   health: AutomationHealthSummary;
   serviceChecks: AutomationServiceCheck[];
+  playbooks: AutomationPlaybook[];
 }
 
 export interface AuthUser {

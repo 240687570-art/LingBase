@@ -560,6 +560,31 @@ Results:
 - Build passed.
 - Smoke skipped cleanly because the API is not running.
 
+## 2026-05-14 Automation Operating Playbooks
+
+Scope:
+
+- Added `playbooks` to automation status.
+- Added shared and SDK type/test coverage for repeatable AI staff workflows.
+- Added Dashboard AI Control playbook cards for local development, Docker E2E, provider onboarding, and launch operations.
+- Updated API, automation, and AI team docs.
+
+Commands:
+
+```bash
+npm run typecheck
+npm test
+npm run build
+npm run test:smoke
+```
+
+Results:
+
+- Typecheck passed.
+- Tests passed.
+- Build passed.
+- Smoke skipped cleanly because the API is not running.
+
 ## 2026-05-14 Automation Service Checks
 
 Scope:

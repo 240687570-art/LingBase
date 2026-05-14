@@ -34,8 +34,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add automation health summary",
-      status: "running",
+      status: "done",
       detail: "Summarize available capabilities, approvals, blockers, and recent runs for the control console."
+    },
+    {
+      label: "Add automation operating playbooks",
+      status: "running",
+      detail: "Define repeatable AI staff routines for local development, verification, provider onboarding, and launch work."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -104,6 +109,27 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_14_service_next_actions",
+      completedAt: "2026-05-14T08:55:00.000Z",
+      summary: "Added concrete next actions to automation service checks so warning and blocked states point to an unlock step.",
+      commit: "19920f9 feat: add service check next actions",
+      verification: "typecheck, test, build passed; smoke skipped because API is not running"
+    },
+    {
+      id: "run_2026_05_14_service_checks",
+      completedAt: "2026-05-14T08:45:00.000Z",
+      summary: "Added automation service checks for API, Postgres, Storage, Auth delivery, and Docker.",
+      commit: "9c6fc91 feat: add automation service checks",
+      verification: "typecheck, test, build passed; smoke skipped because API is not running"
+    },
+    {
+      id: "run_2026_05_14_health_summary",
+      completedAt: "2026-05-14T08:35:00.000Z",
+      summary: "Added automation health metrics for available capabilities, approvals, blockers, and recent runs.",
+      commit: "56ebc92 feat: add automation health summary",
+      verification: "typecheck, test, build passed; smoke skipped because API is not running"
+    },
     {
       id: "run_2026_05_14_capability_tracking",
       completedAt: "2026-05-14T08:23:24.407Z",
@@ -184,14 +210,72 @@ export function buildAutomationStatus(): AutomationStatusResponse {
       nextAction: "Install Docker Desktop or run verification on a Docker-capable host."
     }
   ];
+  const playbooks: AutomationStatusResponse["playbooks"] = [
+    {
+      id: "playbook_local_development",
+      title: "Local Development Loop",
+      trigger: "Use when a task can be completed with local files and local verification.",
+      owner: "Engineering Lead",
+      status: "ready",
+      steps: [
+        "Check git status and recent commits.",
+        "Choose a scoped product or engineering improvement.",
+        "Edit code, tests, and docs together.",
+        "Run typecheck, tests, build, smoke, and diff checks when available.",
+        "Commit with a clear message and report the verification result."
+      ]
+    },
+    {
+      id: "playbook_docker_e2e",
+      title: "Docker End-to-End Verification",
+      trigger: "Use after Docker is installed or a Docker-capable host is provided.",
+      owner: "Reliability Operator",
+      status: "blocked",
+      steps: [
+        "Start Postgres, Redis, MinIO, and the API through Docker Compose.",
+        "Run the smoke suite against the local API.",
+        "Verify Auth, Database, Storage, and runtime status routes.",
+        "Record service gaps in the verification log.",
+        "Commit fixes or document remaining environment blockers."
+      ]
+    },
+    {
+      id: "playbook_delivery_provider",
+      title: "Delivery Provider Onboarding",
+      trigger: "Use after the founder chooses the first email, SMS, or internal webhook provider.",
+      owner: "Reliability Operator",
+      status: "needs-approval",
+      steps: [
+        "Confirm provider, sender, domain, SMS signature, and credential boundaries.",
+        "Configure non-secret environment examples and secret variable names.",
+        "Run password reset and email verification delivery tests.",
+        "Document retry, idempotency, and provider failure handling.",
+        "Update launch readiness notes."
+      ]
+    },
+    {
+      id: "playbook_launch_operations",
+      title: "Launch Operations Drafting",
+      trigger: "Use when the product needs onboarding, pricing, launch, or customer-facing drafts.",
+      owner: "Growth Operator",
+      status: "ready",
+      steps: [
+        "Draft positioning and onboarding copy locally.",
+        "Keep claims aligned with implemented platform behavior.",
+        "Mark pricing, compliance, and public promises as founder approval items.",
+        "Update handover docs so future AI staff can continue.",
+        "Prepare publish-ready materials only after founder approval."
+      ]
+    }
+  ];
 
   return {
     ok: true,
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "ab982e9 feat: add automation capability tracking",
-    nextRecommendedAction: "Use the automation health summary to prioritize local work while approval-gated items wait for founder input.",
+    lastCompletedCommit: "19920f9 feat: add service check next actions",
+    nextRecommendedAction: "Add operating playbooks so repeatable AI staff work is explicit and reviewable.",
     staff: [
       {
         role: "Engineering Lead",
@@ -236,6 +320,7 @@ export function buildAutomationStatus(): AutomationStatusResponse {
         capabilities.filter((capability) => capability.status === "blocked").length,
       recentRuns: recentRuns.length
     },
-    serviceChecks
+    serviceChecks,
+    playbooks
   };
 }

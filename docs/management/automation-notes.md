@@ -18,6 +18,8 @@ The `health` summary rolls those lists into quick operating metrics: available c
 
 Service checks summarize the local operating surface, including API, Postgres, Storage, Auth delivery, and Docker availability. Each service check includes a next action so blocked or warning states point to a concrete unlock step.
 
+Operating playbooks define repeatable AI staff routines for local development, Docker end-to-end verification, delivery provider onboarding, and launch operations drafting. They are intentionally non-secret and visible in the Dashboard so a future account, AI worker, or human operator can continue the project without reconstructing the process from chat history.
+
 ## What AI Employees Can Do Autonomously
 
 - Inspect the local repository state.

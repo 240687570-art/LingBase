@@ -79,8 +79,8 @@ test("automation status reads AI control console state", async () => {
           mode: "heartbeat",
           cadence: "Every 30 minutes",
           manualCommand: "continue-lingbase-work",
-          lastCompletedCommit: "ab982e9 feat: add automation capability tracking",
-          nextRecommendedAction: "Use the automation health summary",
+          lastCompletedCommit: "19920f9 feat: add service check next actions",
+          nextRecommendedAction: "Add operating playbooks",
           staff: [
             {
               role: "Engineering Lead",
@@ -137,6 +137,16 @@ test("automation status reads AI control console state", async () => {
               nextAction: "Keep building"
             }
           ],
+          playbooks: [
+            {
+              id: "playbook_test",
+              title: "Local Development Loop",
+              trigger: "Use for local work",
+              steps: ["Check git status", "Run verification"],
+              owner: "Engineering Lead",
+              status: "ready"
+            }
+          ],
           approvalGates: ["Cloud provider account"]
         }
       }),
@@ -152,7 +162,7 @@ test("automation status reads AI control console state", async () => {
 
     assert.equal(status.mode, "heartbeat");
     assert.equal(status.manualCommand, "continue-lingbase-work");
-    assert.match(status.lastCompletedCommit, /^ab982e9/);
+    assert.match(status.lastCompletedCommit, /^19920f9/);
     assert.equal(status.staff[0]?.status, "active");
     assert.equal(status.queue[0]?.status, "running");
     assert.equal(status.recentRuns[0]?.verification, "passed");
@@ -161,6 +171,8 @@ test("automation status reads AI control console state", async () => {
     assert.equal(status.health.availableCapabilities, 1);
     assert.equal(status.serviceChecks[0]?.status, "ok");
     assert.equal(status.serviceChecks[0]?.nextAction, "Keep building");
+    assert.equal(status.playbooks[0]?.status, "ready");
+    assert.equal(status.playbooks[0]?.steps.length, 2);
   } finally {
     globalThis.fetch = originalFetch;
   }

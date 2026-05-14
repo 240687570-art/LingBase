@@ -994,6 +994,7 @@ function AiControlPanel(props: {
   const approvalRequests = props.automationStatus?.approvalRequests ?? [];
   const capabilities = props.automationStatus?.capabilities ?? [];
   const serviceChecks = props.automationStatus?.serviceChecks ?? [];
+  const playbooks = props.automationStatus?.playbooks ?? [];
   const approvalGates = props.automationStatus?.approvalGates ?? aiDecisionGates;
   const activeWarnings = props.runtimeStatus?.warnings ?? [];
 
@@ -1125,6 +1126,36 @@ function AiControlPanel(props: {
               <span>{check.detail}</span>
               <small>{check.nextAction}</small>
               <em>{check.status}</em>
+            </article>
+          ))}
+        </div>
+      </div>
+
+      <div className="panel">
+        <div className="panel-heading">
+          <div>
+            <p>Operating playbooks</p>
+            <h2>AI Workflows</h2>
+          </div>
+          <ListChecks size={20} />
+        </div>
+        <div className="playbook-grid">
+          {playbooks.length === 0 ? <EmptyState text="Operating playbooks will load after the API is available." /> : null}
+          {playbooks.map((playbook) => (
+            <article key={playbook.id} className={`playbook-item ${playbook.status}`}>
+              <div className="playbook-title">
+                <div>
+                  <strong>{playbook.title}</strong>
+                  <span>{playbook.trigger}</span>
+                </div>
+                <em>{playbook.status}</em>
+              </div>
+              <small>{playbook.owner}</small>
+              <ol>
+                {playbook.steps.map((step) => (
+                  <li key={step}>{step}</li>
+                ))}
+              </ol>
             </article>
           ))}
         </div>
