@@ -18,6 +18,12 @@ import type {
 } from "@lingbase/shared";
 import type { Pool } from "pg";
 import {
+  assertAppTableName,
+  assertColumnName,
+  assertRowId,
+  quoteIdentifier
+} from "./database-guards.js";
+import {
   createOpaqueSecret,
   createProjectApiKeySecret,
   getApiKeyPrefix,
@@ -567,6 +573,115 @@ export class LingBaseStore {
     );
 
     return (result.rowCount ?? 0) > 0;
+  }
+
+  async listRows(input: {
+    tableName: string;
+    where?: Record<string, string | number | boolean>;
+    limit?: number;
+    offset?: number;
+    orderBy?: string;
+  }): Promise<unknown[]> {
+    const tableName = quoteIdentifier(assertAppTableName(input.tableName));
+    const values: Array<string | number | boolean> = [];
+    const whereClauses = Object.entries(input.where ?? {}).map(([column, value]) => {
+      values.push(value);
+      return `${quoteIdentifier(assertColumnName(column))} = $${values.length}`;
+    });
+    const whereSql = whereClauses.length > 0 ? `where ${whereClauses.join(" and ")}` : "";
+    const limit = Math.min(Math.max(input.limit ?? 50, 1), 200);
+    const offset = Math.max(input.offset ?? 0, 0);
+    const orderSql = input.orderBy ? `order by ${this.buildOrderBy(input.orderBy)}` : "";
+
+    values.push(limit, offset);
+    const result = await this.pool.query(
+      `
+        select *
+        from ${tableName}
+        ${whereSql}
+        ${orderSql}
+        limit $${values.length - 1}
+        offset $${values.length}
+      `,
+      values
+    );
+
+    return result.rows;
+  }
+
+  async insertRow(tableNameInput: string, valuesInput: Record<string, unknown>): Promise<unknown> {
+    const tableName = quoteIdentifier(assertAppTableName(tableNameInput));
+    const entries = Object.entries(valuesInput);
+
+    if (entries.length === 0) {
+      throw new Error("Row values are required.");
+    }
+
+    const columns = entries.map(([column]) => quoteIdentifier(assertColumnName(column)));
+    const values = entries.map(([, value]) => value);
+    const placeholders = values.map((_, index) => `$${index + 1}`);
+    const result = await this.pool.query(
+      `
+        insert into ${tableName} (${columns.join(", ")})
+        values (${placeholders.join(", ")})
+        returning *
+      `,
+      values
+    );
+
+    return result.rows[0];
+  }
+
+  async updateRow(
+    tableNameInput: string,
+    rowIdInput: string,
+    valuesInput: Record<string, unknown>
+  ): Promise<unknown | undefined> {
+    const tableName = quoteIdentifier(assertAppTableName(tableNameInput));
+    const rowId = assertRowId(rowIdInput);
+    const entries = Object.entries(valuesInput);
+
+    if (entries.length === 0) {
+      throw new Error("Row values are required.");
+    }
+
+    const values = entries.map(([, value]) => value);
+    const setSql = entries
+      .map(([column], index) => `${quoteIdentifier(assertColumnName(column))} = $${index + 1}`)
+      .join(", ");
+    values.push(rowId);
+    const result = await this.pool.query(
+      `
+        update ${tableName}
+        set ${setSql}
+        where id = $${values.length}
+        returning *
+      `,
+      values
+    );
+
+    return result.rows[0];
+  }
+
+  async deleteRow(tableNameInput: string, rowIdInput: string): Promise<boolean> {
+    const tableName = quoteIdentifier(assertAppTableName(tableNameInput));
+    const rowId = assertRowId(rowIdInput);
+    const result = await this.pool.query(
+      `
+        delete from ${tableName}
+        where id = $1
+      `,
+      [rowId]
+    );
+
+    return (result.rowCount ?? 0) > 0;
+  }
+
+  private buildOrderBy(orderBy: string): string {
+    const [column, direction] = orderBy.split(".");
+    const safeColumn = quoteIdentifier(assertColumnName(column ?? ""));
+    const safeDirection = direction === "desc" ? "desc" : "asc";
+    return `${safeColumn} ${safeDirection}`;
   }
 
   private async createSession(user: AuthUser): Promise<AuthSession> {

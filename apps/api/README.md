@@ -30,4 +30,8 @@ Endpoints:
 - `POST /v0/projects/:projectId/storage/confirm-upload`
 - `POST /v0/projects/:projectId/storage/sign-download`
 - `DELETE /v0/projects/:projectId/storage/buckets/:bucketName/objects?path=...`
+- `GET /v0/projects/:projectId/db/tables/:tableName/rows`
+- `POST /v0/projects/:projectId/db/tables/:tableName/rows`
+- `PATCH /v0/projects/:projectId/db/tables/:tableName/rows/:rowId`
+- `DELETE /v0/projects/:projectId/db/tables/:tableName/rows/:rowId`
 - `POST /v0/ai/schema-prompt`

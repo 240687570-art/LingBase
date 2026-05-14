@@ -314,3 +314,31 @@ Results:
 - Tests passed.
 - Typecheck passed.
 - Build passed.
+
+## 2026-05-14 Database Row API
+
+Scope:
+
+- Minimal row CRUD API for `app_*` tables.
+- Project API Key protection for database row routes.
+- Identifier guards for table and column names.
+- SDK query builder now has matching backend routes.
+
+Commands:
+
+```bash
+npm test
+npm run typecheck
+npm run build
+```
+
+Results:
+
+- Tests passed.
+- Typecheck passed.
+- Build passed.
+
+Safety note:
+
+- Routes only allow table names prefixed with `app_`.
+- Table creation and table metadata routes are still pending.

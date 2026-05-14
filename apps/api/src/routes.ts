@@ -532,6 +532,98 @@ export async function registerRoutes(
     return reply.code(204).send();
   });
 
+  app.get<{
+    Params: { projectId: string; tableName: string };
+    Querystring: Record<string, string | undefined>;
+  }>("/v0/projects/:projectId/db/tables/:tableName/rows", async (request, reply) => {
+    if (!(await store.getProject(request.params.projectId))) {
+      return reply.code(404).send({ error: "Project not found." });
+    }
+
+    if (!(await requireProjectApiKey(request, reply, store))) {
+      return;
+    }
+
+    const where: Record<string, string> = {};
+
+    for (const [key, value] of Object.entries(request.query)) {
+      if (key.startsWith("where.") && value !== undefined) {
+        where[key.slice("where.".length)] = value;
+      }
+    }
+
+    const data = await store.listRows({
+      tableName: request.params.tableName,
+      where,
+      orderBy: request.query.orderBy,
+      limit: request.query.limit ? Number(request.query.limit) : undefined,
+      offset: request.query.offset ? Number(request.query.offset) : undefined
+    });
+
+    return { data };
+  });
+
+  app.post<{
+    Params: { projectId: string; tableName: string };
+    Body: Record<string, unknown>;
+  }>("/v0/projects/:projectId/db/tables/:tableName/rows", async (request, reply) => {
+    if (!(await store.getProject(request.params.projectId))) {
+      return reply.code(404).send({ error: "Project not found." });
+    }
+
+    if (!(await requireProjectApiKey(request, reply, store))) {
+      return;
+    }
+
+    const data = await store.insertRow(request.params.tableName, request.body);
+    return reply.code(201).send({ data });
+  });
+
+  app.patch<{
+    Params: { projectId: string; tableName: string; rowId: string };
+    Body: Record<string, unknown>;
+  }>("/v0/projects/:projectId/db/tables/:tableName/rows/:rowId", async (request, reply) => {
+    if (!(await store.getProject(request.params.projectId))) {
+      return reply.code(404).send({ error: "Project not found." });
+    }
+
+    if (!(await requireProjectApiKey(request, reply, store))) {
+      return;
+    }
+
+    const data = await store.updateRow(
+      request.params.tableName,
+      request.params.rowId,
+      request.body
+    );
+
+    if (!data) {
+      return reply.code(404).send({ error: "Row not found." });
+    }
+
+    return { data };
+  });
+
+  app.delete<{
+    Params: { projectId: string; tableName: string; rowId: string };
+  }>("/v0/projects/:projectId/db/tables/:tableName/rows/:rowId", async (request, reply) => {
+    if (!(await store.getProject(request.params.projectId))) {
+      return reply.code(404).send({ error: "Project not found." });
+    }
+
+    if (!(await requireProjectApiKey(request, reply, store))) {
+      return;
+    }
+
+    const deleted = await store.deleteRow(request.params.tableName, request.params.rowId);
+
+    if (!deleted) {
+      return reply.code(404).send({ error: "Row not found." });
+    }
+
+    return reply.code(204).send();
+  });
+
   app.post<{
     Body: { appIdea?: string; target?: "web" | "mini-program" | "saas" | "internal-tool" };
   }>("/v0/ai/schema-prompt", async (request, reply) => {
