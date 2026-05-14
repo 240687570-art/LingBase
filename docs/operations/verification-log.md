@@ -271,3 +271,23 @@ Results:
 Environment note:
 
 - Docker is not installed in this environment, so image build and compose startup still need later verification.
+
+## 2026-05-14 Dashboard Copy Actions And SDK AI Helper
+
+Scope:
+
+- Dashboard copy actions for raw API keys, project IDs, and storage URLs.
+- Basic busy state during project/API key creation.
+- SDK helper for AI schema prompt generation.
+
+Commands:
+
+```bash
+npm run typecheck
+npm run build
+```
+
+Results:
+
+- Typecheck passed.
+- Build passed.

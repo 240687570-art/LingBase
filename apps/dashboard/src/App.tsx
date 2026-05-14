@@ -58,6 +58,7 @@ export function App() {
   const [schemaPrompt, setSchemaPrompt] = useState("");
   const [status, setStatus] = useState("Connecting to LingBase API...");
   const [notice, setNotice] = useState("");
+  const [busy, setBusy] = useState("");
 
   const selectedProject = projects.find((project) => project.id === selectedProjectId);
   const authedClient = useMemo(
@@ -131,6 +132,7 @@ export function App() {
 
   async function handleCreateProject(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setBusy("Creating project...");
 
     try {
       const project = await publicClient.createProject({ name: projectName, region: "local" });
@@ -143,6 +145,8 @@ export function App() {
       await refreshProjectData(project.id);
     } catch {
       setNotice("Project creation needs a running Postgres database.");
+    } finally {
+      setBusy("");
     }
   }
 
@@ -150,10 +154,12 @@ export function App() {
     event.preventDefault();
     if (!selectedProjectId) return;
 
+    setBusy("Creating API key...");
     const key = await publicClient.createApiKey(selectedProjectId, { name: "Dashboard key" });
     setNewApiKey(key);
     setApiKeyInput(key.rawKey);
     await refreshProjectData();
+    setBusy("");
   }
 
   async function handleVerifyKey() {
@@ -242,14 +248,12 @@ export function App() {
 
   async function handleGeneratePrompt(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setSchemaPrompt(await publicClient.createSchemaPrompt({ appIdea, target: "saas" }));
+  }
 
-    const response = await fetch(`${apiUrl}/v0/ai/schema-prompt`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ appIdea, target: "saas" })
-    });
-    const body = (await response.json()) as { data: { prompt: string } };
-    setSchemaPrompt(body.data.prompt);
+  async function copyText(value: string) {
+    await navigator.clipboard.writeText(value);
+    setNotice("Copied to clipboard.");
   }
 
   const quickstartItems = [
@@ -302,6 +306,7 @@ export function App() {
         </header>
 
         {notice ? <p className="error-text">{notice}</p> : null}
+        {busy ? <p className="muted">{busy}</p> : null}
 
         <section className="quickstart">
           <div className="quickstart-copy">
@@ -329,6 +334,7 @@ export function App() {
               handleCreateProject={handleCreateProject}
               projects={projects}
               newApiKey={newApiKey}
+              copyText={copyText}
             />
             <ApiKeyPanel
               apiKeyInput={apiKeyInput}
@@ -337,6 +343,7 @@ export function App() {
               keyStatus={keyStatus}
               handleCreateKey={handleCreateKey}
               handleVerifyKey={handleVerifyKey}
+              copyText={copyText}
             />
           </section>
         ) : null}
@@ -349,6 +356,7 @@ export function App() {
             keyStatus={keyStatus}
             handleCreateKey={handleCreateKey}
             handleVerifyKey={handleVerifyKey}
+            copyText={copyText}
           />
         ) : null}
 
@@ -376,6 +384,7 @@ export function App() {
             objects={objects}
             uploadUrl={uploadUrl}
             downloadUrl={downloadUrl}
+            copyText={copyText}
             handleCreateBucket={handleCreateBucket}
             handleCreateUploadUrl={handleCreateUploadUrl}
             handleConfirmUpload={handleConfirmUpload}
@@ -409,6 +418,7 @@ function ProjectPanel(props: {
   handleCreateProject: (event: FormEvent<HTMLFormElement>) => void;
   projects: LingBaseProject[];
   newApiKey: CreatedProjectApiKey | null;
+  copyText: (value: string) => Promise<void>;
 }) {
   return (
     <div className="panel">
@@ -435,6 +445,7 @@ function ProjectPanel(props: {
               <span>Copy now. The raw key is shown only once.</span>
             </div>
             <code>{props.newApiKey.rawKey}</code>
+            <button type="button" onClick={() => void props.copyText(props.newApiKey!.rawKey)}>Copy key</button>
           </article>
         ) : null}
         {props.projects.map((project) => (
@@ -443,7 +454,7 @@ function ProjectPanel(props: {
               <strong>{project.name}</strong>
               <span>{project.id}</span>
             </div>
-            <em>{project.region}</em>
+            <button type="button" onClick={() => void props.copyText(project.id)}>Copy ID</button>
           </article>
         ))}
       </div>
@@ -458,6 +469,7 @@ function ApiKeyPanel(props: {
   keyStatus: string;
   handleCreateKey: (event: FormEvent<HTMLFormElement>) => void;
   handleVerifyKey: () => void;
+  copyText: (value: string) => Promise<void>;
 }) {
   return (
     <div className="panel">
@@ -478,6 +490,7 @@ function ApiKeyPanel(props: {
           onChange={(event) => props.setApiKeyInput(event.target.value)}
           placeholder="Paste raw API key"
         />
+        <button type="button" onClick={() => void props.copyText(props.apiKeyInput)}>Copy raw key</button>
         <button type="button" onClick={props.handleVerifyKey}>Test key</button>
         <p className="muted">{props.keyStatus}</p>
         {props.apiKeys.map((key) => (
@@ -558,6 +571,7 @@ function StoragePanel(props: {
   objects: StorageObject[];
   uploadUrl: string;
   downloadUrl: string;
+  copyText: (value: string) => Promise<void>;
   handleCreateBucket: (event: FormEvent<HTMLFormElement>) => void;
   handleCreateUploadUrl: () => void;
   handleConfirmUpload: () => void;
@@ -583,8 +597,18 @@ function StoragePanel(props: {
             <button type="button" onClick={props.handleDownloadUrl}>Download URL</button>
           </div>
         </form>
-        {props.uploadUrl ? <pre className="prompt-output">curl -X PUT "{props.uploadUrl}" --upload-file ./avatar.png</pre> : null}
-        {props.downloadUrl ? <pre className="prompt-output">{props.downloadUrl}</pre> : null}
+        {props.uploadUrl ? (
+          <div className="stack">
+            <pre className="prompt-output">curl -X PUT "{props.uploadUrl}" --upload-file ./avatar.png</pre>
+            <button type="button" onClick={() => void props.copyText(props.uploadUrl)}>Copy upload URL</button>
+          </div>
+        ) : null}
+        {props.downloadUrl ? (
+          <div className="stack">
+            <pre className="prompt-output">{props.downloadUrl}</pre>
+            <button type="button" onClick={() => void props.copyText(props.downloadUrl)}>Copy download URL</button>
+          </div>
+        ) : null}
       </div>
       <div className="panel">
         <div className="panel-heading">

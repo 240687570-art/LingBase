@@ -206,6 +206,8 @@ Implemented prototype:
 - Dashboard API Key verification panel.
 - Dashboard Auth playground.
 - Dashboard Storage validation panel.
+- Dashboard copy actions for keys, IDs, and storage URLs.
+- SDK AI schema prompt helper.
 - JS SDK client for health, projects, and API keys.
 - Docker Compose for Postgres, Redis, and MinIO.
 - Docker Compose API service.
@@ -225,7 +227,7 @@ Priority order:
 1. Add integration tests with Postgres and MinIO.
 2. Run Docker Compose end-to-end once Docker is available.
 3. Expand SDK to AI and table query builder shape.
-4. Add Dashboard error/loading states and copy buttons.
+4. Add richer Dashboard error/loading states.
 5. Add Auth provider configuration.
 
 ## 9. Approval Rules

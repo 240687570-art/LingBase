@@ -235,6 +235,17 @@ export class LingBaseClient {
     return response.data;
   }
 
+  async createSchemaPrompt(input: {
+    appIdea: string;
+    target?: "web" | "mini-program" | "saas" | "internal-tool";
+  }): Promise<string> {
+    const response = await this.request<{ data: { prompt: string } }>("/v0/ai/schema-prompt", {
+      method: "POST",
+      body: JSON.stringify(input)
+    });
+    return response.data.prompt;
+  }
+
   async deleteObject(projectId: string, bucketName: string, path: string): Promise<void> {
     await this.request<void>(
       `/v0/projects/${projectId}/storage/buckets/${bucketName}/objects?path=${encodeURIComponent(path)}`,
