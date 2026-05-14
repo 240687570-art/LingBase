@@ -386,3 +386,26 @@ Results:
 
 - Typecheck passed.
 - Build passed.
+
+## 2026-05-14 Smoke Test Script
+
+Scope:
+
+- `npm run test:smoke`.
+- API health check.
+- Project create.
+- API key create.
+- Runtime verify.
+- Clean skip when API or Postgres is unavailable.
+
+Commands:
+
+```bash
+npm run test:smoke
+npm test
+```
+
+Results:
+
+- Smoke skipped cleanly because the API is not running.
+- Unit tests passed.

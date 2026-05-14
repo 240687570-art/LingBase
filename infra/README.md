@@ -15,3 +15,11 @@ Services:
 - MinIO Console: `http://localhost:9001`
 
 Default local credentials are for development only.
+
+Smoke test:
+
+```bash
+npm run test:smoke
+```
+
+The smoke test skips cleanly when the API or Postgres is not running.
