@@ -48,3 +48,14 @@ Reason:
 
 This matches the target backend cloud foundation while keeping local deployment simple.
 
+## ADR-0005: Auth Notification Provider Boundary
+
+Status: Accepted
+
+Decision:
+
+Password reset and email verification token generation stays in the Auth store, while token delivery goes through an `AuthNotificationProvider` boundary. V0 ships with `dev-log` for local development and `none` for non-delivery environments.
+
+Reason:
+
+China-market deployments may need different delivery channels by customer segment, including Aliyun email, Tencent Cloud SMS, enterprise WeChat, or private customer SMTP. Keeping delivery behind a provider boundary lets LingBase add those channels without changing Auth token lifecycle logic.

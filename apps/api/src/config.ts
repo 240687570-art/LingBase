@@ -1,3 +1,5 @@
+export type AuthDeliveryProvider = "dev-log" | "none";
+
 export interface ApiConfig {
   port: number;
   host: string;
@@ -6,12 +8,21 @@ export interface ApiConfig {
   jwtSecret: string;
   sessionTtlSeconds: number;
   authReturnTestTokens: boolean;
+  authDeliveryProvider: AuthDeliveryProvider;
   s3Endpoint: string;
   s3Region: string;
   s3AccessKey: string;
   s3SecretKey: string;
   s3Bucket: string;
   s3ForcePathStyle: boolean;
+}
+
+function parseAuthDeliveryProvider(value: string | undefined): AuthDeliveryProvider {
+  if (value === "none") {
+    return "none";
+  }
+
+  return "dev-log";
 }
 
 export function loadConfig(): ApiConfig {
@@ -25,6 +36,7 @@ export function loadConfig(): ApiConfig {
     jwtSecret: process.env.JWT_SECRET ?? "dev_change_me",
     sessionTtlSeconds: Number(process.env.SESSION_TTL_SECONDS ?? 60 * 60 * 24 * 7),
     authReturnTestTokens: (process.env.AUTH_RETURN_TEST_TOKENS ?? "true") === "true",
+    authDeliveryProvider: parseAuthDeliveryProvider(process.env.AUTH_DELIVERY_PROVIDER),
     s3Endpoint: process.env.S3_ENDPOINT ?? process.env.MINIO_ENDPOINT ?? "http://localhost:9000",
     s3Region: process.env.S3_REGION ?? "local",
     s3AccessKey: process.env.S3_ACCESS_KEY ?? process.env.MINIO_ACCESS_KEY ?? "lingbase",

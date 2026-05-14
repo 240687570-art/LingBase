@@ -51,3 +51,5 @@ Auth signup, signin, and refresh endpoints use V0 in-memory rate limiting. Repla
 Auth config supports email/password enablement, sign-up enablement, session TTL seconds, and max active sessions per user.
 
 Set `AUTH_RETURN_TEST_TOKENS=false` outside local development to stop password reset and email verification request endpoints from returning test tokens.
+
+Auth delivery uses `AUTH_DELIVERY_PROVIDER=dev-log` by default, which writes password reset and email verification tokens to API logs for local development. Set `AUTH_DELIVERY_PROVIDER=none` outside local development until a real email/SMS provider is configured.

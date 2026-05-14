@@ -60,11 +60,11 @@ Status: Open
 
 Impact:
 
-Email/password signup, signin, access-token verification, refresh token rotation, signout, password reset token flow, email verification token flow, provider configuration, user status controls, disabled-user session revocation, max-active-session enforcement, audit logging, and in-memory rate limiting exist. Auth still needs production-grade policy controls, real email delivery, Redis-backed distributed rate limits, and provider expansion.
+Email/password signup, signin, access-token verification, refresh token rotation, signout, password reset token flow, email verification token flow, provider configuration, user status controls, disabled-user session revocation, max-active-session enforcement, audit logging, in-memory rate limiting, and a swappable V0 auth notification provider exist. Auth still needs production-grade policy controls, real email/SMS delivery, Redis-backed distributed rate limits, and provider expansion.
 
 Plan:
 
-Add real email delivery, Redis-backed rate limits, email verification, MFA/provider expansion, and stronger security review before treating Auth as production-ready.
+Add real email/SMS delivery providers, Redis-backed rate limits, MFA/provider expansion, and stronger security review before treating Auth as production-ready.
 
 ### Storage upload flow is partial
 

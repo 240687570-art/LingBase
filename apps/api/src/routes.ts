@@ -4,6 +4,7 @@ import type { RequestedEmailVerification, RequestedPasswordReset } from "@lingba
 import { requireAuthUser } from "./auth-tokens.js";
 import { requireProjectApiKey } from "./authz.js";
 import type { ApiConfig } from "./config.js";
+import type { AuthNotificationProvider } from "./notification-provider.js";
 import { SlidingWindowRateLimiter } from "./rate-limit.js";
 import { buildStorageObjectKey, normalizeExpiresInSeconds, normalizeStoragePath } from "./storage-paths.js";
 import type { StorageProvider } from "./storage-provider.js";
@@ -13,7 +14,8 @@ export async function registerRoutes(
   app: FastifyInstance,
   store: LingBaseStore,
   storageProvider: StorageProvider,
-  config: ApiConfig
+  config: ApiConfig,
+  authNotifications: AuthNotificationProvider
 ): Promise<void> {
   const authEmailLimiter = new SlidingWindowRateLimiter(8, 60_000);
   const authRefreshLimiter = new SlidingWindowRateLimiter(30, 60_000);
@@ -377,9 +379,17 @@ export async function registerRoutes(
         .send({ error: "Too many password reset attempts. Try again later." });
     }
 
-    return {
-      data: stripTestToken(await store.requestPasswordReset(request.params.projectId, { email }))
-    };
+    const reset = await store.requestPasswordReset(request.params.projectId, { email });
+    if (reset.resetToken) {
+      await authNotifications.sendPasswordReset({
+        projectId: request.params.projectId,
+        email,
+        token: reset.resetToken,
+        expiresAt: reset.expiresAt
+      });
+    }
+
+    return { data: stripTestToken(reset) };
   });
 
   app.post<{
@@ -433,9 +443,17 @@ export async function registerRoutes(
         .send({ error: "Too many email verification attempts. Try again later." });
     }
 
-    return {
-      data: stripTestToken(await store.requestEmailVerification(request.params.projectId, { email }))
-    };
+    const verification = await store.requestEmailVerification(request.params.projectId, { email });
+    if (verification.verificationToken) {
+      await authNotifications.sendEmailVerification({
+        projectId: request.params.projectId,
+        email,
+        token: verification.verificationToken,
+        expiresAt: verification.expiresAt
+      });
+    }
+
+    return { data: stripTestToken(verification) };
   });
 
   app.post<{

@@ -511,6 +511,31 @@ Results:
 - Smoke skipped cleanly because the API is not running.
 - Build passed.
 
+## 2026-05-14 Auth Notification Provider
+
+Scope:
+
+- Added a swappable Auth notification provider boundary for password reset and email verification delivery.
+- Added `AUTH_DELIVERY_PROVIDER=dev-log|none`, defaulting to local development token logging.
+- Routed password reset and email verification request flows through the provider before stripping optional test tokens from API responses.
+- Added provider unit coverage and documented the operational setting.
+
+Commands:
+
+```bash
+npm run typecheck
+npm test
+npm run build
+npm run test:smoke
+```
+
+Results:
+
+- Typecheck passed.
+- Tests passed.
+- Build passed.
+- Smoke skipped cleanly because the API is not running.
+
 ## 2026-05-14 Auth Test Token Return Toggle
 
 Scope:

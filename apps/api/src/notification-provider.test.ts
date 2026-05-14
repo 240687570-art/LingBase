@@ -1,0 +1,61 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import type { ApiConfig } from "./config.js";
+import { createAuthNotificationProvider } from "./notification-provider.js";
+
+function makeConfig(authDeliveryProvider: ApiConfig["authDeliveryProvider"]): ApiConfig {
+  return {
+    port: 4300,
+    host: "127.0.0.1",
+    databaseUrl: "postgres://example",
+    apiKeyPepper: "pepper",
+    jwtSecret: "secret",
+    sessionTtlSeconds: 3600,
+    authReturnTestTokens: true,
+    authDeliveryProvider,
+    s3Endpoint: "http://localhost:9000",
+    s3Region: "local",
+    s3AccessKey: "access",
+    s3SecretKey: "secret",
+    s3Bucket: "lingbase",
+    s3ForcePathStyle: true
+  };
+}
+
+test("dev-log auth notification provider logs password reset delivery", async () => {
+  const logs: Array<{ bindings: Record<string, unknown>; message: string }> = [];
+  const provider = createAuthNotificationProvider(makeConfig("dev-log"), {
+    info(bindings, message) {
+      logs.push({ bindings, message });
+    }
+  });
+
+  await provider.sendPasswordReset({
+    projectId: "proj_1",
+    email: "user@example.com",
+    token: "lb_reset_test",
+    expiresAt: "2026-05-14T00:00:00.000Z"
+  });
+
+  assert.equal(logs.length, 1);
+  assert.equal(logs[0]?.bindings.resetToken, "lb_reset_test");
+  assert.match(logs[0]?.message ?? "", /password reset token/i);
+});
+
+test("none auth notification provider suppresses token logging", async () => {
+  const logs: Array<{ bindings: Record<string, unknown>; message: string }> = [];
+  const provider = createAuthNotificationProvider(makeConfig("none"), {
+    info(bindings, message) {
+      logs.push({ bindings, message });
+    }
+  });
+
+  await provider.sendEmailVerification({
+    projectId: "proj_1",
+    email: "user@example.com",
+    token: "lb_verify_test",
+    expiresAt: "2026-05-14T00:00:00.000Z"
+  });
+
+  assert.deepEqual(logs, []);
+});
