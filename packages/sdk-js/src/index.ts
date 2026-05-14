@@ -4,9 +4,13 @@ import type {
   CreatedProjectApiKey,
   CreateApiKeyInput,
   CreateProjectInput,
+  CreateStorageBucketInput,
+  CreateStorageObjectInput,
   HealthResponse,
   LingBaseProject,
-  ProjectApiKey
+  ProjectApiKey,
+  StorageBucket,
+  StorageObject
 } from "@lingbase/shared";
 
 export interface LingBaseClientOptions {
@@ -122,6 +126,64 @@ export class LingBaseClient {
       method: "POST",
       body: JSON.stringify(input)
     });
+  }
+
+  async listBuckets(projectId: string): Promise<StorageBucket[]> {
+    const response = await this.request<{ data: StorageBucket[] }>(
+      `/v0/projects/${projectId}/storage/buckets`
+    );
+    return response.data;
+  }
+
+  async createBucket(
+    projectId: string,
+    input: CreateStorageBucketInput
+  ): Promise<StorageBucket> {
+    const response = await this.request<{ data: StorageBucket }>(
+      `/v0/projects/${projectId}/storage/buckets`,
+      {
+        method: "POST",
+        body: JSON.stringify(input)
+      }
+    );
+    return response.data;
+  }
+
+  async deleteBucket(projectId: string, bucketName: string): Promise<void> {
+    await this.request<void>(`/v0/projects/${projectId}/storage/buckets/${bucketName}`, {
+      method: "DELETE"
+    });
+  }
+
+  async listObjects(projectId: string, bucketName: string): Promise<StorageObject[]> {
+    const response = await this.request<{ data: StorageObject[] }>(
+      `/v0/projects/${projectId}/storage/buckets/${bucketName}/objects`
+    );
+    return response.data;
+  }
+
+  async createObject(
+    projectId: string,
+    bucketName: string,
+    input: CreateStorageObjectInput
+  ): Promise<StorageObject> {
+    const response = await this.request<{ data: StorageObject }>(
+      `/v0/projects/${projectId}/storage/buckets/${bucketName}/objects`,
+      {
+        method: "POST",
+        body: JSON.stringify(input)
+      }
+    );
+    return response.data;
+  }
+
+  async deleteObject(projectId: string, bucketName: string, path: string): Promise<void> {
+    await this.request<void>(
+      `/v0/projects/${projectId}/storage/buckets/${bucketName}/objects?path=${encodeURIComponent(path)}`,
+      {
+        method: "DELETE"
+      }
+    );
   }
 
   private async request<T>(path: string, init: RequestInit = {}): Promise<T> {

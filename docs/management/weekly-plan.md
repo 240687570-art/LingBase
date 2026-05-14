@@ -16,10 +16,10 @@ AI team role:
 
 ## This Week Goals
 
-1. Add Auth access-token verification middleware.
-2. Add Storage bucket/object prototype.
+1. Add real MinIO upload/download adapter.
+2. Add Auth access-token verification middleware.
 3. Create Quickstart dashboard structure.
-4. Add SDK clients for Storage, AI, and table query shape.
+4. Add SDK clients for AI and table query shape.
 5. Add first integration test path.
 6. Prepare Docker/API service integration.
 

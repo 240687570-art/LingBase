@@ -83,3 +83,29 @@ Results:
 Environment note:
 
 - Full route smoke testing still requires Postgres. Docker is not available on this machine.
+
+## 2026-05-14 Storage Metadata Prototype
+
+Scope:
+
+- Storage bucket tables.
+- Storage object metadata tables.
+- Bucket create/list/delete API.
+- Object metadata create/list/delete API.
+- SDK methods for bucket and object metadata.
+
+Commands:
+
+```bash
+npm run typecheck
+npm run build
+```
+
+Results:
+
+- Typecheck passed.
+- Build passed.
+
+Environment note:
+
+- This is metadata-only. Real MinIO upload/download behavior is not implemented yet.

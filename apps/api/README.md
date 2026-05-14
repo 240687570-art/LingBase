@@ -20,4 +20,10 @@ Endpoints:
 - `POST /v0/projects/:projectId/auth/signin`
 - `POST /v0/projects/:projectId/auth/refresh`
 - `POST /v0/projects/:projectId/auth/signout`
+- `GET /v0/projects/:projectId/storage/buckets`
+- `POST /v0/projects/:projectId/storage/buckets`
+- `DELETE /v0/projects/:projectId/storage/buckets/:bucketName`
+- `GET /v0/projects/:projectId/storage/buckets/:bucketName/objects`
+- `POST /v0/projects/:projectId/storage/buckets/:bucketName/objects`
+- `DELETE /v0/projects/:projectId/storage/buckets/:bucketName/objects?path=...`
 - `POST /v0/ai/schema-prompt`

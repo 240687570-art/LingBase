@@ -65,3 +65,15 @@ Email/password signup, signin, refresh token rotation, and signout exist, but ac
 Plan:
 
 Add Auth middleware and session lifecycle endpoints before treating Auth as usable for real projects.
+
+### Storage is metadata-only
+
+Status: Open
+
+Impact:
+
+Storage bucket and object metadata APIs exist, but files are not uploaded to or downloaded from MinIO yet.
+
+Plan:
+
+Add a MinIO adapter, upload/download endpoints, signed URL helpers, object deletion in the storage provider, and provider error handling.

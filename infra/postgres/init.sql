@@ -55,3 +55,25 @@ create table if not exists lingbase_control.auth_sessions (
 
 create unique index if not exists auth_sessions_refresh_hash_idx
   on lingbase_control.auth_sessions (refresh_token_hash);
+
+create table if not exists lingbase_control.storage_buckets (
+  id text primary key,
+  project_id text not null references lingbase_control.projects(id) on delete cascade,
+  name text not null,
+  visibility text not null default 'private',
+  provider text not null default 'minio',
+  created_at timestamptz not null default now(),
+  unique (project_id, name)
+);
+
+create table if not exists lingbase_control.storage_objects (
+  id text primary key,
+  project_id text not null references lingbase_control.projects(id) on delete cascade,
+  bucket_id text not null references lingbase_control.storage_buckets(id) on delete cascade,
+  path text not null,
+  size_bytes bigint not null default 0,
+  content_type text,
+  public_url text,
+  created_at timestamptz not null default now(),
+  unique (bucket_id, path)
+);

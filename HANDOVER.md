@@ -189,6 +189,8 @@ Implemented prototype:
 - Auth refresh token rotation.
 - Auth signout.
 - Auth user listing.
+- Storage bucket metadata creation/listing/deletion.
+- Storage object metadata creation/listing/deletion.
 - Dashboard shell.
 - Dashboard project creation.
 - Dashboard project list.
@@ -201,17 +203,17 @@ Important limitation:
 - Project and API key data is now intended to use Postgres.
 - API keys are generated once, stored as hashes, can be verified, and can be revoked.
 - Auth is a V0 prototype only. It still needs access-token verification middleware, provider configuration, audit logging, and stronger session controls.
-- Storage is not implemented yet.
+- Storage is a metadata-only V0 prototype. Real MinIO object upload/download is not connected yet.
 - Dashboard is still a one-screen prototype.
 
 ## 8. Next Engineering Tasks
 
 Priority order:
 
-1. Add Auth access-token verification middleware.
-2. Add Storage bucket/object prototype.
+1. Add real MinIO upload/download adapter.
+2. Add Auth access-token verification middleware.
 3. Add project Quickstart dashboard page.
-4. Expand SDK to Storage, AI, and table query builder shape.
+4. Expand SDK to AI and table query builder shape.
 5. Add integration tests.
 6. Add API service to Docker Compose.
 

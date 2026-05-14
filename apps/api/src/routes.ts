@@ -182,6 +182,150 @@ export async function registerRoutes(app: FastifyInstance, store: LingBaseStore)
     return reply.code(204).send();
   });
 
+  app.get<{
+    Params: { projectId: string };
+  }>("/v0/projects/:projectId/storage/buckets", async (request, reply) => {
+    if (!(await store.getProject(request.params.projectId))) {
+      return reply.code(404).send({ error: "Project not found." });
+    }
+
+    if (!(await requireProjectApiKey(request, reply, store))) {
+      return;
+    }
+
+    return { data: await store.listStorageBuckets(request.params.projectId) };
+  });
+
+  app.post<{
+    Params: { projectId: string };
+    Body: { name?: string; visibility?: "public" | "private" };
+  }>("/v0/projects/:projectId/storage/buckets", async (request, reply) => {
+    if (!(await store.getProject(request.params.projectId))) {
+      return reply.code(404).send({ error: "Project not found." });
+    }
+
+    if (!(await requireProjectApiKey(request, reply, store))) {
+      return;
+    }
+
+    const name = request.body.name?.trim();
+
+    if (!name) {
+      return reply.code(400).send({ error: "Bucket name is required." });
+    }
+
+    const bucket = await store.createStorageBucket(request.params.projectId, {
+      name,
+      visibility: request.body.visibility ?? "private"
+    });
+    return reply.code(201).send({ data: bucket });
+  });
+
+  app.delete<{
+    Params: { projectId: string; bucketName: string };
+  }>("/v0/projects/:projectId/storage/buckets/:bucketName", async (request, reply) => {
+    if (!(await store.getProject(request.params.projectId))) {
+      return reply.code(404).send({ error: "Project not found." });
+    }
+
+    if (!(await requireProjectApiKey(request, reply, store))) {
+      return;
+    }
+
+    const deleted = await store.deleteStorageBucket(
+      request.params.projectId,
+      request.params.bucketName
+    );
+
+    if (!deleted) {
+      return reply.code(404).send({ error: "Bucket not found." });
+    }
+
+    return reply.code(204).send();
+  });
+
+  app.get<{
+    Params: { projectId: string; bucketName: string };
+  }>("/v0/projects/:projectId/storage/buckets/:bucketName/objects", async (request, reply) => {
+    if (!(await store.getProject(request.params.projectId))) {
+      return reply.code(404).send({ error: "Project not found." });
+    }
+
+    if (!(await requireProjectApiKey(request, reply, store))) {
+      return;
+    }
+
+    return {
+      data: await store.listStorageObjects(request.params.projectId, request.params.bucketName)
+    };
+  });
+
+  app.post<{
+    Params: { projectId: string; bucketName: string };
+    Body: { path?: string; size?: number; contentType?: string };
+  }>("/v0/projects/:projectId/storage/buckets/:bucketName/objects", async (request, reply) => {
+    if (!(await store.getProject(request.params.projectId))) {
+      return reply.code(404).send({ error: "Project not found." });
+    }
+
+    if (!(await requireProjectApiKey(request, reply, store))) {
+      return;
+    }
+
+    const path = request.body.path?.trim();
+
+    if (!path) {
+      return reply.code(400).send({ error: "Object path is required." });
+    }
+
+    const object = await store.createStorageObject(
+      request.params.projectId,
+      request.params.bucketName,
+      {
+        path,
+        size: request.body.size ?? 0,
+        contentType: request.body.contentType
+      }
+    );
+
+    if (!object) {
+      return reply.code(404).send({ error: "Bucket not found." });
+    }
+
+    return reply.code(201).send({ data: object });
+  });
+
+  app.delete<{
+    Params: { projectId: string; bucketName: string };
+    Querystring: { path?: string };
+  }>("/v0/projects/:projectId/storage/buckets/:bucketName/objects", async (request, reply) => {
+    if (!(await store.getProject(request.params.projectId))) {
+      return reply.code(404).send({ error: "Project not found." });
+    }
+
+    if (!(await requireProjectApiKey(request, reply, store))) {
+      return;
+    }
+
+    const path = request.query.path?.trim();
+
+    if (!path) {
+      return reply.code(400).send({ error: "Object path query parameter is required." });
+    }
+
+    const deleted = await store.deleteStorageObject(
+      request.params.projectId,
+      request.params.bucketName,
+      path
+    );
+
+    if (!deleted) {
+      return reply.code(404).send({ error: "Object not found." });
+    }
+
+    return reply.code(204).send();
+  });
+
   app.post<{
     Body: { appIdea?: string; target?: "web" | "mini-program" | "saas" | "internal-tool" };
   }>("/v0/ai/schema-prompt", async (request, reply) => {

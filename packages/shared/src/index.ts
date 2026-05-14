@@ -77,3 +77,35 @@ export interface RefreshSessionInput {
 export interface SignOutInput {
   refreshToken: string;
 }
+
+export interface StorageBucket {
+  id: string;
+  projectId: string;
+  name: string;
+  visibility: "public" | "private";
+  provider: "minio" | "oss" | "cos";
+  createdAt: string;
+}
+
+export interface StorageObject {
+  id: string;
+  projectId: string;
+  bucketId: string;
+  bucketName: string;
+  path: string;
+  size: number;
+  contentType?: string;
+  publicUrl?: string;
+  createdAt: string;
+}
+
+export interface CreateStorageBucketInput {
+  name: string;
+  visibility?: StorageBucket["visibility"];
+}
+
+export interface CreateStorageObjectInput {
+  path: string;
+  size?: number;
+  contentType?: string;
+}

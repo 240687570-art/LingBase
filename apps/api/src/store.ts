@@ -4,12 +4,16 @@ import type {
   CreatedProjectApiKey,
   CreateApiKeyInput,
   CreateProjectInput,
+  CreateStorageBucketInput,
+  CreateStorageObjectInput,
   LingBaseProject,
   ProjectApiKey,
   RefreshSessionInput,
   SignInInput,
   SignOutInput,
   SignUpInput,
+  StorageBucket,
+  StorageObject,
   VerifiedProjectApiKey
 } from "@lingbase/shared";
 import type { Pool } from "pg";
@@ -54,6 +58,27 @@ interface AuthSessionUserRow extends AuthUserRow {
   session_id: string;
 }
 
+interface StorageBucketRow {
+  id: string;
+  project_id: string;
+  name: string;
+  visibility: StorageBucket["visibility"];
+  provider: StorageBucket["provider"];
+  created_at: Date;
+}
+
+interface StorageObjectRow {
+  id: string;
+  project_id: string;
+  bucket_id: string;
+  bucket_name: string;
+  path: string;
+  size_bytes: string | number;
+  content_type: string | null;
+  public_url: string | null;
+  created_at: Date;
+}
+
 function createId(prefix: string): string {
   return `${prefix}_${crypto.randomUUID().replaceAll("-", "").slice(0, 16)}`;
 }
@@ -88,6 +113,31 @@ function mapAuthUser(row: AuthUserRow): AuthUser {
     status: row.status,
     createdAt: row.created_at.toISOString(),
     ...(row.last_sign_in_at ? { lastSignInAt: row.last_sign_in_at.toISOString() } : {})
+  };
+}
+
+function mapStorageBucket(row: StorageBucketRow): StorageBucket {
+  return {
+    id: row.id,
+    projectId: row.project_id,
+    name: row.name,
+    visibility: row.visibility,
+    provider: row.provider,
+    createdAt: row.created_at.toISOString()
+  };
+}
+
+function mapStorageObject(row: StorageObjectRow): StorageObject {
+  return {
+    id: row.id,
+    projectId: row.project_id,
+    bucketId: row.bucket_id,
+    bucketName: row.bucket_name,
+    path: row.path,
+    size: Number(row.size_bytes),
+    ...(row.content_type ? { contentType: row.content_type } : {}),
+    ...(row.public_url ? { publicUrl: row.public_url } : {}),
+    createdAt: row.created_at.toISOString()
   };
 }
 
@@ -324,6 +374,132 @@ export class LingBaseStore {
         where project_id = $1 and refresh_token_hash = $2 and revoked_at is null
       `,
       [projectId, refreshTokenHash]
+    );
+
+    return (result.rowCount ?? 0) > 0;
+  }
+
+  async listStorageBuckets(projectId: string): Promise<StorageBucket[]> {
+    const result = await this.pool.query<StorageBucketRow>(
+      `
+        select id, project_id, name, visibility, provider, created_at
+        from lingbase_control.storage_buckets
+        where project_id = $1
+        order by created_at desc
+      `,
+      [projectId]
+    );
+
+    return result.rows.map(mapStorageBucket);
+  }
+
+  async createStorageBucket(
+    projectId: string,
+    input: CreateStorageBucketInput
+  ): Promise<StorageBucket> {
+    const result = await this.pool.query<StorageBucketRow>(
+      `
+        insert into lingbase_control.storage_buckets
+          (id, project_id, name, visibility, provider)
+        values ($1, $2, $3, $4, 'minio')
+        returning id, project_id, name, visibility, provider, created_at
+      `,
+      [createId("bucket"), projectId, input.name.trim(), input.visibility ?? "private"]
+    );
+
+    return mapStorageBucket(result.rows[0]!);
+  }
+
+  async deleteStorageBucket(projectId: string, bucketName: string): Promise<boolean> {
+    const result = await this.pool.query(
+      `
+        delete from lingbase_control.storage_buckets
+        where project_id = $1 and name = $2
+      `,
+      [projectId, bucketName]
+    );
+
+    return (result.rowCount ?? 0) > 0;
+  }
+
+  async listStorageObjects(projectId: string, bucketName: string): Promise<StorageObject[]> {
+    const result = await this.pool.query<StorageObjectRow>(
+      `
+        select
+          o.id,
+          o.project_id,
+          o.bucket_id,
+          b.name as bucket_name,
+          o.path,
+          o.size_bytes,
+          o.content_type,
+          o.public_url,
+          o.created_at
+        from lingbase_control.storage_objects o
+        join lingbase_control.storage_buckets b on b.id = o.bucket_id
+        where o.project_id = $1 and b.name = $2
+        order by o.created_at desc
+      `,
+      [projectId, bucketName]
+    );
+
+    return result.rows.map(mapStorageObject);
+  }
+
+  async createStorageObject(
+    projectId: string,
+    bucketName: string,
+    input: CreateStorageObjectInput
+  ): Promise<StorageObject | undefined> {
+    const publicUrl = `/storage/${projectId}/${bucketName}/${input.path}`;
+    const result = await this.pool.query<StorageObjectRow>(
+      `
+        insert into lingbase_control.storage_objects
+          (id, project_id, bucket_id, path, size_bytes, content_type, public_url)
+        select $1, b.project_id, b.id, $2, $3, $4, $5
+        from lingbase_control.storage_buckets b
+        where b.project_id = $6 and b.name = $7
+        returning
+          id,
+          project_id,
+          bucket_id,
+          $7::text as bucket_name,
+          path,
+          size_bytes,
+          content_type,
+          public_url,
+          created_at
+      `,
+      [
+        createId("obj"),
+        input.path.trim(),
+        input.size ?? 0,
+        input.contentType ?? null,
+        publicUrl,
+        projectId,
+        bucketName
+      ]
+    );
+
+    const row = result.rows[0];
+    return row ? mapStorageObject(row) : undefined;
+  }
+
+  async deleteStorageObject(
+    projectId: string,
+    bucketName: string,
+    objectPath: string
+  ): Promise<boolean> {
+    const result = await this.pool.query(
+      `
+        delete from lingbase_control.storage_objects o
+        using lingbase_control.storage_buckets b
+        where o.bucket_id = b.id
+          and o.project_id = $1
+          and b.name = $2
+          and o.path = $3
+      `,
+      [projectId, bucketName, objectPath]
     );
 
     return (result.rowCount ?? 0) > 0;
