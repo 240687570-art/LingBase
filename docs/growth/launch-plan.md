@@ -29,6 +29,12 @@ Launch as:
 - Example repository.
 - Founder story.
 
+Drafted pre-launch materials:
+
+- Builder Starter demo script: `docs/growth/builder-demo-script.md`
+- Private deployment discovery questionnaire: `docs/business/private-deployment-discovery.md`
+- Integrator Partner Kit outline: `docs/business/integrator-partner-kit.md`
+
 ## Launch Channels
 
 - GitHub
@@ -38,4 +44,3 @@ Launch as:
 - Bilibili
 - WeChat groups
 - Product Hunt later if international version is ready
-

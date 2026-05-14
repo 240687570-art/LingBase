@@ -735,6 +735,25 @@ Results:
 - Build passed.
 - Smoke skipped cleanly because the API is not running.
 
+## 2026-05-14 Sales Asset Drafts
+
+Scope:
+
+- Added Builder Starter demo script.
+- Added Private Deployment discovery questionnaire.
+- Added Integrator Partner Kit outline.
+- Linked drafted sales assets from business model and launch plan docs.
+
+Commands:
+
+```bash
+npm run typecheck
+```
+
+Results:
+
+- Typecheck passed.
+
 ## 2026-05-14 Automation Service Checks
 
 Scope:

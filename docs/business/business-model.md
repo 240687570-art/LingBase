@@ -66,3 +66,9 @@ Potential package:
 - Integrator Partner Kit outline: ready to draft around templates, admin workflows, and handover docs.
 - Private Deployment Pilot quote outline: approval-gated until pricing and Docker E2E verification are available.
 - Managed SaaS launch brief: blocked until compliance, billing, ICP/domain, and production operations are approved.
+
+Current drafted assets:
+
+- `docs/growth/builder-demo-script.md`
+- `docs/business/private-deployment-discovery.md`
+- `docs/business/integrator-partner-kit.md`
