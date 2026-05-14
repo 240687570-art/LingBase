@@ -58,4 +58,4 @@ Password reset and email verification token generation stays in the Auth store, 
 
 Reason:
 
-China-market deployments may need different delivery channels by customer segment, including Aliyun email, Tencent Cloud SMS, enterprise WeChat, or private customer SMTP. Keeping delivery behind a provider boundary lets LingBase add those channels without changing Auth token lifecycle logic, and webhook delivery gives early customers a practical integration path before first-party adapters are finished.
+China-market deployments may need different delivery channels by customer segment, including Aliyun email, Tencent Cloud SMS, enterprise WeChat, or private customer SMTP. Keeping delivery behind a provider boundary lets LingBase add those channels without changing Auth token lifecycle logic, and webhook delivery gives early customers a practical integration path before first-party adapters are finished. Webhook events include an `eventId` so gateways can deduplicate delivery attempts when durable retry/outbox support is added.

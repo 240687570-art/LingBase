@@ -237,6 +237,10 @@ Important limitation:
 
 ## 8. Next Engineering Tasks
 
+Automation note:
+
+- See `docs/management/automation-notes.md` for how the Codex heartbeat automation works, what AI employees can do independently, and where the project leader still needs to make decisions.
+
 Priority order:
 
 1. Add integration tests with Postgres and MinIO.

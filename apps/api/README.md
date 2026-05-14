@@ -55,4 +55,6 @@ Set `AUTH_RETURN_TEST_TOKENS=false` outside local development to stop password r
 
 Auth delivery uses `AUTH_DELIVERY_PROVIDER=dev-log` by default, which writes password reset and email verification tokens to API logs for local development. Set `AUTH_DELIVERY_PROVIDER=none` to suppress delivery, or `AUTH_DELIVERY_PROVIDER=webhook` with `AUTH_DELIVERY_WEBHOOK_URL` to post signed delivery events to an internal notification gateway. `AUTH_DELIVERY_WEBHOOK_SECRET` enables the `x-lingbase-signature` HMAC header.
 
+Webhook delivery events include `eventId`, `type`, `projectId`, `email`, `token`, `expiresAt`, and `createdAt`. Notification gateways should store `eventId` for idempotency and verify `x-lingbase-signature` before sending SMS, email, or enterprise messages.
+
 `GET /v0/runtime/status` returns non-secret operational flags and production-readiness warnings for the dashboard and deployment checks.

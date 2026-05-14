@@ -1,4 +1,4 @@
-import { createHmac } from "node:crypto";
+import { createHmac, randomUUID } from "node:crypto";
 import type { ApiConfig } from "./config.js";
 
 export interface AuthDeliveryMessage {
@@ -21,7 +21,9 @@ interface AuthNotificationLogger {
 type AuthDeliveryEventType = "password_reset" | "email_verification";
 
 interface AuthDeliveryEvent extends AuthDeliveryMessage {
+  eventId: string;
   type: AuthDeliveryEventType;
+  createdAt: string;
 }
 
 class DevLogAuthNotificationProvider implements AuthNotificationProvider {
@@ -67,14 +69,18 @@ class WebhookAuthNotificationProvider implements AuthNotificationProvider {
 
   async sendPasswordReset(input: AuthDeliveryMessage): Promise<void> {
     await this.sendWebhook({
+      eventId: randomUUID(),
       type: "password_reset",
+      createdAt: new Date().toISOString(),
       ...input
     });
   }
 
   async sendEmailVerification(input: AuthDeliveryMessage): Promise<void> {
     await this.sendWebhook({
+      eventId: randomUUID(),
       type: "email_verification",
+      createdAt: new Date().toISOString(),
       ...input
     });
   }

@@ -536,6 +536,31 @@ Results:
 - Build passed.
 - Smoke skipped cleanly because the API is not running.
 
+## 2026-05-14 Webhook Event Traceability And Automation Notes
+
+Scope:
+
+- Added `eventId` and `createdAt` to Auth webhook delivery events.
+- Documented webhook gateway idempotency expectations.
+- Added `docs/management/automation-notes.md` to explain how Codex heartbeat automation works and where human leadership is still required.
+- Linked automation notes from handover.
+
+Commands:
+
+```bash
+npm run typecheck
+npm test
+npm run build
+npm run test:smoke
+```
+
+Results:
+
+- Typecheck passed.
+- Tests passed.
+- Build passed.
+- Smoke skipped cleanly because the API is not running.
+
 ## 2026-05-14 Auth Webhook Failure Handling
 
 Scope:

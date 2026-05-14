@@ -102,13 +102,25 @@ test("webhook auth notification provider posts signed delivery events", async ()
   assert.equal(requests.length, 1);
   assert.equal(requests[0]?.url, "https://notify.example.com/auth");
   assert.match(requests[0]?.signature ?? "", /^sha256=[a-f0-9]{64}$/);
-  assert.deepEqual(JSON.parse(requests[0]!.body), {
+  const event = JSON.parse(requests[0]!.body) as Record<string, unknown>;
+  assert.match(String(event.eventId), /^[0-9a-f-]{36}$/);
+  assert.equal(typeof event.createdAt, "string");
+  assert.deepEqual(
+    {
+      type: event.type,
+      projectId: event.projectId,
+      email: event.email,
+      token: event.token,
+      expiresAt: event.expiresAt
+    },
+    {
     type: "email_verification",
     projectId: "proj_1",
     email: "user@example.com",
     token: "lb_verify_test",
     expiresAt: "2026-05-14T00:00:00.000Z"
-  });
+    }
+  );
 });
 
 test("webhook auth notification provider warns when URL is missing", async () => {
