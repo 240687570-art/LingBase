@@ -6,12 +6,14 @@ import type {
   CreateProjectInput,
   CreateStorageBucketInput,
   CreateStorageObjectInput,
+  CreateDownloadUrlInput,
   CreateUploadUrlInput,
   HealthResponse,
   LingBaseProject,
   ProjectApiKey,
   StorageBucket,
   StorageObject,
+  SignedDownloadUrl,
   SignedUploadUrl
 } from "@lingbase/shared";
 
@@ -185,6 +187,34 @@ export class LingBaseClient {
   ): Promise<SignedUploadUrl> {
     const response = await this.request<{ data: SignedUploadUrl }>(
       `/v0/projects/${projectId}/storage/sign-upload`,
+      {
+        method: "POST",
+        body: JSON.stringify(input)
+      }
+    );
+    return response.data;
+  }
+
+  async confirmUpload(
+    projectId: string,
+    input: CreateStorageObjectInput & { bucketName: string }
+  ): Promise<StorageObject> {
+    const response = await this.request<{ data: StorageObject }>(
+      `/v0/projects/${projectId}/storage/confirm-upload`,
+      {
+        method: "POST",
+        body: JSON.stringify(input)
+      }
+    );
+    return response.data;
+  }
+
+  async createDownloadUrl(
+    projectId: string,
+    input: CreateDownloadUrlInput
+  ): Promise<SignedDownloadUrl> {
+    const response = await this.request<{ data: SignedDownloadUrl }>(
+      `/v0/projects/${projectId}/storage/sign-download`,
       {
         method: "POST",
         body: JSON.stringify(input)

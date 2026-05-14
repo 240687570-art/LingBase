@@ -341,6 +341,78 @@ export async function registerRoutes(
     };
   });
 
+  app.post<{
+    Params: { projectId: string };
+    Body: { bucketName?: string; path?: string; size?: number; contentType?: string };
+  }>("/v0/projects/:projectId/storage/confirm-upload", async (request, reply) => {
+    if (!(await store.getProject(request.params.projectId))) {
+      return reply.code(404).send({ error: "Project not found." });
+    }
+
+    if (!(await requireProjectApiKey(request, reply, store))) {
+      return;
+    }
+
+    const bucketName = request.body.bucketName?.trim();
+    const path = request.body.path?.trim();
+
+    if (!bucketName || !path) {
+      return reply.code(400).send({ error: "Bucket name and object path are required." });
+    }
+
+    const object = await store.createStorageObject(request.params.projectId, bucketName, {
+      path,
+      size: request.body.size ?? 0,
+      contentType: request.body.contentType
+    });
+
+    if (!object) {
+      return reply.code(404).send({ error: "Bucket not found." });
+    }
+
+    return { data: object };
+  });
+
+  app.post<{
+    Params: { projectId: string };
+    Body: { bucketName?: string; path?: string; expiresInSeconds?: number };
+  }>("/v0/projects/:projectId/storage/sign-download", async (request, reply) => {
+    if (!(await store.getProject(request.params.projectId))) {
+      return reply.code(404).send({ error: "Project not found." });
+    }
+
+    if (!(await requireProjectApiKey(request, reply, store))) {
+      return;
+    }
+
+    const bucketName = request.body.bucketName?.trim();
+    const path = request.body.path?.trim();
+
+    if (!bucketName || !path) {
+      return reply.code(400).send({ error: "Bucket name and object path are required." });
+    }
+
+    const object = await store.getStorageObject(request.params.projectId, bucketName, path);
+
+    if (!object) {
+      return reply.code(404).send({ error: "Object metadata not found." });
+    }
+
+    const download = await storageProvider.createDownloadUrl({
+      bucketName,
+      objectKey: path,
+      expiresInSeconds: request.body.expiresInSeconds
+    });
+
+    return {
+      data: {
+        bucketName,
+        path,
+        ...download
+      }
+    };
+  });
+
   app.delete<{
     Params: { projectId: string; bucketName: string };
     Querystring: { path?: string };

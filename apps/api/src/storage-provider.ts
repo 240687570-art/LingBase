@@ -1,6 +1,7 @@
 import {
   CreateBucketCommand,
   DeleteObjectCommand,
+  GetObjectCommand,
   HeadBucketCommand,
   PutObjectCommand,
   S3Client
@@ -55,6 +56,23 @@ export class S3StorageProvider {
     };
   }
 
+  async createDownloadUrl(input: {
+    bucketName: string;
+    objectKey: string;
+    expiresInSeconds?: number;
+  }): Promise<SignedStorageUrl> {
+    const expiresInSeconds = input.expiresInSeconds ?? 900;
+    const command = new GetObjectCommand({
+      Bucket: input.bucketName,
+      Key: input.objectKey
+    });
+
+    return {
+      url: await getSignedUrl(this.client, command, { expiresIn: expiresInSeconds }),
+      expiresInSeconds
+    };
+  }
+
   async deleteObject(bucketName: string, objectKey: string): Promise<void> {
     await this.client.send(
       new DeleteObjectCommand({
@@ -64,4 +82,3 @@ export class S3StorageProvider {
     );
   }
 }
-

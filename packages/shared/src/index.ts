@@ -123,3 +123,16 @@ export interface SignedUploadUrl {
   url: string;
   expiresInSeconds: number;
 }
+
+export interface CreateDownloadUrlInput {
+  bucketName: string;
+  path: string;
+  expiresInSeconds?: number;
+}
+
+export interface SignedDownloadUrl {
+  bucketName: string;
+  path: string;
+  url: string;
+  expiresInSeconds: number;
+}

@@ -26,5 +26,7 @@ Endpoints:
 - `GET /v0/projects/:projectId/storage/buckets/:bucketName/objects`
 - `POST /v0/projects/:projectId/storage/buckets/:bucketName/objects`
 - `POST /v0/projects/:projectId/storage/sign-upload`
+- `POST /v0/projects/:projectId/storage/confirm-upload`
+- `POST /v0/projects/:projectId/storage/sign-download`
 - `DELETE /v0/projects/:projectId/storage/buckets/:bucketName/objects?path=...`
 - `POST /v0/ai/schema-prompt`

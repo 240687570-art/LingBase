@@ -155,3 +155,23 @@ npm run build
 Environment note:
 
 - MinIO is not running in this environment, so provider calls were type/build verified but not integration tested.
+
+## 2026-05-14 Storage URL Completion
+
+Scope:
+
+- Signed download URL generation.
+- Upload confirmation endpoint.
+- SDK methods for confirm upload and signed download URL.
+- Object metadata upsert on upload confirmation.
+
+Commands:
+
+```bash
+npm run typecheck
+npm run build
+```
+
+Environment note:
+
+- MinIO is not running in this environment, so provider calls require later integration testing.

@@ -72,8 +72,8 @@ Status: Open
 
 Impact:
 
-Storage bucket metadata, object metadata, MinIO bucket provisioning, and signed upload URL generation exist. Signed download URLs, upload confirmation, provider-level list reconciliation, and richer error handling are not finished yet.
+Storage bucket metadata, object metadata, MinIO bucket provisioning, signed upload URLs, upload confirmation, and signed download URLs exist. Provider-level list reconciliation and richer error handling are not finished yet.
 
 Plan:
 
-Add signed download URLs, upload confirmation endpoint, provider-level object deletion behavior hardening, and storage provider error mapping.
+Add provider-level object list reconciliation, provider error mapping, and full end-to-end tests against MinIO.

@@ -459,6 +459,11 @@ export class LingBaseStore {
         select $1, b.project_id, b.id, $2, $3, $4, $5
         from lingbase_control.storage_buckets b
         where b.project_id = $6 and b.name = $7
+        on conflict (bucket_id, path)
+        do update set
+          size_bytes = excluded.size_bytes,
+          content_type = excluded.content_type,
+          public_url = excluded.public_url
         returning
           id,
           project_id,
@@ -479,6 +484,34 @@ export class LingBaseStore {
         projectId,
         bucketName
       ]
+    );
+
+    const row = result.rows[0];
+    return row ? mapStorageObject(row) : undefined;
+  }
+
+  async getStorageObject(
+    projectId: string,
+    bucketName: string,
+    objectPath: string
+  ): Promise<StorageObject | undefined> {
+    const result = await this.pool.query<StorageObjectRow>(
+      `
+        select
+          o.id,
+          o.project_id,
+          o.bucket_id,
+          b.name as bucket_name,
+          o.path,
+          o.size_bytes,
+          o.content_type,
+          o.public_url,
+          o.created_at
+        from lingbase_control.storage_objects o
+        join lingbase_control.storage_buckets b on b.id = o.bucket_id
+        where o.project_id = $1 and b.name = $2 and o.path = $3
+      `,
+      [projectId, bucketName, objectPath]
     );
 
     const row = result.rows[0];
