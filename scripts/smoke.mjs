@@ -13,6 +13,12 @@ async function request(path, init) {
   return { response, body };
 }
 
+function assertOk(result, label) {
+  if (!result.response.ok) {
+    throw new Error(`${label} failed with ${result.response.status}`);
+  }
+}
+
 async function main() {
   try {
     const health = await request("/health");
@@ -38,31 +44,86 @@ async function main() {
     method: "POST",
     body: JSON.stringify({ name: projectName, region: "local" })
   });
-  if (!created.response.ok) {
-    throw new Error(`Project create failed with ${created.response.status}`);
-  }
+  assertOk(created, "Project create");
 
   const project = created.body.data;
   const key = await request(`/v0/projects/${project.id}/api-keys`, {
     method: "POST",
     body: JSON.stringify({ name: "Smoke key" })
   });
-  if (!key.response.ok) {
-    throw new Error(`API key create failed with ${key.response.status}`);
-  }
+  assertOk(key, "API key create");
 
   const apiKey = key.body.data.rawKey;
+  const authHeaders = {
+    authorization: `Bearer ${apiKey}`
+  };
   const verify = await request(`/v0/projects/${project.id}/runtime/verify`, {
+    headers: authHeaders
+  });
+  assertOk(verify, "Runtime verify");
+
+  const authConfig = await request(`/v0/projects/${project.id}/auth/config`, {
+    headers: authHeaders
+  });
+  assertOk(authConfig, "Auth config read");
+
+  const updatedAuthConfig = await request(`/v0/projects/${project.id}/auth/config`, {
+    method: "PATCH",
+    headers: authHeaders,
+    body: JSON.stringify({
+      emailPasswordEnabled: true,
+      signUpEnabled: true,
+      sessionTtlSeconds: 3600
+    })
+  });
+  assertOk(updatedAuthConfig, "Auth config update");
+
+  const email = `smoke-${Date.now()}@lingbase.local`;
+  const session = await request(`/v0/projects/${project.id}/auth/signup`, {
+    method: "POST",
+    body: JSON.stringify({
+      email,
+      password: "lingbase123"
+    })
+  });
+  assertOk(session, "Auth signup");
+
+  const me = await request(`/v0/projects/${project.id}/auth/me`, {
     headers: {
-      authorization: `Bearer ${apiKey}`
+      authorization: `Bearer ${session.body.data.accessToken}`
     }
   });
-  if (!verify.response.ok) {
-    throw new Error(`Runtime verify failed with ${verify.response.status}`);
-  }
+  assertOk(me, "Auth me");
+
+  const table = await request(`/v0/projects/${project.id}/db/tables`, {
+    method: "POST",
+    headers: authHeaders,
+    body: JSON.stringify({
+      tableName: "app_todos",
+      columns: [
+        { name: "title", type: "text", nullable: false },
+        { name: "done", type: "boolean", nullable: false }
+      ]
+    })
+  });
+  assertOk(table, "App table create");
+
+  const row = await request(`/v0/projects/${project.id}/db/tables/app_todos/rows`, {
+    method: "POST",
+    headers: authHeaders,
+    body: JSON.stringify({
+      title: "Smoke todo",
+      done: false
+    })
+  });
+  assertOk(row, "App row insert");
+
+  const rows = await request(`/v0/projects/${project.id}/db/tables/app_todos/rows?limit=1`, {
+    headers: authHeaders
+  });
+  assertOk(rows, "App row list");
 
   console.log("Smoke passed.");
 }
 
 await main();
-

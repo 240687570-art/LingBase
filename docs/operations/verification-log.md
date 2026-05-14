@@ -459,3 +459,28 @@ Results:
 - Tests passed.
 - Typecheck passed.
 - Build passed.
+
+## 2026-05-14 Extended Smoke Coverage
+
+Scope:
+
+- Auth config read/update added to smoke test.
+- Auth signup and `/auth/me` added to smoke test.
+- App table creation, row insert, and row list added to smoke test.
+- Clean skip remains when API is not running.
+
+Commands:
+
+```bash
+npm run test:smoke
+npm test
+npm run typecheck
+npm run build
+```
+
+Results:
+
+- Smoke skipped cleanly because the API is not running.
+- Tests passed.
+- Typecheck passed.
+- Build passed.
