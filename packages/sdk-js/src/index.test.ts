@@ -78,7 +78,9 @@ test("automation status reads AI control console state", async () => {
           ok: true,
           mode: "heartbeat",
           cadence: "Every 30 minutes",
-          manualCommand: "继续推进工作",
+          manualCommand: "continue-lingbase-work",
+          lastCompletedCommit: "50a9094 feat: add automation status api",
+          nextRecommendedAction: "Persist automation run history",
           staff: [
             {
               role: "Engineering Lead",
@@ -108,6 +110,8 @@ test("automation status reads AI control console state", async () => {
     const status = await client.automationStatus();
 
     assert.equal(status.mode, "heartbeat");
+    assert.equal(status.manualCommand, "continue-lingbase-work");
+    assert.match(status.lastCompletedCommit, /^50a9094/);
     assert.equal(status.staff[0]?.status, "active");
     assert.equal(status.queue[0]?.status, "running");
   } finally {

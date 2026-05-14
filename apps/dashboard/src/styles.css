@@ -485,6 +485,14 @@ button:disabled {
   cursor: pointer;
 }
 
+.control-summary {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+  color: rgba(20, 32, 29, 0.66);
+  font-size: 13px;
+}
+
 .queue-item {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;

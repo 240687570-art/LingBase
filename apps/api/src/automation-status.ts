@@ -5,7 +5,9 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     ok: true,
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
-    manualCommand: "继续推进工作",
+    manualCommand: "continue-lingbase-work",
+    lastCompletedCommit: "50a9094 feat: add automation status api",
+    nextRecommendedAction: "Persist automation run history and approval decisions after the V0 control surface is stable.",
     staff: [
       {
         role: "Engineering Lead",
@@ -45,8 +47,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
       },
       {
         label: "Add operator control surface",
+        status: "done",
+        detail: "AI Control now has a dashboard surface and API-backed status."
+      },
+      {
+        label: "Add automation run history",
         status: "running",
-        detail: "Expose AI staff roles, execution queue, automation mode, and human decision gates."
+        detail: "Track recent commits, verification results, and next recommended action in the control console."
       },
       {
         label: "Run Docker Compose end-to-end",

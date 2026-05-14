@@ -77,6 +77,8 @@ export interface AutomationStatusResponse {
   mode: "heartbeat";
   cadence: string;
   manualCommand: string;
+  lastCompletedCommit: string;
+  nextRecommendedAction: string;
   staff: AutomationStaffMember[];
   queue: AutomationQueueItem[];
   approvalGates: string[];

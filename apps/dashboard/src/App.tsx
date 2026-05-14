@@ -987,7 +987,7 @@ function AiControlPanel(props: {
   copyText: (value: string) => Promise<void>;
   disabled: boolean;
 }) {
-  const automationCommand = props.automationStatus?.manualCommand ?? "继续推进工作";
+  const automationCommand = props.automationStatus?.manualCommand ?? "continue-lingbase-work";
   const staff = props.automationStatus?.staff ?? aiStaff;
   const queue = props.automationStatus?.queue ?? aiExecutionQueue;
   const approvalGates = props.automationStatus?.approvalGates ?? aiDecisionGates;
@@ -1019,6 +1019,12 @@ function AiControlPanel(props: {
             Copy command
           </button>
         </div>
+        {props.automationStatus ? (
+          <div className="control-summary">
+            <span>Last completed: {props.automationStatus.lastCompletedCommit}</span>
+            <span>Next: {props.automationStatus.nextRecommendedAction}</span>
+          </div>
+        ) : null}
       </div>
 
       <section className="grid">
@@ -1035,7 +1041,7 @@ function AiControlPanel(props: {
               <article key={member.role} className="project-item">
                 <div>
                   <strong>{member.role}</strong>
-                  <span>{member.owner} · {member.focus}</span>
+                  <span>{member.owner} - {member.focus}</span>
                 </div>
                 <em>{member.status}</em>
               </article>

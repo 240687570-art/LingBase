@@ -536,6 +536,32 @@ Results:
 - Build passed.
 - Smoke skipped cleanly because the API is not running.
 
+## 2026-05-14 Automation Run Summary
+
+Scope:
+
+- Added `lastCompletedCommit` and `nextRecommendedAction` to automation status.
+- Updated Dashboard AI Control to show the latest completed commit and next recommended action.
+- Replaced the manual command with stable ASCII `continue-lingbase-work`.
+- Removed a separator encoding risk in AI staff rows.
+- Updated automation API and product docs.
+
+Commands:
+
+```bash
+npm run typecheck
+npm test
+npm run build
+npm run test:smoke
+```
+
+Results:
+
+- Typecheck passed.
+- Tests passed.
+- Build passed.
+- Smoke skipped cleanly because the API is not running.
+
 ## 2026-05-14 Automation Status API
 
 Scope:
