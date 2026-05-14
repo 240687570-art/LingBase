@@ -49,3 +49,5 @@ Endpoints:
 Auth signup, signin, and refresh endpoints use V0 in-memory rate limiting. Replace this with Redis-backed distributed limits before production deployment.
 
 Auth config supports email/password enablement, sign-up enablement, session TTL seconds, and max active sessions per user.
+
+Set `AUTH_RETURN_TEST_TOKENS=false` outside local development to stop password reset and email verification request endpoints from returning test tokens.

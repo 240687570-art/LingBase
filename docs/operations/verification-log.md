@@ -21,6 +21,7 @@ Results:
 
 - Typecheck passed.
 - Build passed.
+
 - API production entry started with `node apps/api/dist/apps/api/src/index.js`.
 - `GET /health` returned OK.
 - `GET /v0/projects` returned `503 Service Unavailable` because Postgres is not running locally.
@@ -509,6 +510,30 @@ Results:
 - Tests passed.
 - Smoke skipped cleanly because the API is not running.
 - Build passed.
+
+## 2026-05-14 Auth Test Token Return Toggle
+
+Scope:
+
+- Added `AUTH_RETURN_TEST_TOKENS` API configuration.
+- Password reset and email verification request endpoints can strip test tokens from responses.
+- Documented disabling test-token responses outside local development.
+
+Commands:
+
+```bash
+npm run typecheck
+npm run build
+npm run test:smoke
+npm test
+```
+
+Results:
+
+- Typecheck passed.
+- Build passed.
+- Smoke skipped cleanly because the API is not running.
+- Tests passed.
 
 ## 2026-05-14 Auth Session Revocation On Disable
 

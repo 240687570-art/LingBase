@@ -1,5 +1,6 @@
 import { buildSchemaPrompt } from "@lingbase/ai-engine";
 import type { FastifyInstance } from "fastify";
+import type { RequestedEmailVerification, RequestedPasswordReset } from "@lingbase/shared";
 import { requireAuthUser } from "./auth-tokens.js";
 import { requireProjectApiKey } from "./authz.js";
 import type { ApiConfig } from "./config.js";
@@ -18,6 +19,17 @@ export async function registerRoutes(
   const authRefreshLimiter = new SlidingWindowRateLimiter(30, 60_000);
   const rateLimitKey = (projectId: string, ip: string, value: string) =>
     `${projectId}:${ip}:${value.trim().toLowerCase()}`;
+  const stripTestToken = <T extends RequestedPasswordReset | RequestedEmailVerification>(data: T): T => {
+    if (config.authReturnTestTokens) {
+      return data;
+    }
+
+    const safeData: Record<string, unknown> = { ...data };
+    delete safeData.resetToken;
+    delete safeData.verificationToken;
+    delete safeData.expiresAt;
+    return safeData as T;
+  };
 
   app.get("/health", async () => ({
     ok: true,
@@ -366,7 +378,7 @@ export async function registerRoutes(
     }
 
     return {
-      data: await store.requestPasswordReset(request.params.projectId, { email })
+      data: stripTestToken(await store.requestPasswordReset(request.params.projectId, { email }))
     };
   });
 
@@ -422,7 +434,7 @@ export async function registerRoutes(
     }
 
     return {
-      data: await store.requestEmailVerification(request.params.projectId, { email })
+      data: stripTestToken(await store.requestEmailVerification(request.params.projectId, { email }))
     };
   });
 

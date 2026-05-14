@@ -5,6 +5,7 @@ export interface ApiConfig {
   apiKeyPepper: string;
   jwtSecret: string;
   sessionTtlSeconds: number;
+  authReturnTestTokens: boolean;
   s3Endpoint: string;
   s3Region: string;
   s3AccessKey: string;
@@ -23,6 +24,7 @@ export function loadConfig(): ApiConfig {
     apiKeyPepper: process.env.API_KEY_PEPPER ?? "dev_change_me",
     jwtSecret: process.env.JWT_SECRET ?? "dev_change_me",
     sessionTtlSeconds: Number(process.env.SESSION_TTL_SECONDS ?? 60 * 60 * 24 * 7),
+    authReturnTestTokens: (process.env.AUTH_RETURN_TEST_TOKENS ?? "true") === "true",
     s3Endpoint: process.env.S3_ENDPOINT ?? process.env.MINIO_ENDPOINT ?? "http://localhost:9000",
     s3Region: process.env.S3_REGION ?? "local",
     s3AccessKey: process.env.S3_ACCESS_KEY ?? process.env.MINIO_ACCESS_KEY ?? "lingbase",
