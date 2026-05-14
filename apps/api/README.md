@@ -41,3 +41,5 @@ Endpoints:
 - `PATCH /v0/projects/:projectId/db/tables/:tableName/rows/:rowId`
 - `DELETE /v0/projects/:projectId/db/tables/:tableName/rows/:rowId`
 - `POST /v0/ai/schema-prompt`
+
+Auth signup, signin, and refresh endpoints use V0 in-memory rate limiting. Replace this with Redis-backed distributed limits before production deployment.

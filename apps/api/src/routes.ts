@@ -3,6 +3,7 @@ import type { FastifyInstance } from "fastify";
 import { requireAuthUser } from "./auth-tokens.js";
 import { requireProjectApiKey } from "./authz.js";
 import type { ApiConfig } from "./config.js";
+import { SlidingWindowRateLimiter } from "./rate-limit.js";
 import { buildStorageObjectKey, normalizeExpiresInSeconds, normalizeStoragePath } from "./storage-paths.js";
 import type { StorageProvider } from "./storage-provider.js";
 import type { LingBaseStore } from "./store.js";
@@ -13,6 +14,11 @@ export async function registerRoutes(
   storageProvider: StorageProvider,
   config: ApiConfig
 ): Promise<void> {
+  const authEmailLimiter = new SlidingWindowRateLimiter(8, 60_000);
+  const authRefreshLimiter = new SlidingWindowRateLimiter(30, 60_000);
+  const rateLimitKey = (projectId: string, ip: string, value: string) =>
+    `${projectId}:${ip}:${value.trim().toLowerCase()}`;
+
   app.get("/health", async () => ({
     ok: true,
     service: "lingbase-api",
@@ -210,6 +216,16 @@ export async function registerRoutes(
       return reply.code(400).send({ error: "Password must be at least 8 characters." });
     }
 
+    const signupLimit = authEmailLimiter.check(
+      rateLimitKey(request.params.projectId, request.ip, email)
+    );
+    if (!signupLimit.allowed) {
+      return reply
+        .code(429)
+        .header("retry-after", Math.ceil((signupLimit.resetAt.getTime() - Date.now()) / 1000))
+        .send({ error: "Too many Auth attempts. Try again later." });
+    }
+
     const authConfig = await store.getAuthConfig(request.params.projectId);
     if (!authConfig.emailPasswordEnabled || !authConfig.signUpEnabled) {
       return reply.code(403).send({ error: "Email/password sign up is disabled for this project." });
@@ -232,6 +248,16 @@ export async function registerRoutes(
 
     if (!email || !password) {
       return reply.code(400).send({ error: "Email and password are required." });
+    }
+
+    const signinLimit = authEmailLimiter.check(
+      rateLimitKey(request.params.projectId, request.ip, email)
+    );
+    if (!signinLimit.allowed) {
+      return reply
+        .code(429)
+        .header("retry-after", Math.ceil((signinLimit.resetAt.getTime() - Date.now()) / 1000))
+        .send({ error: "Too many Auth attempts. Try again later." });
     }
 
     const authConfig = await store.getAuthConfig(request.params.projectId);
@@ -276,6 +302,16 @@ export async function registerRoutes(
 
     if (!refreshToken) {
       return reply.code(400).send({ error: "Refresh token is required." });
+    }
+
+    const refreshLimit = authRefreshLimiter.check(
+      rateLimitKey(request.params.projectId, request.ip, "refresh")
+    );
+    if (!refreshLimit.allowed) {
+      return reply
+        .code(429)
+        .header("retry-after", Math.ceil((refreshLimit.resetAt.getTime() - Date.now()) / 1000))
+        .send({ error: "Too many refresh attempts. Try again later." });
     }
 
     const session = await store.refreshSession(request.params.projectId, { refreshToken });

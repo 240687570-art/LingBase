@@ -557,6 +557,31 @@ Results:
 - Tests passed.
 - Build passed.
 
+## 2026-05-14 Auth Rate Limiting
+
+Scope:
+
+- Added V0 sliding-window in-memory rate limiter.
+- Applied rate limits to Auth signup, signin, and refresh endpoints.
+- Added pure limiter tests.
+- Documented production need for Redis-backed distributed limits.
+
+Commands:
+
+```bash
+npm run typecheck
+npm test
+npm run build
+npm run test:smoke
+```
+
+Results:
+
+- Typecheck passed.
+- Tests passed.
+- Build passed.
+- Smoke skipped cleanly because the API is not running.
+
 ## 2026-05-14 Status Documentation Refresh
 
 Scope:
