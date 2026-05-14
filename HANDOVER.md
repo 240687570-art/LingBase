@@ -208,6 +208,7 @@ Implemented prototype:
 - Dashboard Storage validation panel.
 - JS SDK client for health, projects, and API keys.
 - Docker Compose for Postgres, Redis, and MinIO.
+- Docker Compose API service.
 
 Important limitation:
 
@@ -222,7 +223,7 @@ Important limitation:
 Priority order:
 
 1. Add integration tests with Postgres and MinIO.
-2. Add API service to Docker Compose.
+2. Run Docker Compose end-to-end once Docker is available.
 3. Expand SDK to AI and table query builder shape.
 4. Add Dashboard error/loading states and copy buttons.
 5. Add Auth provider configuration.

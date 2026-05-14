@@ -246,3 +246,28 @@ Results:
 
 - Typecheck passed.
 - Build passed.
+
+## 2026-05-14 Docker API Service
+
+Scope:
+
+- API Dockerfile.
+- API service in Docker Compose.
+- Local stack documentation update.
+
+Commands:
+
+```bash
+npm run typecheck
+npm run build
+```
+
+Results:
+
+- Typecheck passed.
+- Build passed.
+- Docker Compose file was inspected.
+
+Environment note:
+
+- Docker is not installed in this environment, so image build and compose startup still need later verification.
