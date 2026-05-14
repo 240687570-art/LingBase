@@ -202,6 +202,9 @@ Implemented prototype:
 - Dashboard project list.
 - Dashboard AI schema prompt entry.
 - Dashboard Quickstart checklist.
+- Dashboard API Key verification panel.
+- Dashboard Auth playground.
+- Dashboard Storage validation panel.
 - JS SDK client for health, projects, and API keys.
 - Docker Compose for Postgres, Redis, and MinIO.
 
@@ -211,17 +214,17 @@ Important limitation:
 - API keys are generated once, stored as hashes, can be verified, and can be revoked.
 - Auth is a V0 prototype only. It still needs access-token verification middleware, provider configuration, audit logging, and stronger session controls.
 - Storage can provision a shared S3-compatible physical bucket, generate signed upload URLs, confirm uploaded object metadata with provider HEAD checks, and generate signed download URLs. Real provider integration still needs end-to-end MinIO testing.
-- Dashboard is still a one-screen prototype.
+- Dashboard is still a V0 single-page workspace, but it now includes project context, API Key, Auth, Storage, and AI panels.
 
 ## 8. Next Engineering Tasks
 
 Priority order:
 
-1. Add project API Key/Auth/Storage dashboard panels.
-2. Add integration tests with Postgres and MinIO.
-3. Add Auth access-token verification middleware.
+1. Add integration tests with Postgres and MinIO.
+2. Add Auth access-token verification middleware.
+3. Add API service to Docker Compose.
 4. Expand SDK to AI and table query builder shape.
-5. Add API service to Docker Compose.
+5. Add Dashboard error/loading states and copy buttons.
 
 ## 9. Approval Rules
 

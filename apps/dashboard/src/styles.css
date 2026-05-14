@@ -15,6 +15,7 @@ body {
 
 button,
 input,
+select,
 textarea {
   font: inherit;
 }
@@ -197,6 +198,7 @@ textarea {
 }
 
 input,
+select,
 textarea {
   width: 100%;
   border: 1px solid #d7d1c4;
@@ -212,11 +214,14 @@ textarea {
 }
 
 .form-row button,
-.ai-form button {
+.ai-form button,
+.stack button,
+.button-row button {
   border: 0;
   background: #d3ff7f;
   color: #102c2a;
   font-weight: 800;
+  min-height: 42px;
   padding: 0 16px;
   cursor: pointer;
 }
@@ -284,6 +289,38 @@ textarea {
   color: #d3ff7f;
   padding: 14px;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.stack {
+  display: grid;
+  gap: 10px;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.muted {
+  margin: 0;
+  color: rgba(20, 32, 29, 0.62);
+  font-size: 13px;
+}
+
+.inline-code {
+  display: block;
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+  background: #102c2a;
+  color: #d3ff7f;
+  padding: 10px;
+}
+
+.check-item.done {
+  border-color: #9acb52;
+  background: #f7ffe8;
 }
 
 .developer-strip {

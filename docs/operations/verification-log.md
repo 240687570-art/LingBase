@@ -202,3 +202,26 @@ Results:
 Environment note:
 
 - MinIO is not running in this environment, so provider calls still need later integration testing.
+
+## 2026-05-14 Dashboard Developer Workspace
+
+Scope:
+
+- Single-page panel switching.
+- Selected project context.
+- API Key creation and verification panel.
+- Auth signup/signin/refresh playground.
+- Storage bucket, upload URL, confirm upload, and download URL panel.
+- Quickstart checklist based on live local state.
+
+Commands:
+
+```bash
+npm run typecheck
+npm run build
+```
+
+Results:
+
+- Typecheck passed.
+- Build passed.
