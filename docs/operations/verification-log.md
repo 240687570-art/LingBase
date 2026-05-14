@@ -955,6 +955,37 @@ Results:
 - Build passed.
 - Smoke skipped cleanly because the API is not running.
 
+## 2026-05-14 Deployment Handover Report
+
+Scope:
+
+- Added `--write-handover-report=...` support to `scripts/deployment-check.mjs`.
+- Added `npm run write:deployment-handover-report` for readable private deployment handover output.
+- Markdown report includes readiness summary, required and recommended configuration status, approval gates, secret boundaries, and next actions.
+- Added script test coverage to verify generated report does not include fixture secrets.
+- Updated private deployment, backup/restore, and maintenance docs.
+- Updated automation status to reflect the latest handover manifest work and next readable report task.
+
+Commands:
+
+```bash
+npm run test:deployment-check
+npm run check:deployment
+npm run typecheck
+npm test
+npm run build
+npm run test:smoke
+```
+
+Results:
+
+- Deployment check tests passed, including readable handover report coverage.
+- Deployment check returned blocked as expected because private deployment environment variables are not configured on this machine.
+- Typecheck passed.
+- Tests passed.
+- Build passed.
+- Smoke skipped cleanly because the API is not running.
+
 ## 2026-05-14 Automation Service Checks
 
 Scope:

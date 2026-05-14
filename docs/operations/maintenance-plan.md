@@ -23,6 +23,7 @@ For active development:
 - `npm run check:deployment` when preparing private deployment environments
 - `npm run write:deployment-env-example` when a customer or restore target needs a fresh placeholder env file
 - `npm run write:deployment-handover` when a private deployment needs a non-secret status handover file
+- `npm run write:deployment-handover-report` when customers or implementers need a readable readiness report
 - `node scripts/deployment-check.mjs --env-file=deployment.env` when checking a local deployment file before loading it into a shell
 - Review new technical debt
 - Update docs when behavior changes

@@ -104,8 +104,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add non-secret deployment handover manifest",
-      status: "running",
+      status: "done",
       detail: "Generate machine-readable private deployment handover status without exposing secrets."
+    },
+    {
+      label: "Add readable deployment handover report",
+      status: "running",
+      detail: "Generate Markdown handover reports for customers and implementation teams."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -174,6 +179,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_14_deployment_handover_manifest",
+      completedAt: "2026-05-14T13:40:00.000Z",
+      summary: "Added non-secret deployment handover manifest generation for private pilots.",
+      commit: "5fc39a7 feat: add deployment handover manifest",
+      verification: "deployment check tests passed including handover manifest coverage; deployment check blocked as expected; typecheck, test, build passed; smoke skipped because API is not running"
+    },
     {
       id: "run_2026_05_14_deployment_env_template",
       completedAt: "2026-05-14T13:10:00.000Z",
@@ -713,8 +725,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "c84294f feat: add deployment env template generation",
-    nextRecommendedAction: "Add non-secret deployment handover manifest so private pilots can be handed off safely.",
+    lastCompletedCommit: "5fc39a7 feat: add deployment handover manifest",
+    nextRecommendedAction: "Add readable deployment handover report so customers and implementers can review readiness safely.",
     staff: [
       {
         role: "Engineering Lead",

@@ -10,6 +10,10 @@ const writeHandoverManifestArg = process.argv.find((arg) => arg.startsWith("--wr
 const writeHandoverManifestPath = writeHandoverManifestArg
   ? writeHandoverManifestArg.slice("--write-handover-manifest=".length)
   : undefined;
+const writeHandoverReportArg = process.argv.find((arg) => arg.startsWith("--write-handover-report="));
+const writeHandoverReportPath = writeHandoverReportArg
+  ? writeHandoverReportArg.slice("--write-handover-report=".length)
+  : undefined;
 
 const required = [
   {
@@ -194,12 +198,8 @@ function publicCheckItem(item) {
   return publicItem;
 }
 
-async function writeHandoverManifest(path, report) {
-  if (!path) {
-    throw new Error("--write-handover-manifest requires a target path.");
-  }
-
-  const manifest = {
+function buildHandoverManifest(report) {
+  return {
     generatedAt: new Date().toISOString(),
     kind: "lingbase-private-deployment-handover",
     source: report.source,
@@ -225,12 +225,83 @@ async function writeHandoverManifest(path, report) {
             "Record verification results in docs/operations/verification-log.md."
           ]
   };
+}
 
+async function writeHandoverManifest(path, report) {
+  if (!path) {
+    throw new Error("--write-handover-manifest requires a target path.");
+  }
+
+  const manifest = buildHandoverManifest(report);
   const { writeFile } = await import("node:fs/promises");
   await writeFile(path, `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
   return {
     ok: true,
     result: "manifest-written",
+    path,
+    readiness: report.result,
+    summary: report.summary
+  };
+}
+
+function renderMarkdownTable(items) {
+  const lines = ["| Name | Status | Detail |", "| --- | --- | --- |"];
+  for (const item of items) {
+    const expected = item.expected ? ` Expected: ${item.expected}.` : "";
+    lines.push(`| ${item.name} | ${item.status} | ${item.detail}${expected} |`);
+  }
+  return lines.join("\n");
+}
+
+function buildHandoverReport(report) {
+  const manifest = buildHandoverManifest(report);
+  const lines = [
+    "# LingBase Private Deployment Handover",
+    "",
+    `Generated at: ${manifest.generatedAt}`,
+    `Source: ${manifest.source}`,
+    `Readiness: ${manifest.readiness}`,
+    "",
+    "## Summary",
+    "",
+    `- Missing or invalid required configuration: ${manifest.summary.missingOrInvalidRequired}`,
+    `- Missing recommended configuration: ${manifest.summary.missingRecommended}`,
+    "",
+    "## Required Configuration",
+    "",
+    renderMarkdownTable(manifest.required),
+    "",
+    "## Recommended Configuration",
+    "",
+    renderMarkdownTable(manifest.recommended),
+    "",
+    "## Approval Gates",
+    "",
+    ...manifest.approvalGates.map((item) => `- ${item}`),
+    "",
+    "## Secret Boundary",
+    "",
+    ...manifest.secretBoundary.map((item) => `- ${item}`),
+    "",
+    "## Next Actions",
+    "",
+    ...manifest.nextActions.map((item) => `- ${item}`),
+    ""
+  ];
+
+  return lines.join("\n");
+}
+
+async function writeHandoverReport(path, report) {
+  if (!path) {
+    throw new Error("--write-handover-report requires a target path.");
+  }
+
+  const { writeFile } = await import("node:fs/promises");
+  await writeFile(path, buildHandoverReport(report), "utf8");
+  return {
+    ok: true,
+    result: "report-written",
     path,
     readiness: report.result,
     summary: report.summary
@@ -386,6 +457,19 @@ async function main() {
       console.log(JSON.stringify(manifestReport, null, 2));
     } else {
       console.log(`Wrote LingBase deployment handover manifest to ${writeHandoverManifestPath}`);
+    }
+    if (!report.ok) {
+      process.exitCode = 1;
+    }
+    return;
+  }
+
+  if (writeHandoverReportPath !== undefined) {
+    const handoverReport = await writeHandoverReport(writeHandoverReportPath, report);
+    if (jsonOutput) {
+      console.log(JSON.stringify(handoverReport, null, 2));
+    } else {
+      console.log(`Wrote LingBase deployment handover report to ${writeHandoverReportPath}`);
     }
     if (!report.ok) {
       process.exitCode = 1;

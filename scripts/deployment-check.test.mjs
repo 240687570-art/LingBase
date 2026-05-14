@@ -157,3 +157,49 @@ test("deployment check writes a non-secret handover manifest", () => {
   assert.equal(manifestText.includes("user:pass"), false);
   assert.equal(manifest.secretBoundary.length > 0, true);
 });
+
+test("deployment check writes a readable non-secret handover report", () => {
+  const dir = mkdtempSync(join(tmpdir(), "lingbase-deploy-report-"));
+  const envPath = join(dir, "deployment.env");
+  const reportPath = join(dir, "handover.md");
+  writeFileSync(
+    envPath,
+    [
+      "DATABASE_URL=postgres://user:pass@example.com:5432/lingbase",
+      "API_KEY_PEPPER=super-secret-pepper",
+      "JWT_SECRET=super-secret-jwt",
+      "AUTH_RETURN_TEST_TOKENS=false",
+      "AUTH_DELIVERY_PROVIDER=webhook",
+      "AUTH_DELIVERY_WEBHOOK_URL=https://notify.example.com/lingbase",
+      "AUTH_DELIVERY_WEBHOOK_SECRET=super-secret-webhook",
+      "S3_ENDPOINT=https://s3.example.com",
+      "S3_ACCESS_KEY=super-secret-access",
+      "S3_SECRET_KEY=super-secret-storage",
+      "S3_BUCKET=lingbase-private",
+      "LINGBASE_PUBLIC_API_URL=https://api.example.com",
+      "S3_REGION=cn-east-1",
+      "SESSION_TTL_SECONDS=604800"
+    ].join("\n")
+  );
+
+  const result = spawnSync(
+    process.execPath,
+    [scriptPath, "--json", `--env-file=${envPath}`, `--write-handover-report=${reportPath}`],
+    {
+      env: baseEnv,
+      encoding: "utf8"
+    }
+  );
+  const summary = JSON.parse(result.stdout);
+  const content = readFileSync(reportPath, "utf8");
+
+  assert.equal(result.status, 0);
+  assert.equal(summary.ok, true);
+  assert.equal(summary.result, "report-written");
+  assert.equal(summary.readiness, "pass");
+  assert.match(content, /# LingBase Private Deployment Handover/);
+  assert.match(content, /## Secret Boundary/);
+  assert.match(content, /\| DATABASE_URL \| ok \|/);
+  assert.equal(content.includes("super-secret"), false);
+  assert.equal(content.includes("user:pass"), false);
+});
