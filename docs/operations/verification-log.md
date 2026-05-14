@@ -582,6 +582,26 @@ Results:
 - Build passed.
 - Smoke skipped cleanly because the API is not running.
 
+## 2026-05-14 Dashboard Password Reset Controls
+
+Scope:
+
+- Added Auth panel controls for password reset request and confirmation.
+- Dashboard stores V0 reset token once for local testing.
+- Confirming reset clears the active session and refreshes Auth audit logs.
+
+Commands:
+
+```bash
+npm run typecheck
+npm run build
+```
+
+Results:
+
+- Typecheck passed.
+- Build passed.
+
 ## 2026-05-14 Auth Password Reset Flow
 
 Scope:

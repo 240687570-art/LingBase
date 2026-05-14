@@ -54,6 +54,8 @@ export function App() {
   const [authAuditLogs, setAuthAuditLogs] = useState<AuthAuditLog[]>([]);
   const [authEmail, setAuthEmail] = useState("demo@lingbase.local");
   const [authPassword, setAuthPassword] = useState("lingbase123");
+  const [authResetToken, setAuthResetToken] = useState("");
+  const [authNewPassword, setAuthNewPassword] = useState("lingbase456");
   const [authSession, setAuthSession] = useState<AuthSession | null>(null);
   const [authConfig, setAuthConfig] = useState<ProjectAuthConfig | null>(null);
   const [authEmailPasswordEnabled, setAuthEmailPasswordEnabled] = useState(true);
@@ -348,6 +350,53 @@ export function App() {
         setAuthSession(await publicClient.refreshSession(selectedProjectId, {
           refreshToken: authSession.refreshToken
         }));
+        await refreshAuthAuditLogs();
+      }
+    });
+  }
+
+  async function handleRequestPasswordReset() {
+    if (!selectedProjectId) {
+      showNotice("Create or select a project first.", "info");
+      return;
+    }
+
+    await runAction({
+      busyMessage: "Requesting password reset...",
+      successMessage: "Password reset token created.",
+      errorMessage: "Password reset request failed.",
+      action: async () => {
+        const reset = await publicClient.requestPasswordReset(selectedProjectId, {
+          email: authEmail
+        });
+        setAuthResetToken(reset.resetToken ?? "");
+        await refreshAuthAuditLogs();
+      }
+    });
+  }
+
+  async function handleConfirmPasswordReset() {
+    if (!selectedProjectId) {
+      showNotice("Create or select a project first.", "info");
+      return;
+    }
+    if (!authResetToken) {
+      showNotice("Request a password reset token first.", "info");
+      return;
+    }
+
+    await runAction({
+      busyMessage: "Confirming password reset...",
+      successMessage: "Password reset confirmed. Sign in with the new password.",
+      errorMessage: "Password reset confirm failed.",
+      action: async () => {
+        await publicClient.confirmPasswordReset(selectedProjectId, {
+          resetToken: authResetToken,
+          password: authNewPassword
+        });
+        setAuthPassword(authNewPassword);
+        setAuthResetToken("");
+        setAuthSession(null);
         await refreshAuthAuditLogs();
       }
     });
@@ -710,8 +759,12 @@ export function App() {
           <AuthPanel
             email={authEmail}
             password={authPassword}
+            resetToken={authResetToken}
+            newPassword={authNewPassword}
             setEmail={setAuthEmail}
             setPassword={setAuthPassword}
+            setResetToken={setAuthResetToken}
+            setNewPassword={setAuthNewPassword}
             authConfig={authConfig}
             auditLogs={authAuditLogs}
             emailPasswordEnabled={authEmailPasswordEnabled}
@@ -727,6 +780,8 @@ export function App() {
             handleSignUp={handleSignUp}
             handleSignIn={handleSignIn}
             handleRefreshSession={handleRefreshSession}
+            handleRequestPasswordReset={handleRequestPasswordReset}
+            handleConfirmPasswordReset={handleConfirmPasswordReset}
             handleSaveAuthConfig={handleSaveAuthConfig}
             handleUpdateAuthUser={handleUpdateAuthUser}
             refreshAuthAuditLogs={() => void runAction({
@@ -892,8 +947,12 @@ function ApiKeyPanel(props: {
 function AuthPanel(props: {
   email: string;
   password: string;
+  resetToken: string;
+  newPassword: string;
   setEmail: (value: string) => void;
   setPassword: (value: string) => void;
+  setResetToken: (value: string) => void;
+  setNewPassword: (value: string) => void;
   authConfig: ProjectAuthConfig | null;
   auditLogs: AuthAuditLog[];
   emailPasswordEnabled: boolean;
@@ -909,6 +968,8 @@ function AuthPanel(props: {
   handleSignUp: (event: FormEvent<HTMLFormElement>) => void;
   handleSignIn: () => void;
   handleRefreshSession: () => void;
+  handleRequestPasswordReset: () => void;
+  handleConfirmPasswordReset: () => void;
   handleSaveAuthConfig: (event: FormEvent<HTMLFormElement>) => void;
   handleUpdateAuthUser: (user: AuthUser) => void;
   refreshAuthAuditLogs: () => void;
@@ -988,6 +1049,23 @@ function AuthPanel(props: {
             {props.authConfig ? `Updated ${new Date(props.authConfig.updatedAt).toLocaleString()}` : "Load config after verifying a project API key."}
           </p>
         </form>
+      </div>
+      <div className="panel">
+        <div className="panel-heading">
+          <div>
+            <p>Recovery</p>
+            <h2>Password Reset</h2>
+          </div>
+        </div>
+        <div className="stack">
+          <input value={props.resetToken} onChange={(event) => props.setResetToken(event.target.value)} placeholder="Reset token" />
+          <input value={props.newPassword} onChange={(event) => props.setNewPassword(event.target.value)} placeholder="New password" />
+          <div className="button-row">
+            <button type="button" disabled={authDisabled} onClick={props.handleRequestPasswordReset}>Request reset</button>
+            <button type="button" disabled={authDisabled || !props.resetToken} onClick={props.handleConfirmPasswordReset}>Confirm reset</button>
+          </div>
+          <p className="muted">V0 returns reset tokens directly for local testing only.</p>
+        </div>
       </div>
       <div className="panel">
         <div className="panel-heading">
