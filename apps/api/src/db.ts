@@ -66,6 +66,20 @@ export async function ensureControlPlaneSchema(pool: Pool): Promise<void> {
       updated_at timestamptz not null default now()
     );
 
+    create table if not exists lingbase_control.auth_audit_logs (
+      id text primary key,
+      project_id text not null references lingbase_control.projects(id) on delete cascade,
+      actor_type text not null,
+      actor_id text,
+      user_id text,
+      action text not null,
+      metadata jsonb not null default '{}'::jsonb,
+      created_at timestamptz not null default now()
+    );
+
+    create index if not exists auth_audit_logs_project_created_idx
+      on lingbase_control.auth_audit_logs (project_id, created_at desc);
+
     create table if not exists lingbase_control.auth_sessions (
       id text primary key,
       project_id text not null references lingbase_control.projects(id) on delete cascade,

@@ -1,6 +1,7 @@
 import { createClient } from "@lingbase/sdk-js";
 import type {
   AuthSession,
+  AuthAuditLog,
   AuthUser,
   AppTable,
   CreatedProjectApiKey,
@@ -50,6 +51,7 @@ export function App() {
   const [newApiKey, setNewApiKey] = useState<CreatedProjectApiKey | null>(null);
   const [keyStatus, setKeyStatus] = useState("No API key verified.");
   const [authUsers, setAuthUsers] = useState<AuthUser[]>([]);
+  const [authAuditLogs, setAuthAuditLogs] = useState<AuthAuditLog[]>([]);
   const [authEmail, setAuthEmail] = useState("demo@lingbase.local");
   const [authPassword, setAuthPassword] = useState("lingbase123");
   const [authSession, setAuthSession] = useState<AuthSession | null>(null);
@@ -192,6 +194,18 @@ export function App() {
     }
   }
 
+  async function refreshAuthAuditLogs() {
+    if (!selectedProjectId || !apiKeyInput && !newApiKey?.rawKey) {
+      return;
+    }
+
+    try {
+      setAuthAuditLogs(await authedClient.listAuthAuditLogs(selectedProjectId, 20));
+    } catch {
+      showNotice("Auth audit logs need a verified project API key.", "error");
+    }
+  }
+
   useEffect(() => {
     publicClient
       .health()
@@ -277,6 +291,7 @@ export function App() {
         });
         setAuthSession(session);
         await refreshProjectData();
+        await refreshAuthAuditLogs();
       }
     });
   }
@@ -294,6 +309,7 @@ export function App() {
           password: authPassword
         });
         setAuthSession(session);
+        await refreshAuthAuditLogs();
       }
     });
   }
@@ -308,6 +324,7 @@ export function App() {
         setAuthSession(await publicClient.refreshSession(selectedProjectId, {
           refreshToken: authSession.refreshToken
         }));
+        await refreshAuthAuditLogs();
       }
     });
   }
@@ -327,6 +344,7 @@ export function App() {
           sessionTtlSeconds: authSessionTtlSeconds
         });
         setAuthConfig(nextConfig);
+        await refreshAuthAuditLogs();
       }
     });
   }
@@ -344,6 +362,7 @@ export function App() {
           status: nextStatus
         });
         await refreshProjectData(selectedProjectId);
+        await refreshAuthAuditLogs();
       }
     });
   }
@@ -609,6 +628,7 @@ export function App() {
             setEmail={setAuthEmail}
             setPassword={setAuthPassword}
             authConfig={authConfig}
+            auditLogs={authAuditLogs}
             emailPasswordEnabled={authEmailPasswordEnabled}
             signUpEnabled={authSignUpEnabled}
             sessionTtlSeconds={authSessionTtlSeconds}
@@ -622,6 +642,12 @@ export function App() {
             handleRefreshSession={handleRefreshSession}
             handleSaveAuthConfig={handleSaveAuthConfig}
             handleUpdateAuthUser={handleUpdateAuthUser}
+            refreshAuthAuditLogs={() => void runAction({
+              busyMessage: "Loading auth audit logs...",
+              successMessage: "Auth audit logs loaded.",
+              errorMessage: "Auth audit logs load failed.",
+              action: refreshAuthAuditLogs
+            })}
             refreshAuthConfigData={() => void runAction({
               busyMessage: "Loading auth config...",
               successMessage: "Auth config loaded.",
@@ -775,6 +801,7 @@ function AuthPanel(props: {
   setEmail: (value: string) => void;
   setPassword: (value: string) => void;
   authConfig: ProjectAuthConfig | null;
+  auditLogs: AuthAuditLog[];
   emailPasswordEnabled: boolean;
   signUpEnabled: boolean;
   sessionTtlSeconds: number;
@@ -788,6 +815,7 @@ function AuthPanel(props: {
   handleRefreshSession: () => void;
   handleSaveAuthConfig: (event: FormEvent<HTMLFormElement>) => void;
   handleUpdateAuthUser: (user: AuthUser) => void;
+  refreshAuthAuditLogs: () => void;
   refreshAuthConfigData: () => void;
   disabled: boolean;
 }) {
@@ -876,6 +904,26 @@ function AuthPanel(props: {
                   {user.status === "active" ? "Disable" : "Enable"}
                 </button>
               </div>
+            </article>
+          ))}
+        </div>
+      </div>
+      <div className="panel">
+        <div className="panel-heading">
+          <div>
+            <p>Audit</p>
+            <h2>{props.auditLogs.length} event(s)</h2>
+          </div>
+        </div>
+        <div className="stack">
+          <button type="button" disabled={props.disabled} onClick={props.refreshAuthAuditLogs}>Refresh audit logs</button>
+          {props.auditLogs.map((log) => (
+            <article key={log.id} className="project-item">
+              <div>
+                <strong>{log.action}</strong>
+                <span>{new Date(log.createdAt).toLocaleString()}</span>
+              </div>
+              <em>{log.actorType}</em>
             </article>
           ))}
         </div>

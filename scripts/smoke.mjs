@@ -109,6 +109,11 @@ async function main() {
   });
   assertOk(enabledUser, "Auth user enable");
 
+  const auditLogs = await request(`/v0/projects/${project.id}/auth/audit-logs?limit=10`, {
+    headers: authHeaders
+  });
+  assertOk(auditLogs, "Auth audit logs");
+
   const table = await request(`/v0/projects/${project.id}/db/tables`, {
     method: "POST",
     headers: authHeaders,

@@ -1,5 +1,6 @@
 import type {
   AuthSession,
+  AuthAuditLog,
   AuthUser,
   AppTable,
   CreateAppTableInput,
@@ -188,6 +189,13 @@ export class LingBaseClient {
         method: "PATCH",
         body: JSON.stringify(input)
       }
+    );
+    return response.data;
+  }
+
+  async listAuthAuditLogs(projectId: string, limit = 50): Promise<AuthAuditLog[]> {
+    const response = await this.request<{ data: AuthAuditLog[] }>(
+      `/v0/projects/${projectId}/auth/audit-logs?limit=${encodeURIComponent(String(limit))}`
     );
     return response.data;
   }

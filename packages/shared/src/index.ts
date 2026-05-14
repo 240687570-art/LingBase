@@ -96,6 +96,27 @@ export interface UpdateProjectAuthConfigInput {
   sessionTtlSeconds?: number;
 }
 
+export type AuthAuditAction =
+  | "auth.config.updated"
+  | "auth.user.signed_up"
+  | "auth.user.signed_in"
+  | "auth.user.signin_failed"
+  | "auth.session.refreshed"
+  | "auth.session.refresh_failed"
+  | "auth.session.signed_out"
+  | "auth.user.status_updated";
+
+export interface AuthAuditLog {
+  id: string;
+  projectId: string;
+  actorType: "system" | "api_key" | "auth_user";
+  actorId?: string;
+  userId?: string;
+  action: AuthAuditAction;
+  metadata: Record<string, unknown>;
+  createdAt: string;
+}
+
 export interface StorageBucket {
   id: string;
   projectId: string;

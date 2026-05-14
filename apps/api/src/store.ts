@@ -1,5 +1,7 @@
 import type {
   AuthSession,
+  AuthAuditAction,
+  AuthAuditLog,
   AuthUser,
   CreatedProjectApiKey,
   CreateApiKeyInput,
@@ -79,6 +81,17 @@ interface ProjectAuthConfigRow {
   updated_at: Date;
 }
 
+interface AuthAuditLogRow {
+  id: string;
+  project_id: string;
+  actor_type: AuthAuditLog["actorType"];
+  actor_id: string | null;
+  user_id: string | null;
+  action: AuthAuditAction;
+  metadata: Record<string, unknown>;
+  created_at: Date;
+}
+
 interface StorageBucketRow {
   id: string;
   project_id: string;
@@ -144,6 +157,19 @@ function mapProjectAuthConfig(row: ProjectAuthConfigRow): ProjectAuthConfig {
     signUpEnabled: row.sign_up_enabled,
     sessionTtlSeconds: row.session_ttl_seconds,
     updatedAt: row.updated_at.toISOString()
+  };
+}
+
+function mapAuthAuditLog(row: AuthAuditLogRow): AuthAuditLog {
+  return {
+    id: row.id,
+    projectId: row.project_id,
+    actorType: row.actor_type,
+    ...(row.actor_id ? { actorId: row.actor_id } : {}),
+    ...(row.user_id ? { userId: row.user_id } : {}),
+    action: row.action,
+    metadata: row.metadata,
+    createdAt: row.created_at.toISOString()
   };
 }
 
@@ -352,7 +378,72 @@ export class LingBaseStore {
       [projectId, next.emailPasswordEnabled, next.signUpEnabled, next.sessionTtlSeconds]
     );
 
-    return mapProjectAuthConfig(result.rows[0]!);
+    const config = mapProjectAuthConfig(result.rows[0]!);
+    await this.createAuthAuditLog({
+      projectId,
+      actorType: "api_key",
+      action: "auth.config.updated",
+      metadata: {
+        emailPasswordEnabled: config.emailPasswordEnabled,
+        signUpEnabled: config.signUpEnabled,
+        sessionTtlSeconds: config.sessionTtlSeconds
+      }
+    });
+
+    return config;
+  }
+
+  async listAuthAuditLogs(projectId: string, limit = 50): Promise<AuthAuditLog[]> {
+    const parsedLimit = Number.isFinite(limit) ? limit : 50;
+    const safeLimit = Math.min(Math.max(Math.floor(parsedLimit), 1), 200);
+    const result = await this.pool.query<AuthAuditLogRow>(
+      `
+        select id, project_id, actor_type, actor_id, user_id, action, metadata, created_at
+        from lingbase_control.auth_audit_logs
+        where project_id = $1
+        order by created_at desc
+        limit $2
+      `,
+      [projectId, safeLimit]
+    );
+
+    return result.rows.map(mapAuthAuditLog);
+  }
+
+  async createAuthAuditLog(input: {
+    projectId: string;
+    actorType: AuthAuditLog["actorType"];
+    actorId?: string;
+    userId?: string;
+    action: AuthAuditAction;
+    metadata?: Record<string, unknown>;
+  }): Promise<AuthAuditLog> {
+    const result = await this.pool.query<AuthAuditLogRow>(
+      `
+        insert into lingbase_control.auth_audit_logs (
+          id,
+          project_id,
+          actor_type,
+          actor_id,
+          user_id,
+          action,
+          metadata
+        )
+        values ($1, $2, $3, $4, $5, $6, $7)
+        returning id, project_id, actor_type, actor_id, user_id, action, metadata, created_at
+      `,
+      [
+        createId("audit"),
+        input.projectId,
+        input.actorType,
+        input.actorId ?? null,
+        input.userId ?? null,
+        input.action,
+        input.metadata ?? {}
+      ]
+    );
+
+    return mapAuthAuditLog(result.rows[0]!);
   }
 
   async listAuthUsers(projectId: string): Promise<AuthUser[]> {
@@ -399,7 +490,22 @@ export class LingBaseStore {
     );
 
     const row = result.rows[0];
-    return row ? mapAuthUser(row) : undefined;
+    if (!row) {
+      return undefined;
+    }
+
+    const user = mapAuthUser(row);
+    await this.createAuthAuditLog({
+      projectId,
+      actorType: "api_key",
+      userId,
+      action: "auth.user.status_updated",
+      metadata: {
+        status: user.status
+      }
+    });
+
+    return user;
   }
 
   async signUp(projectId: string, input: SignUpInput): Promise<AuthSession> {
@@ -420,7 +526,19 @@ export class LingBaseStore {
       [createId("user"), projectId, email, passwordHash]
     );
 
-    return this.createSession(mapAuthUser(result.rows[0]!), authConfig.sessionTtlSeconds);
+    const user = mapAuthUser(result.rows[0]!);
+    await this.createAuthAuditLog({
+      projectId,
+      actorType: "auth_user",
+      actorId: user.id,
+      userId: user.id,
+      action: "auth.user.signed_up",
+      metadata: {
+        email: user.email
+      }
+    });
+
+    return this.createSession(user, authConfig.sessionTtlSeconds);
   }
 
   async signIn(projectId: string, input: SignInInput): Promise<AuthSession | undefined> {
@@ -441,10 +559,27 @@ export class LingBaseStore {
     const row = result.rows[0];
 
     if (!row?.password_hash || row.status !== "active") {
+      await this.createAuthAuditLog({
+        projectId,
+        actorType: "system",
+        action: "auth.user.signin_failed",
+        metadata: {
+          email
+        }
+      });
       return undefined;
     }
 
     if (!verifyPassword(input.password, row.password_hash)) {
+      await this.createAuthAuditLog({
+        projectId,
+        actorType: "system",
+        userId: row.id,
+        action: "auth.user.signin_failed",
+        metadata: {
+          email
+        }
+      });
       return undefined;
     }
 
@@ -458,7 +593,19 @@ export class LingBaseStore {
       [row.id]
     );
 
-    return this.createSession(mapAuthUser(updated.rows[0]!), authConfig.sessionTtlSeconds);
+    const user = mapAuthUser(updated.rows[0]!);
+    await this.createAuthAuditLog({
+      projectId,
+      actorType: "auth_user",
+      actorId: user.id,
+      userId: user.id,
+      action: "auth.user.signed_in",
+      metadata: {
+        email: user.email
+      }
+    });
+
+    return this.createSession(user, authConfig.sessionTtlSeconds);
   }
 
   async refreshSession(projectId: string, input: RefreshSessionInput): Promise<AuthSession | undefined> {
@@ -487,6 +634,11 @@ export class LingBaseStore {
     const row = result.rows[0];
 
     if (!row) {
+      await this.createAuthAuditLog({
+        projectId,
+        actorType: "system",
+        action: "auth.session.refresh_failed"
+      });
       return undefined;
     }
 
@@ -499,7 +651,16 @@ export class LingBaseStore {
       [row.session_id]
     );
 
-    return this.createSession(mapAuthUser(row), authConfig.sessionTtlSeconds);
+    const user = mapAuthUser(row);
+    await this.createAuthAuditLog({
+      projectId,
+      actorType: "auth_user",
+      actorId: user.id,
+      userId: user.id,
+      action: "auth.session.refreshed"
+    });
+
+    return this.createSession(user, authConfig.sessionTtlSeconds);
   }
 
   async signOut(projectId: string, input: SignOutInput): Promise<boolean> {
@@ -513,7 +674,16 @@ export class LingBaseStore {
       [projectId, refreshTokenHash]
     );
 
-    return (result.rowCount ?? 0) > 0;
+    const signedOut = (result.rowCount ?? 0) > 0;
+    if (signedOut) {
+      await this.createAuthAuditLog({
+        projectId,
+        actorType: "auth_user",
+        action: "auth.session.signed_out"
+      });
+    }
+
+    return signedOut;
   }
 
   async listStorageBuckets(projectId: string): Promise<StorageBucket[]> {

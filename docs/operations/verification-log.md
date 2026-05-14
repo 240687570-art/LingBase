@@ -509,3 +509,30 @@ Results:
 - Tests passed.
 - Smoke skipped cleanly because the API is not running.
 - Build passed.
+
+## 2026-05-14 Auth Audit Logging
+
+Scope:
+
+- Auth audit log control-plane table.
+- Audit writes for config updates, signup, signin, signin failure, refresh, refresh failure, signout, and user status changes.
+- `GET /v0/projects/:projectId/auth/audit-logs`.
+- SDK `listAuthAuditLogs`.
+- Dashboard Auth audit log panel.
+- Smoke test audit-log read coverage.
+
+Commands:
+
+```bash
+npm run typecheck
+npm test
+npm run test:smoke
+npm run build
+```
+
+Results:
+
+- Typecheck passed.
+- Tests passed.
+- Smoke skipped cleanly because the API is not running.
+- Build passed.

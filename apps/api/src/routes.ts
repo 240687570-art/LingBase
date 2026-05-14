@@ -132,6 +132,26 @@ export async function registerRoutes(
 
   app.get<{
     Params: { projectId: string };
+    Querystring: { limit?: string };
+  }>("/v0/projects/:projectId/auth/audit-logs", async (request, reply) => {
+    if (!(await store.getProject(request.params.projectId))) {
+      return reply.code(404).send({ error: "Project not found." });
+    }
+
+    if (!(await requireProjectApiKey(request, reply, store))) {
+      return;
+    }
+
+    return {
+      data: await store.listAuthAuditLogs(
+        request.params.projectId,
+        request.query.limit ? Number(request.query.limit) : undefined
+      )
+    };
+  });
+
+  app.get<{
+    Params: { projectId: string };
   }>("/v0/projects/:projectId/auth/config", async (request, reply) => {
     if (!(await store.getProject(request.params.projectId))) {
       return reply.code(404).send({ error: "Project not found." });
