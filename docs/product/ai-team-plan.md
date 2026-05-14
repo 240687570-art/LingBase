@@ -107,3 +107,15 @@ Next:
 - Add SDK query builder shape.
 - Add Auth signup/signin prototype.
 - Add Storage bucket/object prototype.
+
+## Control Console
+
+The Dashboard includes an `AI Control` module for the founder/operator role. It tracks:
+
+- AI staff responsibilities.
+- The autonomous execution queue.
+- Work blocked by Docker, cloud accounts, paid services, compliance, or production secrets.
+- Runtime safety status from the API.
+- The manual continuation command for immediate execution.
+
+This console is the first version of the AI project execution cockpit. Future versions should connect it to persisted tasks, run history, automation events, and approval workflows.

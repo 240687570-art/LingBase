@@ -536,6 +536,31 @@ Results:
 - Build passed.
 - Smoke skipped cleanly because the API is not running.
 
+## 2026-05-14 AI Control Console
+
+Scope:
+
+- Added Dashboard `AI Control` navigation panel.
+- Added AI staff role cards, execution queue, founder approval gates, runtime safety posture, and continuation command copy action.
+- Documented the control console in automation notes and AI team plan.
+- Fixed an Auth user status separator display issue.
+
+Commands:
+
+```bash
+npm run typecheck
+npm test
+npm run build
+npm run test:smoke
+```
+
+Results:
+
+- Typecheck passed.
+- Tests passed.
+- Build passed.
+- Smoke skipped cleanly because the API is not running.
+
 ## 2026-05-14 Webhook Event Traceability And Automation Notes
 
 Scope:

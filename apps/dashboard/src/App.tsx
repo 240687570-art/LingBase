@@ -13,6 +13,7 @@ import type {
   StorageObject
 } from "@lingbase/shared";
 import {
+  Activity,
   Bot,
   Braces,
   CheckCircle2,
@@ -21,6 +22,7 @@ import {
   KeyRound,
   Layers,
   ListChecks,
+  PlayCircle,
   Shield,
   TerminalSquare,
   UploadCloud
@@ -29,7 +31,7 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 
 const apiUrl = import.meta.env.VITE_LINGBASE_API_URL ?? "http://localhost:4300";
 
-type Panel = "quickstart" | "keys" | "database" | "auth" | "storage" | "ai";
+type Panel = "quickstart" | "keys" | "database" | "auth" | "storage" | "ai" | "control";
 type NoticeTone = "info" | "error" | "success";
 
 const navItems: Array<{ label: string; value: Panel; icon: typeof ListChecks }> = [
@@ -38,7 +40,70 @@ const navItems: Array<{ label: string; value: Panel; icon: typeof ListChecks }> 
   { label: "Database", value: "database", icon: Database },
   { label: "Auth", value: "auth", icon: Shield },
   { label: "Storage", value: "storage", icon: UploadCloud },
-  { label: "AI Builder", value: "ai", icon: Bot }
+  { label: "AI Builder", value: "ai", icon: Bot },
+  { label: "AI Control", value: "control", icon: Activity }
+];
+
+const aiStaff = [
+  {
+    role: "Engineering Lead",
+    owner: "Codex",
+    status: "active",
+    focus: "Backend, SDK, Dashboard, verification, and commits"
+  },
+  {
+    role: "Product Operator",
+    owner: "AI Staff",
+    status: "queued",
+    focus: "China-market packaging, launch checklist, and customer workflow"
+  },
+  {
+    role: "Reliability Operator",
+    owner: "AI Staff",
+    status: "queued",
+    focus: "Runtime posture, delivery safety, smoke tests, and handover notes"
+  },
+  {
+    role: "Growth Operator",
+    owner: "AI Staff",
+    status: "queued",
+    focus: "Docs, content calendar, community tasks, and onboarding copy"
+  }
+];
+
+const aiExecutionQueue = [
+  {
+    label: "Build runnable V0 backend loop",
+    status: "done",
+    detail: "Projects, API keys, Auth, Database, Storage, SDK, and Dashboard are in place."
+  },
+  {
+    label: "Harden Auth delivery for China-market integration",
+    status: "done",
+    detail: "Signed webhook delivery supports customer notification gateways."
+  },
+  {
+    label: "Add operator control surface",
+    status: "running",
+    detail: "Expose AI staff roles, execution queue, automation mode, and human decision gates."
+  },
+  {
+    label: "Run Docker Compose end-to-end",
+    status: "blocked",
+    detail: "Waiting for Docker on this machine or a Docker-capable host."
+  },
+  {
+    label: "Connect first real delivery provider",
+    status: "blocked",
+    detail: "Needs cloud account, sender approval, SMS signature, or email credentials."
+  }
+];
+
+const aiDecisionGates = [
+  "Cloud provider account and paid service choices",
+  "Domain, ICP, email sender, and SMS signature approvals",
+  "Production secrets, API keys, and customer data access",
+  "Public pricing, launch promises, and legal/compliance wording"
 ];
 
 export function App() {
@@ -893,6 +958,14 @@ export function App() {
           />
         ) : null}
 
+        {activePanel === "control" ? (
+          <AiControlPanel
+            runtimeStatus={runtimeStatus}
+            copyText={copyText}
+            disabled={Boolean(busy)}
+          />
+        ) : null}
+
         <section className="developer-strip">
           <TerminalSquare size={20} />
           <code>npm run dev:api</code>
@@ -901,6 +974,161 @@ export function App() {
         </section>
       </section>
     </main>
+  );
+}
+
+function AiControlPanel(props: {
+  runtimeStatus: RuntimeStatusResponse | null;
+  copyText: (value: string) => Promise<void>;
+  disabled: boolean;
+}) {
+  const automationCommand = "继续推进工作";
+  const activeWarnings = props.runtimeStatus?.warnings ?? [];
+
+  return (
+    <section className="control-console">
+      <div className="panel control-hero">
+        <div className="panel-heading">
+          <div>
+            <p>AI execution command center</p>
+            <h2>Project Control</h2>
+          </div>
+          <PlayCircle size={22} />
+        </div>
+        <div className="control-metrics">
+          <MetricTile label="Automation" value="ACTIVE" detail="Heartbeat checks every 30 minutes" />
+          <MetricTile label="AI Staff" value={`${aiStaff.length}`} detail="Roles tracked in this console" />
+          <MetricTile label="Queue" value={`${aiExecutionQueue.length}`} detail="Work items under operator control" />
+          <MetricTile label="Warnings" value={`${activeWarnings.length}`} detail="Runtime production notes" />
+        </div>
+        <div className="control-command">
+          <code>{automationCommand}</code>
+          <button type="button" disabled={props.disabled} onClick={() => void props.copyText(automationCommand)}>
+            Copy command
+          </button>
+        </div>
+      </div>
+
+      <section className="grid">
+        <div className="panel">
+          <div className="panel-heading">
+            <div>
+              <p>Team</p>
+              <h2>AI Staff</h2>
+            </div>
+            <Bot size={20} />
+          </div>
+          <div className="stack">
+            {aiStaff.map((staff) => (
+              <article key={staff.role} className="project-item">
+                <div>
+                  <strong>{staff.role}</strong>
+                  <span>{staff.owner} · {staff.focus}</span>
+                </div>
+                <em>{staff.status}</em>
+              </article>
+            ))}
+          </div>
+        </div>
+
+        <div className="panel">
+          <div className="panel-heading">
+            <div>
+              <p>Execution</p>
+              <h2>Task Queue</h2>
+            </div>
+            <ListChecks size={20} />
+          </div>
+          <div className="stack">
+            {aiExecutionQueue.map((item) => (
+              <article key={item.label} className={`queue-item ${item.status}`}>
+                <CheckCircle2 size={18} />
+                <div>
+                  <strong>{item.label}</strong>
+                  <span>{item.detail}</span>
+                </div>
+                <em>{item.status}</em>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="grid">
+        <div className="panel">
+          <div className="panel-heading">
+            <div>
+              <p>Human gates</p>
+              <h2>Founder Approval</h2>
+            </div>
+            <Shield size={20} />
+          </div>
+          <div className="stack">
+            {aiDecisionGates.map((gate) => (
+              <article key={gate} className="project-item">
+                <div>
+                  <strong>{gate}</strong>
+                  <span>AI staff will pause and request approval.</span>
+                </div>
+                <em>approval</em>
+              </article>
+            ))}
+          </div>
+        </div>
+
+        <div className="panel">
+          <div className="panel-heading">
+            <div>
+              <p>Runtime posture</p>
+              <h2>Automation Safety</h2>
+            </div>
+            <Activity size={20} />
+          </div>
+          <div className="stack">
+            {props.runtimeStatus ? (
+              <>
+                <article className="project-item">
+                  <div>
+                    <strong>Auth delivery</strong>
+                    <span>{props.runtimeStatus.auth.deliveryProvider}</span>
+                  </div>
+                  <em>{props.runtimeStatus.auth.returnTestTokens ? "test tokens" : "locked"}</em>
+                </article>
+                <article className="project-item">
+                  <div>
+                    <strong>Rate limit</strong>
+                    <span>{props.runtimeStatus.rateLimit.provider}</span>
+                  </div>
+                  <em>runtime</em>
+                </article>
+                {activeWarnings.length === 0 ? <EmptyState text="No runtime warnings reported." /> : null}
+                {activeWarnings.map((warning) => (
+                  <article key={warning} className="project-item">
+                    <div>
+                      <strong>Production note</strong>
+                      <span>{warning}</span>
+                    </div>
+                    <em>watch</em>
+                  </article>
+                ))}
+              </>
+            ) : (
+              <EmptyState text="Start the API to load live runtime safety status." />
+            )}
+          </div>
+        </div>
+      </section>
+    </section>
+  );
+}
+
+function MetricTile(props: { label: string; value: string; detail: string }) {
+  return (
+    <article className="metric-tile">
+      <span>{props.label}</span>
+      <strong>{props.value}</strong>
+      <em>{props.detail}</em>
+    </article>
   );
 }
 

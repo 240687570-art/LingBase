@@ -6,6 +6,8 @@ LingBase uses a Codex heartbeat automation named `LingBase 自动推进`.
 
 The heartbeat is a scheduled continuation mechanism, not a permanently running background worker. When it fires, it returns to this project thread, checks local state, chooses a safe next task, verifies it, and reports the result.
 
+The Dashboard also includes an `AI Control` console. It is the product-facing control surface for this operating model: AI staff roles, execution queue, runtime safety posture, human approval gates, and the manual continuation command are visible in one place.
+
 ## What AI Employees Can Do Autonomously
 
 - Inspect the local repository state.
@@ -13,6 +15,7 @@ The heartbeat is a scheduled continuation mechanism, not a permanently running b
 - Run available local checks.
 - Commit completed work with clear messages.
 - Update handover and verification notes.
+- Keep the `AI Control` console aligned with the real operating model.
 
 ## What Still Needs Human Leadership
 
