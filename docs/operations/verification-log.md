@@ -135,3 +135,23 @@ Browser note:
 
 - The Codex in-app browser connection timed out while opening the local dashboard.
 - HTTP verification confirms the dev servers are reachable.
+
+## 2026-05-14 MinIO Storage Adapter
+
+Scope:
+
+- S3-compatible storage provider.
+- MinIO bucket provisioning hook.
+- Signed upload URL generation.
+- SDK signed upload URL method.
+
+Commands:
+
+```bash
+npm run typecheck
+npm run build
+```
+
+Environment note:
+
+- MinIO is not running in this environment, so provider calls were type/build verified but not integration tested.

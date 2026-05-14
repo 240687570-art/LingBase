@@ -66,14 +66,14 @@ Plan:
 
 Add Auth middleware and session lifecycle endpoints before treating Auth as usable for real projects.
 
-### Storage is metadata-only
+### Storage upload flow is partial
 
 Status: Open
 
 Impact:
 
-Storage bucket and object metadata APIs exist, but files are not uploaded to or downloaded from MinIO yet.
+Storage bucket metadata, object metadata, MinIO bucket provisioning, and signed upload URL generation exist. Signed download URLs, upload confirmation, provider-level list reconciliation, and richer error handling are not finished yet.
 
 Plan:
 
-Add a MinIO adapter, upload/download endpoints, signed URL helpers, object deletion in the storage provider, and provider error handling.
+Add signed download URLs, upload confirmation endpoint, provider-level object deletion behavior hardening, and storage provider error mapping.

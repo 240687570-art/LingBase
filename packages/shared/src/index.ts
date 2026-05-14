@@ -109,3 +109,17 @@ export interface CreateStorageObjectInput {
   size?: number;
   contentType?: string;
 }
+
+export interface CreateUploadUrlInput {
+  bucketName: string;
+  path: string;
+  contentType?: string;
+  expiresInSeconds?: number;
+}
+
+export interface SignedUploadUrl {
+  bucketName: string;
+  path: string;
+  url: string;
+  expiresInSeconds: number;
+}

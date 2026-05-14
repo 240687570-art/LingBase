@@ -3,6 +3,7 @@ import Fastify from "fastify";
 import { loadConfig } from "./config.js";
 import { createDbPool, ensureControlPlaneSchema } from "./db.js";
 import { registerRoutes } from "./routes.js";
+import { S3StorageProvider } from "./storage-provider.js";
 import { LingBaseStore } from "./store.js";
 
 const config = loadConfig();
@@ -16,6 +17,7 @@ const store = new LingBaseStore(
   config.jwtSecret,
   config.sessionTtlSeconds
 );
+const storageProvider = new S3StorageProvider(config);
 
 await app.register(cors, {
   origin: true
@@ -42,7 +44,7 @@ ensureControlPlaneSchema(pool).catch((error: unknown) => {
   app.log.warn({ error }, "Postgres schema setup skipped. Database-backed routes may fail.");
 });
 
-await registerRoutes(app, store);
+await registerRoutes(app, store, storageProvider);
 
 try {
   await app.listen({

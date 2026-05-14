@@ -5,6 +5,11 @@ export interface ApiConfig {
   apiKeyPepper: string;
   jwtSecret: string;
   sessionTtlSeconds: number;
+  s3Endpoint: string;
+  s3Region: string;
+  s3AccessKey: string;
+  s3SecretKey: string;
+  s3ForcePathStyle: boolean;
 }
 
 export function loadConfig(): ApiConfig {
@@ -16,6 +21,11 @@ export function loadConfig(): ApiConfig {
       "postgres://lingbase:lingbase@localhost:5432/lingbase",
     apiKeyPepper: process.env.API_KEY_PEPPER ?? "dev_change_me",
     jwtSecret: process.env.JWT_SECRET ?? "dev_change_me",
-    sessionTtlSeconds: Number(process.env.SESSION_TTL_SECONDS ?? 60 * 60 * 24 * 7)
+    sessionTtlSeconds: Number(process.env.SESSION_TTL_SECONDS ?? 60 * 60 * 24 * 7),
+    s3Endpoint: process.env.S3_ENDPOINT ?? process.env.MINIO_ENDPOINT ?? "http://localhost:9000",
+    s3Region: process.env.S3_REGION ?? "local",
+    s3AccessKey: process.env.S3_ACCESS_KEY ?? process.env.MINIO_ACCESS_KEY ?? "lingbase",
+    s3SecretKey: process.env.S3_SECRET_KEY ?? process.env.MINIO_SECRET_KEY ?? "lingbase-secret",
+    s3ForcePathStyle: (process.env.S3_FORCE_PATH_STYLE ?? "true") === "true"
   };
 }

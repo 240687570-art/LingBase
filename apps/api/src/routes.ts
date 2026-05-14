@@ -1,9 +1,14 @@
 import { buildSchemaPrompt } from "@lingbase/ai-engine";
 import type { FastifyInstance } from "fastify";
 import { requireProjectApiKey } from "./authz.js";
+import type { S3StorageProvider } from "./storage-provider.js";
 import type { LingBaseStore } from "./store.js";
 
-export async function registerRoutes(app: FastifyInstance, store: LingBaseStore): Promise<void> {
+export async function registerRoutes(
+  app: FastifyInstance,
+  store: LingBaseStore,
+  storageProvider: S3StorageProvider
+): Promise<void> {
   app.get("/health", async () => ({
     ok: true,
     service: "lingbase-api",
@@ -214,6 +219,7 @@ export async function registerRoutes(app: FastifyInstance, store: LingBaseStore)
       return reply.code(400).send({ error: "Bucket name is required." });
     }
 
+    await storageProvider.ensureBucket(name);
     const bucket = await store.createStorageBucket(request.params.projectId, {
       name,
       visibility: request.body.visibility ?? "private"
@@ -295,6 +301,46 @@ export async function registerRoutes(app: FastifyInstance, store: LingBaseStore)
     return reply.code(201).send({ data: object });
   });
 
+  app.post<{
+    Params: { projectId: string };
+    Body: {
+      bucketName?: string;
+      path?: string;
+      contentType?: string;
+      expiresInSeconds?: number;
+    };
+  }>("/v0/projects/:projectId/storage/sign-upload", async (request, reply) => {
+    if (!(await store.getProject(request.params.projectId))) {
+      return reply.code(404).send({ error: "Project not found." });
+    }
+
+    if (!(await requireProjectApiKey(request, reply, store))) {
+      return;
+    }
+
+    const bucketName = request.body.bucketName?.trim();
+    const path = request.body.path?.trim();
+
+    if (!bucketName || !path) {
+      return reply.code(400).send({ error: "Bucket name and object path are required." });
+    }
+
+    const upload = await storageProvider.createUploadUrl({
+      bucketName,
+      objectKey: path,
+      contentType: request.body.contentType,
+      expiresInSeconds: request.body.expiresInSeconds
+    });
+
+    return {
+      data: {
+        bucketName,
+        path,
+        ...upload
+      }
+    };
+  });
+
   app.delete<{
     Params: { projectId: string; bucketName: string };
     Querystring: { path?: string };
@@ -313,6 +359,7 @@ export async function registerRoutes(app: FastifyInstance, store: LingBaseStore)
       return reply.code(400).send({ error: "Object path query parameter is required." });
     }
 
+    await storageProvider.deleteObject(request.params.bucketName, path);
     const deleted = await store.deleteStorageObject(
       request.params.projectId,
       request.params.bucketName,

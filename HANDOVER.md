@@ -191,6 +191,8 @@ Implemented prototype:
 - Auth user listing.
 - Storage bucket metadata creation/listing/deletion.
 - Storage object metadata creation/listing/deletion.
+- Storage MinIO/S3-compatible bucket provisioning.
+- Storage signed upload URL generation.
 - Dashboard shell.
 - Dashboard project creation.
 - Dashboard project list.
@@ -204,14 +206,14 @@ Important limitation:
 - Project and API key data is now intended to use Postgres.
 - API keys are generated once, stored as hashes, can be verified, and can be revoked.
 - Auth is a V0 prototype only. It still needs access-token verification middleware, provider configuration, audit logging, and stronger session controls.
-- Storage is a metadata-only V0 prototype. Real MinIO object upload/download is not connected yet.
+- Storage can provision S3-compatible buckets and generate signed upload URLs. Download URLs and full upload confirmation flow are not finished yet.
 - Dashboard is still a one-screen prototype.
 
 ## 8. Next Engineering Tasks
 
 Priority order:
 
-1. Add real MinIO upload/download adapter.
+1. Add Storage signed download URLs and upload confirmation flow.
 2. Add Auth access-token verification middleware.
 3. Add project Quickstart dashboard page.
 4. Expand SDK to AI and table query builder shape.
