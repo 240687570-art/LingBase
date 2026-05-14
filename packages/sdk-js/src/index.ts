@@ -17,6 +17,7 @@ import type {
   ProjectAuthConfig,
   RequestedEmailVerification,
   RequestedPasswordReset,
+  RuntimeStatusResponse,
   StorageBucket,
   StorageObject,
   SignedDownloadUrl,
@@ -105,6 +106,11 @@ export class LingBaseClient {
 
   async health(): Promise<HealthResponse> {
     return this.request<HealthResponse>("/health");
+  }
+
+  async runtimeStatus(): Promise<RuntimeStatusResponse> {
+    const response = await this.request<{ data: RuntimeStatusResponse }>("/v0/runtime/status");
+    return response.data;
   }
 
   from(projectId: string, tableName: string): TableQueryBuilder {

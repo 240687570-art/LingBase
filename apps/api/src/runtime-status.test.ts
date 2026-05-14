@@ -1,0 +1,46 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import type { ApiConfig } from "./config.js";
+import { buildRuntimeStatus } from "./runtime-status.js";
+
+function makeConfig(input: Partial<ApiConfig> = {}): ApiConfig {
+  return {
+    port: 4300,
+    host: "127.0.0.1",
+    databaseUrl: "postgres://example",
+    apiKeyPepper: "pepper",
+    jwtSecret: "secret",
+    sessionTtlSeconds: 3600,
+    authReturnTestTokens: true,
+    authDeliveryProvider: "dev-log",
+    s3Endpoint: "http://localhost:9000",
+    s3Region: "local",
+    s3AccessKey: "access",
+    s3SecretKey: "secret",
+    s3Bucket: "lingbase",
+    s3ForcePathStyle: true,
+    ...input
+  };
+}
+
+test("runtime status reports local auth safety warnings", () => {
+  const status = buildRuntimeStatus(makeConfig());
+
+  assert.equal(status.auth.returnTestTokens, true);
+  assert.equal(status.auth.deliveryProvider, "dev-log");
+  assert.equal(status.rateLimit.provider, "memory");
+  assert.equal(status.warnings.length, 3);
+});
+
+test("runtime status removes token warnings when auth delivery is locked down", () => {
+  const status = buildRuntimeStatus(
+    makeConfig({
+      authReturnTestTokens: false,
+      authDeliveryProvider: "none"
+    })
+  );
+
+  assert.deepEqual(status.warnings, [
+    "Auth rate limiting is in-memory and should be replaced with Redis before multi-node deployment."
+  ]);
+});

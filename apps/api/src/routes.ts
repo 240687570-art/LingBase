@@ -6,6 +6,7 @@ import { requireProjectApiKey } from "./authz.js";
 import type { ApiConfig } from "./config.js";
 import type { AuthNotificationProvider } from "./notification-provider.js";
 import { SlidingWindowRateLimiter } from "./rate-limit.js";
+import { buildRuntimeStatus } from "./runtime-status.js";
 import { buildStorageObjectKey, normalizeExpiresInSeconds, normalizeStoragePath } from "./storage-paths.js";
 import type { StorageProvider } from "./storage-provider.js";
 import type { LingBaseStore } from "./store.js";
@@ -37,6 +38,10 @@ export async function registerRoutes(
     ok: true,
     service: "lingbase-api",
     version: "0.1.0"
+  }));
+
+  app.get("/v0/runtime/status", async () => ({
+    data: buildRuntimeStatus(config)
   }));
 
   app.get("/v0/projects", async () => ({

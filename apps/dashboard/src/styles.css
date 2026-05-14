@@ -256,6 +256,30 @@ textarea {
   color: rgba(20, 32, 29, 0.72);
 }
 
+.runtime-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin: 12px 0 18px;
+  border: 1px solid #b6ccb6;
+  background: #f7ffe8;
+  color: #2d6b5f;
+  padding: 10px 12px;
+  font-size: 13px;
+}
+
+.runtime-strip.warning {
+  border-color: #e0bd72;
+  background: #fff8e6;
+  color: #7b5513;
+}
+
+.runtime-strip span,
+.runtime-strip strong {
+  overflow-wrap: anywhere;
+}
+
 button:disabled {
   cursor: not-allowed;
   opacity: 0.58;

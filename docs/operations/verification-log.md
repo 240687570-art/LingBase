@@ -536,6 +536,31 @@ Results:
 - Build passed.
 - Smoke skipped cleanly because the API is not running.
 
+## 2026-05-14 Runtime Status Surface
+
+Scope:
+
+- Added `GET /v0/runtime/status` for non-secret deployment posture flags.
+- Added shared and SDK runtime status types/client method.
+- Added Dashboard runtime strip showing Auth test-token mode, delivery provider, and rate-limit provider.
+- Added API and SDK test coverage plus README updates.
+
+Commands:
+
+```bash
+npm run typecheck
+npm test
+npm run build
+npm run test:smoke
+```
+
+Results:
+
+- Typecheck passed.
+- Tests passed.
+- Build passed.
+- Smoke skipped cleanly because the API is not running.
+
 ## 2026-05-14 Auth Test Token Return Toggle
 
 Scope:

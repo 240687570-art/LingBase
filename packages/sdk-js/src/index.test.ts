@@ -30,3 +30,39 @@ test("table query builder creates select URLs", async () => {
   }
 });
 
+test("runtime status reads operational warnings", async () => {
+  const originalFetch = globalThis.fetch;
+
+  globalThis.fetch = async () =>
+    new Response(
+      JSON.stringify({
+        data: {
+          ok: true,
+          service: "lingbase-api",
+          version: "0.1.0",
+          auth: {
+            returnTestTokens: true,
+            deliveryProvider: "dev-log"
+          },
+          rateLimit: {
+            provider: "memory"
+          },
+          warnings: ["Auth is in local development mode."]
+        }
+      }),
+      {
+        status: 200,
+        headers: { "content-type": "application/json" }
+      }
+    );
+
+  try {
+    const client = createClient({ baseUrl: "http://localhost:4300" });
+    const status = await client.runtimeStatus();
+
+    assert.equal(status.auth.deliveryProvider, "dev-log");
+    assert.deepEqual(status.warnings, ["Auth is in local development mode."]);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});

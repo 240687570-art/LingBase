@@ -44,6 +44,20 @@ export interface HealthResponse {
   version: string;
 }
 
+export interface RuntimeStatusResponse {
+  ok: true;
+  service: string;
+  version: string;
+  auth: {
+    returnTestTokens: boolean;
+    deliveryProvider: "dev-log" | "none";
+  };
+  rateLimit: {
+    provider: "memory";
+  };
+  warnings: string[];
+}
+
 export interface AuthUser {
   id: string;
   projectId: string;

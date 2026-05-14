@@ -9,6 +9,7 @@ npm run dev:api
 Endpoints:
 
 - `GET /health`
+- `GET /v0/runtime/status`
 - `GET /v0/projects`
 - `POST /v0/projects`
 - `GET /v0/projects/:projectId/api-keys`
@@ -53,3 +54,5 @@ Auth config supports email/password enablement, sign-up enablement, session TTL 
 Set `AUTH_RETURN_TEST_TOKENS=false` outside local development to stop password reset and email verification request endpoints from returning test tokens.
 
 Auth delivery uses `AUTH_DELIVERY_PROVIDER=dev-log` by default, which writes password reset and email verification tokens to API logs for local development. Set `AUTH_DELIVERY_PROVIDER=none` outside local development until a real email/SMS provider is configured.
+
+`GET /v0/runtime/status` returns non-secret operational flags and production-readiness warnings for the dashboard and deployment checks.

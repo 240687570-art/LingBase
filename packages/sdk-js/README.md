@@ -27,6 +27,13 @@ const server = createClient({
 await server.verifyProjectApiKey(project.id);
 ```
 
+Read non-secret runtime posture checks:
+
+```ts
+const runtime = await lingbase.runtimeStatus();
+console.log(runtime.warnings);
+```
+
 ## API Keys
 
 ```ts

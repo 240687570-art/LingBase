@@ -8,6 +8,7 @@ import type {
   LingBaseProject,
   ProjectApiKey,
   ProjectAuthConfig,
+  RuntimeStatusResponse,
   StorageBucket,
   StorageObject
 } from "@lingbase/shared";
@@ -75,6 +76,7 @@ export function App() {
   const [appIdea, setAppIdea] = useState("A membership SaaS with users, plans, orders, and payments");
   const [schemaPrompt, setSchemaPrompt] = useState("");
   const [status, setStatus] = useState("Connecting to LingBase API...");
+  const [runtimeStatus, setRuntimeStatus] = useState<RuntimeStatusResponse | null>(null);
   const [notice, setNotice] = useState("");
   const [noticeTone, setNoticeTone] = useState<NoticeTone>("info");
   const [busy, setBusy] = useState("");
@@ -218,6 +220,7 @@ export function App() {
       .health()
       .then(async (health) => {
         setStatus(`${health.service} ${health.version} is online`);
+        setRuntimeStatus(await publicClient.runtimeStatus());
         await refreshProjects();
       })
       .catch(() => {
@@ -729,6 +732,7 @@ export function App() {
 
         {notice ? <p className={`notice ${noticeTone}`}>{notice}</p> : null}
         {busy ? <p className="muted">{busy}</p> : null}
+        {runtimeStatus ? <RuntimeStatusStrip runtimeStatus={runtimeStatus} /> : null}
 
         <section className="quickstart">
           <div className="quickstart-copy">
@@ -897,6 +901,21 @@ export function App() {
         </section>
       </section>
     </main>
+  );
+}
+
+function RuntimeStatusStrip(props: { runtimeStatus: RuntimeStatusResponse }) {
+  const authMode = props.runtimeStatus.auth.returnTestTokens ? "test tokens on" : "test tokens off";
+  const warningCount = props.runtimeStatus.warnings.length;
+
+  return (
+    <section className={warningCount > 0 ? "runtime-strip warning" : "runtime-strip"}>
+      <Shield size={18} />
+      <span>Auth {authMode}</span>
+      <span>Delivery {props.runtimeStatus.auth.deliveryProvider}</span>
+      <span>Rate limit {props.runtimeStatus.rateLimit.provider}</span>
+      <strong>{warningCount > 0 ? `${warningCount} production note(s)` : "production-ready settings"}</strong>
+    </section>
   );
 }
 
