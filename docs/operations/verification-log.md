@@ -535,6 +535,25 @@ Results:
 - Smoke skipped cleanly because the API is not running.
 - Tests passed.
 
+## 2026-05-14 Dashboard Token Delivery Notice
+
+Scope:
+
+- Dashboard password reset request shows an informational notice when test token return is disabled.
+- Dashboard email verification request shows an informational notice when test token return is disabled.
+
+Commands:
+
+```bash
+npm run typecheck
+npm run build
+```
+
+Results:
+
+- Typecheck passed.
+- Build passed.
+
 ## 2026-05-14 Auth Session Revocation On Disable
 
 Scope:

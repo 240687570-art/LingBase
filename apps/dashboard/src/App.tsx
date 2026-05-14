@@ -371,6 +371,9 @@ export function App() {
           email: authEmail
         });
         setAuthResetToken(reset.resetToken ?? "");
+        if (!reset.resetToken) {
+          showNotice("Password reset requested. Token return is disabled; check the configured delivery channel.", "info");
+        }
         await refreshAuthAuditLogs();
       }
     });
@@ -418,6 +421,9 @@ export function App() {
           email: authEmail
         });
         setAuthVerificationToken(verification.verificationToken ?? "");
+        if (!verification.verificationToken) {
+          showNotice("Email verification requested. Token return is disabled; check the configured delivery channel.", "info");
+        }
         await refreshAuthAuditLogs();
       }
     });
