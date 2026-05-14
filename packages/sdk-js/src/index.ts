@@ -22,6 +22,70 @@ export interface LingBaseClientOptions {
   apiKey?: string;
 }
 
+export interface TableSelectOptions {
+  where?: Record<string, string | number | boolean>;
+  orderBy?: string;
+  limit?: number;
+  offset?: number;
+}
+
+export class TableQueryBuilder {
+  constructor(
+    private readonly client: LingBaseClient,
+    private readonly projectId: string,
+    private readonly tableName: string
+  ) {}
+
+  async select(options: TableSelectOptions = {}): Promise<unknown[]> {
+    const query = new URLSearchParams();
+
+    if (options.limit !== undefined) query.set("limit", String(options.limit));
+    if (options.offset !== undefined) query.set("offset", String(options.offset));
+    if (options.orderBy) query.set("orderBy", options.orderBy);
+
+    for (const [key, value] of Object.entries(options.where ?? {})) {
+      query.set(`where.${key}`, String(value));
+    }
+
+    const suffix = query.size > 0 ? `?${query.toString()}` : "";
+    const response = await this.client.request<{ data: unknown[] }>(
+      `/v0/projects/${this.projectId}/db/tables/${this.tableName}/rows${suffix}`
+    );
+    return response.data;
+  }
+
+  async insert<T extends Record<string, unknown>>(values: T): Promise<unknown> {
+    const response = await this.client.request<{ data: unknown }>(
+      `/v0/projects/${this.projectId}/db/tables/${this.tableName}/rows`,
+      {
+        method: "POST",
+        body: JSON.stringify(values)
+      }
+    );
+    return response.data;
+  }
+
+  async update<T extends Record<string, unknown>>(rowId: string, values: T): Promise<unknown> {
+    const response = await this.client.request<{ data: unknown }>(
+      `/v0/projects/${this.projectId}/db/tables/${this.tableName}/rows/${rowId}`,
+      {
+        method: "PATCH",
+        body: JSON.stringify(values)
+      }
+    );
+    return response.data;
+  }
+
+  async delete(rowId: string): Promise<void> {
+    await this.client.request<void>(
+      `/v0/projects/${this.projectId}/db/tables/${this.tableName}/rows/${rowId}`,
+      {
+        method: "DELETE"
+      }
+    );
+  }
+}
+
 export class LingBaseClient {
   private readonly baseUrl: string;
   private readonly apiKey?: string;
@@ -33,6 +97,10 @@ export class LingBaseClient {
 
   async health(): Promise<HealthResponse> {
     return this.request<HealthResponse>("/health");
+  }
+
+  from(projectId: string, tableName: string): TableQueryBuilder {
+    return new TableQueryBuilder(this, projectId, tableName);
   }
 
   async listProjects(): Promise<LingBaseProject[]> {
@@ -255,7 +323,7 @@ export class LingBaseClient {
     );
   }
 
-  private async request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  async request<T>(path: string, init: RequestInit = {}): Promise<T> {
     const response = await fetch(`${this.baseUrl}${path}`, {
       ...init,
       headers: {

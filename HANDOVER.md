@@ -208,6 +208,8 @@ Implemented prototype:
 - Dashboard Storage validation panel.
 - Dashboard copy actions for keys, IDs, and storage URLs.
 - SDK AI schema prompt helper.
+- SDK table query builder shape.
+- Node test runner setup for API, SDK, and AI engine packages.
 - JS SDK client for health, projects, and API keys.
 - Docker Compose for Postgres, Redis, and MinIO.
 - Docker Compose API service.
@@ -226,7 +228,7 @@ Priority order:
 
 1. Add integration tests with Postgres and MinIO.
 2. Run Docker Compose end-to-end once Docker is available.
-3. Expand SDK to AI and table query builder shape.
+3. Implement backend database table/row routes for SDK query builder.
 4. Add richer Dashboard error/loading states.
 5. Add Auth provider configuration.
 

@@ -1,0 +1,32 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { createClient } from "./index.js";
+
+test("table query builder creates select URLs", async () => {
+  const requested: string[] = [];
+  const originalFetch = globalThis.fetch;
+
+  globalThis.fetch = async (input) => {
+    requested.push(String(input));
+    return new Response(JSON.stringify({ data: [] }), {
+      status: 200,
+      headers: { "content-type": "application/json" }
+    });
+  };
+
+  try {
+    const client = createClient({ baseUrl: "http://localhost:4300", apiKey: "lb_secret_test" });
+    await client.from("proj_123", "todos").select({
+      where: { done: false },
+      orderBy: "created_at.desc",
+      limit: 10
+    });
+
+    assert.match(requested[0]!, /\/v0\/projects\/proj_123\/db\/tables\/todos\/rows/);
+    assert.match(requested[0]!, /where.done=false/);
+    assert.match(requested[0]!, /orderBy=created_at.desc/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+

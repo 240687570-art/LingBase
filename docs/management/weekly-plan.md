@@ -18,7 +18,7 @@ AI team role:
 
 1. Add integration tests with Postgres and MinIO.
 2. Run Docker Compose end-to-end once Docker is available.
-3. Expand SDK to AI and table query builder shape.
+3. Implement backend database table/row routes for SDK query builder.
 4. Add richer Dashboard error/loading states.
 5. Add Auth provider configuration.
 

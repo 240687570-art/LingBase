@@ -291,3 +291,26 @@ Results:
 
 - Typecheck passed.
 - Build passed.
+
+## 2026-05-14 Test Harness And SDK Table Query Shape
+
+Scope:
+
+- Root `npm test` script.
+- API pure function tests for API keys, storage paths, and access tokens.
+- AI engine prompt test.
+- SDK table query builder shape and URL test.
+
+Commands:
+
+```bash
+npm test
+npm run typecheck
+npm run build
+```
+
+Results:
+
+- Tests passed.
+- Typecheck passed.
+- Build passed.
