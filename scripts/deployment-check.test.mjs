@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -90,4 +90,25 @@ test("deployment check reads complete configuration from env file", () => {
   assert.equal(result.report.result, "pass");
   assert.equal(result.report.source, "env-file");
   assert.equal(result.stdout.includes("super-secret"), false);
+});
+
+test("deployment check writes a safe env example template", () => {
+  const dir = mkdtempSync(join(tmpdir(), "lingbase-deploy-example-"));
+  const envPath = join(dir, "deployment.env.example");
+  const result = spawnSync(process.execPath, [scriptPath, "--json", `--write-env-example=${envPath}`], {
+    env: baseEnv,
+    encoding: "utf8"
+  });
+  const report = JSON.parse(result.stdout);
+  const content = readFileSync(envPath, "utf8");
+
+  assert.equal(result.status, 0);
+  assert.equal(report.ok, true);
+  assert.equal(report.result, "template-written");
+  assert.equal(report.summary.required > 0, true);
+  assert.match(content, /DATABASE_URL=postgres:\/\/lingbase:REPLACE_ME@postgres:5432\/lingbase/);
+  assert.match(content, /AUTH_RETURN_TEST_TOKENS=false/);
+  assert.match(content, /AUTH_DELIVERY_PROVIDER=webhook/);
+  assert.match(content, /S3_SECRET_KEY=REPLACE_WITH_S3_SECRET_KEY/);
+  assert.equal(content.includes("super-secret"), false);
 });

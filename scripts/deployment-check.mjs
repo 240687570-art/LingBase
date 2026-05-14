@@ -2,6 +2,10 @@ const env = process.env;
 const jsonOutput = process.argv.includes("--json");
 const envFileArg = process.argv.find((arg) => arg.startsWith("--env-file="));
 const envFilePath = envFileArg ? envFileArg.slice("--env-file=".length) : undefined;
+const writeEnvExampleArg = process.argv.find((arg) => arg.startsWith("--write-env-example="));
+const writeEnvExamplePath = writeEnvExampleArg
+  ? writeEnvExampleArg.slice("--write-env-example=".length)
+  : undefined;
 
 const required = [
   {
@@ -79,6 +83,23 @@ const approvals = [
   "Pilot pricing, SLA, and support commitments"
 ];
 
+const exampleValues = new Map([
+  ["DATABASE_URL", "postgres://lingbase:REPLACE_ME@postgres:5432/lingbase"],
+  ["API_KEY_PEPPER", "REPLACE_WITH_RANDOM_32_BYTES"],
+  ["JWT_SECRET", "REPLACE_WITH_RANDOM_32_BYTES"],
+  ["AUTH_RETURN_TEST_TOKENS", "false"],
+  ["AUTH_DELIVERY_PROVIDER", "webhook"],
+  ["AUTH_DELIVERY_WEBHOOK_URL", "https://notify.example.com/lingbase/auth"],
+  ["AUTH_DELIVERY_WEBHOOK_SECRET", "REPLACE_WITH_WEBHOOK_SIGNING_SECRET"],
+  ["S3_ENDPOINT", "https://s3.example.com"],
+  ["S3_ACCESS_KEY", "REPLACE_WITH_S3_ACCESS_KEY"],
+  ["S3_SECRET_KEY", "REPLACE_WITH_S3_SECRET_KEY"],
+  ["S3_BUCKET", "lingbase-private"],
+  ["LINGBASE_PUBLIC_API_URL", "https://api.example.com"],
+  ["S3_REGION", "cn-east-1"],
+  ["SESSION_TTL_SECONDS", "604800"]
+]);
+
 async function loadEnvFile(path) {
   if (!path) {
     return {};
@@ -109,6 +130,50 @@ async function loadEnvFile(path) {
   }
 
   return values;
+}
+
+function envExampleLine(item) {
+  const value = item.expected ?? exampleValues.get(item.name) ?? "REPLACE_ME";
+  return [`# ${item.detail}`, `${item.name}=${value}`].join("\n");
+}
+
+function buildEnvExample() {
+  const lines = [
+    "# LingBase private deployment environment template",
+    "# Generated placeholders only. Do not commit real customer secrets.",
+    "# Store final values in the customer-approved secret manager or deployment system.",
+    "",
+    "# Required configuration"
+  ];
+
+  for (const item of required) {
+    lines.push(envExampleLine(item), "");
+  }
+
+  lines.push("# Recommended configuration");
+  for (const item of recommended) {
+    lines.push(envExampleLine(item), "");
+  }
+
+  return lines.join("\n");
+}
+
+async function writeEnvExample(path) {
+  if (!path) {
+    throw new Error("--write-env-example requires a target path.");
+  }
+
+  const { writeFile } = await import("node:fs/promises");
+  await writeFile(path, buildEnvExample(), "utf8");
+  return {
+    ok: true,
+    result: "template-written",
+    path,
+    summary: {
+      required: required.length,
+      recommended: recommended.length
+    }
+  };
 }
 
 function readVar(source, item) {
@@ -241,6 +306,16 @@ function renderText(report) {
 }
 
 async function main() {
+  if (writeEnvExamplePath !== undefined) {
+    const report = await writeEnvExample(writeEnvExamplePath);
+    if (jsonOutput) {
+      console.log(JSON.stringify(report, null, 2));
+    } else {
+      console.log(`Wrote LingBase deployment environment template to ${writeEnvExamplePath}`);
+    }
+    return;
+  }
+
   const envFileValues = await loadEnvFile(envFilePath);
   const report = buildReport({ ...env, ...envFileValues });
 

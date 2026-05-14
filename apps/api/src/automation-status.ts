@@ -94,8 +94,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add env-file deployment check support",
-      status: "running",
+      status: "done",
       detail: "Allow private deployment preflight checks against local environment files without printing secrets."
+    },
+    {
+      label: "Add deployment env template generation",
+      status: "running",
+      detail: "Generate customer-safe placeholder env files for private deployment handover."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -164,6 +169,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_14_env_file_deployment_check",
+      completedAt: "2026-05-14T12:31:31.688Z",
+      summary: "Added env-file support so private deployment checks can read local config files without printing secrets.",
+      commit: "14bbfdb feat: add deployment env file check",
+      verification: "deployment check tests passed including env-file coverage; deployment check blocked as expected; typecheck, test, build passed; smoke skipped because API is not running"
+    },
     {
       id: "run_2026_05_14_deployment_check_json",
       completedAt: "2026-05-14T12:31:31.688Z",
@@ -689,8 +701,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "24bdcd7 feat: add deployment check json output",
-    nextRecommendedAction: "Add env-file deployment check support so private deployment preflight can read local files safely.",
+    lastCompletedCommit: "14bbfdb feat: add deployment env file check",
+    nextRecommendedAction: "Add deployment environment template generation so private pilots start from safe placeholders.",
     staff: [
       {
         role: "Engineering Lead",

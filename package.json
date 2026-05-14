@@ -17,6 +17,7 @@
     "test:smoke": "node scripts/smoke.mjs",
     "test:deployment-check": "node --test scripts/deployment-check.test.mjs",
     "check:deployment": "node scripts/deployment-check.mjs",
+    "write:deployment-env-example": "node scripts/deployment-check.mjs --write-env-example=deployment.env.example",
     "lint": "npm run lint --workspaces --if-present"
   },
   "engines": {

@@ -21,6 +21,7 @@ For active development:
 - `npm run build`
 - API smoke test
 - `npm run check:deployment` when preparing private deployment environments
+- `npm run write:deployment-env-example` when a customer or restore target needs a fresh placeholder env file
 - `node scripts/deployment-check.mjs --env-file=deployment.env` when checking a local deployment file before loading it into a shell
 - Review new technical debt
 - Update docs when behavior changes
