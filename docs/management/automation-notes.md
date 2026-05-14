@@ -26,6 +26,8 @@ Deployment profiles compare local demo, customer private deployment, China-cloud
 
 Customer segments connect automation work to market demand. The current segments are AI app builders, private-deployment SMEs, system integrators, and public SaaS users, each with a pain, promise, status, and next action.
 
+Offer packages translate those segments into commercial drafts. They make it clear which packages are ready for demo copy, which need founder pricing approval, and which remain blocked until compliance, billing, or production operations exist.
+
 ## What AI Employees Can Do Autonomously
 
 - Inspect the local repository state.

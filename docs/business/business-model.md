@@ -44,3 +44,9 @@ Potential package:
 3. Paid templates.
 4. Hosted cloud after core product stability.
 
+## Draft Offer Packages
+
+- Builder Starter: a demo and onboarding package for AI app builders who need a fast local backend loop.
+- Private Deployment Pilot: an early paid package for SMEs that need data control, customer-owned notification delivery, and operations handover.
+- Integrator Partner Kit: reusable templates and handover material for system integrators serving multiple customer projects.
+- Managed SaaS Plan: a later public hosted package blocked until pricing, billing, ICP/domain, compliance copy, and production operations are approved.

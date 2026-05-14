@@ -54,8 +54,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add customer segment tracking",
-      status: "running",
+      status: "done",
       detail: "Connect product work to China-market customer pains, promises, and next discovery actions."
+    },
+    {
+      label: "Add offer package tracking",
+      status: "running",
+      detail: "Turn customer segments into sellable draft packages for discovery, private deployment, partners, and SaaS."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -124,6 +129,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_14_customer_segments",
+      completedAt: "2026-05-14T10:23:29.495Z",
+      summary: "Added customer segment tracking for China-market pains, promises, statuses, and next actions.",
+      commit: "5a5f079 feat: add customer segment tracking",
+      verification: "typecheck, test, build passed; smoke skipped because API is not running"
+    },
     {
       id: "run_2026_05_14_deployment_profiles",
       completedAt: "2026-05-14T09:53:28.977Z",
@@ -433,14 +445,72 @@ export function buildAutomationStatus(): AutomationStatusResponse {
       nextAction: "Keep this segment blocked until founder approves public positioning, ICP/domain plan, and billing path."
     }
   ];
+  const offerPackages: AutomationStatusResponse["offerPackages"] = [
+    {
+      id: "offer_builder_starter",
+      name: "Builder Starter",
+      targetSegment: "AI app builders",
+      status: "draft-ready",
+      deliverables: [
+        "Local LingBase setup",
+        "Project, API key, Auth, Database, and Storage walkthrough",
+        "JavaScript SDK quickstart",
+        "AI schema prompt helper"
+      ],
+      pricingNote: "Pricing can be drafted as a low-friction starter or free community path; founder approval required before public claims.",
+      nextAction: "Prepare demo script and SDK-first onboarding copy."
+    },
+    {
+      id: "offer_private_deployment",
+      name: "Private Deployment Pilot",
+      targetSegment: "Private-deployment SMEs",
+      status: "needs-approval",
+      deliverables: [
+        "Docker Compose deployment package",
+        "Postgres, Redis, and MinIO runtime checklist",
+        "Signed notification webhook integration",
+        "Operations handover and verification log"
+      ],
+      pricingNote: "Best early paid offer, but quote ranges and SLA promises need founder approval.",
+      nextAction: "Wait for Docker verification and founder-approved pilot pricing."
+    },
+    {
+      id: "offer_integrator_partner",
+      name: "Integrator Partner Kit",
+      targetSegment: "System integrators",
+      status: "draft-ready",
+      deliverables: [
+        "Reusable customer project template",
+        "Multi-project API and Dashboard workflow",
+        "Handover documentation",
+        "Provider onboarding checklist"
+      ],
+      pricingNote: "Can be positioned as implementation support, templates, or partner enablement; final pricing remains unapproved.",
+      nextAction: "Draft partner onboarding docs and identify missing admin ergonomics."
+    },
+    {
+      id: "offer_managed_saas",
+      name: "Managed SaaS Plan",
+      targetSegment: "Public SaaS users",
+      status: "blocked",
+      deliverables: [
+        "Hosted China-region control plane",
+        "Billing and invoicing",
+        "Public compliance and trust copy",
+        "Production incident process"
+      ],
+      pricingNote: "Blocked until ICP/domain, billing, compliance language, and public pricing are approved.",
+      nextAction: "Keep as a later package after private pilots validate demand."
+    }
+  ];
 
   return {
     ok: true,
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "dca10df feat: add deployment profile tracking",
-    nextRecommendedAction: "Add customer segment tracking so product work maps to China-market demand.",
+    lastCompletedCommit: "5a5f079 feat: add customer segment tracking",
+    nextRecommendedAction: "Add offer package tracking so customer segments map to sellable discovery and deployment packages.",
     staff: [
       {
         role: "Engineering Lead",
@@ -489,6 +559,7 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     playbooks,
     launchReadiness,
     deploymentProfiles,
-    customerSegments
+    customerSegments,
+    offerPackages
   };
 }

@@ -998,6 +998,7 @@ function AiControlPanel(props: {
   const launchReadiness = props.automationStatus?.launchReadiness ?? [];
   const deploymentProfiles = props.automationStatus?.deploymentProfiles ?? [];
   const customerSegments = props.automationStatus?.customerSegments ?? [];
+  const offerPackages = props.automationStatus?.offerPackages ?? [];
   const approvalGates = props.automationStatus?.approvalGates ?? aiDecisionGates;
   const activeWarnings = props.runtimeStatus?.warnings ?? [];
 
@@ -1239,6 +1240,37 @@ function AiControlPanel(props: {
               <span>{segment.pain}</span>
               <small>{segment.promise}</small>
               <p>{segment.nextAction}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+
+      <div className="panel">
+        <div className="panel-heading">
+          <div>
+            <p>Commercial packaging</p>
+            <h2>Offer Packages</h2>
+          </div>
+          <ListChecks size={20} />
+        </div>
+        <div className="offer-grid">
+          {offerPackages.length === 0 ? <EmptyState text="Offer packages will load after the API is available." /> : null}
+          {offerPackages.map((offer) => (
+            <article key={offer.id} className={`offer-item ${offer.status}`}>
+              <div className="offer-title">
+                <div>
+                  <strong>{offer.name}</strong>
+                  <span>{offer.targetSegment}</span>
+                </div>
+                <em>{offer.status}</em>
+              </div>
+              <ul>
+                {offer.deliverables.map((deliverable) => (
+                  <li key={deliverable}>{deliverable}</li>
+                ))}
+              </ul>
+              <small>{offer.pricingNote}</small>
+              <p>{offer.nextAction}</p>
             </article>
           ))}
         </div>

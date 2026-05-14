@@ -79,8 +79,8 @@ test("automation status reads AI control console state", async () => {
           mode: "heartbeat",
           cadence: "Every 30 minutes",
           manualCommand: "continue-lingbase-work",
-          lastCompletedCommit: "dca10df feat: add deployment profile tracking",
-          nextRecommendedAction: "Add customer segment tracking",
+          lastCompletedCommit: "5a5f079 feat: add customer segment tracking",
+          nextRecommendedAction: "Add offer package tracking",
           staff: [
             {
               role: "Engineering Lead",
@@ -177,6 +177,17 @@ test("automation status reads AI control console state", async () => {
               nextAction: "Keep improving"
             }
           ],
+          offerPackages: [
+            {
+              id: "offer_test",
+              name: "Builder Starter",
+              targetSegment: "AI app builders",
+              status: "draft-ready",
+              deliverables: ["Quickstart"],
+              pricingNote: "Needs approval",
+              nextAction: "Draft demo"
+            }
+          ],
           approvalGates: ["Cloud provider account"]
         }
       }),
@@ -192,7 +203,7 @@ test("automation status reads AI control console state", async () => {
 
     assert.equal(status.mode, "heartbeat");
     assert.equal(status.manualCommand, "continue-lingbase-work");
-    assert.match(status.lastCompletedCommit, /^dca10df/);
+    assert.match(status.lastCompletedCommit, /^5a5f079/);
     assert.equal(status.staff[0]?.status, "active");
     assert.equal(status.queue[0]?.status, "running");
     assert.equal(status.recentRuns[0]?.verification, "passed");
@@ -209,6 +220,8 @@ test("automation status reads AI control console state", async () => {
     assert.equal(status.deploymentProfiles[0]?.requirements[0], "Node.js");
     assert.equal(status.customerSegments[0]?.status, "ready");
     assert.equal(status.customerSegments[0]?.promise, "Ship faster");
+    assert.equal(status.offerPackages[0]?.status, "draft-ready");
+    assert.equal(status.offerPackages[0]?.deliverables[0], "Quickstart");
   } finally {
     globalThis.fetch = originalFetch;
   }

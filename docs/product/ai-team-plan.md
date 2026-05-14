@@ -120,11 +120,12 @@ The Dashboard includes an `AI Control` module for the founder/operator role. It 
 - China-market launch readiness items and approval blockers.
 - Deployment profiles for local demo, private deployment, China cloud, and public SaaS paths.
 - Customer segments with pains, product promises, and next discovery actions.
+- Offer packages that connect segments to deliverables, pricing notes, and approval status.
 - The manual continuation command for immediate execution.
 
 This console is the first version of the AI project execution cockpit. Future versions should connect it to persisted tasks, run history, automation events, and approval workflows.
 
 Current data source:
 
-- `GET /v0/automation/status` returns non-secret staff, queue, autonomous capabilities, service checks with next actions, operating playbooks, launch readiness items, deployment profiles, customer segments, health summary, structured approval requests, approval gates, cadence, recent run history, latest completed commit, next recommended action, and manual command state.
+- `GET /v0/automation/status` returns non-secret staff, queue, autonomous capabilities, service checks with next actions, operating playbooks, launch readiness items, deployment profiles, customer segments, offer packages, health summary, structured approval requests, approval gates, cadence, recent run history, latest completed commit, next recommended action, and manual command state.
 - Dashboard falls back to local console data if the API is not running.

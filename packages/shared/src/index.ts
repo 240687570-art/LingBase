@@ -146,6 +146,16 @@ export interface AutomationCustomerSegment {
   nextAction: string;
 }
 
+export interface AutomationOfferPackage {
+  id: string;
+  name: string;
+  targetSegment: string;
+  status: "draft-ready" | "needs-approval" | "blocked";
+  deliverables: string[];
+  pricingNote: string;
+  nextAction: string;
+}
+
 export interface AutomationStatusResponse {
   ok: true;
   mode: "heartbeat";
@@ -165,6 +175,7 @@ export interface AutomationStatusResponse {
   launchReadiness: AutomationLaunchReadinessItem[];
   deploymentProfiles: AutomationDeploymentProfile[];
   customerSegments: AutomationCustomerSegment[];
+  offerPackages: AutomationOfferPackage[];
 }
 
 export interface AuthUser {

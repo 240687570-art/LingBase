@@ -660,6 +660,31 @@ Results:
 - Build passed.
 - Smoke skipped cleanly because the API is not running.
 
+## 2026-05-14 Offer Package Tracking
+
+Scope:
+
+- Added `offerPackages` to automation status.
+- Added shared and SDK type/test coverage for offer deliverables, pricing notes, statuses, and next actions.
+- Added Dashboard AI Control offer package cards for Builder Starter, Private Deployment Pilot, Integrator Partner Kit, and Managed SaaS Plan.
+- Updated API, automation, AI team, and business model docs.
+
+Commands:
+
+```bash
+npm run typecheck
+npm test
+npm run build
+npm run test:smoke
+```
+
+Results:
+
+- Typecheck passed.
+- Tests passed.
+- Build passed.
+- Smoke skipped cleanly because the API is not running.
+
 ## 2026-05-14 Automation Service Checks
 
 Scope:

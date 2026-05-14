@@ -842,6 +842,59 @@ button:disabled {
   font-style: normal;
 }
 
+.offer-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.offer-item {
+  display: grid;
+  gap: 10px;
+  border: 1px solid #d7d1c4;
+  background: #fff;
+  padding: 12px;
+}
+
+.offer-item.draft-ready {
+  border-color: #9acb52;
+  background: #f7ffe8;
+}
+
+.offer-item.needs-approval {
+  border-color: #e0bd72;
+  background: #fff8e6;
+}
+
+.offer-item.blocked {
+  border-color: #d9a18d;
+  background: #fff4ef;
+}
+
+.offer-title {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+}
+
+.offer-item span,
+.offer-item small,
+.offer-item li,
+.offer-item p,
+.offer-item em {
+  margin: 0;
+  color: rgba(20, 32, 29, 0.62);
+  font-size: 13px;
+  font-style: normal;
+}
+
+.offer-item ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 18px;
+}
+
 @media (max-width: 860px) {
   .shell {
     grid-template-columns: 1fr;
@@ -875,7 +928,8 @@ button:disabled {
   .playbook-grid,
   .launch-item,
   .deployment-grid,
-  .segment-grid {
+  .segment-grid,
+  .offer-grid {
     grid-template-columns: 1fr;
   }
 
