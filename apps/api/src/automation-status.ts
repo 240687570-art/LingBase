@@ -99,8 +99,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add deployment env template generation",
-      status: "running",
+      status: "done",
       detail: "Generate customer-safe placeholder env files for private deployment handover."
+    },
+    {
+      label: "Add non-secret deployment handover manifest",
+      status: "running",
+      detail: "Generate machine-readable private deployment handover status without exposing secrets."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -169,6 +174,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_14_deployment_env_template",
+      completedAt: "2026-05-14T13:10:00.000Z",
+      summary: "Added safe private deployment env template generation for customer handover.",
+      commit: "c84294f feat: add deployment env template generation",
+      verification: "deployment check tests passed including template coverage; deployment check blocked as expected; typecheck, test, build passed; smoke skipped because API is not running"
+    },
     {
       id: "run_2026_05_14_env_file_deployment_check",
       completedAt: "2026-05-14T12:31:31.688Z",
@@ -701,8 +713,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "14bbfdb feat: add deployment env file check",
-    nextRecommendedAction: "Add deployment environment template generation so private pilots start from safe placeholders.",
+    lastCompletedCommit: "c84294f feat: add deployment env template generation",
+    nextRecommendedAction: "Add non-secret deployment handover manifest so private pilots can be handed off safely.",
     staff: [
       {
         role: "Engineering Lead",

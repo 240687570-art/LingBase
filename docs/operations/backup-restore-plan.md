@@ -88,16 +88,17 @@ Minimum pilot restore drill:
 2. Stop API writes or isolate the restore test environment.
 3. If the restore target needs a fresh placeholder file, run `npm run write:deployment-env-example` and fill the generated values through the customer-approved secret process.
 4. Run `npm run check:deployment` against the target environment. Use `node scripts/deployment-check.mjs --json` for machine-readable automation output, or `node scripts/deployment-check.mjs --env-file=deployment.env` for local file-based preflight.
-5. Restore Postgres backup.
-6. Restore or reconnect object storage bucket.
-7. Start API and Dashboard.
-8. Run health and runtime status checks.
-9. Verify project list.
-10. Verify API key metadata without exposing raw keys.
-11. Verify Auth user list and audit logs.
-12. Verify app table list and sample row reads.
-13. Verify Storage bucket metadata and signed download URL creation.
-14. Record result in verification log.
+5. Generate a non-secret handover manifest with `npm run write:deployment-handover` or `node scripts/deployment-check.mjs --env-file=deployment.env --write-handover-manifest=deployment-handover.json`.
+6. Restore Postgres backup.
+7. Restore or reconnect object storage bucket.
+8. Start API and Dashboard.
+9. Run health and runtime status checks.
+10. Verify project list.
+11. Verify API key metadata without exposing raw keys.
+12. Verify Auth user list and audit logs.
+13. Verify app table list and sample row reads.
+14. Verify Storage bucket metadata and signed download URL creation.
+15. Record result in verification log.
 
 ## Acceptance Criteria
 

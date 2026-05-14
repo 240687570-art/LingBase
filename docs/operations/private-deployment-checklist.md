@@ -64,16 +64,17 @@ Approval-gated:
 4. Run `npm run check:deployment` to detect missing or unsafe private deployment settings.
    Use `node scripts/deployment-check.mjs --json` when CI or an external deployment tool needs machine-readable output.
    Use `node scripts/deployment-check.mjs --env-file=deployment.env` to check a local environment file without loading it into the current shell.
-5. Start Postgres, Redis, MinIO or compatible storage, API, and Dashboard.
-6. Run `npm run test:smoke` against the target API.
-7. Create a project.
-8. Generate a project API key and store the raw key in the customer-approved secret location.
-9. Verify runtime status warnings are understood.
-10. Exercise Auth signup, signin, refresh, password reset, and email verification flows.
-11. Exercise app table creation and row CRUD.
-12. Exercise Storage bucket metadata and signed URL paths.
-13. Send a signed Auth webhook to the customer notification gateway.
-14. Record all verification results in `docs/operations/verification-log.md`.
+5. Generate a non-secret handover manifest with `npm run write:deployment-handover` or `node scripts/deployment-check.mjs --env-file=deployment.env --write-handover-manifest=deployment-handover.json`.
+6. Start Postgres, Redis, MinIO or compatible storage, API, and Dashboard.
+7. Run `npm run test:smoke` against the target API.
+8. Create a project.
+9. Generate a project API key and store the raw key in the customer-approved secret location.
+10. Verify runtime status warnings are understood.
+11. Exercise Auth signup, signin, refresh, password reset, and email verification flows.
+12. Exercise app table creation and row CRUD.
+13. Exercise Storage bucket metadata and signed URL paths.
+14. Send a signed Auth webhook to the customer notification gateway.
+15. Record all verification results in `docs/operations/verification-log.md`.
 
 ## Handover Package
 
@@ -86,6 +87,7 @@ Provide:
 - Storage bucket list.
 - Notification gateway signing rules.
 - Backup and restore owner.
+- Non-secret deployment handover manifest.
 - Known warnings and blocked items.
 - Upgrade process.
 - Support escalation path.

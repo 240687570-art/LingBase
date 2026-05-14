@@ -22,6 +22,7 @@ For active development:
 - API smoke test
 - `npm run check:deployment` when preparing private deployment environments
 - `npm run write:deployment-env-example` when a customer or restore target needs a fresh placeholder env file
+- `npm run write:deployment-handover` when a private deployment needs a non-secret status handover file
 - `node scripts/deployment-check.mjs --env-file=deployment.env` when checking a local deployment file before loading it into a shell
 - Review new technical debt
 - Update docs when behavior changes

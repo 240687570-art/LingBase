@@ -6,6 +6,10 @@ const writeEnvExampleArg = process.argv.find((arg) => arg.startsWith("--write-en
 const writeEnvExamplePath = writeEnvExampleArg
   ? writeEnvExampleArg.slice("--write-env-example=".length)
   : undefined;
+const writeHandoverManifestArg = process.argv.find((arg) => arg.startsWith("--write-handover-manifest="));
+const writeHandoverManifestPath = writeHandoverManifestArg
+  ? writeHandoverManifestArg.slice("--write-handover-manifest=".length)
+  : undefined;
 
 const required = [
   {
@@ -176,6 +180,63 @@ async function writeEnvExample(path) {
   };
 }
 
+function publicCheckItem(item) {
+  const publicItem = {
+    name: item.name,
+    status: item.status,
+    detail: item.detail
+  };
+
+  if (item.expected) {
+    publicItem.expected = item.expected;
+  }
+
+  return publicItem;
+}
+
+async function writeHandoverManifest(path, report) {
+  if (!path) {
+    throw new Error("--write-handover-manifest requires a target path.");
+  }
+
+  const manifest = {
+    generatedAt: new Date().toISOString(),
+    kind: "lingbase-private-deployment-handover",
+    source: report.source,
+    readiness: report.result,
+    summary: report.summary,
+    required: report.required.map(publicCheckItem),
+    recommended: report.recommended.map(publicCheckItem),
+    approvalGates: report.approvals,
+    secretBoundary: [
+      "This manifest records configuration names and statuses only.",
+      "Raw secrets, API keys, provider credentials, customer data, and private keys must stay outside project docs.",
+      "Use the customer-approved secret manager or deployment system for final values."
+    ],
+    nextActions:
+      report.result === "blocked"
+        ? [
+            "Fill missing or invalid required configuration through the customer secret process.",
+            "Run npm run check:deployment again before starting the private stack."
+          ]
+        : [
+            "Start the private stack.",
+            "Run npm run test:smoke against the target API.",
+            "Record verification results in docs/operations/verification-log.md."
+          ]
+  };
+
+  const { writeFile } = await import("node:fs/promises");
+  await writeFile(path, `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
+  return {
+    ok: true,
+    result: "manifest-written",
+    path,
+    readiness: report.result,
+    summary: report.summary
+  };
+}
+
 function readVar(source, item) {
   const keys = [item.name, ...(item.aliases ?? [])];
   const found = keys.find((key) => source[key] && source[key]?.trim() !== "");
@@ -318,6 +379,19 @@ async function main() {
 
   const envFileValues = await loadEnvFile(envFilePath);
   const report = buildReport({ ...env, ...envFileValues });
+
+  if (writeHandoverManifestPath !== undefined) {
+    const manifestReport = await writeHandoverManifest(writeHandoverManifestPath, report);
+    if (jsonOutput) {
+      console.log(JSON.stringify(manifestReport, null, 2));
+    } else {
+      console.log(`Wrote LingBase deployment handover manifest to ${writeHandoverManifestPath}`);
+    }
+    if (!report.ok) {
+      process.exitCode = 1;
+    }
+    return;
+  }
 
   if (jsonOutput) {
     console.log(JSON.stringify(report, null, 2));

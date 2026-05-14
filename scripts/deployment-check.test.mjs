@@ -112,3 +112,48 @@ test("deployment check writes a safe env example template", () => {
   assert.match(content, /S3_SECRET_KEY=REPLACE_WITH_S3_SECRET_KEY/);
   assert.equal(content.includes("super-secret"), false);
 });
+
+test("deployment check writes a non-secret handover manifest", () => {
+  const dir = mkdtempSync(join(tmpdir(), "lingbase-deploy-manifest-"));
+  const envPath = join(dir, "deployment.env");
+  const manifestPath = join(dir, "handover.json");
+  writeFileSync(
+    envPath,
+    [
+      "DATABASE_URL=postgres://user:pass@example.com:5432/lingbase",
+      "API_KEY_PEPPER=super-secret-pepper",
+      "JWT_SECRET=super-secret-jwt",
+      "AUTH_RETURN_TEST_TOKENS=false",
+      "AUTH_DELIVERY_PROVIDER=webhook",
+      "AUTH_DELIVERY_WEBHOOK_URL=https://notify.example.com/lingbase",
+      "AUTH_DELIVERY_WEBHOOK_SECRET=super-secret-webhook",
+      "S3_ENDPOINT=https://s3.example.com",
+      "S3_ACCESS_KEY=super-secret-access",
+      "S3_SECRET_KEY=super-secret-storage",
+      "S3_BUCKET=lingbase-private"
+    ].join("\n")
+  );
+
+  const result = spawnSync(
+    process.execPath,
+    [scriptPath, "--json", `--env-file=${envPath}`, `--write-handover-manifest=${manifestPath}`],
+    {
+      env: baseEnv,
+      encoding: "utf8"
+    }
+  );
+  const report = JSON.parse(result.stdout);
+  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+  const manifestText = JSON.stringify(manifest);
+
+  assert.equal(result.status, 0);
+  assert.equal(report.ok, true);
+  assert.equal(report.result, "manifest-written");
+  assert.equal(report.readiness, "pass-with-warnings");
+  assert.equal(manifest.kind, "lingbase-private-deployment-handover");
+  assert.equal(manifest.source, "env-file");
+  assert.equal(manifest.required.every((item) => item.status === "ok"), true);
+  assert.equal(manifestText.includes("super-secret"), false);
+  assert.equal(manifestText.includes("user:pass"), false);
+  assert.equal(manifest.secretBoundary.length > 0, true);
+});

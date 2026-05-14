@@ -924,6 +924,37 @@ Results:
 - Build passed.
 - Smoke skipped cleanly because the API is not running.
 
+## 2026-05-14 Deployment Handover Manifest
+
+Scope:
+
+- Added `--write-handover-manifest=...` support to `scripts/deployment-check.mjs`.
+- Added `npm run write:deployment-handover` for private deployment handover status export.
+- Manifest records configuration names, readiness status, approval gates, secret boundaries, and next actions without secret values.
+- Added script test coverage to verify generated manifest does not include fixture secrets.
+- Updated private deployment, backup/restore, and maintenance docs.
+- Updated automation status to reflect the latest env template generation work and next handover manifest task.
+
+Commands:
+
+```bash
+npm run test:deployment-check
+npm run check:deployment
+npm run typecheck
+npm test
+npm run build
+npm run test:smoke
+```
+
+Results:
+
+- Deployment check tests passed, including handover manifest coverage.
+- Deployment check returned blocked as expected because private deployment environment variables are not configured on this machine.
+- Typecheck passed.
+- Tests passed.
+- Build passed.
+- Smoke skipped cleanly because the API is not running.
+
 ## 2026-05-14 Automation Service Checks
 
 Scope:

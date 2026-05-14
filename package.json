@@ -18,6 +18,7 @@
     "test:deployment-check": "node --test scripts/deployment-check.test.mjs",
     "check:deployment": "node scripts/deployment-check.mjs",
     "write:deployment-env-example": "node scripts/deployment-check.mjs --write-env-example=deployment.env.example",
+    "write:deployment-handover": "node scripts/deployment-check.mjs --write-handover-manifest=deployment-handover.json",
     "lint": "npm run lint --workspaces --if-present"
   },
   "engines": {
