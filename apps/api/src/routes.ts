@@ -398,6 +398,57 @@ export async function registerRoutes(
     return { data: { ok: true } };
   });
 
+  app.post<{
+    Params: { projectId: string };
+    Body: { email?: string };
+  }>("/v0/projects/:projectId/auth/email-verification/request", async (request, reply) => {
+    if (!(await store.getProject(request.params.projectId))) {
+      return reply.code(404).send({ error: "Project not found." });
+    }
+
+    const email = request.body.email?.trim();
+    if (!email || !email.includes("@")) {
+      return reply.code(400).send({ error: "Valid email is required." });
+    }
+
+    const limit = authEmailLimiter.check(
+      rateLimitKey(request.params.projectId, request.ip, `verify:${email}`)
+    );
+    if (!limit.allowed) {
+      return reply
+        .code(429)
+        .header("retry-after", Math.ceil((limit.resetAt.getTime() - Date.now()) / 1000))
+        .send({ error: "Too many email verification attempts. Try again later." });
+    }
+
+    return {
+      data: await store.requestEmailVerification(request.params.projectId, { email })
+    };
+  });
+
+  app.post<{
+    Params: { projectId: string };
+    Body: { verificationToken?: string };
+  }>("/v0/projects/:projectId/auth/email-verification/confirm", async (request, reply) => {
+    if (!(await store.getProject(request.params.projectId))) {
+      return reply.code(404).send({ error: "Project not found." });
+    }
+
+    const verificationToken = request.body.verificationToken?.trim();
+    if (!verificationToken) {
+      return reply.code(400).send({ error: "Verification token is required." });
+    }
+
+    const verified = await store.confirmEmailVerification(request.params.projectId, {
+      verificationToken
+    });
+    if (!verified) {
+      return reply.code(401).send({ error: "Invalid or expired verification token." });
+    }
+
+    return { data: { ok: true } };
+  });
+
   app.get<{
     Params: { projectId: string };
   }>("/v0/projects/:projectId/storage/buckets", async (request, reply) => {

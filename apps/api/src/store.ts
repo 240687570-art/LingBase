@@ -14,8 +14,11 @@ import type {
   ProjectAuthConfig,
   RequestedPasswordReset,
   RequestPasswordResetInput,
+  RequestedEmailVerification,
+  RequestEmailVerificationInput,
   RefreshSessionInput,
   ConfirmPasswordResetInput,
+  ConfirmEmailVerificationInput,
   SignInInput,
   SignOutInput,
   SignUpInput,
@@ -69,6 +72,7 @@ interface AuthUserRow {
   status: AuthUser["status"];
   created_at: Date;
   last_sign_in_at: Date | null;
+  email_verified_at: Date | null;
   password_hash?: string;
 }
 
@@ -78,6 +82,10 @@ interface AuthSessionUserRow extends AuthUserRow {
 
 interface PasswordResetTokenUserRow extends AuthUserRow {
   reset_id: string;
+}
+
+interface EmailVerificationTokenUserRow extends AuthUserRow {
+  verification_id: string;
 }
 
 interface ProjectAuthConfigRow {
@@ -154,7 +162,8 @@ function mapAuthUser(row: AuthUserRow): AuthUser {
     email: row.email,
     status: row.status,
     createdAt: row.created_at.toISOString(),
-    ...(row.last_sign_in_at ? { lastSignInAt: row.last_sign_in_at.toISOString() } : {})
+    ...(row.last_sign_in_at ? { lastSignInAt: row.last_sign_in_at.toISOString() } : {}),
+    ...(row.email_verified_at ? { emailVerifiedAt: row.email_verified_at.toISOString() } : {})
   };
 }
 
@@ -471,7 +480,7 @@ export class LingBaseStore {
   async listAuthUsers(projectId: string): Promise<AuthUser[]> {
     const result = await this.pool.query<AuthUserRow>(
       `
-        select id, project_id, email, status, created_at, last_sign_in_at
+        select id, project_id, email, status, created_at, last_sign_in_at, email_verified_at
         from lingbase_control.auth_users
         where project_id = $1
         order by created_at desc
@@ -485,7 +494,7 @@ export class LingBaseStore {
   async getAuthUser(projectId: string, userId: string): Promise<AuthUser | undefined> {
     const result = await this.pool.query<AuthUserRow>(
       `
-        select id, project_id, email, status, created_at, last_sign_in_at
+        select id, project_id, email, status, created_at, last_sign_in_at, email_verified_at
         from lingbase_control.auth_users
         where project_id = $1 and id = $2
       `,
@@ -506,7 +515,7 @@ export class LingBaseStore {
         update lingbase_control.auth_users
         set status = $3
         where project_id = $1 and id = $2
-        returning id, project_id, email, status, created_at, last_sign_in_at
+        returning id, project_id, email, status, created_at, last_sign_in_at, email_verified_at
       `,
       [projectId, userId, input.status]
     );
@@ -558,7 +567,7 @@ export class LingBaseStore {
       `
         insert into lingbase_control.auth_users (id, project_id, email, password_hash, status)
         values ($1, $2, $3, $4, 'active')
-        returning id, project_id, email, status, created_at, last_sign_in_at
+        returning id, project_id, email, status, created_at, last_sign_in_at, email_verified_at
       `,
       [createId("user"), projectId, email, passwordHash]
     );
@@ -587,7 +596,7 @@ export class LingBaseStore {
     const email = input.email.trim().toLowerCase();
     const result = await this.pool.query<AuthUserRow>(
       `
-        select id, project_id, email, status, password_hash, created_at, last_sign_in_at
+        select id, project_id, email, status, password_hash, created_at, last_sign_in_at, email_verified_at
         from lingbase_control.auth_users
         where project_id = $1 and lower(email) = $2
       `,
@@ -625,7 +634,7 @@ export class LingBaseStore {
         update lingbase_control.auth_users
         set last_sign_in_at = now()
         where id = $1
-        returning id, project_id, email, status, created_at, last_sign_in_at
+        returning id, project_id, email, status, created_at, last_sign_in_at, email_verified_at
       `,
       [row.id]
     );
@@ -657,7 +666,8 @@ export class LingBaseStore {
           u.email,
           u.status,
           u.created_at,
-          u.last_sign_in_at
+          u.last_sign_in_at,
+          u.email_verified_at
         from lingbase_control.auth_sessions s
         join lingbase_control.auth_users u on u.id = s.user_id
         where s.project_id = $1
@@ -730,7 +740,7 @@ export class LingBaseStore {
     const email = input.email.trim().toLowerCase();
     const userResult = await this.pool.query<AuthUserRow>(
       `
-        select id, project_id, email, status, created_at, last_sign_in_at
+        select id, project_id, email, status, created_at, last_sign_in_at, email_verified_at
         from lingbase_control.auth_users
         where project_id = $1 and lower(email) = $2
       `,
@@ -800,7 +810,8 @@ export class LingBaseStore {
           u.email,
           u.status,
           u.created_at,
-          u.last_sign_in_at
+          u.last_sign_in_at,
+          u.email_verified_at
         from lingbase_control.auth_password_reset_tokens t
         join lingbase_control.auth_users u on u.id = t.user_id
         where t.project_id = $1
@@ -848,6 +859,140 @@ export class LingBaseStore {
       userId: user.id,
       action: "auth.password_reset.confirmed",
       metadata: { revokedSessionCount }
+    });
+
+    return true;
+  }
+
+  async requestEmailVerification(
+    projectId: string,
+    input: RequestEmailVerificationInput
+  ): Promise<RequestedEmailVerification> {
+    const email = input.email.trim().toLowerCase();
+    const userResult = await this.pool.query<AuthUserRow>(
+      `
+        select id, project_id, email, status, created_at, last_sign_in_at, email_verified_at
+        from lingbase_control.auth_users
+        where project_id = $1 and lower(email) = $2
+      `,
+      [projectId, email]
+    );
+    const userRow = userResult.rows[0];
+
+    if (!userRow || userRow.status !== "active") {
+      await this.createAuthAuditLog({
+        projectId,
+        actorType: "system",
+        action: "auth.email_verification.failed",
+        metadata: { email, reason: "user_not_found_or_disabled" }
+      });
+      return { ok: true };
+    }
+
+    const user = mapAuthUser(userRow);
+    if (user.emailVerifiedAt) {
+      return { ok: true };
+    }
+
+    const verificationToken = createOpaqueSecret("lb_verify");
+    const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    await this.pool.query(
+      `
+        insert into lingbase_control.auth_email_verification_tokens (
+          id,
+          project_id,
+          user_id,
+          token_hash,
+          expires_at
+        )
+        values ($1, $2, $3, $4, $5)
+      `,
+      [
+        createId("verify"),
+        projectId,
+        user.id,
+        hashApiKey(verificationToken, this.apiKeyPepper),
+        expiresAt
+      ]
+    );
+    await this.createAuthAuditLog({
+      projectId,
+      actorType: "auth_user",
+      actorId: user.id,
+      userId: user.id,
+      action: "auth.email_verification.requested",
+      metadata: { email: user.email }
+    });
+
+    return {
+      ok: true,
+      verificationToken,
+      expiresAt: expiresAt.toISOString()
+    };
+  }
+
+  async confirmEmailVerification(
+    projectId: string,
+    input: ConfirmEmailVerificationInput
+  ): Promise<boolean> {
+    const tokenHash = hashApiKey(input.verificationToken, this.apiKeyPepper);
+    const result = await this.pool.query<EmailVerificationTokenUserRow>(
+      `
+        select
+          t.id as verification_id,
+          u.id,
+          u.project_id,
+          u.email,
+          u.status,
+          u.created_at,
+          u.last_sign_in_at,
+          u.email_verified_at
+        from lingbase_control.auth_email_verification_tokens t
+        join lingbase_control.auth_users u on u.id = t.user_id
+        where t.project_id = $1
+          and t.token_hash = $2
+          and t.used_at is null
+          and t.expires_at > now()
+          and u.status = 'active'
+      `,
+      [projectId, tokenHash]
+    );
+    const row = result.rows[0];
+
+    if (!row) {
+      await this.createAuthAuditLog({
+        projectId,
+        actorType: "system",
+        action: "auth.email_verification.failed",
+        metadata: { reason: "invalid_or_expired_token" }
+      });
+      return false;
+    }
+
+    const user = mapAuthUser(row);
+    await this.pool.query(
+      `
+        update lingbase_control.auth_users
+        set email_verified_at = coalesce(email_verified_at, now())
+        where project_id = $1 and id = $2
+      `,
+      [projectId, user.id]
+    );
+    await this.pool.query(
+      `
+        update lingbase_control.auth_email_verification_tokens
+        set used_at = now()
+        where id = $1
+      `,
+      [row.verification_id]
+    );
+    await this.createAuthAuditLog({
+      projectId,
+      actorType: "auth_user",
+      actorId: user.id,
+      userId: user.id,
+      action: "auth.email_verification.confirmed",
+      metadata: { email: user.email }
     });
 
     return true;

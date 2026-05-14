@@ -97,6 +97,23 @@ async function main() {
   });
   assertOk(me, "Auth me");
 
+  const emailVerification = await request(`/v0/projects/${project.id}/auth/email-verification/request`, {
+    method: "POST",
+    body: JSON.stringify({ email })
+  });
+  assertOk(emailVerification, "Auth email verification request");
+
+  const verificationToken = emailVerification.body.data.verificationToken;
+  if (!verificationToken) {
+    throw new Error("Auth email verification did not return a V0 verification token.");
+  }
+
+  const emailVerified = await request(`/v0/projects/${project.id}/auth/email-verification/confirm`, {
+    method: "POST",
+    body: JSON.stringify({ verificationToken })
+  });
+  assertOk(emailVerified, "Auth email verification confirm");
+
   const disabledUser = await request(`/v0/projects/${project.id}/auth/users/${session.body.data.user.id}`, {
     method: "PATCH",
     headers: authHeaders,

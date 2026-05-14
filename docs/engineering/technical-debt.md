@@ -60,7 +60,7 @@ Status: Open
 
 Impact:
 
-Email/password signup, signin, access-token verification, refresh token rotation, signout, password reset token flow, provider configuration, user status controls, disabled-user session revocation, max-active-session enforcement, audit logging, and in-memory rate limiting exist. Auth still needs production-grade policy controls, real email delivery, Redis-backed distributed rate limits, email verification, and provider expansion.
+Email/password signup, signin, access-token verification, refresh token rotation, signout, password reset token flow, email verification token flow, provider configuration, user status controls, disabled-user session revocation, max-active-session enforcement, audit logging, and in-memory rate limiting exist. Auth still needs production-grade policy controls, real email delivery, Redis-backed distributed rate limits, and provider expansion.
 
 Plan:
 

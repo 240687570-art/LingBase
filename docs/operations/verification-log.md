@@ -582,6 +582,32 @@ Results:
 - Build passed.
 - Smoke skipped cleanly because the API is not running.
 
+## 2026-05-14 Auth Email Verification Flow
+
+Scope:
+
+- Added `emailVerifiedAt` to Auth users.
+- Added email verification token table with hashed one-time token storage.
+- Added request and confirm email verification API endpoints.
+- Added SDK methods for email verification request and confirmation.
+- Smoke test covers request and confirm verification.
+
+Commands:
+
+```bash
+npm run typecheck
+npm test
+npm run build
+npm run test:smoke
+```
+
+Results:
+
+- Typecheck passed.
+- Tests passed.
+- Build passed.
+- Smoke skipped cleanly because the API is not running.
+
 ## 2026-05-14 Dashboard Password Reset Controls
 
 Scope:

@@ -15,6 +15,7 @@ import type {
   LingBaseProject,
   ProjectApiKey,
   ProjectAuthConfig,
+  RequestedEmailVerification,
   RequestedPasswordReset,
   StorageBucket,
   StorageObject,
@@ -288,6 +289,34 @@ export class LingBaseClient {
   ): Promise<{ ok: true }> {
     const response = await this.request<{ data: { ok: true } }>(
       `/v0/projects/${projectId}/auth/password-reset/confirm`,
+      {
+        method: "POST",
+        body: JSON.stringify(input)
+      }
+    );
+    return response.data;
+  }
+
+  async requestEmailVerification(
+    projectId: string,
+    input: { email: string }
+  ): Promise<RequestedEmailVerification> {
+    const response = await this.request<{ data: RequestedEmailVerification }>(
+      `/v0/projects/${projectId}/auth/email-verification/request`,
+      {
+        method: "POST",
+        body: JSON.stringify(input)
+      }
+    );
+    return response.data;
+  }
+
+  async confirmEmailVerification(
+    projectId: string,
+    input: { verificationToken: string }
+  ): Promise<{ ok: true }> {
+    const response = await this.request<{ data: { ok: true } }>(
+      `/v0/projects/${projectId}/auth/email-verification/confirm`,
       {
         method: "POST",
         body: JSON.stringify(input)

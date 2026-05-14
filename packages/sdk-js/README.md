@@ -56,6 +56,16 @@ const currentUser = await lingbase.getAuthUser(project.id, session.accessToken);
 const users = await lingbase.listAuthUsers(project.id);
 const auditLogs = await server.listAuthAuditLogs(project.id);
 
+const verification = await lingbase.requestEmailVerification(project.id, {
+  email: "demo@lingbase.local"
+});
+
+if (verification.verificationToken) {
+  await lingbase.confirmEmailVerification(project.id, {
+    verificationToken: verification.verificationToken
+  });
+}
+
 await server.updateAuthUser(project.id, currentUser.id, {
   status: "disabled"
 });

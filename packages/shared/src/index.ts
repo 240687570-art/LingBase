@@ -51,6 +51,7 @@ export interface AuthUser {
   status: "active" | "disabled";
   createdAt: string;
   lastSignInAt?: string;
+  emailVerifiedAt?: string;
 }
 
 export interface UpdateAuthUserInput {
@@ -97,6 +98,20 @@ export interface ConfirmPasswordResetInput {
   password: string;
 }
 
+export interface RequestEmailVerificationInput {
+  email: string;
+}
+
+export interface RequestedEmailVerification {
+  ok: true;
+  verificationToken?: string;
+  expiresAt?: string;
+}
+
+export interface ConfirmEmailVerificationInput {
+  verificationToken: string;
+}
+
 export interface ProjectAuthConfig {
   projectId: string;
   emailPasswordEnabled: boolean;
@@ -125,7 +140,10 @@ export type AuthAuditAction =
   | "auth.user.sessions_revoked"
   | "auth.password_reset.requested"
   | "auth.password_reset.confirmed"
-  | "auth.password_reset.failed";
+  | "auth.password_reset.failed"
+  | "auth.email_verification.requested"
+  | "auth.email_verification.confirmed"
+  | "auth.email_verification.failed";
 
 export interface AuthAuditLog {
   id: string;

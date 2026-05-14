@@ -27,6 +27,8 @@ Endpoints:
 - `POST /v0/projects/:projectId/auth/signout`
 - `POST /v0/projects/:projectId/auth/password-reset/request`
 - `POST /v0/projects/:projectId/auth/password-reset/confirm`
+- `POST /v0/projects/:projectId/auth/email-verification/request`
+- `POST /v0/projects/:projectId/auth/email-verification/confirm`
 - `GET /v0/projects/:projectId/storage/buckets`
 - `POST /v0/projects/:projectId/storage/buckets`
 - `DELETE /v0/projects/:projectId/storage/buckets/:bucketName`
