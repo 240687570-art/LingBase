@@ -23,3 +23,10 @@ npm run test:smoke
 ```
 
 The smoke test skips cleanly when the API or Postgres is not running.
+
+To include the real Storage upload/confirm path after MinIO is running:
+
+```bash
+$env:LINGBASE_SMOKE_STORAGE_UPLOAD="1"
+npm run test:smoke
+```

@@ -532,6 +532,31 @@ Results:
 - Tests passed.
 - Build passed.
 
+## 2026-05-14 Storage Smoke Coverage
+
+Scope:
+
+- Smoke test creates a Storage bucket.
+- Smoke test creates signed upload and download URLs.
+- Optional `LINGBASE_SMOKE_STORAGE_UPLOAD=1` path uploads a tiny object and confirms it through MinIO.
+- Infra README documents the optional Storage upload smoke flag.
+
+Commands:
+
+```bash
+npm run test:smoke
+npm run typecheck
+npm test
+npm run build
+```
+
+Results:
+
+- Smoke skipped cleanly because the API is not running.
+- Typecheck passed.
+- Tests passed.
+- Build passed.
+
 ## 2026-05-14 SDK Usage Guide
 
 Scope:

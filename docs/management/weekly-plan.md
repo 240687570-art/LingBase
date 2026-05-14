@@ -20,7 +20,7 @@ AI team role:
 2. Run Docker Compose end-to-end once Docker is available.
 3. Extend Dashboard coverage for Auth/Storage/Database edge cases.
 4. Add stronger Auth session controls.
-5. Extend smoke tests to cover Storage once Docker/MinIO is available.
+5. Run Storage upload/confirm smoke test once Docker/MinIO is available.
 
 ## Weekly Cadence
 

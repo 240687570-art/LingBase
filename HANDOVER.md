@@ -219,7 +219,7 @@ Implemented prototype:
 - SDK AI schema prompt helper.
 - SDK table query builder shape.
 - Node test runner setup for API, SDK, and AI engine packages.
-- Smoke test script for API/Postgres readiness plus Auth and Database runtime coverage.
+- Smoke test script for API/Postgres readiness plus Auth, Database, and Storage runtime coverage.
 - Database row CRUD API for `app_*` tables.
 - Minimal app table creation and metadata API.
 - JS SDK client for health, projects, and API keys.
@@ -242,7 +242,7 @@ Priority order:
 2. Run Docker Compose end-to-end once Docker is available.
 3. Extend Dashboard coverage for Auth/Storage/Database edge cases.
 4. Add stronger Auth session controls.
-5. Extend smoke tests to cover Storage once Docker/MinIO is available.
+5. Run Storage upload/confirm smoke test once Docker/MinIO is available.
 
 ## 9. Approval Rules
 

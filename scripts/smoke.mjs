@@ -1,4 +1,5 @@
 const apiUrl = process.env.LINGBASE_PUBLIC_API_URL ?? "http://localhost:4300";
+const shouldUploadStorageObject = process.env.LINGBASE_SMOKE_STORAGE_UPLOAD === "1";
 
 async function request(path, init) {
   const response = await fetch(`${apiUrl}${path}`, {
@@ -141,6 +142,65 @@ async function main() {
     headers: authHeaders
   });
   assertOk(rows, "App row list");
+
+  const bucketName = `smoke-${Date.now()}`;
+  const objectPath = "avatars/u1.png";
+  const bucket = await request(`/v0/projects/${project.id}/storage/buckets`, {
+    method: "POST",
+    headers: authHeaders,
+    body: JSON.stringify({
+      name: bucketName,
+      visibility: "private"
+    })
+  });
+  assertOk(bucket, "Storage bucket create");
+
+  const uploadUrl = await request(`/v0/projects/${project.id}/storage/sign-upload`, {
+    method: "POST",
+    headers: authHeaders,
+    body: JSON.stringify({
+      bucketName,
+      path: objectPath,
+      contentType: "image/png",
+      expiresInSeconds: 300
+    })
+  });
+  assertOk(uploadUrl, "Storage upload URL");
+
+  if (shouldUploadStorageObject) {
+    const upload = uploadUrl.body.data;
+    const uploadResponse = await fetch(upload.url, {
+      method: upload.method,
+      headers: upload.headers,
+      body: new Uint8Array([137, 80, 78, 71])
+    });
+
+    if (!uploadResponse.ok) {
+      throw new Error(`Storage object upload failed with ${uploadResponse.status}`);
+    }
+
+    const confirmed = await request(`/v0/projects/${project.id}/storage/confirm-upload`, {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({
+        bucketName,
+        path: objectPath,
+        contentType: "image/png"
+      })
+    });
+    assertOk(confirmed, "Storage upload confirm");
+  }
+
+  const downloadUrl = await request(`/v0/projects/${project.id}/storage/sign-download`, {
+    method: "POST",
+    headers: authHeaders,
+    body: JSON.stringify({
+      bucketName,
+      path: objectPath,
+      expiresInSeconds: 300
+    })
+  });
+  assertOk(downloadUrl, "Storage download URL");
 
   console.log("Smoke passed.");
 }
