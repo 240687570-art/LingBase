@@ -16,6 +16,8 @@ Capabilities are also structured. They mark what AI staff can run autonomously, 
 
 The `health` summary rolls those lists into quick operating metrics: available capabilities, approval requests, blocked items, and recent runs.
 
+Service checks summarize the local operating surface, including API, Postgres, Storage, Auth delivery, and Docker availability.
+
 ## What AI Employees Can Do Autonomously
 
 - Inspect the local repository state.

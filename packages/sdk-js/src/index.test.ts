@@ -128,6 +128,14 @@ test("automation status reads AI control console state", async () => {
             blockedItems: 0,
             recentRuns: 1
           },
+          serviceChecks: [
+            {
+              id: "service_api",
+              label: "API service",
+              status: "ok",
+              detail: "Available"
+            }
+          ],
           approvalGates: ["Cloud provider account"]
         }
       }),
@@ -150,6 +158,7 @@ test("automation status reads AI control console state", async () => {
     assert.equal(status.approvalRequests[0]?.priority, "high");
     assert.equal(status.capabilities[0]?.status, "available");
     assert.equal(status.health.availableCapabilities, 1);
+    assert.equal(status.serviceChecks[0]?.status, "ok");
   } finally {
     globalThis.fetch = originalFetch;
   }

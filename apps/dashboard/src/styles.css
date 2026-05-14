@@ -613,6 +613,42 @@ button:disabled {
   font-style: normal;
 }
 
+.service-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.service-check {
+  display: grid;
+  gap: 6px;
+  border: 1px solid #d7d1c4;
+  background: #fff;
+  padding: 12px;
+}
+
+.service-check.ok {
+  border-color: #9acb52;
+  background: #f7ffe8;
+}
+
+.service-check.warning {
+  border-color: #e0bd72;
+  background: #fff8e6;
+}
+
+.service-check.blocked {
+  border-color: #d9a18d;
+  background: #fff4ef;
+}
+
+.service-check span,
+.service-check em {
+  color: rgba(20, 32, 29, 0.62);
+  font-size: 13px;
+  font-style: normal;
+}
+
 @media (max-width: 860px) {
   .shell {
     grid-template-columns: 1fr;
@@ -641,7 +677,8 @@ button:disabled {
   .control-metrics,
   .control-command,
   .run-item,
-  .capability-grid {
+  .capability-grid,
+  .service-grid {
     grid-template-columns: 1fr;
   }
 }

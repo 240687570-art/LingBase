@@ -102,6 +102,13 @@ export interface AutomationHealthSummary {
   recentRuns: number;
 }
 
+export interface AutomationServiceCheck {
+  id: string;
+  label: string;
+  status: "ok" | "warning" | "blocked";
+  detail: string;
+}
+
 export interface AutomationStatusResponse {
   ok: true;
   mode: "heartbeat";
@@ -116,6 +123,7 @@ export interface AutomationStatusResponse {
   capabilities: AutomationCapability[];
   approvalGates: string[];
   health: AutomationHealthSummary;
+  serviceChecks: AutomationServiceCheck[];
 }
 
 export interface AuthUser {

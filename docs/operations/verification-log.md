@@ -536,6 +536,31 @@ Results:
 - Build passed.
 - Smoke skipped cleanly because the API is not running.
 
+## 2026-05-14 Automation Service Checks
+
+Scope:
+
+- Added `serviceChecks` to automation status.
+- Added shared and SDK test coverage for service checks.
+- Added Dashboard AI Control Operating Surface cards for API, Postgres, Storage, Auth delivery, and Docker.
+- Updated API and automation docs.
+
+Commands:
+
+```bash
+npm run typecheck
+npm test
+npm run build
+npm run test:smoke
+```
+
+Results:
+
+- Typecheck passed.
+- Tests passed.
+- Build passed.
+- Smoke skipped cleanly because the API is not running.
+
 ## 2026-05-14 Automation Health Summary
 
 Scope:

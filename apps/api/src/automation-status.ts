@@ -147,6 +147,38 @@ export function buildAutomationStatus(): AutomationStatusResponse {
       verification: "typecheck, test, build passed; smoke skipped because API is not running"
     }
   ];
+  const serviceChecks: AutomationStatusResponse["serviceChecks"] = [
+    {
+      id: "service_api",
+      label: "API service",
+      status: "ok",
+      detail: "Automation status is served by the LingBase API."
+    },
+    {
+      id: "service_postgres",
+      label: "Postgres control plane",
+      status: "warning",
+      detail: "Local route smoke tests still need a running Postgres instance."
+    },
+    {
+      id: "service_storage",
+      label: "MinIO/S3 storage",
+      status: "warning",
+      detail: "Storage provider is implemented, but MinIO integration needs Docker-based verification."
+    },
+    {
+      id: "service_delivery",
+      label: "Auth delivery",
+      status: "warning",
+      detail: "Signed webhook delivery is available; first-party email/SMS provider setup is pending approval."
+    },
+    {
+      id: "service_docker",
+      label: "Docker environment",
+      status: "blocked",
+      detail: "Docker is not installed on this machine, so full local infrastructure smoke tests are blocked."
+    }
+  ];
 
   return {
     ok: true,
@@ -198,6 +230,7 @@ export function buildAutomationStatus(): AutomationStatusResponse {
         queue.filter((item) => item.status === "blocked").length +
         capabilities.filter((capability) => capability.status === "blocked").length,
       recentRuns: recentRuns.length
-    }
+    },
+    serviceChecks
   };
 }

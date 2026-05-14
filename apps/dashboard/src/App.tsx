@@ -993,6 +993,7 @@ function AiControlPanel(props: {
   const recentRuns = props.automationStatus?.recentRuns ?? [];
   const approvalRequests = props.automationStatus?.approvalRequests ?? [];
   const capabilities = props.automationStatus?.capabilities ?? [];
+  const serviceChecks = props.automationStatus?.serviceChecks ?? [];
   const approvalGates = props.automationStatus?.approvalGates ?? aiDecisionGates;
   const activeWarnings = props.runtimeStatus?.warnings ?? [];
 
@@ -1103,6 +1104,26 @@ function AiControlPanel(props: {
               <strong>{capability.label}</strong>
               <span>{capability.detail}</span>
               <em>{capability.status}</em>
+            </article>
+          ))}
+        </div>
+      </div>
+
+      <div className="panel">
+        <div className="panel-heading">
+          <div>
+            <p>Service checks</p>
+            <h2>Operating Surface</h2>
+          </div>
+          <TerminalSquare size={20} />
+        </div>
+        <div className="service-grid">
+          {serviceChecks.length === 0 ? <EmptyState text="Service checks will load after the API is available." /> : null}
+          {serviceChecks.map((check) => (
+            <article key={check.id} className={`service-check ${check.status}`}>
+              <strong>{check.label}</strong>
+              <span>{check.detail}</span>
+              <em>{check.status}</em>
             </article>
           ))}
         </div>
