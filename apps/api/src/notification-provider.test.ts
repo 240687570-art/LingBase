@@ -131,3 +131,38 @@ test("webhook auth notification provider warns when URL is missing", async () =>
   assert.equal(warnings[0]?.bindings.type, "password_reset");
   assert.match(warnings[0]?.message ?? "", /webhook URL is not configured/i);
 });
+
+test("webhook auth notification provider warns without throwing on request failure", async () => {
+  const originalFetch = globalThis.fetch;
+  const warnings: Array<{ bindings: Record<string, unknown>; message: string }> = [];
+  const provider = createAuthNotificationProvider(
+    makeConfig("webhook", {
+      authDeliveryWebhookUrl: "https://notify.example.com/auth"
+    }),
+    {
+      info() {},
+      warn(bindings, message) {
+        warnings.push({ bindings, message });
+      }
+    }
+  );
+
+  globalThis.fetch = async () => {
+    throw new Error("network unavailable");
+  };
+
+  try {
+    await provider.sendPasswordReset({
+      projectId: "proj_1",
+      email: "user@example.com",
+      token: "lb_reset_test",
+      expiresAt: "2026-05-14T00:00:00.000Z"
+    });
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+
+  assert.equal(warnings.length, 1);
+  assert.equal(warnings[0]?.bindings.type, "password_reset");
+  assert.match(warnings[0]?.message ?? "", /webhook request failed/i);
+});

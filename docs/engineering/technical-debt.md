@@ -64,7 +64,7 @@ Email/password signup, signin, access-token verification, refresh token rotation
 
 Plan:
 
-Add first-party email/SMS delivery providers, delivery retry/outbox behavior, Redis-backed rate limits, MFA/provider expansion, and stronger security review before treating Auth as production-ready.
+Add first-party email/SMS delivery providers, durable delivery retry/outbox behavior, Redis-backed rate limits, MFA/provider expansion, and stronger security review before treating Auth as production-ready.
 
 ### Storage upload flow is partial
 

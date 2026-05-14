@@ -536,6 +536,31 @@ Results:
 - Build passed.
 - Smoke skipped cleanly because the API is not running.
 
+## 2026-05-14 Auth Webhook Failure Handling
+
+Scope:
+
+- Made Auth webhook delivery network failures non-throwing.
+- Added warning logs for failed webhook requests.
+- Added test coverage for request failure handling.
+- Clarified durable retry/outbox as remaining production work.
+
+Commands:
+
+```bash
+npm run typecheck
+npm test
+npm run build
+npm run test:smoke
+```
+
+Results:
+
+- Typecheck passed.
+- Tests passed.
+- Build passed.
+- Smoke skipped cleanly because the API is not running.
+
 ## 2026-05-14 Auth Webhook Delivery
 
 Scope:

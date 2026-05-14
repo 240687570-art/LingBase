@@ -100,21 +100,33 @@ class WebhookAuthNotificationProvider implements AuthNotificationProvider {
         .digest("hex")}`;
     }
 
-    const response = await fetch(this.webhookUrl, {
-      method: "POST",
-      headers,
-      body
-    });
+    try {
+      const response = await fetch(this.webhookUrl, {
+        method: "POST",
+        headers,
+        body
+      });
 
-    if (!response.ok) {
+      if (!response.ok) {
+        this.logger.warn?.(
+          {
+            projectId: event.projectId,
+            email: event.email,
+            type: event.type,
+            status: response.status
+          },
+          "Auth delivery webhook returned a non-success response."
+        );
+      }
+    } catch (error) {
       this.logger.warn?.(
         {
           projectId: event.projectId,
           email: event.email,
           type: event.type,
-          status: response.status
+          error
         },
-        "Auth delivery webhook returned a non-success response."
+        "Auth delivery webhook request failed."
       );
     }
   }
