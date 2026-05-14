@@ -67,3 +67,50 @@ test("runtime status reads operational warnings", async () => {
     globalThis.fetch = originalFetch;
   }
 });
+
+test("automation status reads AI control console state", async () => {
+  const originalFetch = globalThis.fetch;
+
+  globalThis.fetch = async () =>
+    new Response(
+      JSON.stringify({
+        data: {
+          ok: true,
+          mode: "heartbeat",
+          cadence: "Every 30 minutes",
+          manualCommand: "继续推进工作",
+          staff: [
+            {
+              role: "Engineering Lead",
+              owner: "Codex",
+              status: "active",
+              focus: "Implementation"
+            }
+          ],
+          queue: [
+            {
+              label: "Build console",
+              status: "running",
+              detail: "In progress"
+            }
+          ],
+          approvalGates: ["Cloud provider account"]
+        }
+      }),
+      {
+        status: 200,
+        headers: { "content-type": "application/json" }
+      }
+    );
+
+  try {
+    const client = createClient({ baseUrl: "http://localhost:4300" });
+    const status = await client.automationStatus();
+
+    assert.equal(status.mode, "heartbeat");
+    assert.equal(status.staff[0]?.status, "active");
+    assert.equal(status.queue[0]?.status, "running");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});

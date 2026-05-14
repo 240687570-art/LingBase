@@ -59,6 +59,29 @@ export interface RuntimeStatusResponse {
   warnings: string[];
 }
 
+export interface AutomationStaffMember {
+  role: string;
+  owner: string;
+  status: "active" | "queued" | "blocked";
+  focus: string;
+}
+
+export interface AutomationQueueItem {
+  label: string;
+  status: "done" | "running" | "queued" | "blocked";
+  detail: string;
+}
+
+export interface AutomationStatusResponse {
+  ok: true;
+  mode: "heartbeat";
+  cadence: string;
+  manualCommand: string;
+  staff: AutomationStaffMember[];
+  queue: AutomationQueueItem[];
+  approvalGates: string[];
+}
+
 export interface AuthUser {
   id: string;
   projectId: string;

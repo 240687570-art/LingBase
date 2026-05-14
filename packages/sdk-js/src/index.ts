@@ -1,6 +1,7 @@
 import type {
   AuthSession,
   AuthAuditLog,
+  AutomationStatusResponse,
   AuthUser,
   AppTable,
   CreateAppTableInput,
@@ -110,6 +111,11 @@ export class LingBaseClient {
 
   async runtimeStatus(): Promise<RuntimeStatusResponse> {
     const response = await this.request<{ data: RuntimeStatusResponse }>("/v0/runtime/status");
+    return response.data;
+  }
+
+  async automationStatus(): Promise<AutomationStatusResponse> {
+    const response = await this.request<{ data: AutomationStatusResponse }>("/v0/automation/status");
     return response.data;
   }
 

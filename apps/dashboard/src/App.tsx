@@ -2,6 +2,7 @@ import { createClient } from "@lingbase/sdk-js";
 import type {
   AuthSession,
   AuthAuditLog,
+  AutomationStatusResponse,
   AuthUser,
   AppTable,
   CreatedProjectApiKey,
@@ -142,6 +143,7 @@ export function App() {
   const [schemaPrompt, setSchemaPrompt] = useState("");
   const [status, setStatus] = useState("Connecting to LingBase API...");
   const [runtimeStatus, setRuntimeStatus] = useState<RuntimeStatusResponse | null>(null);
+  const [automationStatus, setAutomationStatus] = useState<AutomationStatusResponse | null>(null);
   const [notice, setNotice] = useState("");
   const [noticeTone, setNoticeTone] = useState<NoticeTone>("info");
   const [busy, setBusy] = useState("");
@@ -286,6 +288,7 @@ export function App() {
       .then(async (health) => {
         setStatus(`${health.service} ${health.version} is online`);
         setRuntimeStatus(await publicClient.runtimeStatus());
+        setAutomationStatus(await publicClient.automationStatus());
         await refreshProjects();
       })
       .catch(() => {
@@ -961,6 +964,7 @@ export function App() {
         {activePanel === "control" ? (
           <AiControlPanel
             runtimeStatus={runtimeStatus}
+            automationStatus={automationStatus}
             copyText={copyText}
             disabled={Boolean(busy)}
           />
@@ -979,10 +983,14 @@ export function App() {
 
 function AiControlPanel(props: {
   runtimeStatus: RuntimeStatusResponse | null;
+  automationStatus: AutomationStatusResponse | null;
   copyText: (value: string) => Promise<void>;
   disabled: boolean;
 }) {
-  const automationCommand = "继续推进工作";
+  const automationCommand = props.automationStatus?.manualCommand ?? "继续推进工作";
+  const staff = props.automationStatus?.staff ?? aiStaff;
+  const queue = props.automationStatus?.queue ?? aiExecutionQueue;
+  const approvalGates = props.automationStatus?.approvalGates ?? aiDecisionGates;
   const activeWarnings = props.runtimeStatus?.warnings ?? [];
 
   return (
@@ -996,9 +1004,13 @@ function AiControlPanel(props: {
           <PlayCircle size={22} />
         </div>
         <div className="control-metrics">
-          <MetricTile label="Automation" value="ACTIVE" detail="Heartbeat checks every 30 minutes" />
-          <MetricTile label="AI Staff" value={`${aiStaff.length}`} detail="Roles tracked in this console" />
-          <MetricTile label="Queue" value={`${aiExecutionQueue.length}`} detail="Work items under operator control" />
+          <MetricTile
+            label="Automation"
+            value={props.automationStatus?.mode.toUpperCase() ?? "LOCAL"}
+            detail={props.automationStatus?.cadence ?? "Fallback console data"}
+          />
+          <MetricTile label="AI Staff" value={`${staff.length}`} detail="Roles tracked in this console" />
+          <MetricTile label="Queue" value={`${queue.length}`} detail="Work items under operator control" />
           <MetricTile label="Warnings" value={`${activeWarnings.length}`} detail="Runtime production notes" />
         </div>
         <div className="control-command">
@@ -1019,13 +1031,13 @@ function AiControlPanel(props: {
             <Bot size={20} />
           </div>
           <div className="stack">
-            {aiStaff.map((staff) => (
-              <article key={staff.role} className="project-item">
+            {staff.map((member) => (
+              <article key={member.role} className="project-item">
                 <div>
-                  <strong>{staff.role}</strong>
-                  <span>{staff.owner} · {staff.focus}</span>
+                  <strong>{member.role}</strong>
+                  <span>{member.owner} · {member.focus}</span>
                 </div>
-                <em>{staff.status}</em>
+                <em>{member.status}</em>
               </article>
             ))}
           </div>
@@ -1040,7 +1052,7 @@ function AiControlPanel(props: {
             <ListChecks size={20} />
           </div>
           <div className="stack">
-            {aiExecutionQueue.map((item) => (
+            {queue.map((item) => (
               <article key={item.label} className={`queue-item ${item.status}`}>
                 <CheckCircle2 size={18} />
                 <div>
@@ -1064,7 +1076,7 @@ function AiControlPanel(props: {
             <Shield size={20} />
           </div>
           <div className="stack">
-            {aiDecisionGates.map((gate) => (
+            {approvalGates.map((gate) => (
               <article key={gate} className="project-item">
                 <div>
                   <strong>{gate}</strong>

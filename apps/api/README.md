@@ -10,6 +10,7 @@ Endpoints:
 
 - `GET /health`
 - `GET /v0/runtime/status`
+- `GET /v0/automation/status`
 - `GET /v0/projects`
 - `POST /v0/projects`
 - `GET /v0/projects/:projectId/api-keys`
@@ -58,3 +59,5 @@ Auth delivery uses `AUTH_DELIVERY_PROVIDER=dev-log` by default, which writes pas
 Webhook delivery events include `eventId`, `type`, `projectId`, `email`, `token`, `expiresAt`, and `createdAt`. Notification gateways should store `eventId` for idempotency and verify `x-lingbase-signature` before sending SMS, email, or enterprise messages.
 
 `GET /v0/runtime/status` returns non-secret operational flags and production-readiness warnings for the dashboard and deployment checks.
+
+`GET /v0/automation/status` returns non-secret AI staff, queue, approval-gate, and manual continuation state for the Dashboard AI Control console.

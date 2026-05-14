@@ -536,6 +536,32 @@ Results:
 - Build passed.
 - Smoke skipped cleanly because the API is not running.
 
+## 2026-05-14 Automation Status API
+
+Scope:
+
+- Added `GET /v0/automation/status` for non-secret AI Control console state.
+- Added shared and SDK automation status types/client method.
+- Wired Dashboard AI Control to use API-backed status with local fallback data.
+- Added API and SDK test coverage.
+- Updated API, automation, and AI team docs.
+
+Commands:
+
+```bash
+npm run typecheck
+npm test
+npm run build
+npm run test:smoke
+```
+
+Results:
+
+- Typecheck passed.
+- Tests passed.
+- Build passed.
+- Smoke skipped cleanly because the API is not running.
+
 ## 2026-05-14 AI Control Console
 
 Scope:

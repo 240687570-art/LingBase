@@ -1,6 +1,7 @@
 import { buildSchemaPrompt } from "@lingbase/ai-engine";
 import type { FastifyInstance } from "fastify";
 import type { RequestedEmailVerification, RequestedPasswordReset } from "@lingbase/shared";
+import { buildAutomationStatus } from "./automation-status.js";
 import { requireAuthUser } from "./auth-tokens.js";
 import { requireProjectApiKey } from "./authz.js";
 import type { ApiConfig } from "./config.js";
@@ -42,6 +43,10 @@ export async function registerRoutes(
 
   app.get("/v0/runtime/status", async () => ({
     data: buildRuntimeStatus(config)
+  }));
+
+  app.get("/v0/automation/status", async () => ({
+    data: buildAutomationStatus()
   }));
 
   app.get("/v0/projects", async () => ({

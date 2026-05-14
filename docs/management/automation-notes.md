@@ -8,6 +8,8 @@ The heartbeat is a scheduled continuation mechanism, not a permanently running b
 
 The Dashboard also includes an `AI Control` console. It is the product-facing control surface for this operating model: AI staff roles, execution queue, runtime safety posture, human approval gates, and the manual continuation command are visible in one place.
 
+The API exposes this same non-secret operating state at `GET /v0/automation/status`, and the Dashboard uses it when the API is available.
+
 ## What AI Employees Can Do Autonomously
 
 - Inspect the local repository state.

@@ -119,3 +119,8 @@ The Dashboard includes an `AI Control` module for the founder/operator role. It 
 - The manual continuation command for immediate execution.
 
 This console is the first version of the AI project execution cockpit. Future versions should connect it to persisted tasks, run history, automation events, and approval workflows.
+
+Current data source:
+
+- `GET /v0/automation/status` returns non-secret staff, queue, approval-gate, cadence, and manual command state.
+- Dashboard falls back to local console data if the API is not running.
