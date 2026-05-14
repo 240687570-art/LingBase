@@ -12,3 +12,6 @@ export function hashApiKey(rawKey: string, pepper: string): string {
   return createHash("sha256").update(`${rawKey}.${pepper}`).digest("hex");
 }
 
+export function createOpaqueSecret(prefix: string): string {
+  return `${prefix}_${randomUUID().replaceAll("-", "")}${randomBytes(12).toString("hex")}`;
+}

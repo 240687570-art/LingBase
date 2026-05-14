@@ -55,3 +55,31 @@ Results:
 Environment note:
 
 - Route-level Auth behavior still requires a running Postgres instance for full smoke testing.
+
+## 2026-05-14 API Key And Auth Session Hardening
+
+Scope:
+
+- API key verification.
+- API key revocation.
+- Last-used tracking for API keys.
+- Auth refresh token storage.
+- Refresh token rotation.
+- Signout by refresh token.
+- SDK methods for API key revocation, runtime verification, refresh, and signout.
+
+Commands:
+
+```bash
+npm run typecheck
+npm run build
+```
+
+Results:
+
+- Typecheck passed.
+- Build passed.
+
+Environment note:
+
+- Full route smoke testing still requires Postgres. Docker is not available on this machine.

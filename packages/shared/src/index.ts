@@ -14,10 +14,19 @@ export interface ProjectApiKey {
   name: string;
   prefix: string;
   createdAt: string;
+  lastUsedAt?: string;
+  revokedAt?: string;
 }
 
 export interface CreatedProjectApiKey extends ProjectApiKey {
   rawKey: string;
+}
+
+export interface VerifiedProjectApiKey {
+  id: string;
+  projectId: string;
+  name: string;
+  prefix: string;
 }
 
 export interface CreateProjectInput {
@@ -57,5 +66,14 @@ export interface SignInInput {
 export interface AuthSession {
   user: AuthUser;
   accessToken: string;
+  refreshToken: string;
   expiresAt: string;
+}
+
+export interface RefreshSessionInput {
+  refreshToken: string;
+}
+
+export interface SignOutInput {
+  refreshToken: string;
 }

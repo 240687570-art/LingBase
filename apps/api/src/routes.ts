@@ -1,5 +1,6 @@
 import { buildSchemaPrompt } from "@lingbase/ai-engine";
 import type { FastifyInstance } from "fastify";
+import { requireProjectApiKey } from "./authz.js";
 import type { LingBaseStore } from "./store.js";
 
 export async function registerRoutes(app: FastifyInstance, store: LingBaseStore): Promise<void> {
@@ -51,6 +52,36 @@ export async function registerRoutes(app: FastifyInstance, store: LingBaseStore)
 
     const key = await store.createApiKey(request.params.projectId, { name });
     return reply.code(201).send({ data: key });
+  });
+
+  app.delete<{
+    Params: { projectId: string; keyId: string };
+  }>("/v0/projects/:projectId/api-keys/:keyId", async (request, reply) => {
+    if (!(await store.getProject(request.params.projectId))) {
+      return reply.code(404).send({ error: "Project not found." });
+    }
+
+    const revoked = await store.revokeApiKey(request.params.projectId, request.params.keyId);
+
+    if (!revoked) {
+      return reply.code(404).send({ error: "API key not found or already revoked." });
+    }
+
+    return reply.code(204).send();
+  });
+
+  app.get<{
+    Params: { projectId: string };
+  }>("/v0/projects/:projectId/runtime/verify", async (request, reply) => {
+    if (!(await store.getProject(request.params.projectId))) {
+      return reply.code(404).send({ error: "Project not found." });
+    }
+
+    if (!(await requireProjectApiKey(request, reply, store))) {
+      return;
+    }
+
+    return { data: { ok: true } };
   });
 
   app.get<{
@@ -108,6 +139,47 @@ export async function registerRoutes(app: FastifyInstance, store: LingBaseStore)
     }
 
     return { data: session };
+  });
+
+  app.post<{
+    Params: { projectId: string };
+    Body: { refreshToken?: string };
+  }>("/v0/projects/:projectId/auth/refresh", async (request, reply) => {
+    if (!(await store.getProject(request.params.projectId))) {
+      return reply.code(404).send({ error: "Project not found." });
+    }
+
+    const refreshToken = request.body.refreshToken?.trim();
+
+    if (!refreshToken) {
+      return reply.code(400).send({ error: "Refresh token is required." });
+    }
+
+    const session = await store.refreshSession(request.params.projectId, { refreshToken });
+
+    if (!session) {
+      return reply.code(401).send({ error: "Invalid or expired refresh token." });
+    }
+
+    return { data: session };
+  });
+
+  app.post<{
+    Params: { projectId: string };
+    Body: { refreshToken?: string };
+  }>("/v0/projects/:projectId/auth/signout", async (request, reply) => {
+    if (!(await store.getProject(request.params.projectId))) {
+      return reply.code(404).send({ error: "Project not found." });
+    }
+
+    const refreshToken = request.body.refreshToken?.trim();
+
+    if (!refreshToken) {
+      return reply.code(400).send({ error: "Refresh token is required." });
+    }
+
+    await store.signOut(request.params.projectId, { refreshToken });
+    return reply.code(204).send();
   });
 
   app.post<{

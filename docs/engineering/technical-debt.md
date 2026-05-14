@@ -18,17 +18,17 @@ Resolution:
 
 API project and API key storage now uses Postgres through the `pg` client.
 
-### API keys need full lifecycle management
+### API keys need runtime adoption across services
 
 Status: Open
 
 Impact:
 
-V0 now generates raw API keys once and stores hashes at rest, but it still needs verification middleware, last-used tracking, revocation endpoints, and UI copy flows.
+V0 now generates raw API keys once, stores hashes at rest, verifies keys, tracks last usage, and supports revocation. Runtime Database/Auth/Storage routes still need to consistently use this authorization path.
 
 Plan:
 
-Implement API key verification middleware, revocation, last-used tracking, and project runtime auth.
+Use project API key verification across Database, Storage, and other project runtime APIs.
 
 ### Dashboard is single-screen prototype
 
@@ -60,7 +60,7 @@ Status: Open
 
 Impact:
 
-Email/password signup and signin exist, but token verification middleware, refresh tokens, signout, session revocation, provider configuration, and audit logging are not implemented yet.
+Email/password signup, signin, refresh token rotation, and signout exist, but access-token verification middleware, provider configuration, and audit logging are not implemented yet.
 
 Plan:
 

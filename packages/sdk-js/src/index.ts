@@ -58,6 +58,19 @@ export class LingBaseClient {
     return response.data;
   }
 
+  async revokeApiKey(projectId: string, keyId: string): Promise<void> {
+    await this.request<void>(`/v0/projects/${projectId}/api-keys/${keyId}`, {
+      method: "DELETE"
+    });
+  }
+
+  async verifyProjectApiKey(projectId: string): Promise<{ ok: true }> {
+    const response = await this.request<{ data: { ok: true } }>(
+      `/v0/projects/${projectId}/runtime/verify`
+    );
+    return response.data;
+  }
+
   async listAuthUsers(projectId: string): Promise<AuthUser[]> {
     const response = await this.request<{ data: AuthUser[] }>(
       `/v0/projects/${projectId}/auth/users`
@@ -93,6 +106,24 @@ export class LingBaseClient {
     return response.data;
   }
 
+  async refreshSession(projectId: string, input: { refreshToken: string }): Promise<AuthSession> {
+    const response = await this.request<{ data: AuthSession }>(
+      `/v0/projects/${projectId}/auth/refresh`,
+      {
+        method: "POST",
+        body: JSON.stringify(input)
+      }
+    );
+    return response.data;
+  }
+
+  async signOut(projectId: string, input: { refreshToken: string }): Promise<void> {
+    await this.request<void>(`/v0/projects/${projectId}/auth/signout`, {
+      method: "POST",
+      body: JSON.stringify(input)
+    });
+  }
+
   private async request<T>(path: string, init: RequestInit = {}): Promise<T> {
     const response = await fetch(`${this.baseUrl}${path}`, {
       ...init,
@@ -106,6 +137,10 @@ export class LingBaseClient {
     if (!response.ok) {
       const errorText = await response.text();
       throw new Error(errorText || `LingBase request failed with ${response.status}`);
+    }
+
+    if (response.status === 204) {
+      return undefined as T;
     }
 
     return response.json() as Promise<T>;

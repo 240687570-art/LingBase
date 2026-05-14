@@ -29,8 +29,12 @@ export async function ensureControlPlaneSchema(pool: Pool): Promise<void> {
       key_hash text not null,
       key_prefix text not null,
       created_at timestamptz not null default now(),
+      last_used_at timestamptz,
       revoked_at timestamptz
     );
+
+    alter table lingbase_control.project_api_keys
+      add column if not exists last_used_at timestamptz;
 
     create table if not exists lingbase_control.ai_provider_configs (
       id text primary key default gen_random_uuid()::text,
@@ -53,5 +57,18 @@ export async function ensureControlPlaneSchema(pool: Pool): Promise<void> {
 
     create unique index if not exists auth_users_project_email_idx
       on lingbase_control.auth_users (project_id, lower(email));
+
+    create table if not exists lingbase_control.auth_sessions (
+      id text primary key,
+      project_id text not null references lingbase_control.projects(id) on delete cascade,
+      user_id text not null references lingbase_control.auth_users(id) on delete cascade,
+      refresh_token_hash text not null,
+      created_at timestamptz not null default now(),
+      expires_at timestamptz not null,
+      revoked_at timestamptz
+    );
+
+    create unique index if not exists auth_sessions_refresh_hash_idx
+      on lingbase_control.auth_sessions (refresh_token_hash);
   `);
 }

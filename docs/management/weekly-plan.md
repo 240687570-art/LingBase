@@ -16,13 +16,12 @@ AI team role:
 
 ## This Week Goals
 
-1. Finish API key verification middleware and revocation endpoints.
-2. Harden Auth token verification, refresh, and signout.
-3. Add Storage bucket/object prototype.
-4. Create Quickstart dashboard structure.
-5. Add SDK clients for Storage, AI, and table query shape.
-6. Add first integration test path.
-7. Prepare Docker/API service integration.
+1. Add Auth access-token verification middleware.
+2. Add Storage bucket/object prototype.
+3. Create Quickstart dashboard structure.
+4. Add SDK clients for Storage, AI, and table query shape.
+5. Add first integration test path.
+6. Prepare Docker/API service integration.
 
 ## Weekly Cadence
 

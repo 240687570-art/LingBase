@@ -6,11 +6,19 @@ import type {
   CreateProjectInput,
   LingBaseProject,
   ProjectApiKey,
+  RefreshSessionInput,
   SignInInput,
-  SignUpInput
+  SignOutInput,
+  SignUpInput,
+  VerifiedProjectApiKey
 } from "@lingbase/shared";
 import type { Pool } from "pg";
-import { createProjectApiKeySecret, getApiKeyPrefix, hashApiKey } from "./api-keys.js";
+import {
+  createOpaqueSecret,
+  createProjectApiKeySecret,
+  getApiKeyPrefix,
+  hashApiKey
+} from "./api-keys.js";
 import { hashPassword, verifyPassword } from "./passwords.js";
 import { createAccessToken } from "./tokens.js";
 
@@ -28,6 +36,8 @@ interface ApiKeyRow {
   name: string;
   key_prefix: string;
   created_at: Date;
+  last_used_at: Date | null;
+  revoked_at: Date | null;
 }
 
 interface AuthUserRow {
@@ -38,6 +48,10 @@ interface AuthUserRow {
   created_at: Date;
   last_sign_in_at: Date | null;
   password_hash?: string;
+}
+
+interface AuthSessionUserRow extends AuthUserRow {
+  session_id: string;
 }
 
 function createId(prefix: string): string {
@@ -60,7 +74,9 @@ function mapApiKey(row: ApiKeyRow): ProjectApiKey {
     projectId: row.project_id,
     name: row.name,
     prefix: row.key_prefix,
-    createdAt: row.created_at.toISOString()
+    createdAt: row.created_at.toISOString(),
+    ...(row.last_used_at ? { lastUsedAt: row.last_used_at.toISOString() } : {}),
+    ...(row.revoked_at ? { revokedAt: row.revoked_at.toISOString() } : {})
   };
 }
 
@@ -124,6 +140,7 @@ export class LingBaseStore {
     const result = await this.pool.query<ApiKeyRow>(
       `
         select id, project_id, name, key_prefix, created_at
+          , last_used_at, revoked_at
         from lingbase_control.project_api_keys
         where project_id = $1 and revoked_at is null
         order by created_at desc
@@ -146,7 +163,7 @@ export class LingBaseStore {
       `
         insert into lingbase_control.project_api_keys (id, project_id, name, key_hash, key_prefix)
         values ($1, $2, $3, $4, $5)
-        returning id, project_id, name, key_prefix, created_at
+        returning id, project_id, name, key_prefix, created_at, last_used_at, revoked_at
       `,
       [createId("key"), projectId, input.name.trim(), keyHash, prefix]
     );
@@ -154,6 +171,44 @@ export class LingBaseStore {
     return {
       ...mapApiKey(result.rows[0]!),
       rawKey
+    };
+  }
+
+  async revokeApiKey(projectId: string, keyId: string): Promise<boolean> {
+    const result = await this.pool.query(
+      `
+        update lingbase_control.project_api_keys
+        set revoked_at = now()
+        where project_id = $1 and id = $2 and revoked_at is null
+      `,
+      [projectId, keyId]
+    );
+
+    return (result.rowCount ?? 0) > 0;
+  }
+
+  async verifyApiKey(projectId: string, rawKey: string): Promise<VerifiedProjectApiKey | undefined> {
+    const keyHash = hashApiKey(rawKey, this.apiKeyPepper);
+    const result = await this.pool.query<ApiKeyRow>(
+      `
+        update lingbase_control.project_api_keys
+        set last_used_at = now()
+        where project_id = $1 and key_hash = $2 and revoked_at is null
+        returning id, project_id, name, key_prefix, created_at, last_used_at, revoked_at
+      `,
+      [projectId, keyHash]
+    );
+    const row = result.rows[0];
+
+    if (!row) {
+      return undefined;
+    }
+
+    return {
+      id: row.id,
+      projectId: row.project_id,
+      name: row.name,
+      prefix: row.key_prefix
     };
   }
 
@@ -220,8 +275,64 @@ export class LingBaseStore {
     return this.createSession(mapAuthUser(updated.rows[0]!));
   }
 
-  private createSession(user: AuthUser): AuthSession {
+  async refreshSession(projectId: string, input: RefreshSessionInput): Promise<AuthSession | undefined> {
+    const refreshTokenHash = hashApiKey(input.refreshToken, this.apiKeyPepper);
+    const result = await this.pool.query<AuthSessionUserRow>(
+      `
+        select
+          s.id as session_id,
+          u.id,
+          u.project_id,
+          u.email,
+          u.status,
+          u.created_at,
+          u.last_sign_in_at
+        from lingbase_control.auth_sessions s
+        join lingbase_control.auth_users u on u.id = s.user_id
+        where s.project_id = $1
+          and s.refresh_token_hash = $2
+          and s.revoked_at is null
+          and s.expires_at > now()
+          and u.status = 'active'
+      `,
+      [projectId, refreshTokenHash]
+    );
+    const row = result.rows[0];
+
+    if (!row) {
+      return undefined;
+    }
+
+    await this.pool.query(
+      `
+        update lingbase_control.auth_sessions
+        set revoked_at = now()
+        where id = $1
+      `,
+      [row.session_id]
+    );
+
+    return this.createSession(mapAuthUser(row));
+  }
+
+  async signOut(projectId: string, input: SignOutInput): Promise<boolean> {
+    const refreshTokenHash = hashApiKey(input.refreshToken, this.apiKeyPepper);
+    const result = await this.pool.query(
+      `
+        update lingbase_control.auth_sessions
+        set revoked_at = now()
+        where project_id = $1 and refresh_token_hash = $2 and revoked_at is null
+      `,
+      [projectId, refreshTokenHash]
+    );
+
+    return (result.rowCount ?? 0) > 0;
+  }
+
+  private async createSession(user: AuthUser): Promise<AuthSession> {
     const expiresAt = new Date(Date.now() + this.sessionTtlSeconds * 1000);
+    const refreshToken = createOpaqueSecret("lb_refresh");
+    const refreshTokenHash = hashApiKey(refreshToken, this.apiKeyPepper);
     const accessToken = createAccessToken(
       {
         sub: user.id,
@@ -232,9 +343,19 @@ export class LingBaseStore {
       this.jwtSecret
     );
 
+    await this.pool.query(
+      `
+        insert into lingbase_control.auth_sessions
+          (id, project_id, user_id, refresh_token_hash, expires_at)
+        values ($1, $2, $3, $4, $5)
+      `,
+      [createId("sess"), user.projectId, user.id, refreshTokenHash, expiresAt]
+    );
+
     return {
       user,
       accessToken,
+      refreshToken,
       expiresAt: expiresAt.toISOString()
     };
   }
