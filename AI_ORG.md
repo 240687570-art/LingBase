@@ -277,7 +277,7 @@ Scope:
 
 AI can execute automatically:
 
-- Code changes inside `D:\Projects\LingBase`.
+- Code changes inside `D:\代码\LingBase`.
 - Documentation.
 - Tests.
 - Local builds.
@@ -312,4 +312,3 @@ Preferred files:
 - Decisions: `docs/management/decision-log.md`
 - Releases: `docs/operations/release-process.md`
 - Maintenance: `docs/operations/maintenance-plan.md`
-

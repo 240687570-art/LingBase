@@ -13,7 +13,7 @@ Project name:
 Project root:
 
 ```txt
-D:\Projects\LingBase
+D:\代码\LingBase
 ```
 
 Current stage:

@@ -84,7 +84,7 @@ Create a runnable V0 foundation:
 
 Completed:
 
-- Project folder moved to `D:\Projects\LingBase`.
+- Project folder moved to `D:\代码\LingBase`.
 - Git repository initialized.
 - Product documentation created.
 - Strategy notes created.
@@ -107,4 +107,3 @@ Next:
 - Add SDK query builder shape.
 - Add Auth signup/signin prototype.
 - Add Storage bucket/object prototype.
-

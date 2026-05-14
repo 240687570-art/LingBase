@@ -14,7 +14,7 @@ China already has BaaS and cloud development platforms. The stronger opportunity
 
 Decision:
 
-The official project root is `D:\Projects\LingBase`.
+The official project root is `D:\代码\LingBase`.
 
 Reason:
 
@@ -39,4 +39,3 @@ V0 will focus on monorepo, API, Dashboard, SDK, Postgres, Redis, MinIO, project 
 Reason:
 
 The first milestone should prove the 10-minute backend setup loop before expanding into full Supabase parity.
-

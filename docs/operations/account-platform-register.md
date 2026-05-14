@@ -41,7 +41,7 @@ Owner:
 Project location:
 
 ```txt
-D:\Projects\LingBase
+D:\代码\LingBase
 ```
 
 Billing enabled:
@@ -139,4 +139,3 @@ Status:
 Founder approval required:
 
 - Yes before public launch.
-
