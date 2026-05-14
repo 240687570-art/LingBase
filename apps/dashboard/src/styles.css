@@ -643,6 +643,7 @@ button:disabled {
 }
 
 .service-check span,
+.service-check small,
 .service-check em {
   color: rgba(20, 32, 29, 0.62);
   font-size: 13px;

@@ -1123,6 +1123,7 @@ function AiControlPanel(props: {
             <article key={check.id} className={`service-check ${check.status}`}>
               <strong>{check.label}</strong>
               <span>{check.detail}</span>
+              <small>{check.nextAction}</small>
               <em>{check.status}</em>
             </article>
           ))}

@@ -107,6 +107,7 @@ export interface AutomationServiceCheck {
   label: string;
   status: "ok" | "warning" | "blocked";
   detail: string;
+  nextAction: string;
 }
 
 export interface AutomationStatusResponse {

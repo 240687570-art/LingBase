@@ -152,31 +152,36 @@ export function buildAutomationStatus(): AutomationStatusResponse {
       id: "service_api",
       label: "API service",
       status: "ok",
-      detail: "Automation status is served by the LingBase API."
+      detail: "Automation status is served by the LingBase API.",
+      nextAction: "Keep extending non-secret control-plane status APIs."
     },
     {
       id: "service_postgres",
       label: "Postgres control plane",
       status: "warning",
-      detail: "Local route smoke tests still need a running Postgres instance."
+      detail: "Local route smoke tests still need a running Postgres instance.",
+      nextAction: "Start Postgres through Docker Compose or provide a DATABASE_URL."
     },
     {
       id: "service_storage",
       label: "MinIO/S3 storage",
       status: "warning",
-      detail: "Storage provider is implemented, but MinIO integration needs Docker-based verification."
+      detail: "Storage provider is implemented, but MinIO integration needs Docker-based verification.",
+      nextAction: "Run MinIO through Docker Compose and repeat Storage smoke coverage."
     },
     {
       id: "service_delivery",
       label: "Auth delivery",
       status: "warning",
-      detail: "Signed webhook delivery is available; first-party email/SMS provider setup is pending approval."
+      detail: "Signed webhook delivery is available; first-party email/SMS provider setup is pending approval.",
+      nextAction: "Choose Aliyun, Tencent Cloud, private SMTP, or customer webhook gateway."
     },
     {
       id: "service_docker",
       label: "Docker environment",
       status: "blocked",
-      detail: "Docker is not installed on this machine, so full local infrastructure smoke tests are blocked."
+      detail: "Docker is not installed on this machine, so full local infrastructure smoke tests are blocked.",
+      nextAction: "Install Docker Desktop or run verification on a Docker-capable host."
     }
   ];
 

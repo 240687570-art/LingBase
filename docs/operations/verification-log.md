@@ -536,6 +536,30 @@ Results:
 - Build passed.
 - Smoke skipped cleanly because the API is not running.
 
+## 2026-05-14 Service Check Next Actions
+
+Scope:
+
+- Added `nextAction` to automation service checks.
+- Dashboard AI Control now shows concrete unlock steps for service warning and blocked states.
+- Updated API, SDK test coverage, and automation docs.
+
+Commands:
+
+```bash
+npm run typecheck
+npm test
+npm run build
+npm run test:smoke
+```
+
+Results:
+
+- Typecheck passed.
+- Tests passed.
+- Build passed.
+- Smoke skipped cleanly because the API is not running.
+
 ## 2026-05-14 Automation Service Checks
 
 Scope:

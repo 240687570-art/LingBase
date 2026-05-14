@@ -24,5 +24,6 @@ test("builds automation status for the AI control console", () => {
   assert.equal(status.health.recentRuns, status.recentRuns.length);
   assert.equal(status.serviceChecks.some((check) => check.status === "ok"), true);
   assert.equal(status.serviceChecks.some((check) => check.status === "blocked"), true);
+  assert.equal(status.serviceChecks.every((check) => check.nextAction.length > 0), true);
   assert.equal(status.approvalGates.length > 0, true);
 });
