@@ -1,0 +1,118 @@
+# Backup And Restore Plan
+
+Purpose:
+
+- Define the minimum backup and restore posture for private deployment pilots.
+- Keep customer data handling explicit before production commitments.
+- Separate local documentation from customer-specific infrastructure choices.
+
+## Scope
+
+Back up:
+
+- Postgres control-plane database.
+- MinIO or S3-compatible object storage bucket.
+- Deployment environment variable inventory without secret values.
+- Handover and verification documents.
+
+Do not back up into project docs:
+
+- Raw API keys.
+- Provider credentials.
+- Customer data exports.
+- Private keys.
+- Webhook secrets.
+
+## Ownership
+
+Customer-owned environment:
+
+- Customer owns backup location, retention policy, access control, and recovery approval.
+- LingBase implementation team documents required backup targets and restore steps.
+
+LingBase AI staff:
+
+- Keep this plan current when runtime, storage, Auth delivery, or database behavior changes.
+- Record verified backup and restore checks in `docs/operations/verification-log.md`.
+
+Founder approval:
+
+- Required before promising backup RPO, RTO, SLA, or compliance guarantees.
+
+## Backup Targets
+
+### Postgres
+
+Minimum target:
+
+- `lingbase_control` schema.
+- Project, API key metadata, Auth config, Auth users, sessions, audit logs, app table metadata, and Storage metadata.
+
+Pilot approach:
+
+- Use `pg_dump` or the customer's managed database backup feature.
+- Store backups in a customer-controlled location.
+- Encrypt backups according to customer policy.
+
+### Object Storage
+
+Minimum target:
+
+- The configured `S3_BUCKET`.
+- Object keys under project-isolated prefixes.
+
+Pilot approach:
+
+- Use provider lifecycle/versioning if available.
+- For MinIO, use customer-approved bucket replication or scheduled export.
+- Verify that object metadata in Postgres and objects in storage can be reconciled.
+
+### Configuration Inventory
+
+Record names, not secret values:
+
+- `DATABASE_URL`
+- `AUTH_RETURN_TEST_TOKENS`
+- `AUTH_DELIVERY_PROVIDER`
+- `AUTH_DELIVERY_WEBHOOK_URL`
+- `S3_ENDPOINT`
+- `S3_BUCKET`
+
+Secret values must stay in the customer's secret manager or deployment system.
+
+## Restore Drill
+
+Minimum pilot restore drill:
+
+1. Confirm restore target environment.
+2. Stop API writes or isolate the restore test environment.
+3. Restore Postgres backup.
+4. Restore or reconnect object storage bucket.
+5. Start API and Dashboard.
+6. Run health and runtime status checks.
+7. Verify project list.
+8. Verify API key metadata without exposing raw keys.
+9. Verify Auth user list and audit logs.
+10. Verify app table list and sample row reads.
+11. Verify Storage bucket metadata and signed download URL creation.
+12. Record result in verification log.
+
+## Acceptance Criteria
+
+For a private deployment pilot, backup and restore is acceptable when:
+
+- Backup owner is named.
+- Backup location is named.
+- Secret handling boundary is documented.
+- Postgres restore has been tested or explicitly marked unverified.
+- Object storage restore has been tested or explicitly marked unverified.
+- Verification results are recorded.
+- Any unverified item has an owner and next action.
+
+## Open Gaps
+
+- Docker E2E is blocked on this machine.
+- No automated backup script is shipped yet.
+- No restore automation is shipped yet.
+- No customer-specific retention policy is defined.
+- No RPO or RTO can be promised before founder approval and environment validation.

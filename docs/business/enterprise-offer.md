@@ -22,6 +22,7 @@ LingBase Enterprise is a private-deployable AI backend cloud for companies build
 - Security and audit configuration.
 - Developer training.
 - Private deployment checklist: `docs/operations/private-deployment-checklist.md`
+- Backup and restore plan: `docs/operations/backup-restore-plan.md`
 
 ## Proof Points Needed
 

@@ -779,6 +779,31 @@ Results:
 - Build passed.
 - Smoke skipped cleanly because the API is not running.
 
+## 2026-05-14 Backup And Restore Plan
+
+Scope:
+
+- Added backup and restore plan for private deployment pilots.
+- Documented backup targets, ownership, secret boundaries, restore drill, acceptance criteria, and open gaps.
+- Linked backup and restore plan from private deployment checklist, enterprise offer, and maintenance plan.
+- Updated automation status to reflect the latest private deployment checklist work and next recovery baseline.
+
+Commands:
+
+```bash
+npm run typecheck
+npm test
+npm run build
+npm run test:smoke
+```
+
+Results:
+
+- Typecheck passed.
+- Tests passed.
+- Build passed.
+- Smoke skipped cleanly because the API is not running.
+
 ## 2026-05-14 Automation Service Checks
 
 Scope:

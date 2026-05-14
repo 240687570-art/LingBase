@@ -24,6 +24,7 @@ For active development:
 - Update docs when behavior changes
 - Record meaningful verification results in `docs/operations/verification-log.md`
 - Keep private deployment checklist current when runtime, storage, Auth delivery, or handover behavior changes.
+- Keep backup and restore plan current when database, storage, or deployment behavior changes.
 
 ## Weekly Checks
 

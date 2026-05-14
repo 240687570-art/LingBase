@@ -32,6 +32,7 @@ Infrastructure:
 - Persistent disk or managed bucket for object storage.
 - Network path from API to notification gateway.
 - Backup location.
+- Backup and restore plan: `docs/operations/backup-restore-plan.md`
 
 Configuration:
 
@@ -114,4 +115,5 @@ Minimum pilot acceptance:
 - Redis-backed distributed rate limiting is not yet implemented.
 - Role-based Dashboard access is not yet implemented.
 - Backup and restore procedures need environment-specific validation.
+- Automated backup and restore scripts are not yet shipped.
 - Production pricing and SLA require founder approval.
