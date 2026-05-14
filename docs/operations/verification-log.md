@@ -109,3 +109,29 @@ Results:
 Environment note:
 
 - This is metadata-only. Real MinIO upload/download behavior is not implemented yet.
+
+## 2026-05-14 Dashboard Quickstart
+
+Scope:
+
+- Dashboard Quickstart section.
+- V0 backend loop checklist.
+- Better API/database status handling.
+- Developer command strip.
+
+Commands:
+
+```bash
+npm run typecheck
+npm run build
+```
+
+Local HTTP checks:
+
+- `GET http://localhost:4300/health` returned OK.
+- `GET http://localhost:4301` returned OK.
+
+Browser note:
+
+- The Codex in-app browser connection timed out while opening the local dashboard.
+- HTTP verification confirms the dev servers are reachable.

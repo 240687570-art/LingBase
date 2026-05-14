@@ -195,6 +195,7 @@ Implemented prototype:
 - Dashboard project creation.
 - Dashboard project list.
 - Dashboard AI schema prompt entry.
+- Dashboard Quickstart checklist.
 - JS SDK client for health, projects, and API keys.
 - Docker Compose for Postgres, Redis, and MinIO.
 

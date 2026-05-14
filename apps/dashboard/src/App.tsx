@@ -4,11 +4,14 @@ import {
   Activity,
   Bot,
   Braces,
+  CheckCircle2,
   Database,
   FolderPlus,
   KeyRound,
   Layers,
+  ListChecks,
   Shield,
+  TerminalSquare,
   UploadCloud
 } from "lucide-react";
 import { FormEvent, useEffect, useMemo, useState } from "react";
@@ -16,12 +19,22 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 const apiUrl = import.meta.env.VITE_LINGBASE_API_URL ?? "http://localhost:4300";
 
 const navItems = [
+  { label: "Quickstart", icon: ListChecks },
   { label: "Projects", icon: Layers },
   { label: "Database", icon: Database },
   { label: "Auth", icon: Shield },
   { label: "Storage", icon: UploadCloud },
   { label: "AI Builder", icon: Bot },
   { label: "Logs", icon: Activity }
+];
+
+const quickstartItems = [
+  { label: "Create project", detail: "Provision project metadata in Postgres." },
+  { label: "Copy API key", detail: "Raw key is shown once, then only prefix remains." },
+  { label: "Generate schema", detail: "Use AI prompt output to design the first tables." },
+  { label: "Enable Auth", detail: "Email/password signup, signin, refresh, and signout exist." },
+  { label: "Prepare Storage", detail: "Bucket and object metadata APIs are ready for MinIO." },
+  { label: "Inspect logs", detail: "Runtime logs are planned for the next V0 slice." }
 ];
 
 export function App() {
@@ -32,10 +45,16 @@ export function App() {
   const [schemaPrompt, setSchemaPrompt] = useState("");
   const [newApiKey, setNewApiKey] = useState<CreatedProjectApiKey | null>(null);
   const [status, setStatus] = useState("Connecting to LingBase API...");
+  const [projectError, setProjectError] = useState("");
 
   async function refreshProjects() {
-    const nextProjects = await client.listProjects();
-    setProjects(nextProjects);
+    try {
+      const nextProjects = await client.listProjects();
+      setProjects(nextProjects);
+      setProjectError("");
+    } catch {
+      setProjectError("Database is unavailable. Start Postgres before using project data.");
+    }
   }
 
   useEffect(() => {
@@ -56,14 +75,18 @@ export function App() {
       return;
     }
 
-    const project = await client.createProject({
-      name: projectName,
-      region: "local"
-    });
-    const key = await client.createApiKey(project.id, { name: "Default server key" });
-    setNewApiKey(key);
-    setProjectName("");
-    await refreshProjects();
+    try {
+      const project = await client.createProject({
+        name: projectName,
+        region: "local"
+      });
+      const key = await client.createApiKey(project.id, { name: "Default server key" });
+      setNewApiKey(key);
+      setProjectName("");
+      await refreshProjects();
+    } catch {
+      setProjectError("Project creation needs a running Postgres database.");
+    }
   }
 
   async function handleGeneratePrompt(event: FormEvent<HTMLFormElement>) {
@@ -97,7 +120,7 @@ export function App() {
 
         <nav className="nav">
           {navItems.map((item) => (
-            <button type="button" key={item.label} className={item.label === "Projects" ? "active" : ""}>
+            <button type="button" key={item.label} className={item.label === "Quickstart" ? "active" : ""}>
               <item.icon size={18} />
               <span>{item.label}</span>
             </button>
@@ -115,6 +138,24 @@ export function App() {
             <KeyRound size={18} />
           </button>
         </header>
+
+        <section className="quickstart">
+          <div className="quickstart-copy">
+            <p>Quickstart</p>
+            <h2>10-minute backend loop</h2>
+          </div>
+          <div className="checklist">
+            {quickstartItems.map((item, index) => (
+              <article key={item.label} className="check-item">
+                <CheckCircle2 size={18} />
+                <div>
+                  <strong>{index + 1}. {item.label}</strong>
+                  <span>{item.detail}</span>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
 
         <section className="grid">
           <div className="panel">
@@ -134,6 +175,8 @@ export function App() {
               />
               <button type="submit">Create</button>
             </form>
+
+            {projectError ? <p className="error-text">{projectError}</p> : null}
 
             <div className="project-list">
               {newApiKey ? (
@@ -182,6 +225,13 @@ export function App() {
 
             <pre className="prompt-output">{schemaPrompt || "Generated schema prompt will appear here."}</pre>
           </div>
+        </section>
+
+        <section className="developer-strip">
+          <TerminalSquare size={20} />
+          <code>npm run dev:api</code>
+          <code>npm run dev:dashboard</code>
+          <code>docker compose -f infra/docker/docker-compose.yml up -d</code>
         </section>
       </section>
     </main>

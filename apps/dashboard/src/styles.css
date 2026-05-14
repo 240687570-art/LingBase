@@ -123,6 +123,58 @@ textarea {
   gap: 18px;
 }
 
+.quickstart {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 18px;
+  align-items: start;
+  margin-bottom: 18px;
+  border-top: 1px solid #ddd5c6;
+  border-bottom: 1px solid #ddd5c6;
+  padding: 18px 0;
+}
+
+.quickstart-copy p {
+  margin: 0 0 6px;
+  color: rgba(20, 32, 29, 0.62);
+  font-size: 13px;
+}
+
+.quickstart-copy h2 {
+  margin: 0;
+}
+
+.checklist {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.check-item {
+  display: flex;
+  gap: 10px;
+  min-width: 0;
+  border: 1px solid #ddd5c6;
+  background: #fffaf1;
+  padding: 12px;
+}
+
+.check-item svg {
+  flex: 0 0 auto;
+  color: #2d6b5f;
+}
+
+.check-item strong,
+.check-item span {
+  display: block;
+}
+
+.check-item span {
+  margin-top: 4px;
+  color: rgba(20, 32, 29, 0.62);
+  font-size: 13px;
+}
+
 .panel {
   min-width: 0;
   border: 1px solid #ddd5c6;
@@ -173,6 +225,12 @@ textarea {
   display: grid;
   gap: 10px;
   margin-top: 18px;
+}
+
+.error-text {
+  margin: 12px 0 0;
+  color: #a34225;
+  font-size: 13px;
 }
 
 .project-item {
@@ -228,6 +286,22 @@ textarea {
   white-space: pre-wrap;
 }
 
+.developer-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-top: 18px;
+  border-top: 1px solid #ddd5c6;
+  padding-top: 18px;
+}
+
+.developer-strip code {
+  border: 1px solid #ddd5c6;
+  background: #fffaf1;
+  padding: 8px 10px;
+}
+
 @media (max-width: 860px) {
   .shell {
     grid-template-columns: 1fr;
@@ -242,6 +316,14 @@ textarea {
   }
 
   .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .quickstart {
+    grid-template-columns: 1fr;
+  }
+
+  .checklist {
     grid-template-columns: 1fr;
   }
 }
