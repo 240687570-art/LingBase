@@ -76,6 +76,8 @@ export function App() {
   const [busy, setBusy] = useState("");
 
   const selectedProject = projects.find((project) => project.id === selectedProjectId);
+  const hasProject = Boolean(selectedProjectId);
+  const hasRuntimeKey = Boolean(apiKeyInput || newApiKey?.rawKey);
   const authedClient = useMemo(
     () => createClient({ baseUrl: apiUrl, apiKey: apiKeyInput || newApiKey?.rawKey }),
     [apiKeyInput, newApiKey]
@@ -243,7 +245,10 @@ export function App() {
 
   async function handleCreateKey(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!selectedProjectId) return;
+    if (!selectedProjectId) {
+      showNotice("Create or select a project first.", "info");
+      return;
+    }
 
     await runAction({
       busyMessage: "Creating API key...",
@@ -259,7 +264,15 @@ export function App() {
   }
 
   async function handleVerifyKey() {
-    if (!selectedProjectId) return;
+    if (!selectedProjectId) {
+      showNotice("Create or select a project first.", "info");
+      return;
+    }
+
+    if (!hasRuntimeKey) {
+      showNotice("Paste or create a raw API key first.", "info");
+      return;
+    }
 
     setKeyStatus("Verifying API key...");
     const verified = await runAction({
@@ -278,7 +291,10 @@ export function App() {
 
   async function handleSignUp(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!selectedProjectId) return;
+    if (!selectedProjectId) {
+      showNotice("Create or select a project first.", "info");
+      return;
+    }
 
     await runAction({
       busyMessage: "Creating auth user...",
@@ -297,7 +313,10 @@ export function App() {
   }
 
   async function handleSignIn() {
-    if (!selectedProjectId) return;
+    if (!selectedProjectId) {
+      showNotice("Create or select a project first.", "info");
+      return;
+    }
 
     await runAction({
       busyMessage: "Signing in...",
@@ -315,7 +334,10 @@ export function App() {
   }
 
   async function handleRefreshSession() {
-    if (!selectedProjectId || !authSession) return;
+    if (!selectedProjectId || !authSession) {
+      showNotice("Sign in or sign up before refreshing a session.", "info");
+      return;
+    }
     await runAction({
       busyMessage: "Refreshing session...",
       successMessage: "Session refreshed.",
@@ -331,7 +353,14 @@ export function App() {
 
   async function handleSaveAuthConfig(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!selectedProjectId) return;
+    if (!selectedProjectId) {
+      showNotice("Create or select a project first.", "info");
+      return;
+    }
+    if (!hasRuntimeKey) {
+      showNotice("Verify a project API key before saving Auth config.", "info");
+      return;
+    }
 
     await runAction({
       busyMessage: "Saving auth config...",
@@ -350,7 +379,14 @@ export function App() {
   }
 
   async function handleUpdateAuthUser(user: AuthUser) {
-    if (!selectedProjectId) return;
+    if (!selectedProjectId) {
+      showNotice("Create or select a project first.", "info");
+      return;
+    }
+    if (!hasRuntimeKey) {
+      showNotice("Verify a project API key before updating users.", "info");
+      return;
+    }
 
     const nextStatus = user.status === "active" ? "disabled" : "active";
     await runAction({
@@ -368,7 +404,14 @@ export function App() {
   }
 
   async function handleCreateTodosTable() {
-    if (!selectedProjectId) return;
+    if (!selectedProjectId) {
+      showNotice("Create or select a project first.", "info");
+      return;
+    }
+    if (!hasRuntimeKey) {
+      showNotice("Verify a project API key before using Database.", "info");
+      return;
+    }
 
     await runAction({
       busyMessage: "Creating app_todos table...",
@@ -389,7 +432,14 @@ export function App() {
 
   async function handleInsertTodo(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!selectedProjectId) return;
+    if (!selectedProjectId) {
+      showNotice("Create or select a project first.", "info");
+      return;
+    }
+    if (!hasRuntimeKey) {
+      showNotice("Verify a project API key before inserting rows.", "info");
+      return;
+    }
 
     await runAction({
       busyMessage: "Inserting row...",
@@ -407,7 +457,14 @@ export function App() {
 
   async function handleCreateBucket(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!selectedProjectId) return;
+    if (!selectedProjectId) {
+      showNotice("Create or select a project first.", "info");
+      return;
+    }
+    if (!hasRuntimeKey) {
+      showNotice("Verify a project API key before using Storage.", "info");
+      return;
+    }
 
     await runAction({
       busyMessage: "Creating bucket...",
@@ -421,7 +478,14 @@ export function App() {
   }
 
   async function handleCreateUploadUrl() {
-    if (!selectedProjectId) return;
+    if (!selectedProjectId) {
+      showNotice("Create or select a project first.", "info");
+      return;
+    }
+    if (!hasRuntimeKey) {
+      showNotice("Verify a project API key before creating upload URLs.", "info");
+      return;
+    }
 
     await runAction({
       busyMessage: "Creating upload URL...",
@@ -439,7 +503,14 @@ export function App() {
   }
 
   async function handleConfirmUpload() {
-    if (!selectedProjectId) return;
+    if (!selectedProjectId) {
+      showNotice("Create or select a project first.", "info");
+      return;
+    }
+    if (!hasRuntimeKey) {
+      showNotice("Verify a project API key before confirming uploads.", "info");
+      return;
+    }
 
     await runAction({
       busyMessage: "Confirming upload...",
@@ -457,7 +528,14 @@ export function App() {
   }
 
   async function handleDownloadUrl() {
-    if (!selectedProjectId) return;
+    if (!selectedProjectId) {
+      showNotice("Create or select a project first.", "info");
+      return;
+    }
+    if (!hasRuntimeKey) {
+      showNotice("Verify a project API key before creating download URLs.", "info");
+      return;
+    }
 
     await runAction({
       busyMessage: "Creating download URL...",
@@ -585,6 +663,7 @@ export function App() {
               handleCreateKey={handleCreateKey}
               handleVerifyKey={handleVerifyKey}
               copyText={copyText}
+              hasProject={hasProject}
               disabled={Boolean(busy)}
             />
           </section>
@@ -599,6 +678,7 @@ export function App() {
             handleCreateKey={handleCreateKey}
             handleVerifyKey={handleVerifyKey}
             copyText={copyText}
+            hasProject={hasProject}
             disabled={Boolean(busy)}
           />
         ) : null}
@@ -617,6 +697,8 @@ export function App() {
               errorMessage: "Database refresh failed.",
               action: refreshDatabaseData
             })}
+            hasProject={hasProject}
+            hasRuntimeKey={hasRuntimeKey}
             disabled={Boolean(busy)}
           />
         ) : null}
@@ -654,6 +736,8 @@ export function App() {
               errorMessage: "Auth config load failed.",
               action: refreshAuthConfigData
             })}
+            hasProject={hasProject}
+            hasRuntimeKey={hasRuntimeKey}
             disabled={Boolean(busy)}
           />
         ) : null}
@@ -673,6 +757,8 @@ export function App() {
             handleCreateUploadUrl={handleCreateUploadUrl}
             handleConfirmUpload={handleConfirmUpload}
             handleDownloadUrl={handleDownloadUrl}
+            hasProject={hasProject}
+            hasRuntimeKey={hasRuntimeKey}
             disabled={Boolean(busy)}
           />
         ) : null}
@@ -757,6 +843,7 @@ function ApiKeyPanel(props: {
   handleCreateKey: (event: FormEvent<HTMLFormElement>) => void;
   handleVerifyKey: () => void;
   copyText: (value: string) => Promise<void>;
+  hasProject: boolean;
   disabled: boolean;
 }) {
   return (
@@ -770,7 +857,7 @@ function ApiKeyPanel(props: {
       </div>
       <form onSubmit={props.handleCreateKey} className="form-row">
         <input value="Dashboard key" readOnly />
-        <button type="submit" disabled={props.disabled}>Create</button>
+        <button type="submit" disabled={props.disabled || !props.hasProject}>Create</button>
       </form>
       <div className="stack">
         <input
@@ -779,8 +866,10 @@ function ApiKeyPanel(props: {
           placeholder="Paste raw API key"
         />
         <button type="button" disabled={props.disabled} onClick={() => void props.copyText(props.apiKeyInput)}>Copy raw key</button>
-        <button type="button" disabled={props.disabled} onClick={props.handleVerifyKey}>Test key</button>
+        <button type="button" disabled={props.disabled || !props.hasProject || !props.apiKeyInput} onClick={props.handleVerifyKey}>Test key</button>
         <p className="muted">{props.keyStatus}</p>
+        {!props.hasProject ? <EmptyState text="Create or select a project to manage API keys." /> : null}
+        {props.hasProject && props.apiKeys.length === 0 ? <EmptyState text="No API keys yet." /> : null}
         {props.apiKeys.map((key) => (
           <article key={key.id} className="project-item">
             <div>
@@ -817,8 +906,13 @@ function AuthPanel(props: {
   handleUpdateAuthUser: (user: AuthUser) => void;
   refreshAuthAuditLogs: () => void;
   refreshAuthConfigData: () => void;
+  hasProject: boolean;
+  hasRuntimeKey: boolean;
   disabled: boolean;
 }) {
+  const authDisabled = props.disabled || !props.hasProject;
+  const configDisabled = props.disabled || !props.hasProject || !props.hasRuntimeKey;
+
   return (
     <section className="grid">
       <div className="panel">
@@ -833,11 +927,12 @@ function AuthPanel(props: {
           <input value={props.email} onChange={(event) => props.setEmail(event.target.value)} />
           <input value={props.password} onChange={(event) => props.setPassword(event.target.value)} />
           <div className="button-row">
-            <button type="submit" disabled={props.disabled}>Sign up</button>
-            <button type="button" disabled={props.disabled} onClick={props.handleSignIn}>Sign in</button>
-            <button type="button" disabled={props.disabled || !props.session} onClick={props.handleRefreshSession}>Refresh</button>
+            <button type="submit" disabled={authDisabled}>Sign up</button>
+            <button type="button" disabled={authDisabled} onClick={props.handleSignIn}>Sign in</button>
+            <button type="button" disabled={authDisabled || !props.session} onClick={props.handleRefreshSession}>Refresh</button>
           </div>
         </form>
+        {!props.hasProject ? <EmptyState text="Create or select a project to test Auth." /> : null}
         {props.session ? <code className="inline-code">{props.session.accessToken.slice(0, 48)}...</code> : null}
       </div>
       <div className="panel">
@@ -872,8 +967,8 @@ function AuthPanel(props: {
             onChange={(event) => props.setSessionTtlSeconds(Number(event.target.value))}
           />
           <div className="button-row">
-            <button type="button" disabled={props.disabled} onClick={props.refreshAuthConfigData}>Load config</button>
-            <button type="submit" disabled={props.disabled}>Save config</button>
+            <button type="button" disabled={configDisabled} onClick={props.refreshAuthConfigData}>Load config</button>
+            <button type="submit" disabled={configDisabled}>Save config</button>
           </div>
           <p className="muted">
             {props.authConfig ? `Updated ${new Date(props.authConfig.updatedAt).toLocaleString()}` : "Load config after verifying a project API key."}
@@ -888,6 +983,7 @@ function AuthPanel(props: {
           </div>
         </div>
         <div className="stack">
+          {props.users.length === 0 ? <EmptyState text="No Auth users yet." /> : null}
           {props.users.map((user) => (
             <article key={user.id} className="project-item">
               <div>
@@ -898,7 +994,7 @@ function AuthPanel(props: {
                 <em>{user.status}</em>
                 <button
                   type="button"
-                  disabled={props.disabled}
+                  disabled={configDisabled}
                   onClick={() => props.handleUpdateAuthUser(user)}
                 >
                   {user.status === "active" ? "Disable" : "Enable"}
@@ -916,7 +1012,8 @@ function AuthPanel(props: {
           </div>
         </div>
         <div className="stack">
-          <button type="button" disabled={props.disabled} onClick={props.refreshAuthAuditLogs}>Refresh audit logs</button>
+          <button type="button" disabled={configDisabled} onClick={props.refreshAuthAuditLogs}>Refresh audit logs</button>
+          {props.auditLogs.length === 0 ? <EmptyState text="No audit events loaded yet." /> : null}
           {props.auditLogs.map((log) => (
             <article key={log.id} className="project-item">
               <div>
@@ -940,8 +1037,12 @@ function DatabasePanel(props: {
   handleCreateTodosTable: () => void;
   handleInsertTodo: (event: FormEvent<HTMLFormElement>) => void;
   refreshDatabaseData: () => void;
+  hasProject: boolean;
+  hasRuntimeKey: boolean;
   disabled: boolean;
 }) {
+  const databaseDisabled = props.disabled || !props.hasProject || !props.hasRuntimeKey;
+
   return (
     <section className="grid">
       <div className="panel">
@@ -953,16 +1054,18 @@ function DatabasePanel(props: {
           <Database size={20} />
         </div>
         <div className="stack">
-          <button type="button" disabled={props.disabled} onClick={props.handleCreateTodosTable}>Create app_todos</button>
+          <button type="button" disabled={databaseDisabled} onClick={props.handleCreateTodosTable}>Create app_todos</button>
           <form onSubmit={props.handleInsertTodo} className="form-row">
             <input
               value={props.todoTitle}
               onChange={(event) => props.setTodoTitle(event.target.value)}
               placeholder="Todo title"
             />
-            <button type="submit" disabled={props.disabled}>Insert</button>
+            <button type="submit" disabled={databaseDisabled}>Insert</button>
           </form>
-          <button type="button" disabled={props.disabled} onClick={props.refreshDatabaseData}>Refresh rows</button>
+          <button type="button" disabled={databaseDisabled} onClick={props.refreshDatabaseData}>Refresh rows</button>
+          {!props.hasProject ? <EmptyState text="Create or select a project to use Database." /> : null}
+          {props.hasProject && !props.hasRuntimeKey ? <EmptyState text="Verify a project API key to use Database." /> : null}
         </div>
       </div>
       <div className="panel">
@@ -973,6 +1076,7 @@ function DatabasePanel(props: {
           </div>
         </div>
         <div className="stack">
+          {props.tables.length === 0 ? <EmptyState text="No app tables loaded yet." /> : null}
           {props.tables.map((table) => (
             <article key={table.tableName} className="project-item">
               <div>
@@ -1003,8 +1107,12 @@ function StoragePanel(props: {
   handleCreateUploadUrl: () => void;
   handleConfirmUpload: () => void;
   handleDownloadUrl: () => void;
+  hasProject: boolean;
+  hasRuntimeKey: boolean;
   disabled: boolean;
 }) {
+  const storageDisabled = props.disabled || !props.hasProject || !props.hasRuntimeKey;
+
   return (
     <section className="grid">
       <div className="panel">
@@ -1019,12 +1127,14 @@ function StoragePanel(props: {
           <input value={props.bucketName} onChange={(event) => props.setBucketName(event.target.value)} />
           <input value={props.objectPath} onChange={(event) => props.setObjectPath(event.target.value)} />
           <div className="button-row">
-            <button type="submit" disabled={props.disabled}>Create bucket</button>
-            <button type="button" disabled={props.disabled} onClick={props.handleCreateUploadUrl}>Upload URL</button>
-            <button type="button" disabled={props.disabled} onClick={props.handleConfirmUpload}>Confirm</button>
-            <button type="button" disabled={props.disabled} onClick={props.handleDownloadUrl}>Download URL</button>
+            <button type="submit" disabled={storageDisabled}>Create bucket</button>
+            <button type="button" disabled={storageDisabled} onClick={props.handleCreateUploadUrl}>Upload URL</button>
+            <button type="button" disabled={storageDisabled} onClick={props.handleConfirmUpload}>Confirm</button>
+            <button type="button" disabled={storageDisabled} onClick={props.handleDownloadUrl}>Download URL</button>
           </div>
         </form>
+        {!props.hasProject ? <EmptyState text="Create or select a project to use Storage." /> : null}
+        {props.hasProject && !props.hasRuntimeKey ? <EmptyState text="Verify a project API key to use Storage." /> : null}
         {props.uploadUrl ? (
           <div className="stack">
             <pre className="prompt-output">curl -X PUT "{props.uploadUrl}" --upload-file ./avatar.png</pre>
@@ -1046,6 +1156,7 @@ function StoragePanel(props: {
           </div>
         </div>
         <div className="stack">
+          {props.buckets.length === 0 ? <EmptyState text="No buckets loaded yet." /> : null}
           {props.buckets.map((bucket) => (
             <article key={bucket.id} className="project-item">
               <div>
@@ -1097,4 +1208,8 @@ function AiPanel(props: {
       <pre className="prompt-output">{props.schemaPrompt || "Generated schema prompt will appear here."}</pre>
     </div>
   );
+}
+
+function EmptyState(props: { text: string }) {
+  return <p className="empty-state">{props.text}</p>;
 }

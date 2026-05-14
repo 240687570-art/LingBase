@@ -359,6 +359,15 @@ button:disabled {
   font-size: 13px;
 }
 
+.empty-state {
+  margin: 0;
+  border: 1px dashed #d7d1c4;
+  background: rgba(255, 255, 255, 0.52);
+  color: rgba(20, 32, 29, 0.62);
+  padding: 12px;
+  font-size: 13px;
+}
+
 .inline-code {
   display: block;
   margin-top: 12px;

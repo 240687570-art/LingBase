@@ -532,6 +532,28 @@ Results:
 - Tests passed.
 - Build passed.
 
+## 2026-05-14 Dashboard Empty And Guard States
+
+Scope:
+
+- Empty states for API keys, Auth users, Auth audit logs, Database tables, and Storage buckets.
+- Project/API-key prerequisite button disabling for Auth config, Database, and Storage actions.
+- Informational notices for actions attempted before selecting a project or providing a runtime key.
+
+Commands:
+
+```bash
+npm run typecheck
+npm test
+npm run build
+```
+
+Results:
+
+- Typecheck passed.
+- Tests passed.
+- Build passed.
+
 ## 2026-05-14 Auth Audit Logging
 
 Scope:

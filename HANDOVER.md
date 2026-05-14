@@ -215,6 +215,7 @@ Implemented prototype:
 - Dashboard copy actions for keys, IDs, and storage URLs.
 - Dashboard Database panel for `app_todos` creation and CRUD verification.
 - Dashboard busy, success, error, and disabled-button states for main actions.
+- Dashboard empty states and prerequisite guards for project/API-key dependent panels.
 - SDK AI schema prompt helper.
 - SDK table query builder shape.
 - Node test runner setup for API, SDK, and AI engine packages.
