@@ -92,16 +92,17 @@ Minimum pilot restore drill:
 6. Generate a readable handover report with `npm run write:deployment-handover-report` or `node scripts/deployment-check.mjs --env-file=deployment.env --write-handover-report=deployment-handover.md`.
 7. Generate an acceptance checklist with `npm run write:deployment-acceptance` or `node scripts/deployment-check.mjs --env-file=deployment.env --write-acceptance-checklist=deployment-acceptance.md`.
 8. Generate a package manifest with `npm run write:deployment-package-manifest` or `node scripts/deployment-check.mjs --env-file=deployment.env --write-package-manifest=deployment-package.json`.
-9. Restore Postgres backup.
-10. Restore or reconnect object storage bucket.
-11. Start API and Dashboard.
-12. Run health and runtime status checks.
-13. Verify project list.
-14. Verify API key metadata without exposing raw keys.
-15. Verify Auth user list and audit logs.
-16. Verify app table list and sample row reads.
-17. Verify Storage bucket metadata and signed download URL creation.
-18. Record result in verification log.
+9. Generate a non-secret backup manifest with `npm run write:backup-manifest` or `node scripts/deployment-check.mjs --env-file=deployment.env --write-backup-manifest=backup-manifest.json`.
+10. Restore Postgres backup.
+11. Restore or reconnect object storage bucket.
+12. Start API and Dashboard.
+13. Run health and runtime status checks.
+14. Verify project list.
+15. Verify API key metadata without exposing raw keys.
+16. Verify Auth user list and audit logs.
+17. Verify app table list and sample row reads.
+18. Verify Storage bucket metadata and signed download URL creation.
+19. Record result in verification log.
 
 ## Acceptance Criteria
 
@@ -118,7 +119,7 @@ For a private deployment pilot, backup and restore is acceptable when:
 ## Open Gaps
 
 - Docker E2E is blocked on this machine.
-- No automated backup script is shipped yet.
+- No environment-executing backup script is shipped yet; non-secret backup manifest generation exists.
 - No restore automation is shipped yet.
 - No customer-specific retention policy is defined.
 - No RPO or RTO can be promised before founder approval and environment validation.

@@ -134,8 +134,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add configurable Auth rate limits",
-      status: "running",
+      status: "done",
       detail: "Expose Auth email and refresh rate-limit thresholds through private deployment configuration."
+    },
+    {
+      label: "Add backup manifest generation",
+      status: "running",
+      detail: "Generate non-secret backup target, owner, and acceptance inventories for private deployments."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -204,6 +209,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_15_auth_rate_limits",
+      completedAt: "2026-05-15T11:00:00.000Z",
+      summary: "Added configurable Auth email and refresh rate-limit settings for private deployments.",
+      commit: "273090b feat: add configurable auth rate limits",
+      verification: "API tests passed including configurable rate-limit coverage; deployment check tests passed; deployment check blocked as expected; typecheck, test, build passed; smoke skipped because API is not running"
+    },
     {
       id: "run_2026_05_15_auth_webhook_retry",
       completedAt: "2026-05-15T10:30:00.000Z",
@@ -785,8 +797,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "da634fd feat: add auth webhook retry",
-    nextRecommendedAction: "Add configurable Auth rate limits so private deployments can tune abuse protection.",
+    lastCompletedCommit: "273090b feat: add configurable auth rate limits",
+    nextRecommendedAction: "Add backup manifest generation so private deployments have explicit backup targets and owners.",
     staff: [
       {
         role: "Engineering Lead",

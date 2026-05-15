@@ -26,6 +26,10 @@ const writePackageManifestPath = writePackageManifestArg
   : undefined;
 const writePackageDirArg = process.argv.find((arg) => arg.startsWith("--write-package-dir="));
 const writePackageDirPath = writePackageDirArg ? writePackageDirArg.slice("--write-package-dir=".length) : undefined;
+const writeBackupManifestArg = process.argv.find((arg) => arg.startsWith("--write-backup-manifest="));
+const writeBackupManifestPath = writeBackupManifestArg
+  ? writeBackupManifestArg.slice("--write-backup-manifest=".length)
+  : undefined;
 
 const required = [
   {
@@ -210,6 +214,12 @@ const deliveryArtifacts = [
     secretPolicy: "Checklist only; no customer data or credentials."
   },
   {
+    name: "backup-manifest.json",
+    command: "npm run write:backup-manifest",
+    audience: "Customer operator and LingBase implementation owner",
+    secretPolicy: "Non-secret backup target and ownership inventory."
+  },
+  {
     name: "docs/operations/private-deployment-checklist.md",
     command: "tracked in repository",
     audience: "Implementation team",
@@ -226,6 +236,40 @@ const deliveryArtifacts = [
     command: "tracked in repository",
     audience: "LingBase implementation owner and AI staff",
     secretPolicy: "Records results, blockers, and commands without raw secrets."
+  }
+];
+
+const backupTargets = [
+  {
+    name: "Postgres control-plane database",
+    scope:
+      "Projects, API key metadata, Auth config, Auth users, sessions, audit logs, app table metadata, and Storage metadata.",
+    suggestedCommand: 'pg_dump "$DATABASE_URL" --format=custom --file=lingbase-control.dump',
+    owner: "Customer database operator",
+    secretPolicy:
+      "Command uses DATABASE_URL from the customer secret manager; do not write the connection string into docs."
+  },
+  {
+    name: "Object storage bucket",
+    scope: "Configured S3_BUCKET and project-isolated object prefixes.",
+    suggestedCommand: "Use customer-approved S3, MinIO, OSS, or COS replication/export tooling.",
+    owner: "Customer storage operator",
+    secretPolicy: "Object data stays in customer-controlled backup storage."
+  },
+  {
+    name: "Configuration inventory",
+    scope: "Names and readiness status for deployment configuration, without raw values.",
+    suggestedCommand: "npm run write:deployment-handover",
+    owner: "LingBase implementation owner",
+    secretPolicy: "Record variable names and statuses only."
+  },
+  {
+    name: "Operations handover documents",
+    scope:
+      "Private deployment checklist, backup/restore plan, generated handover report, acceptance checklist, and verification log.",
+    suggestedCommand: "npm run write:deployment-package",
+    owner: "LingBase implementation owner",
+    secretPolicy: "Generated outputs must remain non-secret."
   }
 ];
 
@@ -555,6 +599,52 @@ async function writePackageManifest(path, report) {
   };
 }
 
+function buildBackupManifest(report) {
+  return {
+    generatedAt: new Date().toISOString(),
+    kind: "lingbase-private-deployment-backup-manifest",
+    source: report.source,
+    readiness: report.result,
+    summary: report.summary,
+    targets: backupTargets,
+    acceptanceCriteria: [
+      "Backup owner is named.",
+      "Backup location is customer-controlled.",
+      "Secret handling boundary is documented.",
+      "Postgres backup and restore status is recorded.",
+      "Object storage backup and restore status is recorded.",
+      "Verification result is recorded in docs/operations/verification-log.md."
+    ],
+    openGaps: [
+      "Automated pg_dump execution is environment-specific and not run by this local manifest.",
+      "Object storage export depends on the customer provider and credentials.",
+      "RPO, RTO, SLA, and retention policy require founder and customer approval."
+    ],
+    secretBoundary: [
+      "Do not store raw API keys, provider credentials, customer data, private keys, webhook secrets, or DATABASE_URL in this manifest.",
+      "Use customer-approved backup storage and secret management for final backup jobs."
+    ]
+  };
+}
+
+async function writeBackupManifest(path, report) {
+  if (!path) {
+    throw new Error("--write-backup-manifest requires a target path.");
+  }
+
+  const manifest = buildBackupManifest(report);
+  const { writeFile } = await import("node:fs/promises");
+  await writeFile(path, `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
+  return {
+    ok: true,
+    result: "backup-manifest-written",
+    path,
+    readiness: report.result,
+    summary: report.summary,
+    targets: manifest.targets.length
+  };
+}
+
 async function writeDeploymentPackage(path, report) {
   if (!path) {
     throw new Error("--write-package-dir requires a target directory.");
@@ -569,6 +659,7 @@ async function writeDeploymentPackage(path, report) {
     handoverManifest: join(path, "deployment-handover.json"),
     handoverReport: join(path, "deployment-handover.md"),
     acceptanceChecklist: join(path, "deployment-acceptance.md"),
+    backupManifest: join(path, "backup-manifest.json"),
     packageManifest: join(path, "deployment-package.json")
   };
 
@@ -576,6 +667,7 @@ async function writeDeploymentPackage(path, report) {
   await writeHandoverManifest(files.handoverManifest, report);
   await writeHandoverReport(files.handoverReport, report);
   await writeAcceptanceChecklist(files.acceptanceChecklist, report);
+  await writeBackupManifest(files.backupManifest, report);
   await writePackageManifest(files.packageManifest, report);
 
   return {
@@ -776,6 +868,19 @@ async function main() {
       console.log(JSON.stringify(packageManifest, null, 2));
     } else {
       console.log(`Wrote LingBase deployment package manifest to ${writePackageManifestPath}`);
+    }
+    if (!report.ok) {
+      process.exitCode = 1;
+    }
+    return;
+  }
+
+  if (writeBackupManifestPath !== undefined) {
+    const backupManifest = await writeBackupManifest(writeBackupManifestPath, report);
+    if (jsonOutput) {
+      console.log(JSON.stringify(backupManifest, null, 2));
+    } else {
+      console.log(`Wrote LingBase backup manifest to ${writeBackupManifestPath}`);
     }
     if (!report.ok) {
       process.exitCode = 1;

@@ -324,7 +324,59 @@ test("deployment check writes a non-secret package manifest", () => {
   assert.equal(summary.readiness, "pass");
   assert.equal(manifest.kind, "lingbase-private-deployment-package");
   assert.equal(manifest.artifacts.some((artifact) => artifact.name === "deployment-acceptance.md"), true);
+  assert.equal(manifest.artifacts.some((artifact) => artifact.name === "backup-manifest.json"), true);
   assert.equal(manifest.packageRules.length > 0, true);
+  assert.equal(manifestText.includes("super-secret"), false);
+  assert.equal(manifestText.includes("user:pass"), false);
+});
+
+test("deployment check writes a non-secret backup manifest", () => {
+  const dir = mkdtempSync(join(tmpdir(), "lingbase-backup-manifest-"));
+  const envPath = join(dir, "deployment.env");
+  const backupPath = join(dir, "backup-manifest.json");
+  writeFileSync(
+    envPath,
+    [
+      "DATABASE_URL=postgres://user:pass@example.com:5432/lingbase",
+      "API_KEY_PEPPER=super-secret-pepper",
+      "JWT_SECRET=super-secret-jwt",
+      "AUTH_RETURN_TEST_TOKENS=false",
+      "AUTH_DELIVERY_PROVIDER=webhook",
+      "AUTH_DELIVERY_WEBHOOK_URL=https://notify.example.com/lingbase",
+      "AUTH_DELIVERY_WEBHOOK_SECRET=super-secret-webhook",
+      "S3_ENDPOINT=https://s3.example.com",
+      "S3_ACCESS_KEY=super-secret-access",
+      "S3_SECRET_KEY=super-secret-storage",
+      "S3_BUCKET=lingbase-private",
+      "LINGBASE_PUBLIC_API_URL=https://api.example.com",
+      "S3_REGION=cn-east-1",
+      "SESSION_TTL_SECONDS=604800",
+      "AUTH_DELIVERY_WEBHOOK_MAX_ATTEMPTS=3",
+      "AUTH_DELIVERY_WEBHOOK_RETRY_DELAY_MS=250",
+      "AUTH_EMAIL_RATE_LIMIT_MAX=8",
+      "AUTH_EMAIL_RATE_LIMIT_WINDOW_MS=60000",
+      "AUTH_REFRESH_RATE_LIMIT_MAX=30",
+      "AUTH_REFRESH_RATE_LIMIT_WINDOW_MS=60000"
+    ].join("\n")
+  );
+
+  const result = spawnSync(
+    process.execPath,
+    [scriptPath, "--json", `--env-file=${envPath}`, `--write-backup-manifest=${backupPath}`],
+    {
+      env: baseEnv,
+      encoding: "utf8"
+    }
+  );
+  const summary = JSON.parse(result.stdout);
+  const manifest = JSON.parse(readFileSync(backupPath, "utf8"));
+  const manifestText = JSON.stringify(manifest);
+
+  assert.equal(result.status, 0);
+  assert.equal(summary.result, "backup-manifest-written");
+  assert.equal(summary.targets, 4);
+  assert.equal(manifest.kind, "lingbase-private-deployment-backup-manifest");
+  assert.equal(manifest.targets.some((target) => target.name.includes("Postgres")), true);
   assert.equal(manifestText.includes("super-secret"), false);
   assert.equal(manifestText.includes("user:pass"), false);
 });
@@ -373,6 +425,7 @@ test("deployment check writes a complete non-secret package directory", () => {
     "deployment-handover.json",
     "deployment-handover.md",
     "deployment-acceptance.md",
+    "backup-manifest.json",
     "deployment-package.json"
   ];
   const allContent = expectedFiles.map((file) => readFileSync(join(packageDir, file), "utf8")).join("\n");

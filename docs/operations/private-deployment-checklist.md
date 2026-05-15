@@ -74,17 +74,18 @@ Approval-gated:
 6. Generate a readable handover report with `npm run write:deployment-handover-report` or `node scripts/deployment-check.mjs --env-file=deployment.env --write-handover-report=deployment-handover.md`.
 7. Generate a customer acceptance checklist with `npm run write:deployment-acceptance` or `node scripts/deployment-check.mjs --env-file=deployment.env --write-acceptance-checklist=deployment-acceptance.md`.
 8. Generate a non-secret package manifest with `npm run write:deployment-package-manifest` or `node scripts/deployment-check.mjs --env-file=deployment.env --write-package-manifest=deployment-package.json`.
-9. Or generate the full non-secret handover package in one step with `npm run write:deployment-package` or `node scripts/deployment-check.mjs --env-file=deployment.env --write-package-dir=deployment-package`.
-10. Start Postgres, Redis, MinIO or compatible storage, API, and Dashboard.
-11. Run `npm run test:smoke` against the target API.
-12. Create a project.
-13. Generate a project API key and store the raw key in the customer-approved secret location.
-14. Verify runtime status warnings are understood.
-15. Exercise Auth signup, signin, refresh, password reset, and email verification flows.
-16. Exercise app table creation and row CRUD.
-17. Exercise Storage bucket metadata and signed URL paths.
-18. Send a signed Auth webhook to the customer notification gateway.
-19. Record all verification results in `docs/operations/verification-log.md`.
+9. Generate a non-secret backup manifest with `npm run write:backup-manifest` or `node scripts/deployment-check.mjs --env-file=deployment.env --write-backup-manifest=backup-manifest.json`.
+10. Or generate the full non-secret handover package in one step with `npm run write:deployment-package` or `node scripts/deployment-check.mjs --env-file=deployment.env --write-package-dir=deployment-package`.
+11. Start Postgres, Redis, MinIO or compatible storage, API, and Dashboard.
+12. Run `npm run test:smoke` against the target API.
+13. Create a project.
+14. Generate a project API key and store the raw key in the customer-approved secret location.
+15. Verify runtime status warnings are understood.
+16. Exercise Auth signup, signin, refresh, password reset, and email verification flows.
+17. Exercise app table creation and row CRUD.
+18. Exercise Storage bucket metadata and signed URL paths.
+19. Send a signed Auth webhook to the customer notification gateway.
+20. Record all verification results in `docs/operations/verification-log.md`.
 
 ## Handover Package
 
@@ -101,6 +102,7 @@ Provide:
 - Readable deployment handover report.
 - Customer acceptance checklist.
 - Non-secret deployment package manifest.
+- Non-secret backup manifest.
 - One-command generated deployment package directory.
 - Known warnings and blocked items.
 - Upgrade process.
@@ -136,5 +138,5 @@ Minimum pilot acceptance:
 - Redis-backed distributed rate limiting is not yet implemented; in-memory Auth limits are configurable.
 - Role-based Dashboard access is not yet implemented.
 - Backup and restore procedures need environment-specific validation.
-- Automated backup and restore scripts are not yet shipped.
+- Environment-executing backup and restore scripts are not yet shipped; non-secret backup manifest generation is available.
 - Production pricing and SLA require founder approval.

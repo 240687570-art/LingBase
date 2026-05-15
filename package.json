@@ -22,6 +22,7 @@
     "write:deployment-handover-report": "node scripts/deployment-check.mjs --write-handover-report=deployment-handover.md",
     "write:deployment-acceptance": "node scripts/deployment-check.mjs --write-acceptance-checklist=deployment-acceptance.md",
     "write:deployment-package-manifest": "node scripts/deployment-check.mjs --write-package-manifest=deployment-package.json",
+    "write:backup-manifest": "node scripts/deployment-check.mjs --write-backup-manifest=backup-manifest.json",
     "write:deployment-package": "node scripts/deployment-check.mjs --write-package-dir=deployment-package",
     "lint": "npm run lint --workspaces --if-present"
   },

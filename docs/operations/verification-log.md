@@ -1,5 +1,36 @@
 # Verification Log
 
+## 2026-05-15 Backup Manifest Generation
+
+Scope:
+
+- Non-secret backup manifest CLI output.
+- Backup target, owner, secret boundary, and acceptance inventory.
+- One-command deployment package includes backup manifest.
+- AI control console next action updated for the current work queue.
+
+Commands:
+
+```bash
+npm run test:deployment-check
+npm run check:deployment
+npm run typecheck
+npm test
+npm run build
+npm run test:smoke
+git diff --check
+```
+
+Results:
+
+- Deployment check tests passed, including backup manifest and full package directory coverage.
+- Deployment check blocked as expected on this machine because production deployment variables are not set.
+- Typecheck passed.
+- Tests passed.
+- Build passed.
+- Smoke skipped cleanly because the API is not running.
+- Git diff whitespace check passed.
+
 ## 2026-05-13
 
 Scope:
