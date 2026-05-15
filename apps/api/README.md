@@ -48,7 +48,7 @@ Endpoints:
 - `DELETE /v0/projects/:projectId/db/tables/:tableName/rows/:rowId`
 - `POST /v0/ai/schema-prompt`
 
-Auth signup, signin, and refresh endpoints use V0 in-memory rate limiting. Replace this with Redis-backed distributed limits before production deployment.
+Auth signup, signin, password reset, email verification, and refresh endpoints use V0 in-memory rate limiting. Tune email-based limits with `AUTH_EMAIL_RATE_LIMIT_MAX` and `AUTH_EMAIL_RATE_LIMIT_WINDOW_MS`; tune refresh limits with `AUTH_REFRESH_RATE_LIMIT_MAX` and `AUTH_REFRESH_RATE_LIMIT_WINDOW_MS`. Replace this with Redis-backed distributed limits before multi-node production deployment.
 
 Auth config supports email/password enablement, sign-up enablement, session TTL seconds, and max active sessions per user.
 

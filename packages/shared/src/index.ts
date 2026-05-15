@@ -57,6 +57,10 @@ export interface RuntimeStatusResponse {
   };
   rateLimit: {
     provider: "memory";
+    authEmailMax: number;
+    authEmailWindowMs: number;
+    authRefreshMax: number;
+    authRefreshWindowMs: number;
   };
   warnings: string[];
 }

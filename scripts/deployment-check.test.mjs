@@ -51,7 +51,11 @@ test("deployment check passes with complete private deployment configuration", (
     S3_REGION: "cn-east-1",
     SESSION_TTL_SECONDS: "604800",
     AUTH_DELIVERY_WEBHOOK_MAX_ATTEMPTS: "3",
-    AUTH_DELIVERY_WEBHOOK_RETRY_DELAY_MS: "250"
+    AUTH_DELIVERY_WEBHOOK_RETRY_DELAY_MS: "250",
+    AUTH_EMAIL_RATE_LIMIT_MAX: "8",
+    AUTH_EMAIL_RATE_LIMIT_WINDOW_MS: "60000",
+    AUTH_REFRESH_RATE_LIMIT_MAX: "30",
+    AUTH_REFRESH_RATE_LIMIT_WINDOW_MS: "60000"
   });
 
   assert.equal(result.status, 0);
@@ -83,7 +87,11 @@ test("deployment check reads complete configuration from env file", () => {
       "S3_REGION=cn-east-1",
       "SESSION_TTL_SECONDS=604800",
       "AUTH_DELIVERY_WEBHOOK_MAX_ATTEMPTS=3",
-      "AUTH_DELIVERY_WEBHOOK_RETRY_DELAY_MS=250"
+      "AUTH_DELIVERY_WEBHOOK_RETRY_DELAY_MS=250",
+      "AUTH_EMAIL_RATE_LIMIT_MAX=8",
+      "AUTH_EMAIL_RATE_LIMIT_WINDOW_MS=60000",
+      "AUTH_REFRESH_RATE_LIMIT_MAX=30",
+      "AUTH_REFRESH_RATE_LIMIT_WINDOW_MS=60000"
     ].join("\n")
   );
 
@@ -114,6 +122,8 @@ test("deployment check writes a safe env example template", () => {
   assert.match(content, /AUTH_RETURN_TEST_TOKENS=false/);
   assert.match(content, /AUTH_DELIVERY_PROVIDER=webhook/);
   assert.match(content, /S3_SECRET_KEY=REPLACE_WITH_S3_SECRET_KEY/);
+  assert.match(content, /AUTH_EMAIL_RATE_LIMIT_MAX=8/);
+  assert.match(content, /AUTH_REFRESH_RATE_LIMIT_MAX=30/);
   assert.equal(content.includes("super-secret"), false);
 });
 
@@ -184,7 +194,11 @@ test("deployment check writes a readable non-secret handover report", () => {
       "S3_REGION=cn-east-1",
       "SESSION_TTL_SECONDS=604800",
       "AUTH_DELIVERY_WEBHOOK_MAX_ATTEMPTS=3",
-      "AUTH_DELIVERY_WEBHOOK_RETRY_DELAY_MS=250"
+      "AUTH_DELIVERY_WEBHOOK_RETRY_DELAY_MS=250",
+      "AUTH_EMAIL_RATE_LIMIT_MAX=8",
+      "AUTH_EMAIL_RATE_LIMIT_WINDOW_MS=60000",
+      "AUTH_REFRESH_RATE_LIMIT_MAX=30",
+      "AUTH_REFRESH_RATE_LIMIT_WINDOW_MS=60000"
     ].join("\n")
   );
 
@@ -232,7 +246,11 @@ test("deployment check writes a non-secret acceptance checklist", () => {
       "S3_REGION=cn-east-1",
       "SESSION_TTL_SECONDS=604800",
       "AUTH_DELIVERY_WEBHOOK_MAX_ATTEMPTS=3",
-      "AUTH_DELIVERY_WEBHOOK_RETRY_DELAY_MS=250"
+      "AUTH_DELIVERY_WEBHOOK_RETRY_DELAY_MS=250",
+      "AUTH_EMAIL_RATE_LIMIT_MAX=8",
+      "AUTH_EMAIL_RATE_LIMIT_WINDOW_MS=60000",
+      "AUTH_REFRESH_RATE_LIMIT_MAX=30",
+      "AUTH_REFRESH_RATE_LIMIT_WINDOW_MS=60000"
     ].join("\n")
   );
 
@@ -280,7 +298,11 @@ test("deployment check writes a non-secret package manifest", () => {
       "S3_REGION=cn-east-1",
       "SESSION_TTL_SECONDS=604800",
       "AUTH_DELIVERY_WEBHOOK_MAX_ATTEMPTS=3",
-      "AUTH_DELIVERY_WEBHOOK_RETRY_DELAY_MS=250"
+      "AUTH_DELIVERY_WEBHOOK_RETRY_DELAY_MS=250",
+      "AUTH_EMAIL_RATE_LIMIT_MAX=8",
+      "AUTH_EMAIL_RATE_LIMIT_WINDOW_MS=60000",
+      "AUTH_REFRESH_RATE_LIMIT_MAX=30",
+      "AUTH_REFRESH_RATE_LIMIT_WINDOW_MS=60000"
     ].join("\n")
   );
 
@@ -329,7 +351,11 @@ test("deployment check writes a complete non-secret package directory", () => {
       "S3_REGION=cn-east-1",
       "SESSION_TTL_SECONDS=604800",
       "AUTH_DELIVERY_WEBHOOK_MAX_ATTEMPTS=3",
-      "AUTH_DELIVERY_WEBHOOK_RETRY_DELAY_MS=250"
+      "AUTH_DELIVERY_WEBHOOK_RETRY_DELAY_MS=250",
+      "AUTH_EMAIL_RATE_LIMIT_MAX=8",
+      "AUTH_EMAIL_RATE_LIMIT_WINDOW_MS=60000",
+      "AUTH_REFRESH_RATE_LIMIT_MAX=30",
+      "AUTH_REFRESH_RATE_LIMIT_WINDOW_MS=60000"
     ].join("\n")
   );
 

@@ -48,7 +48,11 @@ test("runtime status reads operational warnings", async () => {
             deliveryWebhookRetryDelayMs: 250
           },
           rateLimit: {
-            provider: "memory"
+            provider: "memory",
+            authEmailMax: 8,
+            authEmailWindowMs: 60000,
+            authRefreshMax: 30,
+            authRefreshWindowMs: 60000
           },
           warnings: ["Auth is in local development mode."]
         }
@@ -81,8 +85,8 @@ test("automation status reads AI control console state", async () => {
           mode: "heartbeat",
           cadence: "Every 30 minutes",
           manualCommand: "continue-lingbase-work",
-          lastCompletedCommit: "3defd48 feat: add deployment package generator",
-          nextRecommendedAction: "Add bounded Auth webhook retry",
+          lastCompletedCommit: "da634fd feat: add auth webhook retry",
+          nextRecommendedAction: "Add configurable Auth rate limits",
           staff: [
             {
               role: "Engineering Lead",
@@ -226,7 +230,7 @@ test("automation status reads AI control console state", async () => {
 
     assert.equal(status.mode, "heartbeat");
     assert.equal(status.manualCommand, "continue-lingbase-work");
-    assert.match(status.lastCompletedCommit, /^3defd48/);
+    assert.match(status.lastCompletedCommit, /^da634fd/);
     assert.equal(status.staff[0]?.status, "active");
     assert.equal(status.queue[0]?.status, "running");
     assert.equal(status.recentRuns[0]?.verification, "passed");

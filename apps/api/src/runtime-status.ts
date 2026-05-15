@@ -30,7 +30,11 @@ export function buildRuntimeStatus(config: ApiConfig): RuntimeStatusResponse {
       deliveryWebhookRetryDelayMs: config.authDeliveryWebhookRetryDelayMs
     },
     rateLimit: {
-      provider: "memory"
+      provider: "memory",
+      authEmailMax: config.authEmailRateLimitMax,
+      authEmailWindowMs: config.authEmailRateLimitWindowMs,
+      authRefreshMax: config.authRefreshRateLimitMax,
+      authRefreshWindowMs: config.authRefreshRateLimitWindowMs
     },
     warnings
   };

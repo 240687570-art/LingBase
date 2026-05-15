@@ -13,6 +13,10 @@ export interface ApiConfig {
   authDeliveryWebhookSecret?: string;
   authDeliveryWebhookMaxAttempts: number;
   authDeliveryWebhookRetryDelayMs: number;
+  authEmailRateLimitMax: number;
+  authEmailRateLimitWindowMs: number;
+  authRefreshRateLimitMax: number;
+  authRefreshRateLimitWindowMs: number;
   s3Endpoint: string;
   s3Region: string;
   s3AccessKey: string;
@@ -29,6 +33,15 @@ function parseAuthDeliveryProvider(value: string | undefined): AuthDeliveryProvi
   return "dev-log";
 }
 
+function parsePositiveNumber(value: string | undefined, fallback: number, min: number): number {
+  const parsed = Number(value ?? fallback);
+  if (!Number.isFinite(parsed)) {
+    return fallback;
+  }
+
+  return Math.max(min, parsed);
+}
+
 export function loadConfig(): ApiConfig {
   return {
     port: Number(process.env.LINGBASE_API_PORT ?? 4300),
@@ -43,13 +56,27 @@ export function loadConfig(): ApiConfig {
     authDeliveryProvider: parseAuthDeliveryProvider(process.env.AUTH_DELIVERY_PROVIDER),
     authDeliveryWebhookUrl: process.env.AUTH_DELIVERY_WEBHOOK_URL,
     authDeliveryWebhookSecret: process.env.AUTH_DELIVERY_WEBHOOK_SECRET,
-    authDeliveryWebhookMaxAttempts: Math.max(
-      1,
-      Number(process.env.AUTH_DELIVERY_WEBHOOK_MAX_ATTEMPTS ?? 3)
+    authDeliveryWebhookMaxAttempts: parsePositiveNumber(
+      process.env.AUTH_DELIVERY_WEBHOOK_MAX_ATTEMPTS,
+      3,
+      1
     ),
-    authDeliveryWebhookRetryDelayMs: Math.max(
-      0,
-      Number(process.env.AUTH_DELIVERY_WEBHOOK_RETRY_DELAY_MS ?? 250)
+    authDeliveryWebhookRetryDelayMs: parsePositiveNumber(
+      process.env.AUTH_DELIVERY_WEBHOOK_RETRY_DELAY_MS,
+      250,
+      0
+    ),
+    authEmailRateLimitMax: parsePositiveNumber(process.env.AUTH_EMAIL_RATE_LIMIT_MAX, 8, 1),
+    authEmailRateLimitWindowMs: parsePositiveNumber(
+      process.env.AUTH_EMAIL_RATE_LIMIT_WINDOW_MS,
+      60_000,
+      1000
+    ),
+    authRefreshRateLimitMax: parsePositiveNumber(process.env.AUTH_REFRESH_RATE_LIMIT_MAX, 30, 1),
+    authRefreshRateLimitWindowMs: parsePositiveNumber(
+      process.env.AUTH_REFRESH_RATE_LIMIT_WINDOW_MS,
+      60_000,
+      1000
     ),
     s3Endpoint: process.env.S3_ENDPOINT ?? process.env.MINIO_ENDPOINT ?? "http://localhost:9000",
     s3Region: process.env.S3_REGION ?? "local",

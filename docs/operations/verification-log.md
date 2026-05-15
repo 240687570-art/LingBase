@@ -1112,6 +1112,39 @@ Results:
 - Build passed.
 - Smoke skipped cleanly because the API is not running.
 
+## 2026-05-15 Configurable Auth Rate Limits
+
+Scope:
+
+- Added Auth email and refresh rate-limit configuration to API config.
+- Routes now use configured limits instead of hard-coded thresholds.
+- Runtime status exposes non-secret rate-limit thresholds for operators and Dashboard.
+- Dashboard runtime strip shows the configured email Auth limit.
+- Deployment check templates and package outputs include recommended rate-limit variables.
+- Updated API docs, technical debt, and private deployment checklist.
+- Updated automation status to reflect the latest webhook retry work and next configurable rate-limit task.
+
+Commands:
+
+```bash
+npm run test:deployment-check
+npm run check:deployment
+npm run typecheck
+npm test
+npm run build
+npm run test:smoke
+```
+
+Results:
+
+- Deployment check tests passed.
+- API tests passed.
+- Deployment check returned blocked as expected because private deployment environment variables are not configured on this machine.
+- Typecheck passed.
+- Tests passed.
+- Build passed.
+- Smoke skipped cleanly because the API is not running.
+
 ## 2026-05-14 Automation Service Checks
 
 Scope:

@@ -19,8 +19,14 @@ export async function registerRoutes(
   config: ApiConfig,
   authNotifications: AuthNotificationProvider
 ): Promise<void> {
-  const authEmailLimiter = new SlidingWindowRateLimiter(8, 60_000);
-  const authRefreshLimiter = new SlidingWindowRateLimiter(30, 60_000);
+  const authEmailLimiter = new SlidingWindowRateLimiter(
+    config.authEmailRateLimitMax,
+    config.authEmailRateLimitWindowMs
+  );
+  const authRefreshLimiter = new SlidingWindowRateLimiter(
+    config.authRefreshRateLimitMax,
+    config.authRefreshRateLimitWindowMs
+  );
   const rateLimitKey = (projectId: string, ip: string, value: string) =>
     `${projectId}:${ip}:${value.trim().toLowerCase()}`;
   const stripTestToken = <T extends RequestedPasswordReset | RequestedEmailVerification>(data: T): T => {

@@ -100,6 +100,22 @@ const recommended = [
   {
     name: "AUTH_DELIVERY_WEBHOOK_RETRY_DELAY_MS",
     detail: "Delay between Auth delivery webhook retry attempts."
+  },
+  {
+    name: "AUTH_EMAIL_RATE_LIMIT_MAX",
+    detail: "Max Auth email-based requests per rate-limit window."
+  },
+  {
+    name: "AUTH_EMAIL_RATE_LIMIT_WINDOW_MS",
+    detail: "Window for Auth signup, signin, password reset, and email verification limits."
+  },
+  {
+    name: "AUTH_REFRESH_RATE_LIMIT_MAX",
+    detail: "Max Auth refresh requests per rate-limit window."
+  },
+  {
+    name: "AUTH_REFRESH_RATE_LIMIT_WINDOW_MS",
+    detail: "Window for Auth refresh request limits."
   }
 ];
 
@@ -229,7 +245,11 @@ const exampleValues = new Map([
   ["S3_REGION", "cn-east-1"],
   ["SESSION_TTL_SECONDS", "604800"],
   ["AUTH_DELIVERY_WEBHOOK_MAX_ATTEMPTS", "3"],
-  ["AUTH_DELIVERY_WEBHOOK_RETRY_DELAY_MS", "250"]
+  ["AUTH_DELIVERY_WEBHOOK_RETRY_DELAY_MS", "250"],
+  ["AUTH_EMAIL_RATE_LIMIT_MAX", "8"],
+  ["AUTH_EMAIL_RATE_LIMIT_WINDOW_MS", "60000"],
+  ["AUTH_REFRESH_RATE_LIMIT_MAX", "30"],
+  ["AUTH_REFRESH_RATE_LIMIT_WINDOW_MS", "60000"]
 ]);
 
 async function loadEnvFile(path) {

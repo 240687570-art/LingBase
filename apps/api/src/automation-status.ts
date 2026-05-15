@@ -129,8 +129,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add bounded Auth webhook retry",
-      status: "running",
+      status: "done",
       detail: "Retry transient customer notification gateway failures before logging delivery warnings."
+    },
+    {
+      label: "Add configurable Auth rate limits",
+      status: "running",
+      detail: "Expose Auth email and refresh rate-limit thresholds through private deployment configuration."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -199,6 +204,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_15_auth_webhook_retry",
+      completedAt: "2026-05-15T10:30:00.000Z",
+      summary: "Added bounded Auth webhook retry for transient customer notification gateway failures.",
+      commit: "da634fd feat: add auth webhook retry",
+      verification: "API tests passed including webhook retry coverage; deployment check tests passed; deployment check blocked as expected; typecheck, test, build passed; smoke skipped because API is not running"
+    },
     {
       id: "run_2026_05_15_deployment_package_generator",
       completedAt: "2026-05-15T10:00:00.000Z",
@@ -773,8 +785,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "3defd48 feat: add deployment package generator",
-    nextRecommendedAction: "Add bounded Auth webhook retry so transient customer notification gateway failures are retried safely.",
+    lastCompletedCommit: "da634fd feat: add auth webhook retry",
+    nextRecommendedAction: "Add configurable Auth rate limits so private deployments can tune abuse protection.",
     staff: [
       {
         role: "Engineering Lead",
