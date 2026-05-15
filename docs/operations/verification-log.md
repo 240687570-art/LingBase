@@ -1,5 +1,35 @@
 # Verification Log
 
+## 2026-05-15 Deployment Package Checksum Manifest
+
+Scope:
+
+- One-command private deployment package integrity metadata.
+- SHA-256 and byte-size inventory for generated non-secret package artifacts.
+- AI control console next action updated for the current work queue.
+
+Commands:
+
+```bash
+npm run test:deployment-check
+npm run check:deployment
+npm run typecheck
+npm test
+npm run build
+npm run test:smoke
+git diff --check
+```
+
+Results:
+
+- Deployment check tests passed, including full package directory checksum manifest coverage.
+- Deployment check blocked as expected on this machine because production deployment variables are not set.
+- Typecheck passed.
+- Tests passed.
+- Build passed.
+- Smoke skipped cleanly because the API is not running.
+- Git diff whitespace check passed.
+
 ## 2026-05-15 Backup Manifest Generation
 
 Scope:

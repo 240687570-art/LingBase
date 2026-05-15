@@ -139,8 +139,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add backup manifest generation",
-      status: "running",
+      status: "done",
       detail: "Generate non-secret backup target, owner, and acceptance inventories for private deployments."
+    },
+    {
+      label: "Add deployment package checksum manifest",
+      status: "running",
+      detail: "Generate SHA-256 integrity metadata for non-secret private deployment package artifacts."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -209,6 +214,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_15_backup_manifest_generation",
+      completedAt: "2026-05-15T11:30:00.000Z",
+      summary: "Added non-secret backup manifest generation for private deployment packages.",
+      commit: "aa25dc9 feat: add backup manifest generation",
+      verification: "deployment check tests passed including backup manifest and full package directory coverage; deployment check blocked as expected; typecheck, test, build passed; smoke skipped because API is not running"
+    },
     {
       id: "run_2026_05_15_auth_rate_limits",
       completedAt: "2026-05-15T11:00:00.000Z",
@@ -797,8 +809,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "273090b feat: add configurable auth rate limits",
-    nextRecommendedAction: "Add backup manifest generation so private deployments have explicit backup targets and owners.",
+    lastCompletedCommit: "aa25dc9 feat: add backup manifest generation",
+    nextRecommendedAction: "Add deployment package checksum manifest so customer handover artifacts can be integrity-checked.",
     staff: [
       {
         role: "Engineering Lead",

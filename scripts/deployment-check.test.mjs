@@ -426,9 +426,11 @@ test("deployment check writes a complete non-secret package directory", () => {
     "deployment-handover.md",
     "deployment-acceptance.md",
     "backup-manifest.json",
-    "deployment-package.json"
+    "deployment-package.json",
+    "deployment-package-checksums.json"
   ];
   const allContent = expectedFiles.map((file) => readFileSync(join(packageDir, file), "utf8")).join("\n");
+  const checksumManifest = JSON.parse(readFileSync(join(packageDir, "deployment-package-checksums.json"), "utf8"));
 
   assert.equal(result.status, 0);
   assert.equal(summary.ok, true);
@@ -436,6 +438,9 @@ test("deployment check writes a complete non-secret package directory", () => {
   assert.equal(summary.readiness, "pass");
   assert.equal(summary.files.length, expectedFiles.length);
   assert.equal(expectedFiles.every((file) => existsSync(join(packageDir, file))), true);
+  assert.equal(checksumManifest.kind, "lingbase-private-deployment-package-checksums");
+  assert.equal(checksumManifest.artifacts.length, expectedFiles.length - 1);
+  assert.equal(checksumManifest.artifacts.every((artifact) => /^[a-f0-9]{64}$/.test(artifact.sha256)), true);
   assert.equal(allContent.includes("super-secret"), false);
   assert.equal(allContent.includes("user:pass"), false);
 });

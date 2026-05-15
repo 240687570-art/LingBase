@@ -28,6 +28,7 @@ For active development:
 - `npm run write:deployment-package-manifest` when assembling a private deployment artifact list
 - `npm run write:backup-manifest` when preparing backup ownership and target inventory
 - `npm run write:deployment-package` when generating the full non-secret private deployment handover directory
+- Review `deployment-package-checksums.json` before transferring generated package artifacts
 - `node scripts/deployment-check.mjs --env-file=deployment.env` when checking a local deployment file before loading it into a shell
 - Review new technical debt
 - Update docs when behavior changes

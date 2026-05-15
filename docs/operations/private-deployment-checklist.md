@@ -103,6 +103,7 @@ Provide:
 - Customer acceptance checklist.
 - Non-secret deployment package manifest.
 - Non-secret backup manifest.
+- Deployment package checksum manifest.
 - One-command generated deployment package directory.
 - Known warnings and blocked items.
 - Upgrade process.
@@ -129,6 +130,7 @@ Minimum pilot acceptance:
 - Storage bucket metadata and signed URL creation work.
 - Smoke test passes or has documented environment-specific exceptions.
 - Handover package is complete.
+- Deployment package checksums are reviewed before customer handover.
 - Customer acceptance checklist is reviewed and signed off.
 
 ## Remaining Product Gaps
