@@ -24,6 +24,8 @@ const writePackageManifestArg = process.argv.find((arg) => arg.startsWith("--wri
 const writePackageManifestPath = writePackageManifestArg
   ? writePackageManifestArg.slice("--write-package-manifest=".length)
   : undefined;
+const writePackageDirArg = process.argv.find((arg) => arg.startsWith("--write-package-dir="));
+const writePackageDirPath = writePackageDirArg ? writePackageDirArg.slice("--write-package-dir=".length) : undefined;
 
 const required = [
   {
@@ -523,6 +525,39 @@ async function writePackageManifest(path, report) {
   };
 }
 
+async function writeDeploymentPackage(path, report) {
+  if (!path) {
+    throw new Error("--write-package-dir requires a target directory.");
+  }
+
+  const { mkdir } = await import("node:fs/promises");
+  const { join } = await import("node:path");
+  await mkdir(path, { recursive: true });
+
+  const files = {
+    envExample: join(path, "deployment.env.example"),
+    handoverManifest: join(path, "deployment-handover.json"),
+    handoverReport: join(path, "deployment-handover.md"),
+    acceptanceChecklist: join(path, "deployment-acceptance.md"),
+    packageManifest: join(path, "deployment-package.json")
+  };
+
+  await writeEnvExample(files.envExample);
+  await writeHandoverManifest(files.handoverManifest, report);
+  await writeHandoverReport(files.handoverReport, report);
+  await writeAcceptanceChecklist(files.acceptanceChecklist, report);
+  await writePackageManifest(files.packageManifest, report);
+
+  return {
+    ok: true,
+    result: "package-written",
+    path,
+    readiness: report.result,
+    summary: report.summary,
+    files: Object.values(files)
+  };
+}
+
 function readVar(source, item) {
   const keys = [item.name, ...(item.aliases ?? [])];
   const found = keys.find((key) => source[key] && source[key]?.trim() !== "");
@@ -711,6 +746,19 @@ async function main() {
       console.log(JSON.stringify(packageManifest, null, 2));
     } else {
       console.log(`Wrote LingBase deployment package manifest to ${writePackageManifestPath}`);
+    }
+    if (!report.ok) {
+      process.exitCode = 1;
+    }
+    return;
+  }
+
+  if (writePackageDirPath !== undefined) {
+    const deploymentPackage = await writeDeploymentPackage(writePackageDirPath, report);
+    if (jsonOutput) {
+      console.log(JSON.stringify(deploymentPackage, null, 2));
+    } else {
+      console.log(`Wrote LingBase deployment package to ${writePackageDirPath}`);
     }
     if (!report.ok) {
       process.exitCode = 1;

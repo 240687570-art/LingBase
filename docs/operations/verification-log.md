@@ -1048,6 +1048,37 @@ Results:
 - Build passed.
 - Smoke skipped cleanly because the API is not running.
 
+## 2026-05-15 One-command Deployment Package
+
+Scope:
+
+- Added `--write-package-dir=...` support to `scripts/deployment-check.mjs`.
+- Added `npm run write:deployment-package` for one-command non-secret package generation.
+- Package directory includes env template, handover JSON, handover Markdown, acceptance checklist, and package manifest.
+- Added script test coverage to verify generated package directory does not include fixture secrets.
+- Updated private deployment and maintenance docs.
+- Updated automation status to reflect the latest package manifest work and next one-command package task.
+
+Commands:
+
+```bash
+npm run test:deployment-check
+npm run check:deployment
+npm run typecheck
+npm test
+npm run build
+npm run test:smoke
+```
+
+Results:
+
+- Deployment check tests passed, including full package directory coverage.
+- Deployment check returned blocked as expected because private deployment environment variables are not configured on this machine.
+- Typecheck passed.
+- Tests passed.
+- Build passed.
+- Smoke skipped cleanly because the API is not running.
+
 ## 2026-05-14 Automation Service Checks
 
 Scope:

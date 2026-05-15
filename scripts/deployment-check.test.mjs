@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -295,4 +295,56 @@ test("deployment check writes a non-secret package manifest", () => {
   assert.equal(manifest.packageRules.length > 0, true);
   assert.equal(manifestText.includes("super-secret"), false);
   assert.equal(manifestText.includes("user:pass"), false);
+});
+
+test("deployment check writes a complete non-secret package directory", () => {
+  const dir = mkdtempSync(join(tmpdir(), "lingbase-deploy-package-dir-"));
+  const envPath = join(dir, "deployment.env");
+  const packageDir = join(dir, "package");
+  writeFileSync(
+    envPath,
+    [
+      "DATABASE_URL=postgres://user:pass@example.com:5432/lingbase",
+      "API_KEY_PEPPER=super-secret-pepper",
+      "JWT_SECRET=super-secret-jwt",
+      "AUTH_RETURN_TEST_TOKENS=false",
+      "AUTH_DELIVERY_PROVIDER=webhook",
+      "AUTH_DELIVERY_WEBHOOK_URL=https://notify.example.com/lingbase",
+      "AUTH_DELIVERY_WEBHOOK_SECRET=super-secret-webhook",
+      "S3_ENDPOINT=https://s3.example.com",
+      "S3_ACCESS_KEY=super-secret-access",
+      "S3_SECRET_KEY=super-secret-storage",
+      "S3_BUCKET=lingbase-private",
+      "LINGBASE_PUBLIC_API_URL=https://api.example.com",
+      "S3_REGION=cn-east-1",
+      "SESSION_TTL_SECONDS=604800"
+    ].join("\n")
+  );
+
+  const result = spawnSync(
+    process.execPath,
+    [scriptPath, "--json", `--env-file=${envPath}`, `--write-package-dir=${packageDir}`],
+    {
+      env: baseEnv,
+      encoding: "utf8"
+    }
+  );
+  const summary = JSON.parse(result.stdout);
+  const expectedFiles = [
+    "deployment.env.example",
+    "deployment-handover.json",
+    "deployment-handover.md",
+    "deployment-acceptance.md",
+    "deployment-package.json"
+  ];
+  const allContent = expectedFiles.map((file) => readFileSync(join(packageDir, file), "utf8")).join("\n");
+
+  assert.equal(result.status, 0);
+  assert.equal(summary.ok, true);
+  assert.equal(summary.result, "package-written");
+  assert.equal(summary.readiness, "pass");
+  assert.equal(summary.files.length, expectedFiles.length);
+  assert.equal(expectedFiles.every((file) => existsSync(join(packageDir, file))), true);
+  assert.equal(allContent.includes("super-secret"), false);
+  assert.equal(allContent.includes("user:pass"), false);
 });

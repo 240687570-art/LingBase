@@ -119,8 +119,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add private deployment package manifest",
-      status: "running",
+      status: "done",
       detail: "Generate a non-secret artifact list for private deployment delivery packages."
+    },
+    {
+      label: "Add one-command private deployment package generation",
+      status: "running",
+      detail: "Generate env template, handover, acceptance, and package manifest artifacts in one directory."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -189,6 +194,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_15_deployment_package_manifest",
+      completedAt: "2026-05-15T09:30:00.000Z",
+      summary: "Added non-secret private deployment package manifest generation.",
+      commit: "8e64f3b feat: add deployment package manifest",
+      verification: "deployment check tests passed including package manifest coverage; deployment check blocked as expected; typecheck, test, build passed; smoke skipped because API is not running"
+    },
     {
       id: "run_2026_05_15_deployment_acceptance_checklist",
       completedAt: "2026-05-15T09:00:00.000Z",
@@ -749,8 +761,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "6592a2d feat: add deployment acceptance checklist",
-    nextRecommendedAction: "Add private deployment package manifest so delivery artifacts are explicit and secret-safe.",
+    lastCompletedCommit: "8e64f3b feat: add deployment package manifest",
+    nextRecommendedAction: "Add one-command private deployment package generation for customer handover artifacts.",
     staff: [
       {
         role: "Engineering Lead",
