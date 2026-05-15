@@ -114,8 +114,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add private deployment acceptance checklist",
-      status: "running",
+      status: "done",
       detail: "Generate customer-facing acceptance checks for private pilot sign-off."
+    },
+    {
+      label: "Add private deployment package manifest",
+      status: "running",
+      detail: "Generate a non-secret artifact list for private deployment delivery packages."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -184,6 +189,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_15_deployment_acceptance_checklist",
+      completedAt: "2026-05-15T09:00:00.000Z",
+      summary: "Added customer-facing private deployment acceptance checklist generation.",
+      commit: "6592a2d feat: add deployment acceptance checklist",
+      verification: "deployment check tests passed including acceptance checklist coverage; deployment check blocked as expected; typecheck, test, build passed; smoke skipped because API is not running"
+    },
     {
       id: "run_2026_05_14_deployment_handover_report",
       completedAt: "2026-05-14T14:10:00.000Z",
@@ -737,8 +749,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "7ccf369 feat: add deployment handover report",
-    nextRecommendedAction: "Add private deployment acceptance checklist so customer pilots have a clear sign-off path.",
+    lastCompletedCommit: "6592a2d feat: add deployment acceptance checklist",
+    nextRecommendedAction: "Add private deployment package manifest so delivery artifacts are explicit and secret-safe.",
     staff: [
       {
         role: "Engineering Lead",

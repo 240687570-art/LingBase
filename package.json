@@ -21,6 +21,7 @@
     "write:deployment-handover": "node scripts/deployment-check.mjs --write-handover-manifest=deployment-handover.json",
     "write:deployment-handover-report": "node scripts/deployment-check.mjs --write-handover-report=deployment-handover.md",
     "write:deployment-acceptance": "node scripts/deployment-check.mjs --write-acceptance-checklist=deployment-acceptance.md",
+    "write:deployment-package-manifest": "node scripts/deployment-check.mjs --write-package-manifest=deployment-package.json",
     "lint": "npm run lint --workspaces --if-present"
   },
   "engines": {

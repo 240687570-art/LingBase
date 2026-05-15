@@ -25,6 +25,7 @@ For active development:
 - `npm run write:deployment-handover` when a private deployment needs a non-secret status handover file
 - `npm run write:deployment-handover-report` when customers or implementers need a readable readiness report
 - `npm run write:deployment-acceptance` when a private pilot needs a customer sign-off checklist
+- `npm run write:deployment-package-manifest` when assembling a private deployment artifact list
 - `node scripts/deployment-check.mjs --env-file=deployment.env` when checking a local deployment file before loading it into a shell
 - Review new technical debt
 - Update docs when behavior changes

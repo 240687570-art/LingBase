@@ -67,16 +67,17 @@ Approval-gated:
 5. Generate a non-secret handover manifest with `npm run write:deployment-handover` or `node scripts/deployment-check.mjs --env-file=deployment.env --write-handover-manifest=deployment-handover.json`.
 6. Generate a readable handover report with `npm run write:deployment-handover-report` or `node scripts/deployment-check.mjs --env-file=deployment.env --write-handover-report=deployment-handover.md`.
 7. Generate a customer acceptance checklist with `npm run write:deployment-acceptance` or `node scripts/deployment-check.mjs --env-file=deployment.env --write-acceptance-checklist=deployment-acceptance.md`.
-8. Start Postgres, Redis, MinIO or compatible storage, API, and Dashboard.
-9. Run `npm run test:smoke` against the target API.
-10. Create a project.
-11. Generate a project API key and store the raw key in the customer-approved secret location.
-12. Verify runtime status warnings are understood.
-13. Exercise Auth signup, signin, refresh, password reset, and email verification flows.
-14. Exercise app table creation and row CRUD.
-15. Exercise Storage bucket metadata and signed URL paths.
-16. Send a signed Auth webhook to the customer notification gateway.
-17. Record all verification results in `docs/operations/verification-log.md`.
+8. Generate a non-secret package manifest with `npm run write:deployment-package-manifest` or `node scripts/deployment-check.mjs --env-file=deployment.env --write-package-manifest=deployment-package.json`.
+9. Start Postgres, Redis, MinIO or compatible storage, API, and Dashboard.
+10. Run `npm run test:smoke` against the target API.
+11. Create a project.
+12. Generate a project API key and store the raw key in the customer-approved secret location.
+13. Verify runtime status warnings are understood.
+14. Exercise Auth signup, signin, refresh, password reset, and email verification flows.
+15. Exercise app table creation and row CRUD.
+16. Exercise Storage bucket metadata and signed URL paths.
+17. Send a signed Auth webhook to the customer notification gateway.
+18. Record all verification results in `docs/operations/verification-log.md`.
 
 ## Handover Package
 
@@ -92,6 +93,7 @@ Provide:
 - Non-secret deployment handover manifest.
 - Readable deployment handover report.
 - Customer acceptance checklist.
+- Non-secret deployment package manifest.
 - Known warnings and blocked items.
 - Upgrade process.
 - Support escalation path.

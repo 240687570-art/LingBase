@@ -1017,6 +1017,37 @@ Results:
 - Build passed.
 - Smoke skipped cleanly because the API is not running.
 
+## 2026-05-15 Private Deployment Package Manifest
+
+Scope:
+
+- Added `--write-package-manifest=...` support to `scripts/deployment-check.mjs`.
+- Added `npm run write:deployment-package-manifest` for private deployment artifact inventory.
+- Package manifest lists generated handover artifacts, tracked operations docs, target audience, and secret handling policy.
+- Added script test coverage to verify generated package manifest does not include fixture secrets.
+- Updated private deployment, backup/restore, and maintenance docs.
+- Updated automation status to reflect the latest acceptance checklist work and next package manifest task.
+
+Commands:
+
+```bash
+npm run test:deployment-check
+npm run check:deployment
+npm run typecheck
+npm test
+npm run build
+npm run test:smoke
+```
+
+Results:
+
+- Deployment check tests passed, including package manifest coverage.
+- Deployment check returned blocked as expected because private deployment environment variables are not configured on this machine.
+- Typecheck passed.
+- Tests passed.
+- Build passed.
+- Smoke skipped cleanly because the API is not running.
+
 ## 2026-05-14 Automation Service Checks
 
 Scope:

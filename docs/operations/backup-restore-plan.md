@@ -91,16 +91,17 @@ Minimum pilot restore drill:
 5. Generate a non-secret handover manifest with `npm run write:deployment-handover` or `node scripts/deployment-check.mjs --env-file=deployment.env --write-handover-manifest=deployment-handover.json`.
 6. Generate a readable handover report with `npm run write:deployment-handover-report` or `node scripts/deployment-check.mjs --env-file=deployment.env --write-handover-report=deployment-handover.md`.
 7. Generate an acceptance checklist with `npm run write:deployment-acceptance` or `node scripts/deployment-check.mjs --env-file=deployment.env --write-acceptance-checklist=deployment-acceptance.md`.
-8. Restore Postgres backup.
-9. Restore or reconnect object storage bucket.
-10. Start API and Dashboard.
-11. Run health and runtime status checks.
-12. Verify project list.
-13. Verify API key metadata without exposing raw keys.
-14. Verify Auth user list and audit logs.
-15. Verify app table list and sample row reads.
-16. Verify Storage bucket metadata and signed download URL creation.
-17. Record result in verification log.
+8. Generate a package manifest with `npm run write:deployment-package-manifest` or `node scripts/deployment-check.mjs --env-file=deployment.env --write-package-manifest=deployment-package.json`.
+9. Restore Postgres backup.
+10. Restore or reconnect object storage bucket.
+11. Start API and Dashboard.
+12. Run health and runtime status checks.
+13. Verify project list.
+14. Verify API key metadata without exposing raw keys.
+15. Verify Auth user list and audit logs.
+16. Verify app table list and sample row reads.
+17. Verify Storage bucket metadata and signed download URL creation.
+18. Record result in verification log.
 
 ## Acceptance Criteria
 

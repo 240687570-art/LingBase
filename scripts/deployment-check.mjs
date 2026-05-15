@@ -20,6 +20,10 @@ const writeAcceptanceChecklistArg = process.argv.find((arg) =>
 const writeAcceptanceChecklistPath = writeAcceptanceChecklistArg
   ? writeAcceptanceChecklistArg.slice("--write-acceptance-checklist=".length)
   : undefined;
+const writePackageManifestArg = process.argv.find((arg) => arg.startsWith("--write-package-manifest="));
+const writePackageManifestPath = writePackageManifestArg
+  ? writePackageManifestArg.slice("--write-package-manifest=".length)
+  : undefined;
 
 const required = [
   {
@@ -151,6 +155,51 @@ const acceptanceChecks = [
       "Backup and restore owner is named.",
       "Known warnings, blocked items, and approval gates are recorded."
     ]
+  }
+];
+
+const deliveryArtifacts = [
+  {
+    name: "deployment.env.example",
+    command: "npm run write:deployment-env-example",
+    audience: "Customer operator",
+    secretPolicy: "Placeholders only; final values stay in the customer secret manager."
+  },
+  {
+    name: "deployment-handover.json",
+    command: "npm run write:deployment-handover",
+    audience: "Automation, CI, and AI staff",
+    secretPolicy: "Non-secret readiness status only."
+  },
+  {
+    name: "deployment-handover.md",
+    command: "npm run write:deployment-handover-report",
+    audience: "Customer operator and implementation team",
+    secretPolicy: "Readable status without raw secrets."
+  },
+  {
+    name: "deployment-acceptance.md",
+    command: "npm run write:deployment-acceptance",
+    audience: "Customer technical owner and LingBase implementation owner",
+    secretPolicy: "Checklist only; no customer data or credentials."
+  },
+  {
+    name: "docs/operations/private-deployment-checklist.md",
+    command: "tracked in repository",
+    audience: "Implementation team",
+    secretPolicy: "Operational procedure only."
+  },
+  {
+    name: "docs/operations/backup-restore-plan.md",
+    command: "tracked in repository",
+    audience: "Customer operator and implementation team",
+    secretPolicy: "Names backup targets without storing customer data."
+  },
+  {
+    name: "docs/operations/verification-log.md",
+    command: "tracked in repository",
+    audience: "LingBase implementation owner and AI staff",
+    secretPolicy: "Records results, blockers, and commands without raw secrets."
   }
 ];
 
@@ -427,6 +476,53 @@ async function writeAcceptanceChecklist(path, report) {
   };
 }
 
+function buildPackageManifest(report) {
+  return {
+    generatedAt: new Date().toISOString(),
+    kind: "lingbase-private-deployment-package",
+    source: report.source,
+    readiness: report.result,
+    summary: report.summary,
+    artifacts: deliveryArtifacts,
+    approvalGates: report.approvals,
+    packageRules: [
+      "Do not include raw API keys, provider credentials, customer data, private keys, or production secrets.",
+      "Generate customer-specific files from the target deployment environment or customer-approved env file.",
+      "Keep generated package outputs outside git unless the file is a non-secret template or sample.",
+      "Record verification outcomes in docs/operations/verification-log.md."
+    ],
+    nextActions:
+      report.result === "blocked"
+        ? [
+            "Resolve missing or invalid required configuration before building a customer package.",
+            "Regenerate package artifacts after the environment check passes."
+          ]
+        : [
+            "Generate all listed artifacts.",
+            "Run npm run test:smoke against the target API.",
+            "Review acceptance checklist with the customer technical owner."
+          ]
+  };
+}
+
+async function writePackageManifest(path, report) {
+  if (!path) {
+    throw new Error("--write-package-manifest requires a target path.");
+  }
+
+  const manifest = buildPackageManifest(report);
+  const { writeFile } = await import("node:fs/promises");
+  await writeFile(path, `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
+  return {
+    ok: true,
+    result: "package-manifest-written",
+    path,
+    readiness: report.result,
+    summary: report.summary,
+    artifacts: manifest.artifacts.length
+  };
+}
+
 function readVar(source, item) {
   const keys = [item.name, ...(item.aliases ?? [])];
   const found = keys.find((key) => source[key] && source[key]?.trim() !== "");
@@ -602,6 +698,19 @@ async function main() {
       console.log(JSON.stringify(acceptanceChecklist, null, 2));
     } else {
       console.log(`Wrote LingBase deployment acceptance checklist to ${writeAcceptanceChecklistPath}`);
+    }
+    if (!report.ok) {
+      process.exitCode = 1;
+    }
+    return;
+  }
+
+  if (writePackageManifestPath !== undefined) {
+    const packageManifest = await writePackageManifest(writePackageManifestPath, report);
+    if (jsonOutput) {
+      console.log(JSON.stringify(packageManifest, null, 2));
+    } else {
+      console.log(`Wrote LingBase deployment package manifest to ${writePackageManifestPath}`);
     }
     if (!report.ok) {
       process.exitCode = 1;
