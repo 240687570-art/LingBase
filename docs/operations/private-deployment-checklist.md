@@ -43,6 +43,8 @@ Configuration:
 - `AUTH_DELIVERY_PROVIDER=webhook`
 - `AUTH_DELIVERY_WEBHOOK_URL`
 - `AUTH_DELIVERY_WEBHOOK_SECRET`
+- `AUTH_DELIVERY_WEBHOOK_MAX_ATTEMPTS`
+- `AUTH_DELIVERY_WEBHOOK_RETRY_DELAY_MS`
 - `S3_ENDPOINT`
 - `S3_ACCESS_KEY`
 - `S3_SECRET_KEY`
@@ -126,7 +128,7 @@ Minimum pilot acceptance:
 ## Remaining Product Gaps
 
 - Docker E2E verification needs a Docker-capable environment.
-- Durable webhook retry/outbox is not yet implemented.
+- Durable webhook outbox is not yet implemented; bounded in-process webhook retry is available.
 - Redis-backed distributed rate limiting is not yet implemented.
 - Role-based Dashboard access is not yet implemented.
 - Backup and restore procedures need environment-specific validation.

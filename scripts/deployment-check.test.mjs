@@ -49,7 +49,9 @@ test("deployment check passes with complete private deployment configuration", (
     S3_BUCKET: "lingbase-private",
     LINGBASE_PUBLIC_API_URL: "https://api.example.com",
     S3_REGION: "cn-east-1",
-    SESSION_TTL_SECONDS: "604800"
+    SESSION_TTL_SECONDS: "604800",
+    AUTH_DELIVERY_WEBHOOK_MAX_ATTEMPTS: "3",
+    AUTH_DELIVERY_WEBHOOK_RETRY_DELAY_MS: "250"
   });
 
   assert.equal(result.status, 0);
@@ -79,7 +81,9 @@ test("deployment check reads complete configuration from env file", () => {
       "S3_BUCKET=lingbase-private",
       "LINGBASE_PUBLIC_API_URL=https://api.example.com",
       "S3_REGION=cn-east-1",
-      "SESSION_TTL_SECONDS=604800"
+      "SESSION_TTL_SECONDS=604800",
+      "AUTH_DELIVERY_WEBHOOK_MAX_ATTEMPTS=3",
+      "AUTH_DELIVERY_WEBHOOK_RETRY_DELAY_MS=250"
     ].join("\n")
   );
 
@@ -178,7 +182,9 @@ test("deployment check writes a readable non-secret handover report", () => {
       "S3_BUCKET=lingbase-private",
       "LINGBASE_PUBLIC_API_URL=https://api.example.com",
       "S3_REGION=cn-east-1",
-      "SESSION_TTL_SECONDS=604800"
+      "SESSION_TTL_SECONDS=604800",
+      "AUTH_DELIVERY_WEBHOOK_MAX_ATTEMPTS=3",
+      "AUTH_DELIVERY_WEBHOOK_RETRY_DELAY_MS=250"
     ].join("\n")
   );
 
@@ -224,7 +230,9 @@ test("deployment check writes a non-secret acceptance checklist", () => {
       "S3_BUCKET=lingbase-private",
       "LINGBASE_PUBLIC_API_URL=https://api.example.com",
       "S3_REGION=cn-east-1",
-      "SESSION_TTL_SECONDS=604800"
+      "SESSION_TTL_SECONDS=604800",
+      "AUTH_DELIVERY_WEBHOOK_MAX_ATTEMPTS=3",
+      "AUTH_DELIVERY_WEBHOOK_RETRY_DELAY_MS=250"
     ].join("\n")
   );
 
@@ -270,7 +278,9 @@ test("deployment check writes a non-secret package manifest", () => {
       "S3_BUCKET=lingbase-private",
       "LINGBASE_PUBLIC_API_URL=https://api.example.com",
       "S3_REGION=cn-east-1",
-      "SESSION_TTL_SECONDS=604800"
+      "SESSION_TTL_SECONDS=604800",
+      "AUTH_DELIVERY_WEBHOOK_MAX_ATTEMPTS=3",
+      "AUTH_DELIVERY_WEBHOOK_RETRY_DELAY_MS=250"
     ].join("\n")
   );
 
@@ -317,7 +327,9 @@ test("deployment check writes a complete non-secret package directory", () => {
       "S3_BUCKET=lingbase-private",
       "LINGBASE_PUBLIC_API_URL=https://api.example.com",
       "S3_REGION=cn-east-1",
-      "SESSION_TTL_SECONDS=604800"
+      "SESSION_TTL_SECONDS=604800",
+      "AUTH_DELIVERY_WEBHOOK_MAX_ATTEMPTS=3",
+      "AUTH_DELIVERY_WEBHOOK_RETRY_DELAY_MS=250"
     ].join("\n")
   );
 

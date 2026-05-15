@@ -1079,6 +1079,39 @@ Results:
 - Build passed.
 - Smoke skipped cleanly because the API is not running.
 
+## 2026-05-15 Auth Webhook Retry
+
+Scope:
+
+- Added `AUTH_DELIVERY_WEBHOOK_MAX_ATTEMPTS` and `AUTH_DELIVERY_WEBHOOK_RETRY_DELAY_MS`.
+- Auth webhook delivery now retries transient network failures and non-success responses before warning.
+- Runtime status exposes non-secret retry settings for Dashboard and operators.
+- Dashboard runtime strip shows webhook retry attempts when webhook delivery is selected.
+- Deployment checks now recommend webhook retry configuration for private deployments.
+- Updated API docs, architecture notes, technical debt, and private deployment checklist.
+- Updated automation status to reflect the latest package generator work and next webhook retry task.
+
+Commands:
+
+```bash
+npm run test:deployment-check
+npm run check:deployment
+npm run typecheck
+npm test
+npm run build
+npm run test:smoke
+```
+
+Results:
+
+- Deployment check tests passed.
+- API tests passed, including webhook retry, transient recovery, and final warning coverage.
+- Deployment check returned blocked as expected because private deployment environment variables are not configured on this machine.
+- Typecheck passed.
+- Tests passed.
+- Build passed.
+- Smoke skipped cleanly because the API is not running.
+
 ## 2026-05-14 Automation Service Checks
 
 Scope:

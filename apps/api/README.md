@@ -54,7 +54,7 @@ Auth config supports email/password enablement, sign-up enablement, session TTL 
 
 Set `AUTH_RETURN_TEST_TOKENS=false` outside local development to stop password reset and email verification request endpoints from returning test tokens.
 
-Auth delivery uses `AUTH_DELIVERY_PROVIDER=dev-log` by default, which writes password reset and email verification tokens to API logs for local development. Set `AUTH_DELIVERY_PROVIDER=none` to suppress delivery, or `AUTH_DELIVERY_PROVIDER=webhook` with `AUTH_DELIVERY_WEBHOOK_URL` to post signed delivery events to an internal notification gateway. `AUTH_DELIVERY_WEBHOOK_SECRET` enables the `x-lingbase-signature` HMAC header.
+Auth delivery uses `AUTH_DELIVERY_PROVIDER=dev-log` by default, which writes password reset and email verification tokens to API logs for local development. Set `AUTH_DELIVERY_PROVIDER=none` to suppress delivery, or `AUTH_DELIVERY_PROVIDER=webhook` with `AUTH_DELIVERY_WEBHOOK_URL` to post signed delivery events to an internal notification gateway. `AUTH_DELIVERY_WEBHOOK_SECRET` enables the `x-lingbase-signature` HMAC header. `AUTH_DELIVERY_WEBHOOK_MAX_ATTEMPTS` and `AUTH_DELIVERY_WEBHOOK_RETRY_DELAY_MS` control bounded retry behavior for transient webhook failures.
 
 Webhook delivery events include `eventId`, `type`, `projectId`, `email`, `token`, `expiresAt`, and `createdAt`. Notification gateways should store `eventId` for idempotency and verify `x-lingbase-signature` before sending SMS, email, or enterprise messages.
 

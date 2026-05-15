@@ -124,8 +124,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add one-command private deployment package generation",
-      status: "running",
+      status: "done",
       detail: "Generate env template, handover, acceptance, and package manifest artifacts in one directory."
+    },
+    {
+      label: "Add bounded Auth webhook retry",
+      status: "running",
+      detail: "Retry transient customer notification gateway failures before logging delivery warnings."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -194,6 +199,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_15_deployment_package_generator",
+      completedAt: "2026-05-15T10:00:00.000Z",
+      summary: "Added one-command private deployment package generation for non-secret handover artifacts.",
+      commit: "3defd48 feat: add deployment package generator",
+      verification: "deployment check tests passed including full package directory coverage; deployment check blocked as expected; typecheck, test, build passed; smoke skipped because API is not running"
+    },
     {
       id: "run_2026_05_15_deployment_package_manifest",
       completedAt: "2026-05-15T09:30:00.000Z",
@@ -761,8 +773,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "8e64f3b feat: add deployment package manifest",
-    nextRecommendedAction: "Add one-command private deployment package generation for customer handover artifacts.",
+    lastCompletedCommit: "3defd48 feat: add deployment package generator",
+    nextRecommendedAction: "Add bounded Auth webhook retry so transient customer notification gateway failures are retried safely.",
     staff: [
       {
         role: "Engineering Lead",

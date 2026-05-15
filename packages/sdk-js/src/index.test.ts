@@ -43,7 +43,9 @@ test("runtime status reads operational warnings", async () => {
           auth: {
             returnTestTokens: true,
             deliveryProvider: "dev-log",
-            deliveryWebhookConfigured: false
+            deliveryWebhookConfigured: false,
+            deliveryWebhookMaxAttempts: 3,
+            deliveryWebhookRetryDelayMs: 250
           },
           rateLimit: {
             provider: "memory"
@@ -79,8 +81,8 @@ test("automation status reads AI control console state", async () => {
           mode: "heartbeat",
           cadence: "Every 30 minutes",
           manualCommand: "continue-lingbase-work",
-          lastCompletedCommit: "8e64f3b feat: add deployment package manifest",
-          nextRecommendedAction: "Add one-command private deployment package generation",
+          lastCompletedCommit: "3defd48 feat: add deployment package generator",
+          nextRecommendedAction: "Add bounded Auth webhook retry",
           staff: [
             {
               role: "Engineering Lead",
@@ -224,7 +226,7 @@ test("automation status reads AI control console state", async () => {
 
     assert.equal(status.mode, "heartbeat");
     assert.equal(status.manualCommand, "continue-lingbase-work");
-    assert.match(status.lastCompletedCommit, /^8e64f3b/);
+    assert.match(status.lastCompletedCommit, /^3defd48/);
     assert.equal(status.staff[0]?.status, "active");
     assert.equal(status.queue[0]?.status, "running");
     assert.equal(status.recentRuns[0]?.verification, "passed");

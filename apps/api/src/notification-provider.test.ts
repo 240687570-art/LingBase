@@ -18,6 +18,8 @@ function makeConfig(
     authDeliveryProvider,
     authDeliveryWebhookUrl: undefined,
     authDeliveryWebhookSecret: undefined,
+    authDeliveryWebhookMaxAttempts: 3,
+    authDeliveryWebhookRetryDelayMs: 0,
     s3Endpoint: "http://localhost:9000",
     s3Region: "local",
     s3AccessKey: "access",
@@ -176,5 +178,88 @@ test("webhook auth notification provider warns without throwing on request failu
 
   assert.equal(warnings.length, 1);
   assert.equal(warnings[0]?.bindings.type, "password_reset");
-  assert.match(warnings[0]?.message ?? "", /webhook request failed/i);
+  assert.equal(warnings[0]?.bindings.attempts, 3);
+  assert.match(warnings[0]?.message ?? "", /webhook request failed after retries/i);
+});
+
+test("webhook auth notification provider retries transient failures", async () => {
+  const originalFetch = globalThis.fetch;
+  const warnings: Array<{ bindings: Record<string, unknown>; message: string }> = [];
+  let attempts = 0;
+  const provider = createAuthNotificationProvider(
+    makeConfig("webhook", {
+      authDeliveryWebhookUrl: "https://notify.example.com/auth",
+      authDeliveryWebhookMaxAttempts: 3,
+      authDeliveryWebhookRetryDelayMs: 0
+    }),
+    {
+      info() {},
+      warn(bindings, message) {
+        warnings.push({ bindings, message });
+      }
+    }
+  );
+
+  globalThis.fetch = async () => {
+    attempts += 1;
+    if (attempts < 3) {
+      return new Response(null, { status: 503 });
+    }
+    return new Response(null, { status: 204 });
+  };
+
+  try {
+    await provider.sendEmailVerification({
+      projectId: "proj_1",
+      email: "user@example.com",
+      token: "lb_verify_test",
+      expiresAt: "2026-05-14T00:00:00.000Z"
+    });
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+
+  assert.equal(attempts, 3);
+  assert.deepEqual(warnings, []);
+});
+
+test("webhook auth notification provider warns after non-success retries", async () => {
+  const originalFetch = globalThis.fetch;
+  const warnings: Array<{ bindings: Record<string, unknown>; message: string }> = [];
+  let attempts = 0;
+  const provider = createAuthNotificationProvider(
+    makeConfig("webhook", {
+      authDeliveryWebhookUrl: "https://notify.example.com/auth",
+      authDeliveryWebhookMaxAttempts: 2,
+      authDeliveryWebhookRetryDelayMs: 0
+    }),
+    {
+      info() {},
+      warn(bindings, message) {
+        warnings.push({ bindings, message });
+      }
+    }
+  );
+
+  globalThis.fetch = async () => {
+    attempts += 1;
+    return new Response(null, { status: 500 });
+  };
+
+  try {
+    await provider.sendEmailVerification({
+      projectId: "proj_1",
+      email: "user@example.com",
+      token: "lb_verify_test",
+      expiresAt: "2026-05-14T00:00:00.000Z"
+    });
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+
+  assert.equal(attempts, 2);
+  assert.equal(warnings.length, 1);
+  assert.equal(warnings[0]?.bindings.attempts, 2);
+  assert.equal(warnings[0]?.bindings.status, 500);
+  assert.match(warnings[0]?.message ?? "", /non-success responses after retries/i);
 });

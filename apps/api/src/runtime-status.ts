@@ -25,7 +25,9 @@ export function buildRuntimeStatus(config: ApiConfig): RuntimeStatusResponse {
     auth: {
       returnTestTokens: config.authReturnTestTokens,
       deliveryProvider: config.authDeliveryProvider,
-      deliveryWebhookConfigured: Boolean(config.authDeliveryWebhookUrl)
+      deliveryWebhookConfigured: Boolean(config.authDeliveryWebhookUrl),
+      deliveryWebhookMaxAttempts: config.authDeliveryWebhookMaxAttempts,
+      deliveryWebhookRetryDelayMs: config.authDeliveryWebhookRetryDelayMs
     },
     rateLimit: {
       provider: "memory"

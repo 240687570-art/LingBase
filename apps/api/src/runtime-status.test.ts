@@ -15,6 +15,8 @@ function makeConfig(input: Partial<ApiConfig> = {}): ApiConfig {
     authDeliveryProvider: "dev-log",
     authDeliveryWebhookUrl: undefined,
     authDeliveryWebhookSecret: undefined,
+    authDeliveryWebhookMaxAttempts: 3,
+    authDeliveryWebhookRetryDelayMs: 250,
     s3Endpoint: "http://localhost:9000",
     s3Region: "local",
     s3AccessKey: "access",
@@ -31,6 +33,8 @@ test("runtime status reports local auth safety warnings", () => {
   assert.equal(status.auth.returnTestTokens, true);
   assert.equal(status.auth.deliveryProvider, "dev-log");
   assert.equal(status.auth.deliveryWebhookConfigured, false);
+  assert.equal(status.auth.deliveryWebhookMaxAttempts, 3);
+  assert.equal(status.auth.deliveryWebhookRetryDelayMs, 250);
   assert.equal(status.rateLimit.provider, "memory");
   assert.equal(status.warnings.length, 3);
 });

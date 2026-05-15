@@ -11,6 +11,8 @@ export interface ApiConfig {
   authDeliveryProvider: AuthDeliveryProvider;
   authDeliveryWebhookUrl?: string;
   authDeliveryWebhookSecret?: string;
+  authDeliveryWebhookMaxAttempts: number;
+  authDeliveryWebhookRetryDelayMs: number;
   s3Endpoint: string;
   s3Region: string;
   s3AccessKey: string;
@@ -41,6 +43,14 @@ export function loadConfig(): ApiConfig {
     authDeliveryProvider: parseAuthDeliveryProvider(process.env.AUTH_DELIVERY_PROVIDER),
     authDeliveryWebhookUrl: process.env.AUTH_DELIVERY_WEBHOOK_URL,
     authDeliveryWebhookSecret: process.env.AUTH_DELIVERY_WEBHOOK_SECRET,
+    authDeliveryWebhookMaxAttempts: Math.max(
+      1,
+      Number(process.env.AUTH_DELIVERY_WEBHOOK_MAX_ATTEMPTS ?? 3)
+    ),
+    authDeliveryWebhookRetryDelayMs: Math.max(
+      0,
+      Number(process.env.AUTH_DELIVERY_WEBHOOK_RETRY_DELAY_MS ?? 250)
+    ),
     s3Endpoint: process.env.S3_ENDPOINT ?? process.env.MINIO_ENDPOINT ?? "http://localhost:9000",
     s3Region: process.env.S3_REGION ?? "local",
     s3AccessKey: process.env.S3_ACCESS_KEY ?? process.env.MINIO_ACCESS_KEY ?? "lingbase",

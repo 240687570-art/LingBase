@@ -92,6 +92,14 @@ const recommended = [
   {
     name: "SESSION_TTL_SECONDS",
     detail: "Auth session TTL matched to customer policy."
+  },
+  {
+    name: "AUTH_DELIVERY_WEBHOOK_MAX_ATTEMPTS",
+    detail: "Webhook delivery retry attempts for transient notification gateway failures."
+  },
+  {
+    name: "AUTH_DELIVERY_WEBHOOK_RETRY_DELAY_MS",
+    detail: "Delay between Auth delivery webhook retry attempts."
   }
 ];
 
@@ -219,7 +227,9 @@ const exampleValues = new Map([
   ["S3_BUCKET", "lingbase-private"],
   ["LINGBASE_PUBLIC_API_URL", "https://api.example.com"],
   ["S3_REGION", "cn-east-1"],
-  ["SESSION_TTL_SECONDS", "604800"]
+  ["SESSION_TTL_SECONDS", "604800"],
+  ["AUTH_DELIVERY_WEBHOOK_MAX_ATTEMPTS", "3"],
+  ["AUTH_DELIVERY_WEBHOOK_RETRY_DELAY_MS", "250"]
 ]);
 
 async function loadEnvFile(path) {

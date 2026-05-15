@@ -52,6 +52,8 @@ export interface RuntimeStatusResponse {
     returnTestTokens: boolean;
     deliveryProvider: "dev-log" | "none" | "webhook";
     deliveryWebhookConfigured: boolean;
+    deliveryWebhookMaxAttempts: number;
+    deliveryWebhookRetryDelayMs: number;
   };
   rateLimit: {
     provider: "memory";

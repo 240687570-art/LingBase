@@ -64,6 +64,8 @@ class WebhookAuthNotificationProvider implements AuthNotificationProvider {
   constructor(
     private readonly webhookUrl: string | undefined,
     private readonly webhookSecret: string | undefined,
+    private readonly maxAttempts: number,
+    private readonly retryDelayMs: number,
     private readonly logger: AuthNotificationLogger
   ) {}
 
@@ -106,36 +108,55 @@ class WebhookAuthNotificationProvider implements AuthNotificationProvider {
         .digest("hex")}`;
     }
 
-    try {
-      const response = await fetch(this.webhookUrl, {
-        method: "POST",
-        headers,
-        body
-      });
+    let lastStatus: number | undefined;
+    let lastError: unknown;
 
-      if (!response.ok) {
-        this.logger.warn?.(
-          {
-            projectId: event.projectId,
-            email: event.email,
-            type: event.type,
-            status: response.status
-          },
-          "Auth delivery webhook returned a non-success response."
-        );
+    for (let attempt = 1; attempt <= this.maxAttempts; attempt += 1) {
+      try {
+        const response = await fetch(this.webhookUrl, {
+          method: "POST",
+          headers,
+          body
+        });
+
+        if (response.ok) {
+          return;
+        }
+
+        lastStatus = response.status;
+        lastError = undefined;
+      } catch (error) {
+        lastError = error;
+        lastStatus = undefined;
       }
-    } catch (error) {
-      this.logger.warn?.(
-        {
-          projectId: event.projectId,
-          email: event.email,
-          type: event.type,
-          error
-        },
-        "Auth delivery webhook request failed."
-      );
+
+      if (attempt < this.maxAttempts) {
+        await delay(this.retryDelayMs);
+      }
     }
+
+    this.logger.warn?.(
+      {
+        projectId: event.projectId,
+        email: event.email,
+        type: event.type,
+        attempts: this.maxAttempts,
+        status: lastStatus,
+        error: lastError
+      },
+      lastError
+        ? "Auth delivery webhook request failed after retries."
+        : "Auth delivery webhook returned non-success responses after retries."
+    );
   }
+}
+
+function delay(ms: number): Promise<void> {
+  if (ms <= 0) {
+    return Promise.resolve();
+  }
+
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 export function createAuthNotificationProvider(
@@ -150,6 +171,8 @@ export function createAuthNotificationProvider(
     return new WebhookAuthNotificationProvider(
       config.authDeliveryWebhookUrl,
       config.authDeliveryWebhookSecret,
+      config.authDeliveryWebhookMaxAttempts,
+      config.authDeliveryWebhookRetryDelayMs,
       logger
     );
   }
