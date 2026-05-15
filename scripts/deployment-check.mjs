@@ -14,6 +14,12 @@ const writeHandoverReportArg = process.argv.find((arg) => arg.startsWith("--writ
 const writeHandoverReportPath = writeHandoverReportArg
   ? writeHandoverReportArg.slice("--write-handover-report=".length)
   : undefined;
+const writeAcceptanceChecklistArg = process.argv.find((arg) =>
+  arg.startsWith("--write-acceptance-checklist=")
+);
+const writeAcceptanceChecklistPath = writeAcceptanceChecklistArg
+  ? writeAcceptanceChecklistArg.slice("--write-acceptance-checklist=".length)
+  : undefined;
 
 const required = [
   {
@@ -89,6 +95,63 @@ const approvals = [
   "Notification provider ownership and SMS/email sender approval",
   "Production secrets storage location",
   "Pilot pricing, SLA, and support commitments"
+];
+
+const acceptanceChecks = [
+  {
+    area: "Runtime",
+    checks: [
+      "API health endpoint returns OK.",
+      "Dashboard can reach the target API.",
+      "Runtime status warnings are reviewed and assigned."
+    ]
+  },
+  {
+    area: "Project And API Keys",
+    checks: [
+      "A project can be created.",
+      "A project API key can be generated.",
+      "API key verification succeeds without exposing the raw key after creation.",
+      "Raw API key is stored only in the customer-approved secret location."
+    ]
+  },
+  {
+    area: "Auth",
+    checks: [
+      "Email/password signup works.",
+      "Signin works.",
+      "Refresh token rotation works.",
+      "Password reset request is delivered through the configured webhook.",
+      "Email verification request is delivered through the configured webhook."
+    ]
+  },
+  {
+    area: "Database",
+    checks: [
+      "An app table can be created.",
+      "A row can be inserted.",
+      "Rows can be listed through the API and SDK."
+    ]
+  },
+  {
+    area: "Storage",
+    checks: [
+      "A storage bucket can be created.",
+      "Signed upload URL generation works.",
+      "Signed download URL generation works.",
+      "Object metadata remains project-isolated."
+    ]
+  },
+  {
+    area: "Operations Handover",
+    checks: [
+      "Deployment env template is generated or reviewed.",
+      "Non-secret handover manifest is generated.",
+      "Readable handover report is generated.",
+      "Backup and restore owner is named.",
+      "Known warnings, blocked items, and approval gates are recorded."
+    ]
+  }
 ];
 
 const exampleValues = new Map([
@@ -308,6 +371,62 @@ async function writeHandoverReport(path, report) {
   };
 }
 
+function buildAcceptanceChecklist(report) {
+  const lines = [
+    "# LingBase Private Deployment Acceptance Checklist",
+    "",
+    `Generated at: ${new Date().toISOString()}`,
+    `Source: ${report.source}`,
+    `Deployment readiness: ${report.result}`,
+    "",
+    "## Preflight",
+    "",
+    `- Required configuration missing or invalid: ${report.summary.missingOrInvalidRequired}`,
+    `- Recommended configuration missing: ${report.summary.missingRecommended}`,
+    "- Confirm this checklist is completed without writing raw secrets into docs.",
+    ""
+  ];
+
+  for (const group of acceptanceChecks) {
+    lines.push(`## ${group.area}`, "");
+    for (const check of group.checks) {
+      lines.push(`- [ ] ${check}`);
+    }
+    lines.push("");
+  }
+
+  lines.push(
+    "## Approval Gates",
+    "",
+    ...report.approvals.map((item) => `- [ ] ${item}`),
+    "",
+    "## Sign-off",
+    "",
+    "- [ ] Customer technical owner accepts the pilot environment.",
+    "- [ ] LingBase implementation owner records verification results in docs/operations/verification-log.md.",
+    "- [ ] Founder-approved commercial, SLA, and support boundaries are recorded separately.",
+    ""
+  );
+
+  return lines.join("\n");
+}
+
+async function writeAcceptanceChecklist(path, report) {
+  if (!path) {
+    throw new Error("--write-acceptance-checklist requires a target path.");
+  }
+
+  const { writeFile } = await import("node:fs/promises");
+  await writeFile(path, buildAcceptanceChecklist(report), "utf8");
+  return {
+    ok: true,
+    result: "acceptance-checklist-written",
+    path,
+    readiness: report.result,
+    summary: report.summary
+  };
+}
+
 function readVar(source, item) {
   const keys = [item.name, ...(item.aliases ?? [])];
   const found = keys.find((key) => source[key] && source[key]?.trim() !== "");
@@ -470,6 +589,19 @@ async function main() {
       console.log(JSON.stringify(handoverReport, null, 2));
     } else {
       console.log(`Wrote LingBase deployment handover report to ${writeHandoverReportPath}`);
+    }
+    if (!report.ok) {
+      process.exitCode = 1;
+    }
+    return;
+  }
+
+  if (writeAcceptanceChecklistPath !== undefined) {
+    const acceptanceChecklist = await writeAcceptanceChecklist(writeAcceptanceChecklistPath, report);
+    if (jsonOutput) {
+      console.log(JSON.stringify(acceptanceChecklist, null, 2));
+    } else {
+      console.log(`Wrote LingBase deployment acceptance checklist to ${writeAcceptanceChecklistPath}`);
     }
     if (!report.ok) {
       process.exitCode = 1;

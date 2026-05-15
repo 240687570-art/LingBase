@@ -20,6 +20,7 @@
     "write:deployment-env-example": "node scripts/deployment-check.mjs --write-env-example=deployment.env.example",
     "write:deployment-handover": "node scripts/deployment-check.mjs --write-handover-manifest=deployment-handover.json",
     "write:deployment-handover-report": "node scripts/deployment-check.mjs --write-handover-report=deployment-handover.md",
+    "write:deployment-acceptance": "node scripts/deployment-check.mjs --write-acceptance-checklist=deployment-acceptance.md",
     "lint": "npm run lint --workspaces --if-present"
   },
   "engines": {

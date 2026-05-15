@@ -66,16 +66,17 @@ Approval-gated:
    Use `node scripts/deployment-check.mjs --env-file=deployment.env` to check a local environment file without loading it into the current shell.
 5. Generate a non-secret handover manifest with `npm run write:deployment-handover` or `node scripts/deployment-check.mjs --env-file=deployment.env --write-handover-manifest=deployment-handover.json`.
 6. Generate a readable handover report with `npm run write:deployment-handover-report` or `node scripts/deployment-check.mjs --env-file=deployment.env --write-handover-report=deployment-handover.md`.
-7. Start Postgres, Redis, MinIO or compatible storage, API, and Dashboard.
-8. Run `npm run test:smoke` against the target API.
-9. Create a project.
-10. Generate a project API key and store the raw key in the customer-approved secret location.
-11. Verify runtime status warnings are understood.
-12. Exercise Auth signup, signin, refresh, password reset, and email verification flows.
-13. Exercise app table creation and row CRUD.
-14. Exercise Storage bucket metadata and signed URL paths.
-15. Send a signed Auth webhook to the customer notification gateway.
-16. Record all verification results in `docs/operations/verification-log.md`.
+7. Generate a customer acceptance checklist with `npm run write:deployment-acceptance` or `node scripts/deployment-check.mjs --env-file=deployment.env --write-acceptance-checklist=deployment-acceptance.md`.
+8. Start Postgres, Redis, MinIO or compatible storage, API, and Dashboard.
+9. Run `npm run test:smoke` against the target API.
+10. Create a project.
+11. Generate a project API key and store the raw key in the customer-approved secret location.
+12. Verify runtime status warnings are understood.
+13. Exercise Auth signup, signin, refresh, password reset, and email verification flows.
+14. Exercise app table creation and row CRUD.
+15. Exercise Storage bucket metadata and signed URL paths.
+16. Send a signed Auth webhook to the customer notification gateway.
+17. Record all verification results in `docs/operations/verification-log.md`.
 
 ## Handover Package
 
@@ -90,6 +91,7 @@ Provide:
 - Backup and restore owner.
 - Non-secret deployment handover manifest.
 - Readable deployment handover report.
+- Customer acceptance checklist.
 - Known warnings and blocked items.
 - Upgrade process.
 - Support escalation path.
@@ -115,6 +117,7 @@ Minimum pilot acceptance:
 - Storage bucket metadata and signed URL creation work.
 - Smoke test passes or has documented environment-specific exceptions.
 - Handover package is complete.
+- Customer acceptance checklist is reviewed and signed off.
 
 ## Remaining Product Gaps
 

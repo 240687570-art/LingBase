@@ -203,3 +203,49 @@ test("deployment check writes a readable non-secret handover report", () => {
   assert.equal(content.includes("super-secret"), false);
   assert.equal(content.includes("user:pass"), false);
 });
+
+test("deployment check writes a non-secret acceptance checklist", () => {
+  const dir = mkdtempSync(join(tmpdir(), "lingbase-deploy-acceptance-"));
+  const envPath = join(dir, "deployment.env");
+  const checklistPath = join(dir, "acceptance.md");
+  writeFileSync(
+    envPath,
+    [
+      "DATABASE_URL=postgres://user:pass@example.com:5432/lingbase",
+      "API_KEY_PEPPER=super-secret-pepper",
+      "JWT_SECRET=super-secret-jwt",
+      "AUTH_RETURN_TEST_TOKENS=false",
+      "AUTH_DELIVERY_PROVIDER=webhook",
+      "AUTH_DELIVERY_WEBHOOK_URL=https://notify.example.com/lingbase",
+      "AUTH_DELIVERY_WEBHOOK_SECRET=super-secret-webhook",
+      "S3_ENDPOINT=https://s3.example.com",
+      "S3_ACCESS_KEY=super-secret-access",
+      "S3_SECRET_KEY=super-secret-storage",
+      "S3_BUCKET=lingbase-private",
+      "LINGBASE_PUBLIC_API_URL=https://api.example.com",
+      "S3_REGION=cn-east-1",
+      "SESSION_TTL_SECONDS=604800"
+    ].join("\n")
+  );
+
+  const result = spawnSync(
+    process.execPath,
+    [scriptPath, "--json", `--env-file=${envPath}`, `--write-acceptance-checklist=${checklistPath}`],
+    {
+      env: baseEnv,
+      encoding: "utf8"
+    }
+  );
+  const summary = JSON.parse(result.stdout);
+  const content = readFileSync(checklistPath, "utf8");
+
+  assert.equal(result.status, 0);
+  assert.equal(summary.ok, true);
+  assert.equal(summary.result, "acceptance-checklist-written");
+  assert.equal(summary.readiness, "pass");
+  assert.match(content, /# LingBase Private Deployment Acceptance Checklist/);
+  assert.match(content, /- \[ \] API health endpoint returns OK\./);
+  assert.match(content, /## Sign-off/);
+  assert.equal(content.includes("super-secret"), false);
+  assert.equal(content.includes("user:pass"), false);
+});
