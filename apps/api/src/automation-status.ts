@@ -164,8 +164,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Keep template creation idempotent",
-      status: "running",
+      status: "done",
       detail: "Repeated template creation should preserve customer demo flow instead of failing on existing tables or duplicate rows."
+    },
+    {
+      label: "Draft customer-facing template use-case cards",
+      status: "running",
+      detail: "Turn each starter template into a short Chinese sales/demo card for founders, product managers, and integrators."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -234,6 +239,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_16_template_idempotency",
+      completedAt: "2026-05-16T07:00:00.000Z",
+      summary: "Made China app template creation idempotent so repeated customer demos skip existing tables and only seed empty tables.",
+      commit: "cd31daf feat: make app templates idempotent",
+      verification: "dashboard typecheck and build passed; diff whitespace check passed; localhost Dashboard returned 200"
+    },
     {
       id: "run_2026_05_16_template_demo_flows",
       completedAt: "2026-05-16T06:30:00.000Z",
@@ -864,8 +876,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "53d4e9b feat: add template demo flows",
-    nextRecommendedAction: "Make China app template creation idempotent so repeated customer demos do not fail on existing tables or seed rows.",
+    lastCompletedCommit: "cd31daf feat: make app templates idempotent",
+    nextRecommendedAction: "Draft customer-facing template use-case cards so each China app starter has a clear buyer pain, demo story, and handover note.",
     staff: [
       {
         role: "Engineering Lead",

@@ -1,5 +1,29 @@
 # Verification Log
 
+## 2026-05-16 Idempotent China App Templates
+
+Scope:
+
+- Dashboard template creation now checks existing tables before creating starter tables.
+- Seed data is inserted only for newly created tables or existing empty tables.
+- Repeated customer demos can click template creation without failing on existing tables or duplicating seeded rows.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/dashboard
+npm run build --workspace @lingbase/dashboard
+git diff --check
+Invoke-WebRequest -UseBasicParsing http://localhost:4301/ -TimeoutSec 5
+```
+
+Results:
+
+- Dashboard typecheck passed.
+- Dashboard build passed.
+- Git diff whitespace check passed.
+- Dashboard returned HTTP 200.
+
 ## 2026-05-16 AI Control Template Status Sync
 
 Scope:
