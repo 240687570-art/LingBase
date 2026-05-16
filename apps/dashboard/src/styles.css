@@ -305,6 +305,31 @@ button:disabled {
   padding: 12px;
 }
 
+.project-item.highlighted {
+  border-color: #2d6b5f;
+  background: #edf9ef;
+}
+
+.guided-table {
+  display: grid;
+  gap: 4px;
+  border: 1px solid rgba(45, 107, 95, 0.18);
+  background: #f8fbf4;
+  color: #14201d;
+  padding: 12px;
+}
+
+.guided-table strong {
+  color: #2d6b5f;
+  font-size: 13px;
+}
+
+.guided-table span {
+  color: rgba(20, 32, 29, 0.72);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
 .secret-box {
   display: grid;
   gap: 10px;

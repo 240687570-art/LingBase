@@ -438,6 +438,7 @@ export function App() {
   const [appIdea, setAppIdea] = useState("给一个本地生活门店做会员小程序，需要用户、套餐、订单、积分和优惠券");
   const [schemaPrompt, setSchemaPrompt] = useState("");
   const [selectedTemplateTitle, setSelectedTemplateTitle] = useState(chinaAppTemplates[0]?.title ?? "");
+  const [guidedTableName, setGuidedTableName] = useState("");
   const [status, setStatus] = useState("正在连接 LingBase 本地 API...");
   const [runtimeStatus, setRuntimeStatus] = useState<RuntimeStatusResponse | null>(null);
   const [automationStatus, setAutomationStatus] = useState<AutomationStatusResponse | null>(null);
@@ -1055,7 +1056,7 @@ export function App() {
 
     await runAction({
       busyMessage: `正在准备 ${template.title} 模板表和示例数据...`,
-      successMessage: `${template.title} 模板表和示例数据已准备好。`,
+      successMessage: `${template.title} 模板表和示例数据已准备好，已切到数据表面板查看 ${template.sdkHandoff.tableName}。`,
       errorMessage: `${template.title} 模板表创建失败。`,
       action: async () => {
         const existingTables = new Set((await authedClient.listTables(selectedProjectId)).map((table) => table.tableName));
@@ -1084,6 +1085,8 @@ export function App() {
           }
         }
         await refreshDatabaseData();
+        setGuidedTableName(template.sdkHandoff.tableName);
+        setActivePanel("database");
       }
     });
   }
@@ -1216,6 +1219,7 @@ export function App() {
             todoTitle={todoTitle}
             setTodoTitle={setTodoTitle}
             todoRows={todoRows}
+            guidedTableName={guidedTableName}
             handleCreateTodosTable={handleCreateTodosTable}
             handleInsertTodo={handleInsertTodo}
             refreshDatabaseData={() => void runAction({
@@ -2128,6 +2132,7 @@ function DatabasePanel(props: {
   todoTitle: string;
   setTodoTitle: (value: string) => void;
   todoRows: unknown[];
+  guidedTableName: string;
   handleCreateTodosTable: () => void;
   handleInsertTodo: (event: FormEvent<HTMLFormElement>) => void;
   refreshDatabaseData: () => void;
@@ -2170,14 +2175,23 @@ function DatabasePanel(props: {
           </div>
         </div>
         <div className="stack">
+          {props.guidedTableName ? (
+            <div className="guided-table">
+              <strong>模板演示首表</strong>
+              <span>先查看 {props.guidedTableName}，确认模板表和示例数据已经生成。</span>
+            </div>
+          ) : null}
           {props.tables.length === 0 ? <EmptyState text="No app tables loaded yet." /> : null}
           {props.tables.map((table) => (
-            <article key={table.tableName} className="project-item">
+            <article
+              key={table.tableName}
+              className={table.tableName === props.guidedTableName ? "project-item highlighted" : "project-item"}
+            >
               <div>
                 <strong>{table.tableName}</strong>
                 <span>{table.columns.length} column(s)</span>
               </div>
-              <em>app</em>
+              <em>{table.tableName === props.guidedTableName ? "首表" : "app"}</em>
             </article>
           ))}
           <pre className="prompt-output">{JSON.stringify(props.todoRows, null, 2)}</pre>
