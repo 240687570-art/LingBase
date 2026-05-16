@@ -512,6 +512,26 @@ button:disabled {
   font-size: 13px;
 }
 
+.template-sdk-heading {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.template-sdk-heading button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  border: 1px solid rgba(45, 107, 95, 0.18);
+  background: #f8fbf4;
+  color: #102c2a;
+  padding: 0 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
 .template-sdk p {
   margin: 6px 0 0;
   color: rgba(20, 32, 29, 0.72);

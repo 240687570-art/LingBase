@@ -19,6 +19,7 @@ import {
   Bot,
   Braces,
   CheckCircle2,
+  Copy,
   Database,
   FolderPlus,
   KeyRound,
@@ -1310,6 +1311,7 @@ export function App() {
             schemaPrompt={schemaPrompt}
             handleGeneratePrompt={handleGeneratePrompt}
             handleCreateTemplateTables={handleCreateTemplateTables}
+            copyText={copyText}
             hasProject={hasProject}
             hasRuntimeKey={hasRuntimeKey}
             disabled={Boolean(busy)}
@@ -2281,6 +2283,7 @@ function AiPanel(props: {
   schemaPrompt: string;
   handleGeneratePrompt: (event: FormEvent<HTMLFormElement>) => void;
   handleCreateTemplateTables: () => void;
+  copyText: (value: string) => Promise<void>;
   hasProject: boolean;
   hasRuntimeKey: boolean;
   disabled: boolean;
@@ -2290,6 +2293,11 @@ function AiPanel(props: {
   const seedRowCount = selectedTemplate
     ? Object.values(chinaAppTemplateSeedRows[selectedTemplate.title] ?? {}).reduce((total, rows) => total + rows.length, 0)
     : 0;
+  const sdkSnippet = selectedTemplate
+    ? `const rows = await lingbase
+  .from("PROJECT_ID", "${selectedTemplate.sdkHandoff.tableName}")
+  .select({ limit: 10 });`
+    : "";
 
   return (
     <div className="panel">
@@ -2359,13 +2367,17 @@ function AiPanel(props: {
             </div>
             <div className="template-sdk">
               <div>
-                <strong>SDK 交接示例</strong>
+                <div className="template-sdk-heading">
+                  <strong>SDK 交接示例</strong>
+                  <button type="button" disabled={props.disabled} onClick={() => void props.copyText(sdkSnippet)}>
+                    <Copy size={14} />
+                    复制示例
+                  </button>
+                </div>
                 <p>{selectedTemplate.sdkHandoff.queryGoal}</p>
                 <p>{selectedTemplate.sdkHandoff.nextStep}</p>
               </div>
-              <pre>{`const rows = await lingbase
-  .from("PROJECT_ID", "${selectedTemplate.sdkHandoff.tableName}")
-  .select({ limit: 10 });`}</pre>
+              <pre>{sdkSnippet}</pre>
             </div>
           </div>
           <button type="button" disabled={createDisabled} onClick={props.handleCreateTemplateTables}>
