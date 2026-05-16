@@ -373,6 +373,11 @@ button:disabled {
   background: #f1ffe0;
 }
 
+.template-card.active {
+  border-color: #2d6b5f;
+  background: #edf9ef;
+}
+
 .template-card strong,
 .template-card span {
   display: block;
@@ -383,6 +388,38 @@ button:disabled {
   color: rgba(20, 32, 29, 0.62);
   font-size: 13px;
   line-height: 1.45;
+}
+
+.template-plan {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 12px;
+  border: 1px solid #ddd5c6;
+  background: #fffaf1;
+  padding: 12px;
+}
+
+.template-plan strong,
+.template-plan span {
+  display: block;
+}
+
+.template-plan span {
+  margin-top: 6px;
+  color: rgba(20, 32, 29, 0.62);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.template-plan button {
+  min-height: 40px;
+  border: 0;
+  background: #102c2a;
+  color: #fff;
+  padding: 0 14px;
+  cursor: pointer;
 }
 
 .prompt-output {

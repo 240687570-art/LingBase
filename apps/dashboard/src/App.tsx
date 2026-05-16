@@ -5,6 +5,7 @@ import type {
   AutomationStatusResponse,
   AuthUser,
   AppTable,
+  CreateAppTableInput,
   CreatedProjectApiKey,
   LingBaseProject,
   ProjectApiKey,
@@ -49,22 +50,174 @@ const chinaAppTemplates = [
   {
     title: "小程序会员",
     scene: "本地生活 / 门店",
-    prompt: "给一家本地生活门店做微信小程序会员系统，需要用户、手机号、会员等级、套餐、订单、积分流水、优惠券、门店核销记录和员工操作日志。"
+    prompt: "给一家本地生活门店做微信小程序会员系统，需要用户、手机号、会员等级、套餐、订单、积分流水、优惠券、门店核销记录和员工操作日志。",
+    tables: [
+      {
+        tableName: "app_members",
+        columns: [
+          { name: "phone", type: "text", nullable: false },
+          { name: "nickname", type: "text", nullable: true },
+          { name: "level_code", type: "text", nullable: false },
+          { name: "points_balance", type: "integer", nullable: false }
+        ]
+      },
+      {
+        tableName: "app_member_orders",
+        columns: [
+          { name: "member_id", type: "text", nullable: false },
+          { name: "order_no", type: "text", nullable: false },
+          { name: "amount_cents", type: "integer", nullable: false },
+          { name: "status", type: "text", nullable: false }
+        ]
+      },
+      {
+        tableName: "app_member_points",
+        columns: [
+          { name: "member_id", type: "text", nullable: false },
+          { name: "change_amount", type: "integer", nullable: false },
+          { name: "reason", type: "text", nullable: false },
+          { name: "metadata", type: "jsonb", nullable: true }
+        ]
+      },
+      {
+        tableName: "app_coupons",
+        columns: [
+          { name: "name", type: "text", nullable: false },
+          { name: "discount_type", type: "text", nullable: false },
+          { name: "discount_value", type: "integer", nullable: false },
+          { name: "valid_until", type: "timestamptz", nullable: true }
+        ]
+      }
+    ] satisfies CreateAppTableInput[]
   },
   {
     title: "私域电商",
     scene: "微信社群 / 视频号",
-    prompt: "给私域电商团队做订单和客户管理系统，需要客户、商品、SKU、订单、支付状态、售后单、分销员、佣金结算和企微跟进记录。"
+    prompt: "给私域电商团队做订单和客户管理系统，需要客户、商品、SKU、订单、支付状态、售后单、分销员、佣金结算和企微跟进记录。",
+    tables: [
+      {
+        tableName: "app_customers",
+        columns: [
+          { name: "wechat_union_id", type: "text", nullable: true },
+          { name: "phone", type: "text", nullable: true },
+          { name: "source_channel", type: "text", nullable: false },
+          { name: "tags", type: "jsonb", nullable: true }
+        ]
+      },
+      {
+        tableName: "app_products",
+        columns: [
+          { name: "name", type: "text", nullable: false },
+          { name: "sku", type: "text", nullable: false },
+          { name: "price_cents", type: "integer", nullable: false },
+          { name: "status", type: "text", nullable: false }
+        ]
+      },
+      {
+        tableName: "app_commerce_orders",
+        columns: [
+          { name: "customer_id", type: "text", nullable: false },
+          { name: "order_no", type: "text", nullable: false },
+          { name: "pay_status", type: "text", nullable: false },
+          { name: "total_cents", type: "integer", nullable: false }
+        ]
+      },
+      {
+        tableName: "app_commissions",
+        columns: [
+          { name: "promoter_id", type: "text", nullable: false },
+          { name: "order_id", type: "text", nullable: false },
+          { name: "amount_cents", type: "integer", nullable: false },
+          { name: "settled", type: "boolean", nullable: false }
+        ]
+      }
+    ] satisfies CreateAppTableInput[]
   },
   {
     title: "企业工单",
     scene: "B 端交付 / 售后",
-    prompt: "给企业客户做内部工单系统，需要客户公司、联系人、工单、优先级、处理人、状态流转、附件、评论、SLA 截止时间和满意度评价。"
+    prompt: "给企业客户做内部工单系统，需要客户公司、联系人、工单、优先级、处理人、状态流转、附件、评论、SLA 截止时间和满意度评价。",
+    tables: [
+      {
+        tableName: "app_companies",
+        columns: [
+          { name: "name", type: "text", nullable: false },
+          { name: "industry", type: "text", nullable: true },
+          { name: "owner_name", type: "text", nullable: true },
+          { name: "metadata", type: "jsonb", nullable: true }
+        ]
+      },
+      {
+        tableName: "app_tickets",
+        columns: [
+          { name: "company_id", type: "text", nullable: false },
+          { name: "title", type: "text", nullable: false },
+          { name: "priority", type: "text", nullable: false },
+          { name: "status", type: "text", nullable: false }
+        ]
+      },
+      {
+        tableName: "app_ticket_comments",
+        columns: [
+          { name: "ticket_id", type: "text", nullable: false },
+          { name: "author_name", type: "text", nullable: false },
+          { name: "body", type: "text", nullable: false },
+          { name: "internal", type: "boolean", nullable: false }
+        ]
+      },
+      {
+        tableName: "app_sla_events",
+        columns: [
+          { name: "ticket_id", type: "text", nullable: false },
+          { name: "deadline_at", type: "timestamptz", nullable: false },
+          { name: "resolved_at", type: "timestamptz", nullable: true },
+          { name: "breached", type: "boolean", nullable: false }
+        ]
+      }
+    ] satisfies CreateAppTableInput[]
   },
   {
     title: "知识库助手",
     scene: "AI 客服 / 企业知识",
-    prompt: "给企业做 AI 知识库客服，需要知识文档、文档分段、向量索引记录、客户问题、机器人回答、人工接管、命中来源和反馈评分。"
+    prompt: "给企业做 AI 知识库客服，需要知识文档、文档分段、向量索引记录、客户问题、机器人回答、人工接管、命中来源和反馈评分。",
+    tables: [
+      {
+        tableName: "app_knowledge_docs",
+        columns: [
+          { name: "title", type: "text", nullable: false },
+          { name: "source_url", type: "text", nullable: true },
+          { name: "status", type: "text", nullable: false },
+          { name: "metadata", type: "jsonb", nullable: true }
+        ]
+      },
+      {
+        tableName: "app_knowledge_chunks",
+        columns: [
+          { name: "doc_id", type: "text", nullable: false },
+          { name: "chunk_index", type: "integer", nullable: false },
+          { name: "content", type: "text", nullable: false },
+          { name: "embedding_ref", type: "text", nullable: true }
+        ]
+      },
+      {
+        tableName: "app_ai_questions",
+        columns: [
+          { name: "customer_id", type: "text", nullable: true },
+          { name: "question", type: "text", nullable: false },
+          { name: "answer", type: "text", nullable: true },
+          { name: "feedback_score", type: "integer", nullable: true }
+        ]
+      },
+      {
+        tableName: "app_handoffs",
+        columns: [
+          { name: "question_id", type: "text", nullable: false },
+          { name: "assignee", type: "text", nullable: true },
+          { name: "status", type: "text", nullable: false },
+          { name: "reason", type: "text", nullable: true }
+        ]
+      }
+    ] satisfies CreateAppTableInput[]
   }
 ];
 
@@ -164,6 +317,7 @@ export function App() {
   const [downloadUrl, setDownloadUrl] = useState("");
   const [appIdea, setAppIdea] = useState("给一个本地生活门店做会员小程序，需要用户、套餐、订单、积分和优惠券");
   const [schemaPrompt, setSchemaPrompt] = useState("");
+  const [selectedTemplateTitle, setSelectedTemplateTitle] = useState(chinaAppTemplates[0]?.title ?? "");
   const [status, setStatus] = useState("正在连接 LingBase 本地 API...");
   const [runtimeStatus, setRuntimeStatus] = useState<RuntimeStatusResponse | null>(null);
   const [automationStatus, setAutomationStatus] = useState<AutomationStatusResponse | null>(null);
@@ -761,6 +915,37 @@ export function App() {
     });
   }
 
+  async function handleCreateTemplateTables() {
+    const template = chinaAppTemplates.find((item) => item.title === selectedTemplateTitle);
+
+    if (!template) {
+      showNotice("请先选择一个业务模板。", "info");
+      return;
+    }
+
+    if (!selectedProjectId) {
+      showNotice("请先创建或选择一个项目。", "info");
+      return;
+    }
+
+    if (!hasRuntimeKey) {
+      showNotice("请先验证项目 API 密钥，再创建模板表。", "info");
+      return;
+    }
+
+    await runAction({
+      busyMessage: `正在创建 ${template.title} 模板表...`,
+      successMessage: `${template.title} 模板表已创建。`,
+      errorMessage: `${template.title} 模板表创建失败。`,
+      action: async () => {
+        for (const table of template.tables) {
+          await authedClient.createTable(selectedProjectId, table);
+        }
+        await refreshDatabaseData();
+      }
+    });
+  }
+
   async function copyText(value: string) {
     if (!value) {
       showNotice("现在还没有可复制的内容。", "info");
@@ -979,8 +1164,13 @@ export function App() {
           <AiPanel
             appIdea={appIdea}
             setAppIdea={setAppIdea}
+            selectedTemplateTitle={selectedTemplateTitle}
+            setSelectedTemplateTitle={setSelectedTemplateTitle}
             schemaPrompt={schemaPrompt}
             handleGeneratePrompt={handleGeneratePrompt}
+            handleCreateTemplateTables={handleCreateTemplateTables}
+            hasProject={hasProject}
+            hasRuntimeKey={hasRuntimeKey}
             disabled={Boolean(busy)}
           />
         ) : null}
@@ -1945,10 +2135,18 @@ function StoragePanel(props: {
 function AiPanel(props: {
   appIdea: string;
   setAppIdea: (value: string) => void;
+  selectedTemplateTitle: string;
+  setSelectedTemplateTitle: (value: string) => void;
   schemaPrompt: string;
   handleGeneratePrompt: (event: FormEvent<HTMLFormElement>) => void;
+  handleCreateTemplateTables: () => void;
+  hasProject: boolean;
+  hasRuntimeKey: boolean;
   disabled: boolean;
 }) {
+  const selectedTemplate = chinaAppTemplates.find((template) => template.title === props.selectedTemplateTitle);
+  const createDisabled = props.disabled || !props.hasProject || !props.hasRuntimeKey || !selectedTemplate;
+
   return (
     <div className="panel">
       <div className="panel-heading">
@@ -1963,15 +2161,29 @@ function AiPanel(props: {
           <button
             key={template.title}
             type="button"
-            className="template-card"
+            className={props.selectedTemplateTitle === template.title ? "template-card active" : "template-card"}
             disabled={props.disabled}
-            onClick={() => props.setAppIdea(template.prompt)}
+            onClick={() => {
+              props.setSelectedTemplateTitle(template.title);
+              props.setAppIdea(template.prompt);
+            }}
           >
             <strong>{template.title}</strong>
             <span>{template.scene}</span>
           </button>
         ))}
       </div>
+      {selectedTemplate ? (
+        <div className="template-plan">
+          <div>
+            <strong>{selectedTemplate.title} 会创建 {selectedTemplate.tables.length} 张表</strong>
+            <span>{selectedTemplate.tables.map((table) => table.tableName).join(" / ")}</span>
+          </div>
+          <button type="button" disabled={createDisabled} onClick={props.handleCreateTemplateTables}>
+            创建模板表
+          </button>
+        </div>
+      ) : null}
       <form onSubmit={props.handleGeneratePrompt} className="ai-form">
         <textarea
           value={props.appIdea}
