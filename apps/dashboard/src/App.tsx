@@ -1013,14 +1013,32 @@ export function App() {
     }
 
     await runAction({
-      busyMessage: `正在创建 ${template.title} 模板表和示例数据...`,
-      successMessage: `${template.title} 模板表和示例数据已创建。`,
+      busyMessage: `正在准备 ${template.title} 模板表和示例数据...`,
+      successMessage: `${template.title} 模板表和示例数据已准备好。`,
       errorMessage: `${template.title} 模板表创建失败。`,
       action: async () => {
+        const existingTables = new Set((await authedClient.listTables(selectedProjectId)).map((table) => table.tableName));
         const seedRows = chinaAppTemplateSeedRows[template.title] ?? {};
         for (const table of template.tables) {
-          await authedClient.createTable(selectedProjectId, table);
-          for (const row of seedRows[table.tableName] ?? []) {
+          const tableExists = existingTables.has(table.tableName);
+          if (!tableExists) {
+            await authedClient.createTable(selectedProjectId, table);
+            existingTables.add(table.tableName);
+          }
+
+          const rows = seedRows[table.tableName] ?? [];
+          if (rows.length === 0) {
+            continue;
+          }
+
+          const shouldSeed =
+            !tableExists ||
+            (await authedClient.from(selectedProjectId, table.tableName).select({ limit: 1 })).length === 0;
+          if (!shouldSeed) {
+            continue;
+          }
+
+          for (const row of rows) {
             await authedClient.from(selectedProjectId, table.tableName).insert(row);
           }
         }
