@@ -1,5 +1,31 @@
 # Verification Log
 
+## 2026-05-16 AI Control Template Status Sync
+
+Scope:
+
+- AI Control queue now reflects completed Redis rate limiting and China app template work.
+- Recent run history includes template starters, seed data, demo flows, and Redis rate limiting.
+- Next recommended action now points to idempotent template creation for safer customer demos.
+
+Commands:
+
+```bash
+npm run typecheck
+npm test -- --test-reporter=spec apps/api/src/automation-status.test.ts
+npm run build
+git diff --check
+Invoke-WebRequest -UseBasicParsing http://localhost:4301/ -TimeoutSec 5
+```
+
+Results:
+
+- Typecheck passed.
+- API, AI engine, and SDK tests passed; npm warned that `--test-reporter` is an unknown npm CLI config when forwarded through workspaces.
+- Build passed.
+- Git diff whitespace check passed.
+- Dashboard returned HTTP 200.
+
 ## 2026-05-16 AI Team Work Orders
 
 Scope:

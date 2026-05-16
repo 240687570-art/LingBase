@@ -149,8 +149,23 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add Redis-backed Auth rate limiting",
-      status: "running",
+      status: "done",
       detail: "Use REDIS_URL for distributed Auth limits while retaining memory fallback for local development."
+    },
+    {
+      label: "Add China app template starters",
+      status: "done",
+      detail: "Dashboard templates now create seeded member, private commerce, ticketing, and knowledge-base starter tables."
+    },
+    {
+      label: "Make template demos customer-readable",
+      status: "done",
+      detail: "Template cards now show Chinese business scenes, seeded demo data, and sample demo flows for non-engineering users."
+    },
+    {
+      label: "Keep template creation idempotent",
+      status: "running",
+      detail: "Repeated template creation should preserve customer demo flow instead of failing on existing tables or duplicate rows."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -219,6 +234,34 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_16_template_demo_flows",
+      completedAt: "2026-05-16T06:30:00.000Z",
+      summary: "Added customer-readable demo flows to China app templates in the Dashboard.",
+      commit: "53d4e9b feat: add template demo flows",
+      verification: "dashboard typecheck and build passed; diff whitespace check passed; localhost Dashboard returned 200; browser preview confirmed demo flow copy"
+    },
+    {
+      id: "run_2026_05_16_china_template_seed_data",
+      completedAt: "2026-05-16T06:00:00.000Z",
+      summary: "Added seeded demo data for member, private commerce, ticketing, and knowledge-base app templates.",
+      commit: "5e8cc04 feat: seed china app templates",
+      verification: "dashboard typecheck and build passed; diff whitespace check passed; localhost Dashboard returned 200"
+    },
+    {
+      id: "run_2026_05_16_runnable_app_templates",
+      completedAt: "2026-05-16T05:30:00.000Z",
+      summary: "Added executable Dashboard creation flow for China-market app template starter tables.",
+      commit: "1a64e2e feat: add executable app templates",
+      verification: "dashboard typecheck and build passed; local Dashboard preview passed"
+    },
+    {
+      id: "run_2026_05_16_redis_auth_rate_limiting",
+      completedAt: "2026-05-16T05:00:00.000Z",
+      summary: "Added Redis-backed distributed Auth rate limiting with memory fallback for local development.",
+      commit: "bc09b39 feat: add redis auth rate limiting",
+      verification: "typecheck, deployment check tests, full tests, deployment check, build, smoke test, and diff whitespace check passed or skipped as expected"
+    },
     {
       id: "run_2026_05_15_deployment_package_checksums",
       completedAt: "2026-05-15T12:00:00.000Z",
@@ -821,8 +864,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "78c4ed8 feat: add deployment package checksums",
-    nextRecommendedAction: "Add Redis-backed Auth rate limiting so multi-node private deployments share abuse protection.",
+    lastCompletedCommit: "53d4e9b feat: add template demo flows",
+    nextRecommendedAction: "Make China app template creation idempotent so repeated customer demos do not fail on existing tables or seed rows.",
     staff: [
       {
         role: "Engineering Lead",
