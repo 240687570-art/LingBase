@@ -8,13 +8,13 @@ test("builds automation status for the AI control console", () => {
   assert.equal(status.ok, true);
   assert.equal(status.mode, "heartbeat");
   assert.equal(status.manualCommand, "continue-lingbase-work");
-  assert.match(status.lastCompletedCommit, /^fb777bc/);
-  assert.match(status.nextRecommendedAction, /one-click copyable/);
+  assert.match(status.lastCompletedCommit, /^030c42b/);
+  assert.match(status.nextRecommendedAction, /generated template tables/);
   assert.equal(status.staff.some((member) => member.status === "active"), true);
   assert.equal(status.queue.some((item) => item.status === "running"), true);
   assert.equal(status.queue.some((item) => item.status === "blocked"), true);
   assert.equal(status.recentRuns.length > 0, true);
-  assert.match(status.recentRuns[0]?.commit ?? "", /^fb777bc/);
+  assert.match(status.recentRuns[0]?.commit ?? "", /^030c42b/);
   assert.equal(status.approvalRequests.some((request) => request.priority === "high"), true);
   assert.equal(status.capabilities.some((capability) => capability.status === "available"), true);
   assert.equal(status.capabilities.some((capability) => capability.status === "blocked"), true);

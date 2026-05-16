@@ -1,5 +1,30 @@
 # Verification Log
 
+## 2026-05-16 Copyable Template SDK Snippets
+
+Scope:
+
+- Dashboard template SDK handoff snippets now include a one-click copy action.
+- Copy action reuses the existing Dashboard clipboard notice.
+- Demo operators can hand the first SDK query to frontend developers or AI coding tools without manual text selection.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/dashboard
+npm run build --workspace @lingbase/dashboard
+git diff --check
+Invoke-WebRequest -UseBasicParsing http://localhost:4301/ -TimeoutSec 5
+```
+
+Results:
+
+- Dashboard typecheck passed.
+- Dashboard build passed.
+- Browser preview confirmed copy button, SDK snippet, and copied notice.
+- Git diff whitespace check passed.
+- Dashboard returned HTTP 200.
+
 ## 2026-05-16 Template SDK Handoff Examples
 
 Scope:

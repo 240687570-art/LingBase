@@ -189,8 +189,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Make template SDK snippets one-click copyable",
-      status: "running",
+      status: "done",
       detail: "Add a copy action so demo operators can hand SDK snippets to frontend or AI coding tools without manual selection."
+    },
+    {
+      label: "Guide users to generated template tables",
+      status: "running",
+      detail: "After template creation, make it easier to find the first generated table and continue the Dashboard demo."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -259,6 +264,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_16_copy_template_sdk_snippets",
+      completedAt: "2026-05-16T09:30:00.000Z",
+      summary: "Added one-click copy action for template SDK handoff snippets in the Dashboard.",
+      commit: "030c42b feat: add copy action for template sdk snippets",
+      verification: "dashboard typecheck and build passed; diff whitespace check passed; localhost Dashboard returned 200; browser preview confirmed copy button and copied notice"
+    },
     {
       id: "run_2026_05_16_template_sdk_handoff",
       completedAt: "2026-05-16T09:00:00.000Z",
@@ -924,8 +936,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "fb777bc feat: add template sdk handoff examples",
-    nextRecommendedAction: "Make template SDK snippets one-click copyable so demo operators can hand code to frontend or AI coding tools faster.",
+    lastCompletedCommit: "030c42b feat: add copy action for template sdk snippets",
+    nextRecommendedAction: "Guide users to generated template tables after creation so demos move smoothly from template setup to table inspection.",
     staff: [
       {
         role: "Engineering Lead",
