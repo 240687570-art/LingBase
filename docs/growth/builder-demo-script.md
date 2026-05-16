@@ -26,6 +26,12 @@ LingBase gives a builder the minimum backend foundation for an AI app:
 
 For China app template demos, use `docs/growth/template-walkthrough.md` as the focused talk track from template selection to generated tables, seeded demo data, and SDK next steps.
 
+For repeatable operator verification of generated template rows, use `docs/operations/template-row-preview-smoke.md` or run:
+
+```bash
+npm run test:template-preview
+```
+
 ## 10-minute Flow
 
 ### 0:00 Opening
@@ -78,6 +84,7 @@ Show:
 - Insert a row.
 - List rows through the Dashboard.
 - For a customer-facing template demo, switch to `AI 建表`, choose a China app template, and create its starter tables.
+- Confirm the Database panel highlights the template first table and shows preview rows.
 
 Call out:
 

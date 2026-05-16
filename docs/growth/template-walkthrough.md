@@ -59,6 +59,13 @@ Show:
 
 Open the `数据表` panel.
 
+Confirm the row preview smoke path:
+
+- The guided callout names the first table for the selected template.
+- The first table is highlighted.
+- The row preview heading shows the same table name.
+- Clicking `预览` on another generated table switches the preview area.
+
 Show at least two generated tables for the chosen template:
 
 - 小程序会员: `app_members`, `app_member_orders`
@@ -99,6 +106,8 @@ Template-specific first SDK queries:
 Say:
 
 The handoff is practical: choose a business template, create backend tables, verify sample data, then let the app or AI coding tool call the SDK.
+
+For repeatable operator verification, use `docs/operations/template-row-preview-smoke.md`.
 
 ## Template-Specific Talk Tracks
 
