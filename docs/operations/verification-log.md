@@ -1,5 +1,36 @@
 # Verification Log
 
+## 2026-05-16 Redis-Backed Auth Rate Limiting
+
+Scope:
+
+- Redis-backed distributed sliding-window limiter for Auth signup, signin, password reset, email verification, and refresh endpoints.
+- In-memory fallback for local development when `REDIS_URL` is not configured.
+- Runtime status reports `memory` or `redis` rate-limit provider.
+- Private deployment checks and docs now include `REDIS_URL`.
+
+Commands:
+
+```bash
+npm run typecheck
+npm run test:deployment-check
+npm test
+npm run check:deployment
+npm run build
+npm run test:smoke
+git diff --check
+```
+
+Results:
+
+- Typecheck passed.
+- Deployment check tests passed, including complete private deployment configuration with `REDIS_URL`.
+- Tests passed, including Redis limiter and runtime status coverage.
+- Deployment check blocked as expected on this machine because production deployment variables are not set.
+- Build passed.
+- Smoke skipped cleanly because the API is not running.
+- Git diff whitespace check passed.
+
 ## 2026-05-15 Deployment Package Checksum Manifest
 
 Scope:

@@ -1,5 +1,6 @@
 import cors from "@fastify/cors";
 import Fastify from "fastify";
+import { createClient } from "redis";
 import { loadConfig } from "./config.js";
 import { createDbPool, ensureControlPlaneSchema } from "./db.js";
 import { createAuthNotificationProvider } from "./notification-provider.js";
@@ -20,6 +21,19 @@ const store = new LingBaseStore(
 );
 const storageProvider = new S3StorageProvider(config);
 const authNotificationProvider = createAuthNotificationProvider(config, app.log);
+const redisClient = config.redisUrl ? createClient({ url: config.redisUrl }) : undefined;
+
+if (redisClient) {
+  redisClient.on("error", (error) => {
+    app.log.error({ error }, "Redis rate-limit client error.");
+  });
+  await redisClient.connect();
+  app.log.info("Redis-backed Auth rate limiting enabled.");
+
+  app.addHook("onClose", async () => {
+    await redisClient.quit();
+  });
+}
 
 await app.register(cors, {
   origin: true
@@ -46,7 +60,7 @@ ensureControlPlaneSchema(pool).catch((error: unknown) => {
   app.log.warn({ error }, "Postgres schema setup skipped. Database-backed routes may fail.");
 });
 
-await registerRoutes(app, store, storageProvider, config, authNotificationProvider);
+await registerRoutes(app, store, storageProvider, config, authNotificationProvider, redisClient);
 
 try {
   await app.listen({

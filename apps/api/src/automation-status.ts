@@ -144,8 +144,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add deployment package checksum manifest",
-      status: "running",
+      status: "done",
       detail: "Generate SHA-256 integrity metadata for non-secret private deployment package artifacts."
+    },
+    {
+      label: "Add Redis-backed Auth rate limiting",
+      status: "running",
+      detail: "Use REDIS_URL for distributed Auth limits while retaining memory fallback for local development."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -214,6 +219,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_15_deployment_package_checksums",
+      completedAt: "2026-05-15T12:00:00.000Z",
+      summary: "Added SHA-256 checksum manifest generation for private deployment packages.",
+      commit: "78c4ed8 feat: add deployment package checksums",
+      verification: "deployment check tests passed including checksum manifest coverage; deployment check blocked as expected; typecheck, test, build passed; smoke skipped because API is not running"
+    },
     {
       id: "run_2026_05_15_backup_manifest_generation",
       completedAt: "2026-05-15T11:30:00.000Z",
@@ -809,8 +821,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "aa25dc9 feat: add backup manifest generation",
-    nextRecommendedAction: "Add deployment package checksum manifest so customer handover artifacts can be integrity-checked.",
+    lastCompletedCommit: "78c4ed8 feat: add deployment package checksums",
+    nextRecommendedAction: "Add Redis-backed Auth rate limiting so multi-node private deployments share abuse protection.",
     staff: [
       {
         role: "Engineering Lead",

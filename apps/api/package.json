@@ -18,7 +18,8 @@
     "@lingbase/ai-engine": "file:../../packages/ai-engine",
     "@lingbase/shared": "file:../../packages/shared",
     "fastify": "^5.3.2",
-    "pg": "^8.20.0"
+    "pg": "^8.20.0",
+    "redis": "^5.12.1"
   },
   "devDependencies": {
     "@types/node": "^22.15.17",

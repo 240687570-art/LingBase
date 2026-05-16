@@ -16,7 +16,9 @@ export function buildRuntimeStatus(config: ApiConfig): RuntimeStatusResponse {
     warnings.push("Auth delivery provider is webhook, but AUTH_DELIVERY_WEBHOOK_URL is not configured.");
   }
 
-  warnings.push("Auth rate limiting is in-memory and should be replaced with Redis before multi-node deployment.");
+  if (!config.redisUrl) {
+    warnings.push("Auth rate limiting is in-memory and should use REDIS_URL before multi-node deployment.");
+  }
 
   return {
     ok: true,
@@ -30,7 +32,7 @@ export function buildRuntimeStatus(config: ApiConfig): RuntimeStatusResponse {
       deliveryWebhookRetryDelayMs: config.authDeliveryWebhookRetryDelayMs
     },
     rateLimit: {
-      provider: "memory",
+      provider: config.redisUrl ? "redis" : "memory",
       authEmailMax: config.authEmailRateLimitMax,
       authEmailWindowMs: config.authEmailRateLimitWindowMs,
       authRefreshMax: config.authRefreshRateLimitMax,

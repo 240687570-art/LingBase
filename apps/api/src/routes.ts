@@ -6,7 +6,7 @@ import { requireAuthUser } from "./auth-tokens.js";
 import { requireProjectApiKey } from "./authz.js";
 import type { ApiConfig } from "./config.js";
 import type { AuthNotificationProvider } from "./notification-provider.js";
-import { SlidingWindowRateLimiter } from "./rate-limit.js";
+import { RedisSlidingWindowRateLimiter, SlidingWindowRateLimiter } from "./rate-limit.js";
 import { buildRuntimeStatus } from "./runtime-status.js";
 import { buildStorageObjectKey, normalizeExpiresInSeconds, normalizeStoragePath } from "./storage-paths.js";
 import type { StorageProvider } from "./storage-provider.js";
@@ -17,16 +17,27 @@ export async function registerRoutes(
   store: LingBaseStore,
   storageProvider: StorageProvider,
   config: ApiConfig,
-  authNotifications: AuthNotificationProvider
+  authNotifications: AuthNotificationProvider,
+  redisClient?: ConstructorParameters<typeof RedisSlidingWindowRateLimiter>[0]
 ): Promise<void> {
-  const authEmailLimiter = new SlidingWindowRateLimiter(
-    config.authEmailRateLimitMax,
-    config.authEmailRateLimitWindowMs
-  );
-  const authRefreshLimiter = new SlidingWindowRateLimiter(
-    config.authRefreshRateLimitMax,
-    config.authRefreshRateLimitWindowMs
-  );
+  const authEmailLimiter =
+    redisClient && config.redisUrl
+      ? new RedisSlidingWindowRateLimiter(
+          redisClient,
+          "lingbase:rate-limit:auth-email",
+          config.authEmailRateLimitMax,
+          config.authEmailRateLimitWindowMs
+        )
+      : new SlidingWindowRateLimiter(config.authEmailRateLimitMax, config.authEmailRateLimitWindowMs);
+  const authRefreshLimiter =
+    redisClient && config.redisUrl
+      ? new RedisSlidingWindowRateLimiter(
+          redisClient,
+          "lingbase:rate-limit:auth-refresh",
+          config.authRefreshRateLimitMax,
+          config.authRefreshRateLimitWindowMs
+        )
+      : new SlidingWindowRateLimiter(config.authRefreshRateLimitMax, config.authRefreshRateLimitWindowMs);
   const rateLimitKey = (projectId: string, ip: string, value: string) =>
     `${projectId}:${ip}:${value.trim().toLowerCase()}`;
   const stripTestToken = <T extends RequestedPasswordReset | RequestedEmailVerification>(data: T): T => {
@@ -247,7 +258,7 @@ export async function registerRoutes(
       return reply.code(400).send({ error: "Password must be at least 8 characters." });
     }
 
-    const signupLimit = authEmailLimiter.check(
+    const signupLimit = await authEmailLimiter.check(
       rateLimitKey(request.params.projectId, request.ip, email)
     );
     if (!signupLimit.allowed) {
@@ -281,7 +292,7 @@ export async function registerRoutes(
       return reply.code(400).send({ error: "Email and password are required." });
     }
 
-    const signinLimit = authEmailLimiter.check(
+    const signinLimit = await authEmailLimiter.check(
       rateLimitKey(request.params.projectId, request.ip, email)
     );
     if (!signinLimit.allowed) {
@@ -335,7 +346,7 @@ export async function registerRoutes(
       return reply.code(400).send({ error: "Refresh token is required." });
     }
 
-    const refreshLimit = authRefreshLimiter.check(
+    const refreshLimit = await authRefreshLimiter.check(
       rateLimitKey(request.params.projectId, request.ip, "refresh")
     );
     if (!refreshLimit.allowed) {
@@ -385,7 +396,7 @@ export async function registerRoutes(
       return reply.code(400).send({ error: "Valid email is required." });
     }
 
-    const limit = authEmailLimiter.check(
+    const limit = await authEmailLimiter.check(
       rateLimitKey(request.params.projectId, request.ip, `reset:${email}`)
     );
     if (!limit.allowed) {
@@ -449,7 +460,7 @@ export async function registerRoutes(
       return reply.code(400).send({ error: "Valid email is required." });
     }
 
-    const limit = authEmailLimiter.check(
+    const limit = await authEmailLimiter.check(
       rateLimitKey(request.params.projectId, request.ip, `verify:${email}`)
     );
     if (!limit.allowed) {

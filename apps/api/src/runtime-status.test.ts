@@ -8,6 +8,7 @@ function makeConfig(input: Partial<ApiConfig> = {}): ApiConfig {
     port: 4300,
     host: "127.0.0.1",
     databaseUrl: "postgres://example",
+    redisUrl: undefined,
     apiKeyPepper: "pepper",
     jwtSecret: "secret",
     sessionTtlSeconds: 3600,
@@ -54,7 +55,7 @@ test("runtime status removes token warnings when auth delivery is locked down", 
   );
 
   assert.deepEqual(status.warnings, [
-    "Auth rate limiting is in-memory and should be replaced with Redis before multi-node deployment."
+    "Auth rate limiting is in-memory and should use REDIS_URL before multi-node deployment."
   ]);
 });
 
@@ -70,6 +71,19 @@ test("runtime status warns when webhook delivery has no URL", () => {
   assert.equal(status.auth.deliveryWebhookConfigured, false);
   assert.deepEqual(status.warnings, [
     "Auth delivery provider is webhook, but AUTH_DELIVERY_WEBHOOK_URL is not configured.",
-    "Auth rate limiting is in-memory and should be replaced with Redis before multi-node deployment."
+    "Auth rate limiting is in-memory and should use REDIS_URL before multi-node deployment."
   ]);
+});
+
+test("runtime status reports Redis rate limiting when configured", () => {
+  const status = buildRuntimeStatus(
+    makeConfig({
+      authReturnTestTokens: false,
+      authDeliveryProvider: "none",
+      redisUrl: "redis://localhost:6379"
+    })
+  );
+
+  assert.equal(status.rateLimit.provider, "redis");
+  assert.deepEqual(status.warnings, []);
 });

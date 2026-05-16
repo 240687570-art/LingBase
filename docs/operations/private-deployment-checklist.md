@@ -49,6 +49,7 @@ Configuration:
 - `AUTH_EMAIL_RATE_LIMIT_WINDOW_MS`
 - `AUTH_REFRESH_RATE_LIMIT_MAX`
 - `AUTH_REFRESH_RATE_LIMIT_WINDOW_MS`
+- `REDIS_URL`
 - `S3_ENDPOINT`
 - `S3_ACCESS_KEY`
 - `S3_SECRET_KEY`
@@ -137,7 +138,7 @@ Minimum pilot acceptance:
 
 - Docker E2E verification needs a Docker-capable environment.
 - Durable webhook outbox is not yet implemented; bounded in-process webhook retry is available.
-- Redis-backed distributed rate limiting is not yet implemented; in-memory Auth limits are configurable.
+- Redis-backed distributed rate limiting is implemented when `REDIS_URL` is configured; in-memory Auth limits remain available for local development.
 - Role-based Dashboard access is not yet implemented.
 - Backup and restore procedures need environment-specific validation.
 - Environment-executing backup and restore scripts are not yet shipped; non-secret backup manifest generation is available.

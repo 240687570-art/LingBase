@@ -56,7 +56,7 @@ export interface RuntimeStatusResponse {
     deliveryWebhookRetryDelayMs: number;
   };
   rateLimit: {
-    provider: "memory";
+    provider: "memory" | "redis";
     authEmailMax: number;
     authEmailWindowMs: number;
     authRefreshMax: number;
