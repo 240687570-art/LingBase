@@ -199,8 +199,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add generic table row preview",
-      status: "running",
+      status: "done",
       detail: "Let the Database panel preview rows from generated template tables instead of only showing app_todos rows."
+    },
+    {
+      label: "Add template row preview smoke path",
+      status: "running",
+      detail: "Add a repeatable operator smoke path for creating a template and confirming generated table rows in the Dashboard."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -269,6 +274,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_16_generic_table_row_preview",
+      completedAt: "2026-05-16T10:30:00.000Z",
+      summary: "Added a generic Database table row preview so generated template tables can show sample data directly in the Dashboard.",
+      commit: "68f570c feat: add generic table row preview",
+      verification: "dashboard typecheck and build passed; diff whitespace check passed; localhost Dashboard returned 200; browser preview confirmed Database row preview state"
+    },
     {
       id: "run_2026_05_16_generated_template_table_guide",
       completedAt: "2026-05-16T10:00:00.000Z",
@@ -948,8 +960,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "5a44179 feat: guide users to generated template tables",
-    nextRecommendedAction: "Add generic table row preview so generated template tables can show sample data directly in the Database panel.",
+    lastCompletedCommit: "68f570c feat: add generic table row preview",
+    nextRecommendedAction: "Add a template row preview smoke path so operators can verify generated tables and sample rows in one repeatable demo flow.",
     staff: [
       {
         role: "Engineering Lead",

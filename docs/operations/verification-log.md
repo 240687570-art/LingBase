@@ -1,5 +1,30 @@
 # Verification Log
 
+## 2026-05-16 Generic Table Row Preview
+
+Scope:
+
+- Database panel now tracks a selected preview table instead of only showing `app_todos`.
+- Generated template tables can be opened from the table list and preview their first rows.
+- Template creation now routes directly to the template handoff table preview for customer demos.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/dashboard
+npm run build --workspace @lingbase/dashboard
+git diff --check
+Invoke-WebRequest -UseBasicParsing http://localhost:4301/ -TimeoutSec 5
+```
+
+Results:
+
+- Dashboard typecheck passed.
+- Dashboard build passed.
+- Git diff whitespace check passed.
+- Dashboard returned HTTP 200.
+- Browser preview confirmed the Database panel exposes the row preview state.
+
 ## 2026-05-16 Generated Template Table Guide
 
 Scope:
