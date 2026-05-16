@@ -428,7 +428,8 @@ export function App() {
   const [authMaxActiveSessionsPerUser, setAuthMaxActiveSessionsPerUser] = useState(5);
   const [tables, setTables] = useState<AppTable[]>([]);
   const [todoTitle, setTodoTitle] = useState("上线会员积分功能");
-  const [todoRows, setTodoRows] = useState<unknown[]>([]);
+  const [previewTableName, setPreviewTableName] = useState("app_todos");
+  const [previewRows, setPreviewRows] = useState<unknown[]>([]);
   const [buckets, setBuckets] = useState<StorageBucket[]>([]);
   const [objects, setObjects] = useState<StorageObject[]>([]);
   const [bucketName, setBucketName] = useState("avatars");
@@ -538,16 +539,30 @@ export function App() {
     }
   }
 
-  async function refreshDatabaseData() {
+  async function refreshDatabaseData(tableName = previewTableName) {
     if (!selectedProjectId || !apiKeyInput && !newApiKey?.rawKey) {
       return;
     }
 
     try {
-      setTables(await authedClient.listTables(selectedProjectId));
-      setTodoRows(await authedClient.from(selectedProjectId, "app_todos").select({ limit: 20 }));
+      const nextTables = await authedClient.listTables(selectedProjectId);
+      setTables(nextTables);
+
+      const requestedTable = tableName || guidedTableName || "app_todos";
+      const tableToPreview = nextTables.some((table) => table.tableName === requestedTable)
+        ? requestedTable
+        : nextTables.find((table) => table.tableName === guidedTableName)?.tableName || nextTables[0]?.tableName || "";
+      setPreviewTableName(tableToPreview);
+
+      if (!tableToPreview) {
+        setPreviewRows([]);
+        return;
+      }
+
+      setPreviewRows(await authedClient.from(selectedProjectId, tableToPreview).select({ limit: 20 }));
     } catch {
-      showNotice("Database panel needs a verified API key and an app_todos table.", "error");
+      showNotice("Database panel needs a verified API key and a readable app table.", "error");
+      setPreviewRows([]);
     }
   }
 
@@ -898,7 +913,7 @@ export function App() {
             { name: "done", type: "boolean", nullable: false }
           ]
         });
-        await refreshDatabaseData();
+        await refreshDatabaseData("app_todos");
       }
     });
   }
@@ -923,7 +938,7 @@ export function App() {
           title: todoTitle,
           done: false
         });
-        await refreshDatabaseData();
+        await refreshDatabaseData("app_todos");
       }
     });
   }
@@ -1084,9 +1099,21 @@ export function App() {
             await authedClient.from(selectedProjectId, table.tableName).insert(row);
           }
         }
-        await refreshDatabaseData();
         setGuidedTableName(template.sdkHandoff.tableName);
+        setPreviewTableName(template.sdkHandoff.tableName);
+        await refreshDatabaseData(template.sdkHandoff.tableName);
         setActivePanel("database");
+      }
+    });
+  }
+
+  async function handlePreviewTable(tableName: string) {
+    await runAction({
+      busyMessage: `Loading ${tableName} rows...`,
+      successMessage: `${tableName} rows loaded.`,
+      errorMessage: `${tableName} row preview failed.`,
+      action: async () => {
+        await refreshDatabaseData(tableName);
       }
     });
   }
@@ -1218,15 +1245,19 @@ export function App() {
             tables={tables}
             todoTitle={todoTitle}
             setTodoTitle={setTodoTitle}
-            todoRows={todoRows}
             guidedTableName={guidedTableName}
+            previewTableName={previewTableName}
+            previewRows={previewRows}
             handleCreateTodosTable={handleCreateTodosTable}
             handleInsertTodo={handleInsertTodo}
+            handlePreviewTable={handlePreviewTable}
             refreshDatabaseData={() => void runAction({
               busyMessage: "Refreshing rows...",
               successMessage: "Database data refreshed.",
               errorMessage: "Database refresh failed.",
-              action: refreshDatabaseData
+              action: async () => {
+                await refreshDatabaseData(previewTableName);
+              }
             })}
             hasProject={hasProject}
             hasRuntimeKey={hasRuntimeKey}
@@ -2131,10 +2162,12 @@ function DatabasePanel(props: {
   tables: AppTable[];
   todoTitle: string;
   setTodoTitle: (value: string) => void;
-  todoRows: unknown[];
   guidedTableName: string;
+  previewTableName: string;
+  previewRows: unknown[];
   handleCreateTodosTable: () => void;
   handleInsertTodo: (event: FormEvent<HTMLFormElement>) => void;
+  handlePreviewTable: (tableName: string) => void;
   refreshDatabaseData: () => void;
   hasProject: boolean;
   hasRuntimeKey: boolean;
@@ -2191,10 +2224,19 @@ function DatabasePanel(props: {
                 <strong>{table.tableName}</strong>
                 <span>{table.columns.length} column(s)</span>
               </div>
-              <em>{table.tableName === props.guidedTableName ? "首表" : "app"}</em>
+              <div className="item-actions">
+                <em>{table.tableName === props.guidedTableName ? "首表" : table.tableName === props.previewTableName ? "预览中" : "app"}</em>
+                <button type="button" disabled={databaseDisabled} onClick={() => props.handlePreviewTable(table.tableName)}>
+                  预览
+                </button>
+              </div>
             </article>
           ))}
-          <pre className="prompt-output">{JSON.stringify(props.todoRows, null, 2)}</pre>
+          <div className="row-preview-heading">
+            <strong>{props.previewTableName || "No table selected"}</strong>
+            <span>{props.previewRows.length} row(s) loaded</span>
+          </div>
+          <pre className="prompt-output">{JSON.stringify(props.previewRows, null, 2)}</pre>
         </div>
       </div>
     </section>

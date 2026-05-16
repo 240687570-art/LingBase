@@ -330,6 +330,21 @@ button:disabled {
   line-height: 1.5;
 }
 
+.row-preview-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  margin-top: 4px;
+  color: rgba(20, 32, 29, 0.72);
+  font-size: 13px;
+}
+
+.row-preview-heading strong {
+  color: #102c2a;
+  overflow-wrap: anywhere;
+}
+
 .secret-box {
   display: grid;
   gap: 10px;
