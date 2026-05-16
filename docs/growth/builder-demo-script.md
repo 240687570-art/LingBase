@@ -24,6 +24,8 @@ LingBase gives a builder the minimum backend foundation for an AI app:
 6. Use the JavaScript SDK.
 7. Generate an AI schema prompt.
 
+For China app template demos, use `docs/growth/template-walkthrough.md` as the focused talk track from template selection to generated tables, seeded demo data, and SDK next steps.
+
 ## 10-minute Flow
 
 ### 0:00 Opening
@@ -75,11 +77,13 @@ Show:
 - Create an `app_todos` table.
 - Insert a row.
 - List rows through the Dashboard.
+- For a customer-facing template demo, switch to `AI 建表`, choose a China app template, and create its starter tables.
 
 Call out:
 
 - App tables are guarded with safe names and column types.
 - The SDK query shape matches backend routes.
+- Template creation is idempotent for safer repeated demos.
 
 ### 6:00 Storage
 
