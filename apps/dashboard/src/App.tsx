@@ -36,13 +36,13 @@ type Panel = "quickstart" | "keys" | "database" | "auth" | "storage" | "ai" | "c
 type NoticeTone = "info" | "error" | "success";
 
 const navItems: Array<{ label: string; value: Panel; icon: typeof ListChecks }> = [
-  { label: "Quickstart", value: "quickstart", icon: ListChecks },
-  { label: "API Keys", value: "keys", icon: KeyRound },
-  { label: "Database", value: "database", icon: Database },
-  { label: "Auth", value: "auth", icon: Shield },
-  { label: "Storage", value: "storage", icon: UploadCloud },
-  { label: "AI Builder", value: "ai", icon: Bot },
-  { label: "AI Control", value: "control", icon: Activity }
+  { label: "开始接入", value: "quickstart", icon: ListChecks },
+  { label: "API 密钥", value: "keys", icon: KeyRound },
+  { label: "数据表", value: "database", icon: Database },
+  { label: "用户认证", value: "auth", icon: Shield },
+  { label: "文件存储", value: "storage", icon: UploadCloud },
+  { label: "AI 建表", value: "ai", icon: Bot },
+  { label: "AI 总控台", value: "control", icon: Activity }
 ];
 
 const aiStaff = [
@@ -112,11 +112,11 @@ export function App() {
   const [activePanel, setActivePanel] = useState<Panel>("quickstart");
   const [projects, setProjects] = useState<LingBaseProject[]>([]);
   const [selectedProjectId, setSelectedProjectId] = useState("");
-  const [projectName, setProjectName] = useState("Demo SaaS");
+  const [projectName, setProjectName] = useState("小程序会员系统");
   const [apiKeyInput, setApiKeyInput] = useState("");
   const [apiKeys, setApiKeys] = useState<ProjectApiKey[]>([]);
   const [newApiKey, setNewApiKey] = useState<CreatedProjectApiKey | null>(null);
-  const [keyStatus, setKeyStatus] = useState("No API key verified.");
+  const [keyStatus, setKeyStatus] = useState("还没有验证 API 密钥。");
   const [authUsers, setAuthUsers] = useState<AuthUser[]>([]);
   const [authAuditLogs, setAuthAuditLogs] = useState<AuthAuditLog[]>([]);
   const [authEmail, setAuthEmail] = useState("demo@lingbase.local");
@@ -131,7 +131,7 @@ export function App() {
   const [authSessionTtlSeconds, setAuthSessionTtlSeconds] = useState(60 * 60 * 24 * 7);
   const [authMaxActiveSessionsPerUser, setAuthMaxActiveSessionsPerUser] = useState(5);
   const [tables, setTables] = useState<AppTable[]>([]);
-  const [todoTitle, setTodoTitle] = useState("Ship LingBase V0");
+  const [todoTitle, setTodoTitle] = useState("上线会员积分功能");
   const [todoRows, setTodoRows] = useState<unknown[]>([]);
   const [buckets, setBuckets] = useState<StorageBucket[]>([]);
   const [objects, setObjects] = useState<StorageObject[]>([]);
@@ -139,9 +139,9 @@ export function App() {
   const [objectPath, setObjectPath] = useState("users/u1/avatar.png");
   const [uploadUrl, setUploadUrl] = useState("");
   const [downloadUrl, setDownloadUrl] = useState("");
-  const [appIdea, setAppIdea] = useState("A membership SaaS with users, plans, orders, and payments");
+  const [appIdea, setAppIdea] = useState("给一个本地生活门店做会员小程序，需要用户、套餐、订单、积分和优惠券");
   const [schemaPrompt, setSchemaPrompt] = useState("");
-  const [status, setStatus] = useState("Connecting to LingBase API...");
+  const [status, setStatus] = useState("正在连接 LingBase 本地 API...");
   const [runtimeStatus, setRuntimeStatus] = useState<RuntimeStatusResponse | null>(null);
   const [automationStatus, setAutomationStatus] = useState<AutomationStatusResponse | null>(null);
   const [notice, setNotice] = useState("");
@@ -199,7 +199,7 @@ export function App() {
       setSelectedProjectId((current) => current || nextProjects[0]?.id || "");
       setNotice("");
     } catch {
-      showNotice("Database is unavailable. Start Postgres before using project data.", "error");
+      showNotice("本机还没有连接 Postgres，所以项目数据暂时不可用；可以先预览控制台和运行状态。", "error");
     }
   }
 
@@ -292,7 +292,7 @@ export function App() {
         await refreshProjects();
       })
       .catch(() => {
-        setStatus("API is not running. Start it with npm run dev:api.");
+        setStatus("API 未启动。请先运行 npm run dev:api。");
       });
   }, [publicClient]);
 
@@ -304,8 +304,8 @@ export function App() {
     event.preventDefault();
     await runAction({
       busyMessage: "Creating project...",
-      successMessage: "Project created. Default API key is ready to copy.",
-      errorMessage: "Project creation needs a running Postgres database.",
+      successMessage: "项目已创建，默认 API 密钥可以复制。",
+      errorMessage: "创建项目需要先启动 Postgres 数据库。",
       action: async () => {
         const project = await publicClient.createProject({ name: projectName, region: "local" });
         const key = await publicClient.createApiKey(project.id, { name: "Default server key" });
@@ -322,14 +322,14 @@ export function App() {
   async function handleCreateKey(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!selectedProjectId) {
-      showNotice("Create or select a project first.", "info");
+      showNotice("请先创建或选择一个项目。", "info");
       return;
     }
 
     await runAction({
-      busyMessage: "Creating API key...",
-      successMessage: "API key created. Copy the raw key now.",
-      errorMessage: "API key creation failed.",
+      busyMessage: "正在创建 API 密钥...",
+      successMessage: "API 密钥已创建，请立即复制原始密钥。",
+      errorMessage: "API 密钥创建失败。",
       action: async () => {
         const key = await publicClient.createApiKey(selectedProjectId, { name: "Dashboard key" });
         setNewApiKey(key);
@@ -341,27 +341,27 @@ export function App() {
 
   async function handleVerifyKey() {
     if (!selectedProjectId) {
-      showNotice("Create or select a project first.", "info");
+      showNotice("请先创建或选择一个项目。", "info");
       return;
     }
 
     if (!hasRuntimeKey) {
-      showNotice("Paste or create a raw API key first.", "info");
+      showNotice("请先粘贴或创建一个原始 API 密钥。", "info");
       return;
     }
 
-    setKeyStatus("Verifying API key...");
+    setKeyStatus("正在验证 API 密钥...");
     const verified = await runAction({
-      busyMessage: "Verifying API key...",
-      successMessage: "API key verified for selected project.",
-      errorMessage: "API key verification failed.",
+      busyMessage: "正在验证 API 密钥...",
+      successMessage: "API 密钥已通过当前项目验证。",
+      errorMessage: "API 密钥验证失败。",
       action: async () => {
         await authedClient.verifyProjectApiKey(selectedProjectId);
-        setKeyStatus("API key verified for selected project.");
+        setKeyStatus("API 密钥已通过当前项目验证。");
       }
     });
     if (!verified) {
-      setKeyStatus("API key verification failed.");
+      setKeyStatus("API 密钥验证失败。");
     }
   }
 
@@ -740,22 +740,22 @@ export function App() {
 
   async function copyText(value: string) {
     if (!value) {
-      showNotice("Nothing to copy yet.", "info");
+      showNotice("现在还没有可复制的内容。", "info");
       return;
     }
 
     await navigator.clipboard.writeText(value);
-    showNotice("Copied to clipboard.", "success");
+    showNotice("已复制到剪贴板。", "success");
   }
 
   const quickstartItems = [
-    { label: "Project", done: Boolean(selectedProject), detail: selectedProject?.name || "Create a project." },
-    { label: "API Key", done: Boolean(apiKeyInput || newApiKey), detail: keyStatus },
-    { label: "Database", done: tables.some((table) => table.tableName === "app_todos"), detail: `${tables.length} app table(s).` },
-    { label: "Auth", done: authUsers.length > 0, detail: `${authUsers.length} test user(s).` },
-    { label: "Storage", done: buckets.length > 0, detail: `${buckets.length} bucket(s).` },
-    { label: "AI Schema", done: Boolean(schemaPrompt), detail: "Generate a schema prompt." },
-    { label: "Deploy", done: false, detail: "Docker integration test pending." }
+    { label: "项目", done: Boolean(selectedProject), detail: selectedProject?.name || "创建一个中国业务项目。" },
+    { label: "密钥", done: Boolean(apiKeyInput || newApiKey), detail: keyStatus },
+    { label: "数据表", done: tables.some((table) => table.tableName === "app_todos"), detail: `已加载 ${tables.length} 张业务表。` },
+    { label: "认证", done: authUsers.length > 0, detail: `已创建 ${authUsers.length} 个测试用户。` },
+    { label: "存储", done: buckets.length > 0, detail: `已加载 ${buckets.length} 个文件桶。` },
+    { label: "AI 建表", done: Boolean(schemaPrompt), detail: "用中文业务描述生成建表提示。" },
+    { label: "私有化", done: false, detail: "等待 Docker 环境跑完整验收。" }
   ];
 
   return (
@@ -765,7 +765,7 @@ export function App() {
           <div className="brand-mark">LB</div>
           <div>
             <strong>LingBase</strong>
-            <span>AI Backend Cloud</span>
+            <span>中国团队的 AI 后端平台</span>
           </div>
         </div>
 
@@ -788,10 +788,10 @@ export function App() {
         <header className="topbar">
           <div>
             <p>{status}</p>
-            <h1>Developer Workspace</h1>
+            <h1>国内 AI 应用开发工作台</h1>
           </div>
           <select value={selectedProjectId} onChange={(event) => setSelectedProjectId(event.target.value)}>
-            <option value="">No project</option>
+            <option value="">未选择项目</option>
             {projects.map((project) => (
               <option key={project.id} value={project.id}>{project.name}</option>
             ))}
@@ -805,7 +805,8 @@ export function App() {
         <section className="quickstart">
           <div className="quickstart-copy">
             <p>Quickstart</p>
-            <h2>10-minute backend loop</h2>
+            <h2>10 分钟搭好后端闭环</h2>
+            <span>面向小程序、企业微信、私有化客户项目：项目、密钥、认证、数据表、文件存储和 AI 建表放在一个控制台里。</span>
           </div>
           <div className="checklist">
             {quickstartItems.map((item, index) => (
@@ -1009,44 +1010,44 @@ function AiControlPanel(props: {
       <div className="panel control-hero">
         <div className="panel-heading">
           <div>
-            <p>AI execution command center</p>
-            <h2>Project Control</h2>
+            <p>AI 团队执行中心</p>
+            <h2>项目总控台</h2>
           </div>
           <PlayCircle size={22} />
         </div>
         <div className="control-metrics">
           <MetricTile
-            label="Automation"
+            label="自动执行"
             value={props.automationStatus?.mode.toUpperCase() ?? "LOCAL"}
-            detail={props.automationStatus?.cadence ?? "Fallback console data"}
+            detail={props.automationStatus?.cadence ?? "本地演示数据"}
           />
           <MetricTile
-            label="Can Run"
+            label="可自动做"
             value={`${props.automationStatus?.health.availableCapabilities ?? capabilities.filter((capability) => capability.status === "available").length}`}
-            detail="Autonomous capabilities available now"
+            detail="当前 AI 员工可自行推进的能力"
           />
           <MetricTile
-            label="Approvals"
+            label="需你拍板"
             value={`${props.automationStatus?.health.approvalRequests ?? approvalRequests.length}`}
-            detail="Founder decisions currently needed"
+            detail="需要负责人确认的事项"
           />
           <MetricTile
-            label="Blocked"
+            label="受阻"
             value={`${props.automationStatus?.health.blockedItems ?? queue.filter((item) => item.status === "blocked").length}`}
-            detail="Items waiting on environment or approval"
+            detail="等待环境、账号或审批的事项"
           />
-          <MetricTile label="Warnings" value={`${activeWarnings.length}`} detail="Runtime production notes" />
+          <MetricTile label="提醒" value={`${activeWarnings.length}`} detail="上线前需要处理的运行项" />
         </div>
         <div className="control-command">
           <code>{automationCommand}</code>
           <button type="button" disabled={props.disabled} onClick={() => void props.copyText(automationCommand)}>
-            Copy command
+            复制指令
           </button>
         </div>
         {props.automationStatus ? (
           <div className="control-summary">
-            <span>Last completed: {props.automationStatus.lastCompletedCommit}</span>
-            <span>Next: {props.automationStatus.nextRecommendedAction}</span>
+            <span>最近完成：{props.automationStatus.lastCompletedCommit}</span>
+            <span>下一步：{props.automationStatus.nextRecommendedAction}</span>
           </div>
         ) : null}
       </div>
@@ -1055,8 +1056,8 @@ function AiControlPanel(props: {
         <div className="panel">
           <div className="panel-heading">
             <div>
-              <p>Team</p>
-              <h2>AI Staff</h2>
+              <p>团队</p>
+              <h2>AI 员工</h2>
             </div>
             <Bot size={20} />
           </div>
@@ -1076,8 +1077,8 @@ function AiControlPanel(props: {
         <div className="panel">
           <div className="panel-heading">
             <div>
-              <p>Execution</p>
-              <h2>Task Queue</h2>
+              <p>执行</p>
+              <h2>任务队列</h2>
             </div>
             <ListChecks size={20} />
           </div>
@@ -1099,13 +1100,13 @@ function AiControlPanel(props: {
       <div className="panel">
         <div className="panel-heading">
           <div>
-            <p>Autonomy</p>
-            <h2>Execution Capabilities</h2>
+            <p>自动化</p>
+            <h2>可执行能力</h2>
           </div>
           <Activity size={20} />
         </div>
         <div className="capability-grid">
-          {capabilities.length === 0 ? <EmptyState text="Capability status will load after the API is available." /> : null}
+          {capabilities.length === 0 ? <EmptyState text="API 可用后会加载 AI 员工能力状态。" /> : null}
           {capabilities.map((capability) => (
             <article key={capability.id} className={`capability-item ${capability.status}`}>
               <strong>{capability.label}</strong>
@@ -1446,25 +1447,25 @@ function MetricTile(props: { label: string; value: string; detail: string }) {
 }
 
 function RuntimeStatusStrip(props: { runtimeStatus: RuntimeStatusResponse }) {
-  const authMode = props.runtimeStatus.auth.returnTestTokens ? "test tokens on" : "test tokens off";
+  const authMode = props.runtimeStatus.auth.returnTestTokens ? "测试令牌开启" : "测试令牌关闭";
   const warningCount = props.runtimeStatus.warnings.length;
 
   return (
     <section className={warningCount > 0 ? "runtime-strip warning" : "runtime-strip"}>
       <Shield size={18} />
-      <span>Auth {authMode}</span>
-      <span>Delivery {props.runtimeStatus.auth.deliveryProvider}</span>
+      <span>认证 {authMode}</span>
+      <span>通知通道 {props.runtimeStatus.auth.deliveryProvider}</span>
       {props.runtimeStatus.auth.deliveryProvider === "webhook" ? (
-        <span>Webhook {props.runtimeStatus.auth.deliveryWebhookConfigured ? "configured" : "missing"}</span>
+        <span>Webhook {props.runtimeStatus.auth.deliveryWebhookConfigured ? "已配置" : "未配置"}</span>
       ) : null}
       {props.runtimeStatus.auth.deliveryProvider === "webhook" ? (
-        <span>Retry {props.runtimeStatus.auth.deliveryWebhookMaxAttempts}x</span>
+        <span>重试 {props.runtimeStatus.auth.deliveryWebhookMaxAttempts} 次</span>
       ) : null}
       <span>
-        Rate limit {props.runtimeStatus.rateLimit.provider} {props.runtimeStatus.rateLimit.authEmailMax}/
+        限流 {props.runtimeStatus.rateLimit.provider} {props.runtimeStatus.rateLimit.authEmailMax}/
         {Math.round(props.runtimeStatus.rateLimit.authEmailWindowMs / 1000)}s
       </span>
-      <strong>{warningCount > 0 ? `${warningCount} production note(s)` : "production-ready settings"}</strong>
+      <strong>{warningCount > 0 ? `${warningCount} 条上线提醒` : "生产配置已收敛"}</strong>
     </section>
   );
 }
@@ -1482,8 +1483,8 @@ function ProjectPanel(props: {
     <div className="panel">
       <div className="panel-heading">
         <div>
-          <p>Project</p>
-          <h2>Create Project</h2>
+          <p>业务项目</p>
+          <h2>创建中国业务项目</h2>
         </div>
         <FolderPlus size={20} />
       </div>
@@ -1491,19 +1492,19 @@ function ProjectPanel(props: {
         <input
           value={props.projectName}
           onChange={(event) => props.setProjectName(event.target.value)}
-          placeholder="Project name"
+          placeholder="例如：门店会员小程序"
         />
-        <button type="submit" disabled={props.disabled}>Create</button>
+        <button type="submit" disabled={props.disabled}>创建</button>
       </form>
       <div className="project-list">
         {props.newApiKey ? (
           <article className="secret-box">
             <div>
-              <strong>New API key</strong>
-              <span>Copy now. The raw key is shown only once.</span>
+              <strong>新的 API 密钥</strong>
+              <span>请立即复制，原始密钥只显示一次。</span>
             </div>
             <code>{props.newApiKey.rawKey}</code>
-            <button type="button" disabled={props.disabled} onClick={() => void props.copyText(props.newApiKey!.rawKey)}>Copy key</button>
+            <button type="button" disabled={props.disabled} onClick={() => void props.copyText(props.newApiKey!.rawKey)}>复制密钥</button>
           </article>
         ) : null}
         {props.projects.map((project) => (
@@ -1512,7 +1513,7 @@ function ProjectPanel(props: {
               <strong>{project.name}</strong>
               <span>{project.id}</span>
             </div>
-            <button type="button" disabled={props.disabled} onClick={() => void props.copyText(project.id)}>Copy ID</button>
+            <button type="button" disabled={props.disabled} onClick={() => void props.copyText(project.id)}>复制 ID</button>
           </article>
         ))}
       </div>
@@ -1535,26 +1536,26 @@ function ApiKeyPanel(props: {
     <div className="panel">
       <div className="panel-heading">
         <div>
-          <p>Runtime access</p>
-          <h2>API Keys</h2>
+          <p>服务端接入</p>
+          <h2>API 密钥</h2>
         </div>
         <KeyRound size={20} />
       </div>
       <form onSubmit={props.handleCreateKey} className="form-row">
-        <input value="Dashboard key" readOnly />
-        <button type="submit" disabled={props.disabled || !props.hasProject}>Create</button>
+        <input value="控制台调试密钥" readOnly />
+        <button type="submit" disabled={props.disabled || !props.hasProject}>创建</button>
       </form>
       <div className="stack">
         <input
           value={props.apiKeyInput}
           onChange={(event) => props.setApiKeyInput(event.target.value)}
-          placeholder="Paste raw API key"
+          placeholder="粘贴原始 API 密钥"
         />
-        <button type="button" disabled={props.disabled} onClick={() => void props.copyText(props.apiKeyInput)}>Copy raw key</button>
-        <button type="button" disabled={props.disabled || !props.hasProject || !props.apiKeyInput} onClick={props.handleVerifyKey}>Test key</button>
+        <button type="button" disabled={props.disabled} onClick={() => void props.copyText(props.apiKeyInput)}>复制密钥</button>
+        <button type="button" disabled={props.disabled || !props.hasProject || !props.apiKeyInput} onClick={props.handleVerifyKey}>验证密钥</button>
         <p className="muted">{props.keyStatus}</p>
-        {!props.hasProject ? <EmptyState text="Create or select a project to manage API keys." /> : null}
-        {props.hasProject && props.apiKeys.length === 0 ? <EmptyState text="No API keys yet." /> : null}
+        {!props.hasProject ? <EmptyState text="先创建或选择项目，再管理 API 密钥。" /> : null}
+        {props.hasProject && props.apiKeys.length === 0 ? <EmptyState text="当前项目还没有 API 密钥。" /> : null}
         {props.apiKeys.map((key) => (
           <article key={key.id} className="project-item">
             <div>
@@ -1929,8 +1930,8 @@ function AiPanel(props: {
     <div className="panel">
       <div className="panel-heading">
         <div>
-          <p>AI builder</p>
-          <h2>Schema Prompt</h2>
+          <p>AI 建表助手</p>
+          <h2>中文业务转数据结构</h2>
         </div>
         <Braces size={20} />
       </div>
@@ -1938,11 +1939,11 @@ function AiPanel(props: {
         <textarea
           value={props.appIdea}
           onChange={(event) => props.setAppIdea(event.target.value)}
-          placeholder="Describe the app you want to build"
+          placeholder="描述你要做的小程序、SaaS、内部系统或客户项目"
         />
-        <button type="submit" disabled={props.disabled}>Generate</button>
+        <button type="submit" disabled={props.disabled}>生成建表提示</button>
       </form>
-      <pre className="prompt-output">{props.schemaPrompt || "Generated schema prompt will appear here."}</pre>
+      <pre className="prompt-output">{props.schemaPrompt || "生成结果会显示在这里，可交给 AI 或开发人员继续建表。"}</pre>
     </div>
   );
 }
