@@ -221,6 +221,81 @@ const chinaAppTemplates = [
   }
 ];
 
+const chinaAppTemplateSeedRows: Record<string, Record<string, Record<string, unknown>[]>> = {
+  "小程序会员": {
+    app_members: [
+      { phone: "13800000001", nickname: "门店会员A", level_code: "gold", points_balance: 1280 },
+      { phone: "13800000002", nickname: "门店会员B", level_code: "silver", points_balance: 360 }
+    ],
+    app_member_orders: [
+      { member_id: "demo-member-a", order_no: "WX202605160001", amount_cents: 19900, status: "paid" },
+      { member_id: "demo-member-b", order_no: "WX202605160002", amount_cents: 6800, status: "pending" }
+    ],
+    app_member_points: [
+      { member_id: "demo-member-a", change_amount: 100, reason: "门店消费", metadata: { channel: "wechat" } },
+      { member_id: "demo-member-a", change_amount: -30, reason: "兑换优惠券", metadata: { coupon: "coffee" } }
+    ],
+    app_coupons: [
+      { name: "新人到店券", discount_type: "amount", discount_value: 2000, valid_until: "2026-12-31T15:59:59.000Z" },
+      { name: "会员八八折", discount_type: "percent", discount_value: 88, valid_until: "2026-12-31T15:59:59.000Z" }
+    ]
+  },
+  "私域电商": {
+    app_customers: [
+      { wechat_union_id: "demo_union_001", phone: "13900000001", source_channel: "企微社群", tags: ["高复购", "母婴"] },
+      { wechat_union_id: "demo_union_002", phone: "13900000002", source_channel: "视频号直播", tags: ["新客"] }
+    ],
+    app_products: [
+      { name: "会员礼盒", sku: "BOX-VIP-001", price_cents: 12900, status: "on_sale" },
+      { name: "复购装", sku: "PACK-REBUY-001", price_cents: 5900, status: "on_sale" }
+    ],
+    app_commerce_orders: [
+      { customer_id: "demo-customer-a", order_no: "SY202605160001", pay_status: "paid", total_cents: 12900 },
+      { customer_id: "demo-customer-b", order_no: "SY202605160002", pay_status: "refunding", total_cents: 5900 }
+    ],
+    app_commissions: [
+      { promoter_id: "demo-promoter-a", order_id: "demo-order-a", amount_cents: 1290, settled: false },
+      { promoter_id: "demo-promoter-b", order_id: "demo-order-b", amount_cents: 590, settled: true }
+    ]
+  },
+  "企业工单": {
+    app_companies: [
+      { name: "华东制造客户", industry: "制造业", owner_name: "客户成功A", metadata: { region: "华东" } },
+      { name: "连锁零售客户", industry: "零售", owner_name: "客户成功B", metadata: { stores: 36 } }
+    ],
+    app_tickets: [
+      { company_id: "demo-company-a", title: "对接企业微信通知", priority: "high", status: "processing" },
+      { company_id: "demo-company-b", title: "导出月度对账数据", priority: "medium", status: "open" }
+    ],
+    app_ticket_comments: [
+      { ticket_id: "demo-ticket-a", author_name: "实施顾问", body: "已确认客户网关地址，等待联调。", internal: false },
+      { ticket_id: "demo-ticket-b", author_name: "工程师", body: "需要确认字段口径。", internal: true }
+    ],
+    app_sla_events: [
+      { ticket_id: "demo-ticket-a", deadline_at: "2026-05-18T09:00:00.000Z", resolved_at: null, breached: false },
+      { ticket_id: "demo-ticket-b", deadline_at: "2026-05-20T09:00:00.000Z", resolved_at: null, breached: false }
+    ]
+  },
+  "知识库助手": {
+    app_knowledge_docs: [
+      { title: "售后政策", source_url: "https://example.com/policy", status: "indexed", metadata: { owner: "客服部" } },
+      { title: "产品安装指南", source_url: "https://example.com/install", status: "draft", metadata: { owner: "交付部" } }
+    ],
+    app_knowledge_chunks: [
+      { doc_id: "demo-doc-a", chunk_index: 1, content: "7 天内可申请无理由售后。", embedding_ref: "vec_demo_001" },
+      { doc_id: "demo-doc-b", chunk_index: 1, content: "安装前请确认设备编号和门店编码。", embedding_ref: "vec_demo_002" }
+    ],
+    app_ai_questions: [
+      { customer_id: "demo-customer-a", question: "怎么申请售后？", answer: "请在订单页提交售后申请。", feedback_score: 5 },
+      { customer_id: "demo-customer-b", question: "设备怎么安装？", answer: "请参考安装指南第一步。", feedback_score: 4 }
+    ],
+    app_handoffs: [
+      { question_id: "demo-question-a", assignee: "人工客服A", status: "closed", reason: "客户要求人工确认" },
+      { question_id: "demo-question-b", assignee: "实施顾问B", status: "open", reason: "涉及现场安装" }
+    ]
+  }
+};
+
 const aiStaff = [
   {
     role: "Engineering Lead",
@@ -934,12 +1009,16 @@ export function App() {
     }
 
     await runAction({
-      busyMessage: `正在创建 ${template.title} 模板表...`,
-      successMessage: `${template.title} 模板表已创建。`,
+      busyMessage: `正在创建 ${template.title} 模板表和示例数据...`,
+      successMessage: `${template.title} 模板表和示例数据已创建。`,
       errorMessage: `${template.title} 模板表创建失败。`,
       action: async () => {
+        const seedRows = chinaAppTemplateSeedRows[template.title] ?? {};
         for (const table of template.tables) {
           await authedClient.createTable(selectedProjectId, table);
+          for (const row of seedRows[table.tableName] ?? []) {
+            await authedClient.from(selectedProjectId, table.tableName).insert(row);
+          }
         }
         await refreshDatabaseData();
       }
@@ -2146,6 +2225,9 @@ function AiPanel(props: {
 }) {
   const selectedTemplate = chinaAppTemplates.find((template) => template.title === props.selectedTemplateTitle);
   const createDisabled = props.disabled || !props.hasProject || !props.hasRuntimeKey || !selectedTemplate;
+  const seedRowCount = selectedTemplate
+    ? Object.values(chinaAppTemplateSeedRows[selectedTemplate.title] ?? {}).reduce((total, rows) => total + rows.length, 0)
+    : 0;
 
   return (
     <div className="panel">
@@ -2177,7 +2259,10 @@ function AiPanel(props: {
         <div className="template-plan">
           <div>
             <strong>{selectedTemplate.title} 会创建 {selectedTemplate.tables.length} 张表</strong>
-            <span>{selectedTemplate.tables.map((table) => table.tableName).join(" / ")}</span>
+            <span>
+              {selectedTemplate.tables.map((table) => table.tableName).join(" / ")}
+              {seedRowCount > 0 ? `，并写入 ${seedRowCount} 条演示数据` : ""}
+            </span>
           </div>
           <button type="button" disabled={createDisabled} onClick={props.handleCreateTemplateTables}>
             创建模板表
