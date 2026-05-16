@@ -1,5 +1,29 @@
 # Verification Log
 
+## 2026-05-16 Generated Template Table Guide
+
+Scope:
+
+- Template creation now switches the Dashboard to the Database panel after success.
+- Database panel shows a guided first-table callout for the selected template.
+- The generated template first table is highlighted in the table list for smoother demos.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/dashboard
+npm run build --workspace @lingbase/dashboard
+git diff --check
+Invoke-WebRequest -UseBasicParsing http://localhost:4301/ -TimeoutSec 5
+```
+
+Results:
+
+- Dashboard typecheck passed.
+- Dashboard build passed.
+- Git diff whitespace check passed.
+- Dashboard returned HTTP 200.
+
 ## 2026-05-16 Copyable Template SDK Snippets
 
 Scope:

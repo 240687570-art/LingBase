@@ -194,8 +194,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Guide users to generated template tables",
-      status: "running",
+      status: "done",
       detail: "After template creation, make it easier to find the first generated table and continue the Dashboard demo."
+    },
+    {
+      label: "Add generic table row preview",
+      status: "running",
+      detail: "Let the Database panel preview rows from generated template tables instead of only showing app_todos rows."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -264,6 +269,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_16_generated_template_table_guide",
+      completedAt: "2026-05-16T10:00:00.000Z",
+      summary: "Guided users from template creation to the generated Database table list with a highlighted first table.",
+      commit: "5a44179 feat: guide users to generated template tables",
+      verification: "dashboard typecheck and build passed; diff whitespace check passed; localhost Dashboard returned 200"
+    },
     {
       id: "run_2026_05_16_copy_template_sdk_snippets",
       completedAt: "2026-05-16T09:30:00.000Z",
@@ -936,8 +948,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "030c42b feat: add copy action for template sdk snippets",
-    nextRecommendedAction: "Guide users to generated template tables after creation so demos move smoothly from template setup to table inspection.",
+    lastCompletedCommit: "5a44179 feat: guide users to generated template tables",
+    nextRecommendedAction: "Add generic table row preview so generated template tables can show sample data directly in the Database panel.",
     staff: [
       {
         role: "Engineering Lead",
