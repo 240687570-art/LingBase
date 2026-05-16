@@ -179,8 +179,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Expose template walkthrough in Dashboard",
-      status: "running",
+      status: "done",
       detail: "Make the template walkthrough easier to discover from the local product surface or AI Control console."
+    },
+    {
+      label: "Add template-specific SDK handoff examples",
+      status: "running",
+      detail: "Show copyable SDK snippets for each China app template so frontend and AI coding tools know the first table to query."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -249,6 +254,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_16_dashboard_template_walkthrough",
+      completedAt: "2026-05-16T08:30:00.000Z",
+      summary: "Exposed the customer template walkthrough directly in the Dashboard AI Builder panel.",
+      commit: "eef7d66 feat: expose template walkthrough in dashboard",
+      verification: "dashboard typecheck and build passed; diff whitespace check passed; localhost Dashboard returned 200; browser preview confirmed walkthrough copy"
+    },
     {
       id: "run_2026_05_16_template_walkthrough_script",
       completedAt: "2026-05-16T08:00:00.000Z",
@@ -900,8 +912,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "413149c docs: add template walkthrough script",
-    nextRecommendedAction: "Expose the template walkthrough from the Dashboard or AI Control surface so demo operators can find it without opening the docs folder.",
+    lastCompletedCommit: "eef7d66 feat: expose template walkthrough in dashboard",
+    nextRecommendedAction: "Add template-specific SDK handoff examples so each China app starter points developers to the first table and query pattern.",
     staff: [
       {
         role: "Engineering Lead",

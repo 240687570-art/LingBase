@@ -1,5 +1,30 @@
 # Verification Log
 
+## 2026-05-16 Dashboard Template Walkthrough
+
+Scope:
+
+- Dashboard AI Builder now exposes a five-step customer walkthrough for selected China app templates.
+- Walkthrough covers use-case explanation, template table creation, generated table inspection, API key confirmation, and SDK/AI coding handoff.
+- Mobile layout keeps walkthrough steps readable in one column.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/dashboard
+npm run build --workspace @lingbase/dashboard
+git diff --check
+Invoke-WebRequest -UseBasicParsing http://localhost:4301/ -TimeoutSec 5
+```
+
+Results:
+
+- Dashboard typecheck passed.
+- Dashboard build passed.
+- Browser preview confirmed walkthrough copy in the AI Builder panel.
+- Git diff whitespace check passed.
+- Dashboard returned HTTP 200.
+
 ## 2026-05-16 Template Walkthrough Script
 
 Scope:
