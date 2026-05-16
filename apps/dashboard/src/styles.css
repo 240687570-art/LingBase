@@ -413,6 +413,35 @@ button:disabled {
   line-height: 1.5;
 }
 
+.template-flow {
+  margin-top: 10px;
+  border-top: 1px solid rgba(45, 107, 95, 0.16);
+  padding-top: 10px;
+}
+
+.template-flow strong {
+  color: #2d6b5f;
+  font-size: 13px;
+}
+
+.template-flow ol {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.template-flow li {
+  border: 1px solid rgba(45, 107, 95, 0.16);
+  background: #f8fbf4;
+  color: rgba(20, 32, 29, 0.76);
+  font-size: 12px;
+  line-height: 1.45;
+  padding: 8px;
+}
+
 .template-plan button {
   min-height: 40px;
   border: 0;
@@ -1095,6 +1124,8 @@ button:disabled {
   .control-metrics,
   .control-command,
   .run-item,
+  .template-grid,
+  .template-flow ol,
   .capability-grid,
   .service-grid,
   .playbook-grid,

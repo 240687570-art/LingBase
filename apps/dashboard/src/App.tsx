@@ -51,6 +51,7 @@ const chinaAppTemplates = [
     title: "小程序会员",
     scene: "本地生活 / 门店",
     prompt: "给一家本地生活门店做微信小程序会员系统，需要用户、手机号、会员等级、套餐、订单、积分流水、优惠券、门店核销记录和员工操作日志。",
+    demoFlow: ["录入会员手机号和等级", "创建门店消费订单", "生成积分增减流水", "发放优惠券并演示核销"],
     tables: [
       {
         tableName: "app_members",
@@ -94,6 +95,7 @@ const chinaAppTemplates = [
     title: "私域电商",
     scene: "微信社群 / 视频号",
     prompt: "给私域电商团队做订单和客户管理系统，需要客户、商品、SKU、订单、支付状态、售后单、分销员、佣金结算和企微跟进记录。",
+    demoFlow: ["沉淀微信客户来源", "上架商品和价格", "跟踪订单支付状态", "计算分销员佣金"],
     tables: [
       {
         tableName: "app_customers",
@@ -137,6 +139,7 @@ const chinaAppTemplates = [
     title: "企业工单",
     scene: "B 端交付 / 售后",
     prompt: "给企业客户做内部工单系统，需要客户公司、联系人、工单、优先级、处理人、状态流转、附件、评论、SLA 截止时间和满意度评价。",
+    demoFlow: ["维护客户公司档案", "创建售后工单", "记录处理评论", "跟踪 SLA 截止和超时风险"],
     tables: [
       {
         tableName: "app_companies",
@@ -180,6 +183,7 @@ const chinaAppTemplates = [
     title: "知识库助手",
     scene: "AI 客服 / 企业知识",
     prompt: "给企业做 AI 知识库客服，需要知识文档、文档分段、向量索引记录、客户问题、机器人回答、人工接管、命中来源和反馈评分。",
+    demoFlow: ["导入企业知识文档", "切分文档片段", "记录 AI 问答和命中来源", "把复杂问题转人工接管"],
     tables: [
       {
         tableName: "app_knowledge_docs",
@@ -2263,6 +2267,14 @@ function AiPanel(props: {
               {selectedTemplate.tables.map((table) => table.tableName).join(" / ")}
               {seedRowCount > 0 ? `，并写入 ${seedRowCount} 条演示数据` : ""}
             </span>
+            <div className="template-flow">
+              <strong>演示流程</strong>
+              <ol>
+                {selectedTemplate.demoFlow.map((step) => (
+                  <li key={step}>{step}</li>
+                ))}
+              </ol>
+            </div>
           </div>
           <button type="button" disabled={createDisabled} onClick={props.handleCreateTemplateTables}>
             创建模板表
