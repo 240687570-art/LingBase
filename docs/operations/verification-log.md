@@ -1,5 +1,29 @@
 # Verification Log
 
+## 2026-05-16 Template Row Preview Smoke Path
+
+Scope:
+
+- Added `npm run test:template-preview` for a repeatable template table and preview-row smoke path.
+- Added an operator runbook for manual Dashboard verification.
+- Linked the smoke path from the template walkthrough and builder demo script.
+
+Commands:
+
+```bash
+node --check scripts/template-row-preview-smoke.mjs
+npm run test:template-preview
+npm run typecheck
+git diff --check
+```
+
+Results:
+
+- Script syntax check passed.
+- Template preview smoke skipped cleanly because the API is running but Postgres is unavailable.
+- Workspace typecheck passed.
+- Git diff whitespace check passed.
+
 ## 2026-05-16 Generic Table Row Preview
 
 Scope:

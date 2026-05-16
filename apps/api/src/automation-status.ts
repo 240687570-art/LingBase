@@ -204,8 +204,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add template row preview smoke path",
-      status: "running",
+      status: "done",
       detail: "Add a repeatable operator smoke path for creating a template and confirming generated table rows in the Dashboard."
+    },
+    {
+      label: "Expose template preview smoke command in AI Control",
+      status: "running",
+      detail: "Surface the template row preview command and manual pass criteria inside the product-facing AI Control console."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -274,6 +279,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_16_template_row_preview_smoke_path",
+      completedAt: "2026-05-16T11:00:00.000Z",
+      summary: "Added a repeatable template row preview smoke command and operator runbook for generated template tables.",
+      commit: "5ce8dc6 chore: add template row preview smoke path",
+      verification: "script syntax check passed; template preview smoke skipped cleanly because Postgres is unavailable; typecheck and diff whitespace check passed"
+    },
     {
       id: "run_2026_05_16_generic_table_row_preview",
       completedAt: "2026-05-16T10:30:00.000Z",
@@ -960,8 +972,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "68f570c feat: add generic table row preview",
-    nextRecommendedAction: "Add a template row preview smoke path so operators can verify generated tables and sample rows in one repeatable demo flow.",
+    lastCompletedCommit: "5ce8dc6 chore: add template row preview smoke path",
+    nextRecommendedAction: "Expose the template preview smoke command and pass criteria in the Dashboard AI Control console.",
     staff: [
       {
         role: "Engineering Lead",
