@@ -442,6 +442,31 @@ button:disabled {
   padding: 8px;
 }
 
+.template-use-case {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.template-use-case div {
+  border: 1px solid rgba(45, 107, 95, 0.16);
+  background: #fffef9;
+  padding: 10px;
+}
+
+.template-use-case strong {
+  color: #2d6b5f;
+  font-size: 12px;
+}
+
+.template-use-case p {
+  margin: 6px 0 0;
+  color: rgba(20, 32, 29, 0.72);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
 .template-plan button {
   min-height: 40px;
   border: 0;
@@ -1126,6 +1151,7 @@ button:disabled {
   .run-item,
   .template-grid,
   .template-flow ol,
+  .template-use-case,
   .capability-grid,
   .service-grid,
   .playbook-grid,

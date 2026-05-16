@@ -52,6 +52,11 @@ const chinaAppTemplates = [
     scene: "本地生活 / 门店",
     prompt: "给一家本地生活门店做微信小程序会员系统，需要用户、手机号、会员等级、套餐、订单、积分流水、优惠券、门店核销记录和员工操作日志。",
     demoFlow: ["录入会员手机号和等级", "创建门店消费订单", "生成积分增减流水", "发放优惠券并演示核销"],
+    useCase: {
+      buyerPain: "门店想做会员复购，但会员、订单、积分和优惠券常散在表格、收银系统和微信群里。",
+      demoStory: "现场创建会员档案，录入一笔消费订单，自动看到积分变化，再用优惠券完成一次核销演示。",
+      handoverNote: "适合作为小程序会员、门店 CRM、连锁门店私域系统的后端起步模板。"
+    },
     tables: [
       {
         tableName: "app_members",
@@ -96,6 +101,11 @@ const chinaAppTemplates = [
     scene: "微信社群 / 视频号",
     prompt: "给私域电商团队做订单和客户管理系统，需要客户、商品、SKU、订单、支付状态、售后单、分销员、佣金结算和企微跟进记录。",
     demoFlow: ["沉淀微信客户来源", "上架商品和价格", "跟踪订单支付状态", "计算分销员佣金"],
+    useCase: {
+      buyerPain: "私域团队订单、客户来源和分销佣金经常靠手工对账，增长快时容易漏单和错算。",
+      demoStory: "从微信客户来源开始，创建商品和订单，更新支付状态，并演示一笔分销佣金如何沉淀。",
+      handoverNote: "适合视频号小店、社群团购、分销商城和轻量电商中台的早期项目。"
+    },
     tables: [
       {
         tableName: "app_customers",
@@ -140,6 +150,11 @@ const chinaAppTemplates = [
     scene: "B 端交付 / 售后",
     prompt: "给企业客户做内部工单系统，需要客户公司、联系人、工单、优先级、处理人、状态流转、附件、评论、SLA 截止时间和满意度评价。",
     demoFlow: ["维护客户公司档案", "创建售后工单", "记录处理评论", "跟踪 SLA 截止和超时风险"],
+    useCase: {
+      buyerPain: "B 端交付和售后问题散在群聊里，客户进度、责任人和 SLA 很难被管理层看清。",
+      demoStory: "先建立客户公司，再创建高优先级工单，记录处理评论，最后展示 SLA 截止和超时风险。",
+      handoverNote: "适合软件实施、设备维保、客户成功和内部 IT 服务台的项目启动。"
+    },
     tables: [
       {
         tableName: "app_companies",
@@ -184,6 +199,11 @@ const chinaAppTemplates = [
     scene: "AI 客服 / 企业知识",
     prompt: "给企业做 AI 知识库客服，需要知识文档、文档分段、向量索引记录、客户问题、机器人回答、人工接管、命中来源和反馈评分。",
     demoFlow: ["导入企业知识文档", "切分文档片段", "记录 AI 问答和命中来源", "把复杂问题转人工接管"],
+    useCase: {
+      buyerPain: "企业知识沉在文档和人工经验里，AI 客服很难追踪命中来源、反馈质量和人工接管。",
+      demoStory: "导入一份知识文档，切成可检索片段，记录一次 AI 问答，再把复杂问题转给人工处理。",
+      handoverNote: "适合 AI 客服、企业知识库、售后助手和内部问答系统的后端基础。"
+    },
     tables: [
       {
         tableName: "app_knowledge_docs",
@@ -2292,6 +2312,20 @@ function AiPanel(props: {
                   <li key={step}>{step}</li>
                 ))}
               </ol>
+            </div>
+            <div className="template-use-case">
+              <div>
+                <strong>买家痛点</strong>
+                <p>{selectedTemplate.useCase.buyerPain}</p>
+              </div>
+              <div>
+                <strong>演示故事</strong>
+                <p>{selectedTemplate.useCase.demoStory}</p>
+              </div>
+              <div>
+                <strong>交付说明</strong>
+                <p>{selectedTemplate.useCase.handoverNote}</p>
+              </div>
             </div>
           </div>
           <button type="button" disabled={createDisabled} onClick={props.handleCreateTemplateTables}>
