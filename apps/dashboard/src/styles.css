@@ -497,6 +497,39 @@ button:disabled {
   padding: 8px;
 }
 
+.template-sdk {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: 10px;
+  margin-top: 10px;
+  border: 1px solid rgba(45, 107, 95, 0.16);
+  background: #fffef9;
+  padding: 10px;
+}
+
+.template-sdk strong {
+  color: #2d6b5f;
+  font-size: 13px;
+}
+
+.template-sdk p {
+  margin: 6px 0 0;
+  color: rgba(20, 32, 29, 0.72);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.template-sdk pre {
+  margin: 0;
+  overflow: auto;
+  border: 1px solid rgba(45, 107, 95, 0.14);
+  background: #102c2a;
+  color: #f8fbf4;
+  font-size: 12px;
+  line-height: 1.55;
+  padding: 10px;
+}
+
 .template-plan button {
   min-height: 40px;
   border: 0;
@@ -1183,6 +1216,7 @@ button:disabled {
   .template-flow ol,
   .template-use-case,
   .template-walkthrough ol,
+  .template-sdk,
   .capability-grid,
   .service-grid,
   .playbook-grid,

@@ -57,6 +57,11 @@ const chinaAppTemplates = [
       demoStory: "现场创建会员档案，录入一笔消费订单，自动看到积分变化，再用优惠券完成一次核销演示。",
       handoverNote: "适合作为小程序会员、门店 CRM、连锁门店私域系统的后端起步模板。"
     },
+    sdkHandoff: {
+      tableName: "app_members",
+      queryGoal: "读取会员档案，作为小程序会员中心或门店 CRM 的首屏数据。",
+      nextStep: "把会员列表接到登录后的会员中心，再继续查询订单、积分和优惠券。"
+    },
     tables: [
       {
         tableName: "app_members",
@@ -105,6 +110,11 @@ const chinaAppTemplates = [
       buyerPain: "私域团队订单、客户来源和分销佣金经常靠手工对账，增长快时容易漏单和错算。",
       demoStory: "从微信客户来源开始，创建商品和订单，更新支付状态，并演示一笔分销佣金如何沉淀。",
       handoverNote: "适合视频号小店、社群团购、分销商城和轻量电商中台的早期项目。"
+    },
+    sdkHandoff: {
+      tableName: "app_commerce_orders",
+      queryGoal: "读取订单支付状态，作为私域电商运营台或订单看板的首屏数据。",
+      nextStep: "先展示订单列表，再联动客户来源、商品和分销佣金结算。"
     },
     tables: [
       {
@@ -155,6 +165,11 @@ const chinaAppTemplates = [
       demoStory: "先建立客户公司，再创建高优先级工单，记录处理评论，最后展示 SLA 截止和超时风险。",
       handoverNote: "适合软件实施、设备维保、客户成功和内部 IT 服务台的项目启动。"
     },
+    sdkHandoff: {
+      tableName: "app_tickets",
+      queryGoal: "读取工单状态，作为售后服务台或客户成功看板的首屏数据。",
+      nextStep: "先按状态展示工单，再继续接入评论、SLA 和客户公司档案。"
+    },
     tables: [
       {
         tableName: "app_companies",
@@ -203,6 +218,11 @@ const chinaAppTemplates = [
       buyerPain: "企业知识沉在文档和人工经验里，AI 客服很难追踪命中来源、反馈质量和人工接管。",
       demoStory: "导入一份知识文档，切成可检索片段，记录一次 AI 问答，再把复杂问题转给人工处理。",
       handoverNote: "适合 AI 客服、企业知识库、售后助手和内部问答系统的后端基础。"
+    },
+    sdkHandoff: {
+      tableName: "app_ai_questions",
+      queryGoal: "读取 AI 问答记录，作为客服质检、知识命中分析或人工接管台的首屏数据。",
+      nextStep: "先展示问答和反馈评分，再联动知识文档、命中片段和人工接管记录。"
     },
     tables: [
       {
@@ -2336,6 +2356,16 @@ function AiPanel(props: {
                 <li>打开 API 密钥，确认项目密钥可用于 SDK 接入。</li>
                 <li>把表名交给前端或 AI 编程工具，继续开发第一个业务页面。</li>
               </ol>
+            </div>
+            <div className="template-sdk">
+              <div>
+                <strong>SDK 交接示例</strong>
+                <p>{selectedTemplate.sdkHandoff.queryGoal}</p>
+                <p>{selectedTemplate.sdkHandoff.nextStep}</p>
+              </div>
+              <pre>{`const rows = await lingbase
+  .from("PROJECT_ID", "${selectedTemplate.sdkHandoff.tableName}")
+  .select({ limit: 10 });`}</pre>
             </div>
           </div>
           <button type="button" disabled={createDisabled} onClick={props.handleCreateTemplateTables}>

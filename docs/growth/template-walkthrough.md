@@ -89,6 +89,13 @@ const rows = await lingbase
 
 For other templates, replace `app_members` with one generated table name.
 
+Template-specific first SDK queries:
+
+- 小程序会员: query `app_members` for the member center or CRM first screen.
+- 私域电商: query `app_commerce_orders` for the order dashboard first screen.
+- 企业工单: query `app_tickets` for the service desk or customer-success first screen.
+- 知识库助手: query `app_ai_questions` for the AI support quality and handoff first screen.
+
 Say:
 
 The handoff is practical: choose a business template, create backend tables, verify sample data, then let the app or AI coding tool call the SDK.
