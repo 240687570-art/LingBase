@@ -1,5 +1,30 @@
 # Verification Log
 
+## 2026-05-16 Template SDK Handoff Examples
+
+Scope:
+
+- Dashboard China app templates now show template-specific SDK handoff examples.
+- Each template points to the first table and query pattern developers or AI coding tools should use.
+- Template walkthrough docs now list the first SDK query target for every China app starter.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/dashboard
+npm run build --workspace @lingbase/dashboard
+git diff --check
+Invoke-WebRequest -UseBasicParsing http://localhost:4301/ -TimeoutSec 5
+```
+
+Results:
+
+- Dashboard typecheck passed.
+- Dashboard build passed.
+- Browser preview confirmed SDK handoff snippet in the AI Builder panel.
+- Git diff whitespace check passed.
+- Dashboard returned HTTP 200.
+
 ## 2026-05-16 Dashboard Template Walkthrough
 
 Scope:

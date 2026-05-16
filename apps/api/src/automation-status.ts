@@ -184,8 +184,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add template-specific SDK handoff examples",
-      status: "running",
+      status: "done",
       detail: "Show copyable SDK snippets for each China app template so frontend and AI coding tools know the first table to query."
+    },
+    {
+      label: "Make template SDK snippets one-click copyable",
+      status: "running",
+      detail: "Add a copy action so demo operators can hand SDK snippets to frontend or AI coding tools without manual selection."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -254,6 +259,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_16_template_sdk_handoff",
+      completedAt: "2026-05-16T09:00:00.000Z",
+      summary: "Added template-specific SDK handoff examples to the Dashboard and template walkthrough docs.",
+      commit: "fb777bc feat: add template sdk handoff examples",
+      verification: "dashboard typecheck and build passed; diff whitespace check passed; localhost Dashboard returned 200; browser preview confirmed SDK snippet copy"
+    },
     {
       id: "run_2026_05_16_dashboard_template_walkthrough",
       completedAt: "2026-05-16T08:30:00.000Z",
@@ -912,8 +924,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "eef7d66 feat: expose template walkthrough in dashboard",
-    nextRecommendedAction: "Add template-specific SDK handoff examples so each China app starter points developers to the first table and query pattern.",
+    lastCompletedCommit: "fb777bc feat: add template sdk handoff examples",
+    nextRecommendedAction: "Make template SDK snippets one-click copyable so demo operators can hand code to frontend or AI coding tools faster.",
     staff: [
       {
         role: "Engineering Lead",
