@@ -169,8 +169,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Draft customer-facing template use-case cards",
-      status: "running",
+      status: "done",
       detail: "Turn each starter template into a short Chinese sales/demo card for founders, product managers, and integrators."
+    },
+    {
+      label: "Map template demo to customer walkthrough script",
+      status: "running",
+      detail: "Write the customer-facing path from choosing a template to seeing generated tables, seed data, and SDK next steps."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -239,6 +244,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_16_template_use_case_cards",
+      completedAt: "2026-05-16T07:30:00.000Z",
+      summary: "Added buyer pain, demo story, and handover notes to China app template cards in the Dashboard.",
+      commit: "99ecd45 feat: add template use case cards",
+      verification: "dashboard typecheck and build passed; diff whitespace check passed; localhost Dashboard returned 200; browser preview confirmed template use-case copy"
+    },
     {
       id: "run_2026_05_16_template_idempotency",
       completedAt: "2026-05-16T07:00:00.000Z",
@@ -876,8 +888,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "cd31daf feat: make app templates idempotent",
-    nextRecommendedAction: "Draft customer-facing template use-case cards so each China app starter has a clear buyer pain, demo story, and handover note.",
+    lastCompletedCommit: "99ecd45 feat: add template use case cards",
+    nextRecommendedAction: "Map the customer walkthrough from template selection to generated tables, seed data, and SDK next steps.",
     staff: [
       {
         role: "Engineering Lead",

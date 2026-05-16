@@ -1,5 +1,30 @@
 # Verification Log
 
+## 2026-05-16 Template Use-Case Cards
+
+Scope:
+
+- Dashboard China app templates now include buyer pain, demo story, and handover notes.
+- AI Builder template plan shows customer-readable use-case cards alongside table lists and demo flow.
+- Mobile layout keeps template use-case cards readable in a single column.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/dashboard
+npm run build --workspace @lingbase/dashboard
+git diff --check
+Invoke-WebRequest -UseBasicParsing http://localhost:4301/ -TimeoutSec 5
+```
+
+Results:
+
+- Dashboard typecheck passed.
+- Dashboard build passed.
+- Browser preview confirmed buyer pain, demo story, and handover note copy.
+- Git diff whitespace check passed.
+- Dashboard returned HTTP 200.
+
 ## 2026-05-16 Idempotent China App Templates
 
 Scope:
