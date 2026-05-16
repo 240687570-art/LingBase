@@ -2327,6 +2327,16 @@ function AiPanel(props: {
                 <p>{selectedTemplate.useCase.handoverNote}</p>
               </div>
             </div>
+            <div className="template-walkthrough">
+              <strong>客户演示路径</strong>
+              <ol>
+                <li>选择这个业务模板，先讲清楚客户痛点和演示故事。</li>
+                <li>点击创建模板表，生成后端表结构和演示数据。</li>
+                <li>切到数据表面板，检查核心表和样例记录。</li>
+                <li>打开 API 密钥，确认项目密钥可用于 SDK 接入。</li>
+                <li>把表名交给前端或 AI 编程工具，继续开发第一个业务页面。</li>
+              </ol>
+            </div>
           </div>
           <button type="button" disabled={createDisabled} onClick={props.handleCreateTemplateTables}>
             创建模板表

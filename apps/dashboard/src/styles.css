@@ -467,6 +467,36 @@ button:disabled {
   line-height: 1.55;
 }
 
+.template-walkthrough {
+  margin-top: 10px;
+  border: 1px solid rgba(45, 107, 95, 0.16);
+  background: #f8fbf4;
+  padding: 10px;
+}
+
+.template-walkthrough strong {
+  color: #2d6b5f;
+  font-size: 13px;
+}
+
+.template-walkthrough ol {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.template-walkthrough li {
+  border: 1px solid rgba(45, 107, 95, 0.14);
+  background: #fffef9;
+  color: rgba(20, 32, 29, 0.72);
+  font-size: 12px;
+  line-height: 1.5;
+  padding: 8px;
+}
+
 .template-plan button {
   min-height: 40px;
   border: 0;
@@ -1152,6 +1182,7 @@ button:disabled {
   .template-grid,
   .template-flow ol,
   .template-use-case,
+  .template-walkthrough ol,
   .capability-grid,
   .service-grid,
   .playbook-grid,
