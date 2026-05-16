@@ -1,5 +1,25 @@
 # Verification Log
 
+## 2026-05-16 Template Walkthrough Script
+
+Scope:
+
+- Added a customer-facing China app template walkthrough for AI app builders, integrators, and product teams.
+- Walkthrough covers template selection, use-case card explanation, starter table creation, generated table inspection, and SDK handoff.
+- Builder Starter demo script now links to the focused template walkthrough and mentions idempotent template creation.
+
+Commands:
+
+```bash
+npm run typecheck
+git diff --check
+```
+
+Results:
+
+- Typecheck passed.
+- Git diff whitespace check passed.
+
 ## 2026-05-16 Template Use-Case Cards
 
 Scope:

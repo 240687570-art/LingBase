@@ -174,8 +174,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Map template demo to customer walkthrough script",
-      status: "running",
+      status: "done",
       detail: "Write the customer-facing path from choosing a template to seeing generated tables, seed data, and SDK next steps."
+    },
+    {
+      label: "Expose template walkthrough in Dashboard",
+      status: "running",
+      detail: "Make the template walkthrough easier to discover from the local product surface or AI Control console."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -244,6 +249,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_16_template_walkthrough_script",
+      completedAt: "2026-05-16T08:00:00.000Z",
+      summary: "Added a customer-facing China app template walkthrough from template selection to generated tables and SDK next steps.",
+      commit: "413149c docs: add template walkthrough script",
+      verification: "typecheck passed; diff whitespace check passed"
+    },
     {
       id: "run_2026_05_16_template_use_case_cards",
       completedAt: "2026-05-16T07:30:00.000Z",
@@ -888,8 +900,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "99ecd45 feat: add template use case cards",
-    nextRecommendedAction: "Map the customer walkthrough from template selection to generated tables, seed data, and SDK next steps.",
+    lastCompletedCommit: "413149c docs: add template walkthrough script",
+    nextRecommendedAction: "Expose the template walkthrough from the Dashboard or AI Control surface so demo operators can find it without opening the docs folder.",
     staff: [
       {
         role: "Engineering Lead",
