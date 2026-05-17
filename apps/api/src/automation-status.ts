@@ -462,8 +462,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add demo next-meeting invite draft",
-      status: "running",
+      status: "done",
       detail: "Turn the next-meeting agenda into a copyable customer invite message."
+    },
+    {
+      label: "Add demo next-meeting prep checklist",
+      status: "running",
+      detail: "Show what the team must prepare before the next customer validation meeting."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -532,6 +537,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_18_demo_next_meeting_invite_draft",
+      completedAt: "2026-05-18T03:55:00.000Z",
+      summary: "Added a copyable customer invite draft for the next end-to-end validation meeting.",
+      commit: "af26675 feat: add demo next meeting invite draft",
+      verification: "api and dashboard typecheck passed; focused tests passed; dashboard build passed; diff whitespace check passed; API status returned 200; browser verified next meeting invite copy action, agenda items, approval cards, and recap buttons render"
+    },
     {
       id: "run_2026_05_18_demo_next_meeting_agenda",
       completedAt: "2026-05-18T03:25:00.000Z",
@@ -1856,8 +1868,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "3652a8a feat: add demo next meeting agenda",
-    nextRecommendedAction: "Add demo next-meeting invite draft so operators can send the agenda to customer stakeholders quickly.",
+    lastCompletedCommit: "af26675 feat: add demo next meeting invite draft",
+    nextRecommendedAction: "Add demo next-meeting prep checklist so operators know what to prepare before the customer validation meeting.",
     staff: [
       {
         role: "Engineering Lead",
