@@ -2752,6 +2752,78 @@ button:disabled {
   line-height: 1.45;
 }
 
+.demo-paid-pilot-kickoff-recap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  border: 1px solid rgba(45, 107, 95, 0.28);
+  background: #f5fbf8;
+  padding: 10px;
+}
+
+.demo-paid-pilot-kickoff-recap div {
+  display: grid;
+  gap: 4px;
+}
+
+.demo-paid-pilot-kickoff-recap small {
+  color: #2d6b5f;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.demo-paid-pilot-kickoff-recap strong {
+  color: #102c2a;
+  font-size: 13px;
+}
+
+.demo-paid-pilot-kickoff-recap span {
+  color: #33433f;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.demo-paid-pilot-kickoff-recap button {
+  border: 1px solid #d7d1c4;
+  background: #fff;
+  color: #102c2a;
+  min-height: 34px;
+  padding: 0 10px;
+  cursor: pointer;
+}
+
+.demo-paid-pilot-kickoff-recap-items {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.demo-paid-pilot-kickoff-recap-items article {
+  display: grid;
+  gap: 5px;
+  border: 1px solid rgba(45, 107, 95, 0.2);
+  background: #fff;
+  padding: 8px;
+}
+
+.demo-paid-pilot-kickoff-recap-items small {
+  width: fit-content;
+  border: 1px solid #cfe2d8;
+  background: #f3ffde;
+  color: #2d6b5f;
+  padding: 3px 6px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.demo-paid-pilot-kickoff-recap-items strong,
+.demo-paid-pilot-kickoff-recap-items span {
+  color: #33433f;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
 .demo-debrief-section {
   display: grid;
   gap: 5px;
@@ -3296,6 +3368,8 @@ button:disabled {
   .demo-paid-pilot-customer-message-preview,
   .demo-paid-pilot-kickoff-agenda,
   .demo-paid-pilot-kickoff-items,
+  .demo-paid-pilot-kickoff-recap,
+  .demo-paid-pilot-kickoff-recap-items,
   .demo-readiness-grid,
   .demo-readiness-notes,
   .demo-readiness-recovery,

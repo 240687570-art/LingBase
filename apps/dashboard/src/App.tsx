@@ -2086,6 +2086,59 @@ function AiControlPanel(props: {
       `${index + 1}. ${item.topic}\n负责人：${item.owner}\n会议目标：${item.outcome}`
     )
   ].join("\n\n");
+  const demoPaidPilotKickoffRecap = [
+    {
+      label: "范围确认",
+      owner: "客户成功 / 客户项目负责人",
+      detail: "记录本次付费试点最终覆盖场景、数据边界、排除项和验收口径。"
+    },
+    {
+      label: "负责人确认",
+      owner: "实施负责人 / 客户 IT",
+      detail: "记录双方业务、技术、验收、风险升级和最终决策负责人。"
+    },
+    {
+      label: "时间线确认",
+      owner: "交付负责人",
+      detail: "记录启动日、首周交付动作、周复盘节奏、验收节点和下一次会议时间。"
+    },
+    {
+      label: "风险与下一步",
+      owner: "Founder / Engineering Lead",
+      detail: "记录未决风险、需要客户提供的材料、回滚条件和下一检查点。"
+    }
+  ];
+  const demoPaidPilotKickoffRecapExport = [
+    "LingBase 付费试点启动会纪要",
+    "",
+    "一、已锁定范围",
+    "- 覆盖场景：",
+    "- 数据边界：",
+    "- 排除项：",
+    "- 验收口径：",
+    "",
+    "二、双方负责人",
+    "- 客户业务负责人：",
+    "- 客户 IT 负责人：",
+    "- LingBase 交付负责人：",
+    "- 风险升级联系人：",
+    "",
+    "三、时间线与检查点",
+    "- 启动日：",
+    "- 首周交付动作：",
+    "- 周复盘节奏：",
+    "- 下一验收检查点：",
+    "",
+    "四、指标、风险与下一步",
+    "- 成功指标：",
+    "- 当前风险：",
+    "- 客户需提供材料：",
+    "- 下一步动作：",
+    "",
+    ...demoPaidPilotKickoffRecap.map((item, index) =>
+      `${index + 1}. ${item.label}\n负责人：${item.owner}\n记录重点：${item.detail}`
+    )
+  ].join("\n");
   const filteredDemoReadinessChecks = demoReadiness?.checks.filter((check) =>
     demoReadinessFilter === "all" ? true : check.status === demoReadinessFilter
   ).sort((left, right) => {
@@ -2635,6 +2688,25 @@ function AiControlPanel(props: {
                       <small>{item.topic}</small>
                       <strong>{item.owner}</strong>
                       <span>{item.outcome}</span>
+                    </article>
+                  ))}
+                </div>
+                <div className="demo-paid-pilot-kickoff-recap">
+                  <div>
+                    <small>付费试点启动会纪要</small>
+                    <strong>会后沉淀范围、负责人、时间线、指标、风险和下一检查点</strong>
+                    <span>适合启动会结束后发给客户项目负责人和内部交付团队确认，避免口头承诺丢失。</span>
+                  </div>
+                  <button type="button" disabled={props.disabled} onClick={() => void props.copyText(demoPaidPilotKickoffRecapExport)}>
+                    复制启动纪要
+                  </button>
+                </div>
+                <div className="demo-paid-pilot-kickoff-recap-items">
+                  {demoPaidPilotKickoffRecap.map((item) => (
+                    <article key={item.label}>
+                      <small>{item.label}</small>
+                      <strong>{item.owner}</strong>
+                      <span>{item.detail}</span>
                     </article>
                   ))}
                 </div>
