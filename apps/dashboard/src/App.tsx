@@ -37,6 +37,7 @@ const apiUrl = import.meta.env.VITE_LINGBASE_API_URL ?? "http://localhost:4300";
 type Panel = "quickstart" | "keys" | "database" | "auth" | "storage" | "ai" | "control";
 type NoticeTone = "info" | "error" | "success";
 type SmokeFilter = "all" | "passed" | "skipped" | "failed" | "blocked";
+type DemoReadinessFilter = "all" | "blocked" | "warning" | "ready";
 
 const navItems: Array<{ label: string; value: Panel; icon: typeof ListChecks }> = [
   { label: "开始接入", value: "quickstart", icon: ListChecks },
@@ -1397,8 +1398,15 @@ function AiControlPanel(props: {
   const smokeChecks = props.automationStatus?.smokeChecks ?? [];
   const demoReadiness = props.automationStatus?.demoReadiness;
   const [smokeFilter, setSmokeFilter] = useState<SmokeFilter>("all");
+  const [demoReadinessFilter, setDemoReadinessFilter] = useState<DemoReadinessFilter>("all");
   const approvalGates = props.automationStatus?.approvalGates ?? aiDecisionGates;
   const activeWarnings = props.runtimeStatus?.warnings ?? [];
+  const demoReadinessFilterOptions: Array<{ label: string; value: DemoReadinessFilter }> = [
+    { label: "全部", value: "all" },
+    { label: "阻塞", value: "blocked" },
+    { label: "提醒", value: "warning" },
+    { label: "已就绪", value: "ready" }
+  ];
   const smokeFilterOptions: Array<{ label: string; value: SmokeFilter }> = [
     { label: "全部", value: "all" },
     { label: "通过", value: "passed" },
@@ -1430,6 +1438,14 @@ function AiControlPanel(props: {
     ...(demoReadiness.warnings.length > 0 ? demoReadiness.warnings.map((warning) => `- ${warning}`) : ["- None"]),
     `Next recommended action: ${props.automationStatus?.nextRecommendedAction ?? "Continue local verification."}`
   ].join("\n") : "";
+  const filteredDemoReadinessChecks = demoReadiness?.checks.filter((check) =>
+    demoReadinessFilter === "all" ? true : check.status === demoReadinessFilter
+  ) ?? [];
+  const filteredDemoReadinessHistory = demoReadiness?.history.filter((entry) =>
+    demoReadinessFilter === "all" ? true : entry.status === demoReadinessFilter
+  ) ?? [];
+  const showDemoReadinessBlockers = demoReadinessFilter === "all" || demoReadinessFilter === "blocked";
+  const showDemoReadinessWarnings = demoReadinessFilter === "all" || demoReadinessFilter === "warning";
 
   return (
     <section className="control-console">
@@ -1491,8 +1507,26 @@ function AiControlPanel(props: {
                 </button>
               </div>
             </div>
+            <div className="demo-readiness-filter" role="group" aria-label="Demo readiness filter">
+              {demoReadinessFilterOptions.map((option) => {
+                const count = option.value === "all" ? demoReadiness.checks.length :
+                  demoReadiness.checks.filter((check) => check.status === option.value).length;
+
+                return (
+                  <button
+                    key={option.value}
+                    type="button"
+                    className={demoReadinessFilter === option.value ? "active" : ""}
+                    onClick={() => setDemoReadinessFilter(option.value)}
+                  >
+                    {option.label} {count}
+                  </button>
+                );
+              })}
+            </div>
             <div className="demo-readiness-grid">
-              {demoReadiness.checks.map((check) => (
+              {filteredDemoReadinessChecks.length === 0 ? <EmptyState text="当前筛选没有匹配的演示状态检查。" /> : null}
+              {filteredDemoReadinessChecks.map((check) => (
                 <article key={check.label} className={`demo-readiness-check ${check.status}`}>
                   <strong>{check.label}</strong>
                   <span>{check.detail}</span>
@@ -1500,9 +1534,9 @@ function AiControlPanel(props: {
                 </article>
               ))}
             </div>
-            {demoReadiness.blockers.length > 0 || demoReadiness.warnings.length > 0 ? (
+            {(showDemoReadinessBlockers && demoReadiness.blockers.length > 0) || (showDemoReadinessWarnings && demoReadiness.warnings.length > 0) ? (
               <div className="demo-readiness-notes">
-                {demoReadiness.blockers.length > 0 ? (
+                {showDemoReadinessBlockers && demoReadiness.blockers.length > 0 ? (
                   <div>
                     <small>阻塞</small>
                     {demoReadiness.blockers.map((blocker) => (
@@ -1510,7 +1544,7 @@ function AiControlPanel(props: {
                     ))}
                   </div>
                 ) : null}
-                {demoReadiness.warnings.length > 0 ? (
+                {showDemoReadinessWarnings && demoReadiness.warnings.length > 0 ? (
                   <div>
                     <small>提醒</small>
                     {demoReadiness.warnings.map((warning) => (
@@ -1523,7 +1557,8 @@ function AiControlPanel(props: {
             {demoReadiness.history.length > 0 ? (
               <div className="demo-readiness-history">
                 <small>最近快照</small>
-                {demoReadiness.history.map((entry) => (
+                {filteredDemoReadinessHistory.length === 0 ? <EmptyState text="当前筛选没有匹配的历史快照。" /> : null}
+                {filteredDemoReadinessHistory.map((entry) => (
                   <div key={`${entry.checkedAt}-${entry.summary}`} className={`demo-readiness-history-row ${entry.status}`}>
                     <strong>{entry.status}</strong>
                     <span>{entry.summary}</span>
