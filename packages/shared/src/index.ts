@@ -254,6 +254,13 @@ export interface AutomationDemoReadiness {
     ownerRole: string;
     talkingPoints: string[];
   };
+  followUpActions: Array<{
+    ownerRole: string;
+    title: string;
+    timing: string;
+    action: string;
+    customerNote: string;
+  }>;
   prepChecklist: Array<{
     label: string;
     priority: "high" | "medium" | "low";

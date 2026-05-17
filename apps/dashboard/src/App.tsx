@@ -1494,6 +1494,13 @@ function AiControlPanel(props: {
     "",
     `内部提醒：${demoRiskExplanation.approvalNeeded}`
   ].join("\n") : "";
+  const demoFollowUpActions = demoReadiness?.followUpActions ?? [];
+  const demoFollowUpExport = demoFollowUpActions.length > 0 ? [
+    "演示会后行动清单",
+    ...demoFollowUpActions.map((action, index) =>
+      `${index + 1}. ${action.title}\n负责人：${action.ownerRole}\n时间：${action.timing}\n动作：${action.action}\n客户说明：${action.customerNote}`
+    )
+  ].join("\n\n") : "";
   const filteredDemoReadinessChecks = demoReadiness?.checks.filter((check) =>
     demoReadinessFilter === "all" ? true : check.status === demoReadinessFilter
   ).sort((left, right) => {
@@ -1654,6 +1661,24 @@ function AiControlPanel(props: {
                     复制客户话术
                   </button>
                 </div>
+              </div>
+            ) : null}
+            {demoFollowUpActions.length > 0 ? (
+              <div className="demo-follow-up">
+                <div className="demo-follow-up-title">
+                  <small>会后行动</small>
+                  <button type="button" disabled={props.disabled} onClick={() => void props.copyText(demoFollowUpExport)}>
+                    复制会后行动
+                  </button>
+                </div>
+                {demoFollowUpActions.map((action) => (
+                  <article key={`${action.ownerRole}-${action.title}`} className="demo-follow-up-item">
+                    <strong>{action.title}</strong>
+                    <span>{action.ownerRole} - {action.timing}</span>
+                    <small>{action.action}</small>
+                    <small>{action.customerNote}</small>
+                  </article>
+                ))}
               </div>
             ) : null}
             <div className="demo-readiness-filter" role="group" aria-label="Demo readiness filter">

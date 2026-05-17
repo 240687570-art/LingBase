@@ -1613,6 +1613,33 @@ export function buildAutomationStatus(): AutomationStatusResponse {
       "会后可以根据您的业务场景整理试点范围和下一步交付清单。"
     ]
   };
+  const demoFollowUpActions: AutomationStatusResponse["demoReadiness"]["followUpActions"] = [
+    ...demoPrepChecklist
+      .filter((item) => item.state !== "ready")
+      .map((item) => ({
+        ownerRole: item.ownerRole,
+        title: `${item.label}后续处理`,
+        timing: item.state === "pending" ? "演示后当天" : "下次演示前",
+        action: item.action,
+        customerNote: item.state === "pending" ?
+          `会后补充 ${item.label} 的处理结果和下一次验证时间。` :
+          `下次演示前复验 ${item.label}，确认状态稳定。`
+      })),
+    {
+      ownerRole: "Growth Operator",
+      title: "发送演示纪要",
+      timing: "演示后2小时内",
+      action: "整理客户关注点、降级说明和下一步验证计划。",
+      customerNote: "我们会把今天演示范围、暂未承诺事项和下一步计划整理成会后纪要。"
+    },
+    {
+      ownerRole: "Founder",
+      title: "确认承诺边界",
+      timing: "涉及报价或生产承诺前",
+      action: demoRiskExplanation.approvalNeeded,
+      customerNote: "涉及价格、生产部署、账号、域名、备案或真实客户数据时，会先完成内部确认。"
+    }
+  ];
   const demoReadiness: AutomationStatusResponse["demoReadiness"] = {
     status: demoReadinessStatus,
     title: demoReadinessStatus === "ready" ? "本地演示已就绪" :
@@ -1633,6 +1660,7 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     ],
     executiveSummary: demoExecutiveSummary,
     riskExplanation: demoRiskExplanation,
+    followUpActions: demoFollowUpActions,
     prepChecklist: demoPrepChecklist,
     history: demoReadinessHistory
   };

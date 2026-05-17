@@ -1350,6 +1350,38 @@ button:disabled {
   cursor: pointer;
 }
 
+.demo-follow-up {
+  display: grid;
+  gap: 8px;
+  border: 1px solid #d7d1c4;
+  background: rgba(255, 255, 255, 0.76);
+  padding: 10px;
+}
+
+.demo-follow-up-title {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.demo-follow-up-title button {
+  border: 1px solid #d7d1c4;
+  background: #fff;
+  color: #102c2a;
+  min-height: 34px;
+  padding: 0 10px;
+  cursor: pointer;
+}
+
+.demo-follow-up-item {
+  display: grid;
+  gap: 5px;
+  border: 1px solid rgba(20, 32, 29, 0.12);
+  background: #fff;
+  padding: 8px;
+}
+
 .demo-readiness-filter {
   display: flex;
   flex-wrap: wrap;

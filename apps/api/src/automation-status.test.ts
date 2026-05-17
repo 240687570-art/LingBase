@@ -72,6 +72,9 @@ test("builds automation status for the AI control console", () => {
   assert.equal(status.demoReadiness.riskExplanation.approvalNeeded.length > 0, true);
   assert.equal(status.demoReadiness.riskExplanation.talkingPoints.length > 0, true);
   assert.equal(status.demoReadiness.riskExplanation.talkingPoints.every((point) => point.length > 0), true);
+  assert.equal(status.demoReadiness.followUpActions.length > 0, true);
+  assert.equal(status.demoReadiness.followUpActions.every((action) => action.ownerRole.length > 0), true);
+  assert.equal(status.demoReadiness.followUpActions.every((action) => action.customerNote.length > 0), true);
   assert.equal(status.demoReadiness.prepChecklist.length, status.demoReadiness.checks.length);
   assert.equal(status.demoReadiness.prepChecklist[0]?.priority, "high");
   assert.equal(status.demoReadiness.prepChecklist.every((item) => item.action.length > 0), true);
