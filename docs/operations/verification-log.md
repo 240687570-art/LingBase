@@ -1,5 +1,34 @@
 # Verification Log
 
+## 2026-05-17 Smoke Check Remediation Guidance
+
+Scope:
+
+- Automation smoke checks now include structured remediation guidance with next steps and escalation notes.
+- Dashboard AI Control shows recovery guidance when a smoke check is not passed.
+- Handoff summaries now include remediation steps.
+- Runtime and template preview smoke runbooks document the same recovery paths.
+- AI Control queue now points to a demo readiness snapshot as the next operator-facing improvement.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/api
+npm run typecheck --workspace @lingbase/dashboard
+npm test -- --test-reporter=spec apps/api/src/automation-status.test.ts packages/sdk-js/src/index.test.ts
+npm run build --workspace @lingbase/dashboard
+git diff --check
+```
+
+Results:
+
+- API typecheck passed.
+- Dashboard typecheck passed.
+- Focused API and SDK tests passed.
+- Dashboard build passed.
+- Git diff whitespace check passed.
+- Browser verification confirmed skipped smoke remediation guidance renders in AI Control.
+
 ## 2026-05-17 Smoke Check Runbook Actions
 
 Scope:

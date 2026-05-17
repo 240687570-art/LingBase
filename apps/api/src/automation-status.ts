@@ -307,8 +307,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add smoke check remediation guidance",
-      status: "running",
+      status: "done",
       detail: "Show operator next steps for skipped or failed smoke results so demos can recover faster."
+    },
+    {
+      label: "Add demo readiness snapshot",
+      status: "running",
+      detail: "Summarize local demo readiness from runtime smoke, template smoke, warnings, and blockers in one AI Control card."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -377,6 +382,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_17_smoke_remediation_guidance",
+      completedAt: "2026-05-17T12:20:00.000Z",
+      summary: "Added structured smoke remediation guidance to the API, Dashboard AI Control, shared types, tests, and smoke runbooks.",
+      commit: "6b65a0b feat: add smoke remediation guidance",
+      verification: "api and dashboard typecheck passed; focused tests passed; dashboard build passed; diff whitespace check passed; browser verified skipped smoke remediation guidance renders"
+    },
     {
       id: "run_2026_05_17_smoke_runbook_actions",
       completedAt: "2026-05-17T11:35:00.000Z",
@@ -1190,8 +1202,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "6408f2a feat: add smoke check runbook actions",
-    nextRecommendedAction: "Add smoke check remediation guidance so skipped and failed results point operators to the next recovery step.",
+    lastCompletedCommit: "6b65a0b feat: add smoke remediation guidance",
+    nextRecommendedAction: "Add a demo readiness snapshot so operators can see whether the local environment is ready, warning, or blocked before a customer walkthrough.",
     staff: [
       {
         role: "Engineering Lead",
