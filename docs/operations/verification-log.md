@@ -1,5 +1,35 @@
 # Verification Log
 
+## 2026-05-17 Demo Readiness Recovery Priority
+
+Scope:
+
+- Demo readiness recovery actions now include high, medium, or low priority metadata.
+- Dashboard AI Control sorts readiness checks by recovery priority.
+- Recovery cards show the priority badge and the reason operators should handle it in that order.
+- AI Control queue now points to a demo prep checklist as the next operator workflow.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/api
+npm run typecheck --workspace @lingbase/dashboard
+npm test -- --test-reporter=spec apps/api/src/automation-status.test.ts packages/sdk-js/src/index.test.ts
+npm run build --workspace @lingbase/dashboard
+git diff --check
+Invoke-WebRequest -UseBasicParsing http://localhost:4300/v0/automation/status -TimeoutSec 5
+```
+
+Results:
+
+- API typecheck passed.
+- Dashboard typecheck passed.
+- Focused API and SDK tests passed.
+- Dashboard build passed.
+- Git diff whitespace check passed.
+- API status returned 200.
+- Browser verification confirmed high, medium, and low recovery priority order in AI Control.
+
 ## 2026-05-17 Localized Demo Readiness Recovery Copy
 
 Scope:
