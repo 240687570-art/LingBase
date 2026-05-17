@@ -1260,6 +1260,43 @@ button:disabled {
   cursor: pointer;
 }
 
+.demo-executive-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  border: 1px solid rgba(45, 107, 95, 0.22);
+  background: rgba(255, 255, 255, 0.76);
+  padding: 10px;
+}
+
+.demo-executive-summary div {
+  display: grid;
+  gap: 4px;
+}
+
+.demo-executive-metrics {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.demo-executive-metrics span {
+  border: 1px solid #d7d1c4;
+  background: #fffaf1;
+  padding: 6px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.demo-executive-summary button {
+  border: 1px solid #d7d1c4;
+  background: #fff;
+  color: #102c2a;
+  min-height: 34px;
+  padding: 0 10px;
+  cursor: pointer;
+}
+
 .demo-readiness-filter {
   display: flex;
   flex-wrap: wrap;

@@ -1502,6 +1502,44 @@ export function buildAutomationStatus(): AutomationStatusResponse {
         docPath: check.recoveryAction.docPath
       };
     });
+  const demoPrepOwnerLoads: AutomationStatusResponse["demoReadiness"]["executiveSummary"]["ownerLoads"] = Object.values(demoPrepChecklist.reduce<Record<string, {
+    ownerRole: string;
+    pending: number;
+    recheck: number;
+    ready: number;
+    total: number;
+  }>>((loads, item) => {
+    const current = loads[item.ownerRole] ?? {
+      ownerRole: item.ownerRole,
+      pending: 0,
+      recheck: 0,
+      ready: 0,
+      total: 0
+    };
+
+    current[item.state] += 1;
+    current.total += 1;
+    loads[item.ownerRole] = current;
+    return loads;
+  }, {})).sort((left, right) => right.pending - left.pending || right.recheck - left.recheck || left.ownerRole.localeCompare(right.ownerRole));
+  const pendingDemoPrepCount = demoPrepChecklist.filter((item) => item.state === "pending").length;
+  const recheckDemoPrepCount = demoPrepChecklist.filter((item) => item.state === "recheck").length;
+  const readyDemoPrepCount = demoPrepChecklist.filter((item) => item.state === "ready").length;
+  const nextDemoPrepItem = demoPrepChecklist.find((item) => item.state === "pending") ?? demoPrepChecklist.find((item) => item.state === "recheck") ?? demoPrepChecklist[0];
+  const demoExecutiveSummary: AutomationStatusResponse["demoReadiness"]["executiveSummary"] = {
+    headline: demoReadinessStatus === "ready" ? "可以安排演示，演示前做一次复验。" :
+      demoReadinessStatus === "warning" ? "可以演示，但需要提前说明提醒项。" :
+        "暂不建议正式演示，先处理阻塞项。",
+    decision: demoReadinessStatus === "ready" ? "Go" : demoReadinessStatus === "warning" ? "Go with notes" : "Hold",
+    nextOwner: nextDemoPrepItem ? `${nextDemoPrepItem.ownerRole}: ${nextDemoPrepItem.label}` : "无待处理负责人",
+    topRisk: demoReadinessStatus === "blocked" ? (demoReadinessChecks.find((check) => check.status === "blocked")?.nextAction ?? "先处理阻塞项。") :
+      demoReadinessStatus === "warning" ? (demoReadinessChecks.find((check) => check.status === "warning")?.nextAction ?? "准备提醒项说明。") :
+        "演示前保持 API 和 Dashboard 运行。",
+    pendingCount: pendingDemoPrepCount,
+    recheckCount: recheckDemoPrepCount,
+    readyCount: readyDemoPrepCount,
+    ownerLoads: demoPrepOwnerLoads
+  };
   const demoReadiness: AutomationStatusResponse["demoReadiness"] = {
     status: demoReadinessStatus,
     title: demoReadinessStatus === "ready" ? "本地演示已就绪" :
@@ -1520,6 +1558,7 @@ export function buildAutomationStatus(): AutomationStatusResponse {
       ...warningServiceChecks.map((check) => `${check.label}: ${check.nextAction}`),
       ...skippedSmokeChecks.map((check) => `${check.title}: ${check.remediation.summary}`)
     ],
+    executiveSummary: demoExecutiveSummary,
     prepChecklist: demoPrepChecklist,
     history: demoReadinessHistory
   };

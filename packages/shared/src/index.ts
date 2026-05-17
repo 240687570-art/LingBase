@@ -229,6 +229,22 @@ export interface AutomationDemoReadiness {
   }>;
   blockers: string[];
   warnings: string[];
+  executiveSummary: {
+    headline: string;
+    decision: string;
+    nextOwner: string;
+    topRisk: string;
+    pendingCount: number;
+    recheckCount: number;
+    readyCount: number;
+    ownerLoads: Array<{
+      ownerRole: string;
+      pending: number;
+      recheck: number;
+      ready: number;
+      total: number;
+    }>;
+  };
   prepChecklist: Array<{
     label: string;
     priority: "high" | "medium" | "low";

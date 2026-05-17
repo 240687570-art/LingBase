@@ -1445,10 +1445,15 @@ function AiControlPanel(props: {
     recheck: "待复验",
     ready: "已就绪"
   };
+  const demoExecutiveSummary = demoReadiness?.executiveSummary;
   const demoReadinessHandoff = demoReadiness ? [
     `演示状态: ${demoReadiness.status}`,
     demoReadiness.title,
     demoReadiness.summary,
+    demoExecutiveSummary ? `执行摘要: ${demoExecutiveSummary.headline}` : "",
+    demoExecutiveSummary ? `决策建议: ${demoExecutiveSummary.decision}` : "",
+    demoExecutiveSummary ? `下一负责人: ${demoExecutiveSummary.nextOwner}` : "",
+    demoExecutiveSummary ? `首要风险: ${demoExecutiveSummary.topRisk}` : "",
     `更新时间: ${demoReadiness.updatedAt}`,
     "检查项:",
     ...demoReadiness.checks.map((check) => `- ${check.label}: ${check.status} - ${check.detail}; 下一步: ${check.nextAction}`),
@@ -1459,6 +1464,17 @@ function AiControlPanel(props: {
     "演示前清单:",
     ...demoReadiness.prepChecklist.map((item) => `- [${prepStateLabel[item.state]}] ${item.label}: ${item.action}; 负责人: ${item.ownerRole}`),
     `下一步建议: ${props.automationStatus?.nextRecommendedAction ?? "继续本地验证。"}`
+  ].filter(Boolean).join("\n") : "";
+  const demoExecutiveSummaryExport = demoExecutiveSummary ? [
+    `演示准备执行摘要：${demoExecutiveSummary.headline}`,
+    `决策建议：${demoExecutiveSummary.decision}`,
+    `待处理：${demoExecutiveSummary.pendingCount} 项；待复验：${demoExecutiveSummary.recheckCount} 项；已就绪：${demoExecutiveSummary.readyCount} 项`,
+    `下一负责人：${demoExecutiveSummary.nextOwner}`,
+    `首要风险：${demoExecutiveSummary.topRisk}`,
+    "负责人负载：",
+    ...demoExecutiveSummary.ownerLoads.map((load) =>
+      `- ${load.ownerRole}: 共 ${load.total} 项，待处理 ${load.pending}，待复验 ${load.recheck}，已就绪 ${load.ready}`
+    )
   ].join("\n") : "";
   const filteredDemoReadinessChecks = demoReadiness?.checks.filter((check) =>
     demoReadinessFilter === "all" ? true : check.status === demoReadinessFilter
@@ -1572,6 +1588,27 @@ function AiControlPanel(props: {
                 </button>
               </div>
             </div>
+            {demoExecutiveSummary ? (
+              <div className="demo-executive-summary">
+                <div>
+                  <small>执行摘要</small>
+                  <strong>{demoExecutiveSummary.headline}</strong>
+                  <span>{demoExecutiveSummary.topRisk}</span>
+                </div>
+                <div className="demo-executive-metrics">
+                  <span>待处理 {demoExecutiveSummary.pendingCount}</span>
+                  <span>待复验 {demoExecutiveSummary.recheckCount}</span>
+                  <span>已就绪 {demoExecutiveSummary.readyCount}</span>
+                </div>
+                <div className="demo-executive-owner">
+                  <small>下一负责人</small>
+                  <strong>{demoExecutiveSummary.nextOwner}</strong>
+                </div>
+                <button type="button" disabled={props.disabled} onClick={() => void props.copyText(demoExecutiveSummaryExport)}>
+                  复制执行摘要
+                </button>
+              </div>
+            ) : null}
             <div className="demo-readiness-filter" role="group" aria-label="Demo readiness filter">
               {demoReadinessFilterOptions.map((option) => {
                 const count = option.value === "all" ? demoReadiness.checks.length :
