@@ -1413,6 +1413,32 @@ button:disabled {
   cursor: pointer;
 }
 
+.demo-debrief-package-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.demo-debrief-package-summary span {
+  display: grid;
+  gap: 4px;
+  border: 1px solid rgba(20, 32, 29, 0.12);
+  background: rgba(255, 255, 255, 0.72);
+  padding: 8px;
+}
+
+.demo-debrief-package-summary small {
+  color: #6d6254;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.demo-debrief-package-summary strong {
+  color: #102c2a;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
 .demo-debrief-section {
   display: grid;
   gap: 5px;
@@ -1921,6 +1947,7 @@ button:disabled {
   .offer-grid,
   .gtm-grid,
   .asset-grid,
+  .demo-debrief-package-summary,
   .demo-readiness-grid,
   .demo-readiness-notes,
   .demo-readiness-recovery,

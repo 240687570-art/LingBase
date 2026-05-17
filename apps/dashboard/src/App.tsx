@@ -1516,6 +1516,24 @@ function AiControlPanel(props: {
     demoFollowUpExport ? ["", demoFollowUpExport].join("\n") : "",
     demoDebriefExport ? ["", demoDebriefExport].join("\n") : ""
   ].filter(Boolean).join("\n");
+  const demoDebriefPackageSummary = demoDebriefTemplate ? [
+    {
+      label: "包含内容",
+      value: [
+        demoRiskExplanation ? `${demoRiskExplanation.talkingPoints.length} 条客户话术` : "",
+        demoFollowUpActions.length > 0 ? `${demoFollowUpActions.length} 项会后行动` : "",
+        `${demoDebriefTemplate.sections.length} 组复盘问题`
+      ].filter(Boolean).join(" / ")
+    },
+    {
+      label: "适合发给",
+      value: "客户成功、实施负责人、销售和产品值班负责人"
+    },
+    {
+      label: "使用时机",
+      value: "演示结束后 30 分钟内，统一跟进结论、风险和下一步动作"
+    }
+  ] : [];
   const filteredDemoReadinessChecks = demoReadiness?.checks.filter((check) =>
     demoReadinessFilter === "all" ? true : check.status === demoReadinessFilter
   ).sort((left, right) => {
@@ -1708,6 +1726,14 @@ function AiControlPanel(props: {
                       复制复盘包
                     </button>
                   </div>
+                </div>
+                <div className="demo-debrief-package-summary" aria-label="演示复盘包摘要">
+                  {demoDebriefPackageSummary.map((item) => (
+                    <span key={item.label}>
+                      <small>{item.label}</small>
+                      <strong>{item.value}</strong>
+                    </span>
+                  ))}
                 </div>
                 {demoDebriefTemplate.sections.map((section) => (
                   <article key={section.heading} className="demo-debrief-section">
