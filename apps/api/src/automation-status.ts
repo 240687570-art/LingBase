@@ -557,8 +557,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add demo paid pilot conversion recommendation",
-      status: "running",
+      status: "done",
       detail: "Recommend whether an accepted paid pilot should expand, renew, move to private deployment, or stay in risk recovery."
+    },
+    {
+      label: "Add demo paid pilot customer success handoff",
+      status: "running",
+      detail: "Prepare the post-conversion handoff package for customer success, delivery owners, support cadence, metrics, and open risks."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -627,6 +632,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_18_demo_paid_pilot_conversion_recommendation",
+      completedAt: "2026-05-18T13:25:00.000Z",
+      summary: "Added a paid pilot conversion recommendation for expansion, renewal, private deployment, or risk recovery paths.",
+      commit: "f73404f feat: add demo paid pilot conversion recommendation",
+      verification: "dashboard typecheck and build passed; diff whitespace check passed; browser verified paid pilot conversion recommendation copy action, four conversion paths, acceptance checklist, risk report, and weekly review render"
+    },
     {
       id: "run_2026_05_18_demo_paid_pilot_acceptance_checklist",
       completedAt: "2026-05-18T12:55:00.000Z",
@@ -2084,8 +2096,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "e0541b8 feat: add demo paid pilot acceptance checklist",
-    nextRecommendedAction: "Add demo paid pilot conversion recommendation so accepted pilots can expand, renew, move to private deployment, or stay in risk recovery.",
+    lastCompletedCommit: "f73404f feat: add demo paid pilot conversion recommendation",
+    nextRecommendedAction: "Add demo paid pilot customer success handoff so converted pilots have owners, support cadence, metrics, and open risks ready for long-term operation.",
     staff: [
       {
         role: "Engineering Lead",
