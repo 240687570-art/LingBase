@@ -487,8 +487,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add demo follow-up risk escalation",
-      status: "running",
+      status: "done",
       detail: "Surface overdue or blocked validation follow-ups that need founder, customer IT, or delivery owner escalation."
+    },
+    {
+      label: "Add demo escalation owner briefing",
+      status: "running",
+      detail: "Create a concise briefing that tells each escalation owner what to approve, unblock, or communicate."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -557,6 +562,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_18_demo_follow_up_risk_escalation",
+      completedAt: "2026-05-18T06:25:00.000Z",
+      summary: "Added follow-up risk escalation for overdue, blocked, or approval-gated validation actions.",
+      commit: "8938b9c feat: add demo follow-up risk escalation",
+      verification: "dashboard typecheck and build passed; diff whitespace check passed; browser verified risk escalation copy action, four escalation items, follow-up tracker, decision log, and owner matrix render"
+    },
     {
       id: "run_2026_05_18_demo_validation_follow_up_tracker",
       completedAt: "2026-05-18T05:55:00.000Z",
@@ -1916,8 +1928,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "78c9f8d feat: add demo validation follow-up tracker",
-    nextRecommendedAction: "Add demo follow-up risk escalation so overdue or blocked validation tasks surface to the right owner.",
+    lastCompletedCommit: "8938b9c feat: add demo follow-up risk escalation",
+    nextRecommendedAction: "Add demo escalation owner briefing so each owner knows what to approve, unblock, or communicate.",
     staff: [
       {
         role: "Engineering Lead",
