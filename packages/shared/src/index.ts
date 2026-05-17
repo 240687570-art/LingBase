@@ -209,6 +209,21 @@ export interface AutomationSmokeCheck {
   }>;
 }
 
+export interface AutomationDemoReadiness {
+  status: "ready" | "warning" | "blocked";
+  title: string;
+  summary: string;
+  updatedAt: string;
+  checks: Array<{
+    label: string;
+    status: "ready" | "warning" | "blocked";
+    detail: string;
+    nextAction: string;
+  }>;
+  blockers: string[];
+  warnings: string[];
+}
+
 export interface AutomationStatusResponse {
   ok: true;
   mode: "heartbeat";
@@ -232,6 +247,7 @@ export interface AutomationStatusResponse {
   goToMarketActions: AutomationGoToMarketAction[];
   salesAssets: AutomationSalesAsset[];
   smokeChecks: AutomationSmokeCheck[];
+  demoReadiness: AutomationDemoReadiness;
 }
 
 export interface AuthUser {

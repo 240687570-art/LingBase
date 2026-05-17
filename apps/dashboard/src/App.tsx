@@ -1395,6 +1395,7 @@ function AiControlPanel(props: {
   const goToMarketActions = props.automationStatus?.goToMarketActions ?? [];
   const salesAssets = props.automationStatus?.salesAssets ?? [];
   const smokeChecks = props.automationStatus?.smokeChecks ?? [];
+  const demoReadiness = props.automationStatus?.demoReadiness;
   const [smokeFilter, setSmokeFilter] = useState<SmokeFilter>("all");
   const approvalGates = props.automationStatus?.approvalGates ?? aiDecisionGates;
   const activeWarnings = props.runtimeStatus?.warnings ?? [];
@@ -1460,6 +1461,47 @@ function AiControlPanel(props: {
           <div className="control-summary">
             <span>最近完成：{props.automationStatus.lastCompletedCommit}</span>
             <span>下一步：{props.automationStatus.nextRecommendedAction}</span>
+          </div>
+        ) : null}
+        {demoReadiness ? (
+          <div className={`demo-readiness ${demoReadiness.status}`}>
+            <div className="demo-readiness-title">
+              <div>
+                <small>演示状态</small>
+                <strong>{demoReadiness.title}</strong>
+                <span>{demoReadiness.summary}</span>
+              </div>
+              <em>{demoReadiness.status}</em>
+            </div>
+            <div className="demo-readiness-grid">
+              {demoReadiness.checks.map((check) => (
+                <article key={check.label} className={`demo-readiness-check ${check.status}`}>
+                  <strong>{check.label}</strong>
+                  <span>{check.detail}</span>
+                  <small>{check.nextAction}</small>
+                </article>
+              ))}
+            </div>
+            {demoReadiness.blockers.length > 0 || demoReadiness.warnings.length > 0 ? (
+              <div className="demo-readiness-notes">
+                {demoReadiness.blockers.length > 0 ? (
+                  <div>
+                    <small>阻塞</small>
+                    {demoReadiness.blockers.map((blocker) => (
+                      <span key={blocker}>{blocker}</span>
+                    ))}
+                  </div>
+                ) : null}
+                {demoReadiness.warnings.length > 0 ? (
+                  <div>
+                    <small>提醒</small>
+                    {demoReadiness.warnings.map((warning) => (
+                      <span key={warning}>{warning}</span>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
           </div>
         ) : null}
       </div>

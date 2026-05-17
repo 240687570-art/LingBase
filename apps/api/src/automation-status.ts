@@ -1196,6 +1196,54 @@ export function buildAutomationStatus(): AutomationStatusResponse {
       history: getSmokeHistory(smokeCheckResults, "smoke_template_row_preview")
     }
   ];
+  const blockedServiceChecks = serviceChecks.filter((check) => check.status === "blocked");
+  const warningServiceChecks = serviceChecks.filter((check) => check.status === "warning");
+  const failedSmokeChecks = smokeChecks.filter((check) => check.lastResult.status === "failed" || check.status === "blocked");
+  const skippedSmokeChecks = smokeChecks.filter((check) => check.lastResult.status === "skipped" || check.lastResult.status === "not-run");
+  const demoReadinessStatus: AutomationStatusResponse["demoReadiness"]["status"] =
+    failedSmokeChecks.length > 0 || blockedServiceChecks.length > 0 ? "blocked" :
+      warningServiceChecks.length > 0 || skippedSmokeChecks.length > 0 ? "warning" :
+        "ready";
+  const demoReadiness: AutomationStatusResponse["demoReadiness"] = {
+    status: demoReadinessStatus,
+    title: demoReadinessStatus === "ready" ? "Local demo is ready" :
+      demoReadinessStatus === "warning" ? "Local demo is usable with warnings" :
+        "Local demo is blocked",
+    summary: demoReadinessStatus === "ready" ? "Core local checks are passing and the Dashboard can be used for a customer walkthrough." :
+      demoReadinessStatus === "warning" ? "The Dashboard can be shown, but data-plane or production-adjacent checks need context during the walkthrough." :
+        "Resolve blocked service or failed smoke checks before presenting this as a working end-to-end demo.",
+    updatedAt: new Date().toISOString(),
+    checks: [
+      {
+        label: "Runtime control plane",
+        status: smokeChecks.find((check) => check.id === "smoke_runtime_status")?.lastResult.status === "passed" ? "ready" : "warning",
+        detail: smokeChecks.find((check) => check.id === "smoke_runtime_status")?.lastResult.summary ?? "Runtime smoke has not run.",
+        nextAction: "Run npm run test:runtime-status before a customer walkthrough."
+      },
+      {
+        label: "Template data preview",
+        status: smokeChecks.find((check) => check.id === "smoke_template_row_preview")?.lastResult.status === "passed" ? "ready" : "warning",
+        detail: smokeChecks.find((check) => check.id === "smoke_template_row_preview")?.lastResult.summary ?? "Template preview smoke has not run.",
+        nextAction: "Start Postgres or keep this as a UI-only walkthrough until Docker is available."
+      },
+      {
+        label: "Infrastructure blockers",
+        status: blockedServiceChecks.length > 0 ? "blocked" : warningServiceChecks.length > 0 ? "warning" : "ready",
+        detail: blockedServiceChecks.length > 0 ? `${blockedServiceChecks.length} service check(s) are blocked.` :
+          warningServiceChecks.length > 0 ? `${warningServiceChecks.length} service check(s) have warnings.` :
+            "No blocked service checks.",
+        nextAction: blockedServiceChecks[0]?.nextAction ?? warningServiceChecks[0]?.nextAction ?? "Keep local API and Dashboard running."
+      }
+    ],
+    blockers: [
+      ...blockedServiceChecks.map((check) => `${check.label}: ${check.nextAction}`),
+      ...failedSmokeChecks.map((check) => `${check.title}: ${check.remediation.escalation}`)
+    ],
+    warnings: [
+      ...warningServiceChecks.map((check) => `${check.label}: ${check.nextAction}`),
+      ...skippedSmokeChecks.map((check) => `${check.title}: ${check.remediation.summary}`)
+    ]
+  };
 
   return {
     ok: true,
@@ -1256,6 +1304,7 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     offerPackages,
     goToMarketActions,
     salesAssets,
-    smokeChecks
+    smokeChecks,
+    demoReadiness
   };
 }
