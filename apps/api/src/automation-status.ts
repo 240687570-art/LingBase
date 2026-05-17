@@ -387,8 +387,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add demo prep executive summary",
-      status: "running",
+      status: "done",
       detail: "Give non-technical operators a short summary of demo prep status, owners, and remaining blockers."
+    },
+    {
+      label: "Add demo prep risk explanation",
+      status: "running",
+      detail: "Explain demo prep blockers in plain language with downgrade guidance for non-technical operators."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -457,6 +462,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_17_demo_prep_executive_summary",
+      completedAt: "2026-05-17T20:25:00.000Z",
+      summary: "Added a non-technical demo prep executive summary to automation status and Dashboard AI Control.",
+      commit: "051311e feat: add demo prep executive summary",
+      verification: "workspace typecheck passed; focused tests passed; dashboard build passed; diff whitespace check passed; API status returned 200; browser verified the executive summary card and copy action render"
+    },
     {
       id: "run_2026_05_17_grouped_demo_prep_export",
       completedAt: "2026-05-17T19:55:00.000Z",
@@ -1568,8 +1580,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "aa4b669 feat: add grouped demo prep export",
-    nextRecommendedAction: "Add demo prep executive summary so non-technical operators can see status, owners, and blockers without reading every checklist item.",
+    lastCompletedCommit: "051311e feat: add demo prep executive summary",
+    nextRecommendedAction: "Add demo prep risk explanation so non-technical operators can understand blockers and choose a downgrade path before demos.",
     staff: [
       {
         role: "Engineering Lead",

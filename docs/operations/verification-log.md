@@ -1,5 +1,33 @@
 # Verification Log
 
+## 2026-05-17 Demo Prep Executive Summary
+
+Scope:
+
+- Automation demo readiness now exposes a non-technical executive summary.
+- Dashboard AI Control shows headline, status counts, next owner, and top risk above the detailed checklist.
+- Operators can copy the executive summary for founders, operations, or future AI staff.
+- AI Control queue now points to demo prep risk explanation as the next non-technical handoff workflow.
+
+Commands:
+
+```bash
+npm run typecheck --workspaces --if-present
+npm test -- --test-reporter=spec apps/api/src/automation-status.test.ts packages/sdk-js/src/index.test.ts
+npm run build --workspace @lingbase/dashboard
+git diff --check
+Invoke-WebRequest -UseBasicParsing http://localhost:4300/v0/automation/status -TimeoutSec 5
+```
+
+Results:
+
+- Workspace typecheck passed.
+- Focused API and SDK tests passed.
+- Dashboard build passed.
+- Git diff whitespace check passed.
+- API status returned 200.
+- Browser verification confirmed the executive summary card and copy action render.
+
 ## 2026-05-17 Grouped Demo Prep Export
 
 Scope:
