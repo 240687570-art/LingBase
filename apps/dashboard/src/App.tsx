@@ -1554,6 +1554,12 @@ function AiControlPanel(props: {
       action: "沉淀客户反馈、未决风险和下次演示前必须修正的问题。"
     }
   ] : [];
+  const demoDebriefRouteExport = demoDebriefOwnerRoutes.length > 0 ? [
+    "LingBase 演示复盘包分发路线",
+    ...demoDebriefOwnerRoutes.map((route, index) =>
+      `${index + 1}. ${route.title}\n负责人：${route.owner}\n接收对象：${route.recipient}\n动作：${route.action}`
+    )
+  ].join("\n\n") : "";
   const filteredDemoReadinessChecks = demoReadiness?.checks.filter((check) =>
     demoReadinessFilter === "all" ? true : check.status === demoReadinessFilter
   ).sort((left, right) => {
@@ -1744,6 +1750,9 @@ function AiControlPanel(props: {
                     </button>
                     <button type="button" disabled={props.disabled} onClick={() => void props.copyText(demoDebriefPackageExport)}>
                       复制复盘包
+                    </button>
+                    <button type="button" disabled={props.disabled} onClick={() => void props.copyText(demoDebriefRouteExport)}>
+                      复制分发路线
                     </button>
                   </div>
                 </div>
