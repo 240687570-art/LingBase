@@ -547,8 +547,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add demo paid pilot risk escalation weekly report",
-      status: "running",
+      status: "done",
       detail: "Prepare a weekly risk escalation report for blocked pilot items, owner decisions, impact, and recovery actions."
+    },
+    {
+      label: "Add demo paid pilot acceptance prep checklist",
+      status: "running",
+      detail: "Prepare the customer acceptance checklist for evidence, metric proof, owner sign-off, risks, and conversion next steps."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -617,6 +622,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_18_demo_paid_pilot_risk_escalation_report",
+      completedAt: "2026-05-18T12:25:00.000Z",
+      summary: "Added a paid pilot risk escalation weekly report for blocked items, impact, owner decisions, and recovery actions.",
+      commit: "e7b7ec7 feat: add demo paid pilot risk escalation report",
+      verification: "dashboard typecheck and build passed; diff whitespace check passed; browser verified paid pilot risk escalation report copy action, four report items, weekly review, kickoff recap, and kickoff agenda render"
+    },
     {
       id: "run_2026_05_18_demo_paid_pilot_weekly_review",
       completedAt: "2026-05-18T11:55:00.000Z",
@@ -2060,8 +2072,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "d997d9c feat: add demo paid pilot weekly review",
-    nextRecommendedAction: "Add demo paid pilot risk escalation weekly report so blocked pilot items have owner decisions, impact, and recovery actions.",
+    lastCompletedCommit: "e7b7ec7 feat: add demo paid pilot risk escalation report",
+    nextRecommendedAction: "Add demo paid pilot acceptance prep checklist so customer acceptance has evidence, metric proof, owner sign-off, risks, and conversion next steps.",
     staff: [
       {
         role: "Engineering Lead",

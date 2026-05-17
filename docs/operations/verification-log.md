@@ -1,5 +1,36 @@
 # Verification Log
 
+## 2026-05-18 Demo Paid Pilot Risk Escalation Report
+
+Scope:
+
+- Dashboard AI Control now has a paid pilot risk escalation weekly report for blocked items, impact, owner decisions, and recovery actions.
+- Operators can copy the risk report during weekly paid pilot reviews so founder, customer owner, and delivery owner know what needs a decision.
+- Existing paid pilot weekly review, kickoff recap, kickoff agenda, customer message, approval checklist, offer brief, pilot expansion recommendation, pilot success scorecard, pilot launch checklist, customer pilot readiness summary, escalation owner briefing, follow-up risk escalation, validation follow-up tracker, decision log, owner matrix, prep checklist, invite, agenda, approval cards, and recap buttons remain available.
+- AI Control queue now points to paid pilot acceptance prep checklist as the next paid-pilot operating workflow.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/dashboard
+npm run build --workspace @lingbase/dashboard
+npm run typecheck --workspace @lingbase/api
+npm test -- --test-reporter=spec apps/api/src/automation-status.test.ts
+Invoke-WebRequest -UseBasicParsing http://localhost:4300/v0/automation/status -TimeoutSec 5
+git diff --check
+```
+
+Results:
+
+- Dashboard typecheck passed.
+- Dashboard build passed.
+- API typecheck passed.
+- Focused automation status test run passed.
+- API status endpoint returned 200.
+- Git diff whitespace check passed.
+- Browser verification confirmed the paid pilot risk escalation report copy action renders and remains enabled.
+- Browser verification confirmed four report items, weekly review, kickoff recap, and kickoff agenda remain visible.
+
 ## 2026-05-18 Demo Paid Pilot Weekly Review
 
 Scope:
