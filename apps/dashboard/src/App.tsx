@@ -1598,6 +1598,26 @@ function AiControlPanel(props: {
     "LingBase 客户纪要发送前检查清单",
     ...demoRecapSendChecklist.map((item, index) => `${index + 1}. ${item.label}: ${item.detail}`)
   ].join("\n");
+  const demoApprovalHandoffSummary = [
+    {
+      label: "创始人审批",
+      owner: "Founder",
+      decision: "价格、生产部署承诺、真实客户数据和公开口径",
+      blocker: "未确认前，客户纪要只能写演示范围和下一步验证计划。"
+    },
+    {
+      label: "云/环境审批",
+      owner: "Engineering Lead / 客户 IT",
+      decision: "Docker、云账号、短信/邮件通道、域名、备案和部署环境",
+      blocker: "未确认前，不承诺端到端生产链路已经跑通。"
+    },
+    {
+      label: "客户侧确认",
+      owner: "客户项目负责人",
+      decision: "业务场景、验收范围、下一次演示时间和参与人",
+      blocker: "未确认前，后续行动只能保持为内部准备事项。"
+    }
+  ];
   const filteredDemoReadinessChecks = demoReadiness?.checks.filter((check) =>
     demoReadinessFilter === "all" ? true : check.status === demoReadinessFilter
   ).sort((left, right) => {
@@ -1831,6 +1851,16 @@ function AiControlPanel(props: {
                       <small>{item.label}</small>
                       <strong>{item.detail}</strong>
                     </span>
+                  ))}
+                </div>
+                <div className="demo-approval-handoff" aria-label="演示审批交接摘要">
+                  {demoApprovalHandoffSummary.map((item) => (
+                    <article key={item.label}>
+                      <small>{item.label}</small>
+                      <strong>{item.owner}</strong>
+                      <span>{item.decision}</span>
+                      <em>{item.blocker}</em>
+                    </article>
                   ))}
                 </div>
                 {demoDebriefTemplate.sections.map((section) => (

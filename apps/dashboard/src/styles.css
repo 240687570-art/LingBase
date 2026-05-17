@@ -1539,6 +1539,39 @@ button:disabled {
   line-height: 1.45;
 }
 
+.demo-approval-handoff {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.demo-approval-handoff article {
+  display: grid;
+  gap: 5px;
+  border: 1px solid rgba(133, 70, 32, 0.28);
+  background: #fff8f2;
+  padding: 9px;
+}
+
+.demo-approval-handoff small {
+  color: #8a4b25;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.demo-approval-handoff strong {
+  color: #33251c;
+  font-size: 13px;
+}
+
+.demo-approval-handoff span,
+.demo-approval-handoff em {
+  color: #4b382b;
+  font-size: 12px;
+  font-style: normal;
+  line-height: 1.45;
+}
+
 .demo-debrief-section {
   display: grid;
   gap: 5px;
@@ -2051,6 +2084,7 @@ button:disabled {
   .demo-debrief-owner-routes,
   .demo-customer-recap,
   .demo-recap-send-checklist,
+  .demo-approval-handoff,
   .demo-readiness-grid,
   .demo-readiness-notes,
   .demo-readiness-recovery,
