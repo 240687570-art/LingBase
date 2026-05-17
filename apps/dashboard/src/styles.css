@@ -1472,6 +1472,47 @@ button:disabled {
   line-height: 1.45;
 }
 
+.demo-customer-recap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  border: 1px solid rgba(45, 107, 95, 0.28);
+  background: #f5fbf4;
+  padding: 10px;
+}
+
+.demo-customer-recap div {
+  display: grid;
+  gap: 4px;
+}
+
+.demo-customer-recap small {
+  color: #5b6d58;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.demo-customer-recap strong {
+  color: #102c2a;
+  font-size: 13px;
+}
+
+.demo-customer-recap span {
+  color: #33433f;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.demo-customer-recap button {
+  border: 1px solid #d7d1c4;
+  background: #fff;
+  color: #102c2a;
+  min-height: 34px;
+  padding: 0 10px;
+  cursor: pointer;
+}
+
 .demo-debrief-section {
   display: grid;
   gap: 5px;
@@ -1982,6 +2023,7 @@ button:disabled {
   .asset-grid,
   .demo-debrief-package-summary,
   .demo-debrief-owner-routes,
+  .demo-customer-recap,
   .demo-readiness-grid,
   .demo-readiness-notes,
   .demo-readiness-recovery,

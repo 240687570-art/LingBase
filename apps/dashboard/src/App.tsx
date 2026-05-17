@@ -1560,6 +1560,22 @@ function AiControlPanel(props: {
       `${index + 1}. ${route.title}\n负责人：${route.owner}\n接收对象：${route.recipient}\n动作：${route.action}`
     )
   ].join("\n\n") : "";
+  const demoCustomerRecapDraft = demoReadiness ? [
+    "LingBase 演示后跟进纪要",
+    "",
+    "您好，感谢今天一起评估 LingBase。",
+    `本次演示范围：${demoReadiness.summary}`,
+    demoRiskExplanation ? `当前边界：${demoRiskExplanation.customerImpact}` : "",
+    demoRiskExplanation ? `建议方案：${demoRiskExplanation.downgradePath}` : "",
+    "",
+    "会后我们会推进以下事项：",
+    ...demoFollowUpActions.slice(0, 3).map((action, index) =>
+      `${index + 1}. ${action.customerNote}（${action.timing}）`
+    ),
+    "",
+    "涉及生产部署、云服务、短信、邮件、域名、备案或真实客户数据的承诺，我们会在双方确认环境和账号边界后再推进。",
+    "如您方便，我们可以基于贵方业务场景整理下一次端到端验证清单。"
+  ].filter(Boolean).join("\n") : "";
   const filteredDemoReadinessChecks = demoReadiness?.checks.filter((check) =>
     demoReadinessFilter === "all" ? true : check.status === demoReadinessFilter
   ).sort((left, right) => {
@@ -1773,6 +1789,16 @@ function AiControlPanel(props: {
                       <em>{route.action}</em>
                     </article>
                   ))}
+                </div>
+                <div className="demo-customer-recap">
+                  <div>
+                    <small>客户会后纪要</small>
+                    <strong>演示后可直接发送给客户的跟进草稿</strong>
+                    <span>包含演示范围、当前边界、会后事项和生产承诺边界。</span>
+                  </div>
+                  <button type="button" disabled={props.disabled} onClick={() => void props.copyText(demoCustomerRecapDraft)}>
+                    复制客户纪要
+                  </button>
                 </div>
                 {demoDebriefTemplate.sections.map((section) => (
                   <article key={section.heading} className="demo-debrief-section">
