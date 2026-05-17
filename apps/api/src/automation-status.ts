@@ -542,8 +542,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add demo paid pilot weekly review",
-      status: "running",
+      status: "done",
       detail: "Prepare a weekly paid pilot review template for progress, blockers, metrics, owner actions, and customer confidence."
+    },
+    {
+      label: "Add demo paid pilot risk escalation weekly report",
+      status: "running",
+      detail: "Prepare a weekly risk escalation report for blocked pilot items, owner decisions, impact, and recovery actions."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -612,6 +617,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_18_demo_paid_pilot_weekly_review",
+      completedAt: "2026-05-18T11:55:00.000Z",
+      summary: "Added a paid pilot weekly review template for progress, blockers, metrics, owner actions, and customer confidence.",
+      commit: "d997d9c feat: add demo paid pilot weekly review",
+      verification: "dashboard typecheck and build passed; diff whitespace check passed; browser verified paid pilot weekly review copy action, four review items, kickoff recap, kickoff agenda, and customer message render"
+    },
     {
       id: "run_2026_05_18_demo_paid_pilot_kickoff_recap",
       completedAt: "2026-05-18T11:25:00.000Z",
@@ -2048,8 +2060,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "fd63ec7 feat: add demo paid pilot kickoff recap",
-    nextRecommendedAction: "Add demo paid pilot weekly review so the team can track progress, blockers, metrics, owner actions, and customer confidence during the paid pilot.",
+    lastCompletedCommit: "d997d9c feat: add demo paid pilot weekly review",
+    nextRecommendedAction: "Add demo paid pilot risk escalation weekly report so blocked pilot items have owner decisions, impact, and recovery actions.",
     staff: [
       {
         role: "Engineering Lead",
