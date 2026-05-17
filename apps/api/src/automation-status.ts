@@ -477,8 +477,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add demo validation decision log",
-      status: "running",
+      status: "done",
       detail: "Capture what was decided, who approved it, and what remains blocked after the customer validation meeting."
+    },
+    {
+      label: "Add demo validation follow-up tracker",
+      status: "running",
+      detail: "Track post-meeting follow-up owners, due timing, and customer-facing next actions."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -547,6 +552,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_18_demo_validation_decision_log",
+      completedAt: "2026-05-18T05:25:00.000Z",
+      summary: "Added a customer validation decision log for approvals, blockers, and post-meeting actions.",
+      commit: "c052754 feat: add demo validation decision log",
+      verification: "dashboard typecheck and build passed; diff whitespace check passed; browser verified validation decision log copy action, four decision items, owner matrix, prep checklist, and invite render"
+    },
     {
       id: "run_2026_05_18_demo_validation_owner_matrix",
       completedAt: "2026-05-18T04:55:00.000Z",
@@ -1892,8 +1904,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "c5bcb19 feat: add demo validation owner matrix",
-    nextRecommendedAction: "Add demo validation decision log so teams can record approvals, blockers, and post-meeting decisions.",
+    lastCompletedCommit: "c052754 feat: add demo validation decision log",
+    nextRecommendedAction: "Add demo validation follow-up tracker so teams can track post-meeting owners, due timing, and next actions.",
     staff: [
       {
         role: "Engineering Lead",

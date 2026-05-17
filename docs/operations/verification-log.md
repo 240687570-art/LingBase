@@ -1,5 +1,36 @@
 # Verification Log
 
+## 2026-05-18 Demo Validation Decision Log
+
+Scope:
+
+- Dashboard AI Control now has a customer validation decision log for post-meeting handoff.
+- Operators can copy approvals, missing inputs, approval boundaries, and post-meeting next actions.
+- Existing validation owner matrix, prep checklist, invite, agenda, approval cards, and recap buttons remain available.
+- AI Control queue now points to a validation follow-up tracker as the next post-demo workflow.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/dashboard
+npm run build --workspace @lingbase/dashboard
+npm run typecheck --workspace @lingbase/api
+npm test -- --test-reporter=spec apps/api/src/automation-status.test.ts
+Invoke-WebRequest -UseBasicParsing http://localhost:4300/v0/automation/status -TimeoutSec 5
+git diff --check
+```
+
+Results:
+
+- Dashboard typecheck passed.
+- Dashboard build passed.
+- API typecheck passed.
+- Focused automation status test run passed.
+- API status endpoint returned 200.
+- Git diff whitespace check passed.
+- Browser verification confirmed the validation decision log copy action renders and remains enabled.
+- Browser verification confirmed four decision items, owner matrix, prep checklist, and invite remain visible.
+
 ## 2026-05-18 Demo Validation Owner Matrix
 
 Scope:
