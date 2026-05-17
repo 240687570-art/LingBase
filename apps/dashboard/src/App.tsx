@@ -1576,6 +1576,24 @@ function AiControlPanel(props: {
     "涉及生产部署、云服务、短信、邮件、域名、备案或真实客户数据的承诺，我们会在双方确认环境和账号边界后再推进。",
     "如您方便，我们可以基于贵方业务场景整理下一次端到端验证清单。"
   ].filter(Boolean).join("\n") : "";
+  const demoRecapSendChecklist = [
+    {
+      label: "演示范围",
+      detail: "只写今天实际演示过的控制台、AI 总控台、交接流程和验证计划。"
+    },
+    {
+      label: "生产承诺",
+      detail: "不要承诺真实生产部署、短信、邮件、域名、备案或客户数据已可用。"
+    },
+    {
+      label: "环境账号",
+      detail: "Docker、云服务、发送通道、域名和备案都必须等客户或负责人确认。"
+    },
+    {
+      label: "下一步",
+      detail: "必须带上下一次端到端验证清单、负责人和预期时间。"
+    }
+  ];
   const filteredDemoReadinessChecks = demoReadiness?.checks.filter((check) =>
     demoReadinessFilter === "all" ? true : check.status === demoReadinessFilter
   ).sort((left, right) => {
@@ -1799,6 +1817,14 @@ function AiControlPanel(props: {
                   <button type="button" disabled={props.disabled} onClick={() => void props.copyText(demoCustomerRecapDraft)}>
                     复制客户纪要
                   </button>
+                </div>
+                <div className="demo-recap-send-checklist" aria-label="客户纪要发送前检查清单">
+                  {demoRecapSendChecklist.map((item) => (
+                    <span key={item.label}>
+                      <small>{item.label}</small>
+                      <strong>{item.detail}</strong>
+                    </span>
+                  ))}
                 </div>
                 {demoDebriefTemplate.sections.map((section) => (
                   <article key={section.heading} className="demo-debrief-section">
