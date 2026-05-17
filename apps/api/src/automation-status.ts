@@ -332,8 +332,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add demo readiness recovery actions",
-      status: "running",
+      status: "done",
       detail: "Attach copyable recovery commands or runbook hints to blocked and warning readiness checks."
+    },
+    {
+      label: "Localize demo readiness recovery copy",
+      status: "running",
+      detail: "Make recovery action labels and handoff hints clearer for China-market operators."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -402,6 +407,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_17_demo_readiness_recovery_actions",
+      completedAt: "2026-05-17T14:55:00.000Z",
+      summary: "Added copyable recovery actions and runbook hints to demo readiness checks.",
+      commit: "3d7fb39 feat: add demo readiness recovery actions",
+      verification: "api and dashboard typecheck passed; focused tests passed; dashboard build passed; diff whitespace check passed; API status returned 200; browser verified blocked readiness recovery action renders"
+    },
     {
       id: "run_2026_05_17_demo_readiness_focus_filters",
       completedAt: "2026-05-17T14:25:00.000Z",
@@ -1340,8 +1352,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "9fad63a feat: add demo readiness focus filters",
-    nextRecommendedAction: "Add demo readiness recovery actions so blocked and warning checks point to copyable recovery commands or runbook hints.",
+    lastCompletedCommit: "3d7fb39 feat: add demo readiness recovery actions",
+    nextRecommendedAction: "Localize demo readiness recovery copy so China-market operators can understand each recovery action without engineering context.",
     staff: [
       {
         role: "Engineering Lead",

@@ -1,5 +1,35 @@
 # Verification Log
 
+## 2026-05-17 Demo Readiness Recovery Actions
+
+Scope:
+
+- Automation demo readiness checks now include recovery actions with copyable commands or runbook hints.
+- Dashboard AI Control shows recovery actions inside each readiness check card.
+- The blocked readiness filter keeps the Infrastructure blockers recovery action visible.
+- AI Control queue now points to China-market recovery copy localization as the next usability improvement.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/api
+npm run typecheck --workspace @lingbase/dashboard
+npm test -- --test-reporter=spec apps/api/src/automation-status.test.ts packages/sdk-js/src/index.test.ts
+npm run build --workspace @lingbase/dashboard
+git diff --check
+Invoke-WebRequest -UseBasicParsing http://localhost:4300/v0/automation/status -TimeoutSec 5
+```
+
+Results:
+
+- API typecheck passed.
+- Dashboard typecheck passed.
+- Focused API and SDK tests passed.
+- Dashboard build passed.
+- Git diff whitespace check passed.
+- API status returned 200.
+- Browser verification confirmed the blocked readiness recovery action and runbook path render.
+
 ## 2026-05-17 Demo Readiness Focus Filters
 
 Scope:
