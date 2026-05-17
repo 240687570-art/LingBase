@@ -38,6 +38,7 @@ type Panel = "quickstart" | "keys" | "database" | "auth" | "storage" | "ai" | "c
 type NoticeTone = "info" | "error" | "success";
 type SmokeFilter = "all" | "passed" | "skipped" | "failed" | "blocked";
 type DemoReadinessFilter = "all" | "blocked" | "warning" | "ready";
+type DemoPrepFilter = "all" | "pending" | "recheck" | "ready";
 
 const navItems: Array<{ label: string; value: Panel; icon: typeof ListChecks }> = [
   { label: "开始接入", value: "quickstart", icon: ListChecks },
@@ -1399,12 +1400,19 @@ function AiControlPanel(props: {
   const demoReadiness = props.automationStatus?.demoReadiness;
   const [smokeFilter, setSmokeFilter] = useState<SmokeFilter>("all");
   const [demoReadinessFilter, setDemoReadinessFilter] = useState<DemoReadinessFilter>("all");
+  const [demoPrepFilter, setDemoPrepFilter] = useState<DemoPrepFilter>("all");
   const approvalGates = props.automationStatus?.approvalGates ?? aiDecisionGates;
   const activeWarnings = props.runtimeStatus?.warnings ?? [];
   const demoReadinessFilterOptions: Array<{ label: string; value: DemoReadinessFilter }> = [
     { label: "全部", value: "all" },
     { label: "阻塞", value: "blocked" },
     { label: "提醒", value: "warning" },
+    { label: "已就绪", value: "ready" }
+  ];
+  const demoPrepFilterOptions: Array<{ label: string; value: DemoPrepFilter }> = [
+    { label: "全部", value: "all" },
+    { label: "待处理", value: "pending" },
+    { label: "待复验", value: "recheck" },
     { label: "已就绪", value: "ready" }
   ];
   const smokeFilterOptions: Array<{ label: string; value: SmokeFilter }> = [
@@ -1458,6 +1466,9 @@ function AiControlPanel(props: {
   }) ?? [];
   const filteredDemoReadinessHistory = demoReadiness?.history.filter((entry) =>
     demoReadinessFilter === "all" ? true : entry.status === demoReadinessFilter
+  ) ?? [];
+  const filteredDemoPrepChecklist = demoReadiness?.prepChecklist.filter((item) =>
+    demoPrepFilter === "all" ? true : item.state === demoPrepFilter
   ) ?? [];
   const showDemoReadinessBlockers = demoReadinessFilter === "all" || demoReadinessFilter === "blocked";
   const showDemoReadinessWarnings = demoReadinessFilter === "all" || demoReadinessFilter === "warning";
@@ -1589,7 +1600,25 @@ function AiControlPanel(props: {
                     复制清单
                   </button>
                 </div>
-                {demoReadiness.prepChecklist.map((item, index) => (
+                <div className="demo-prep-filter" role="group" aria-label="Demo prep checklist filter">
+                  {demoPrepFilterOptions.map((option) => {
+                    const count = option.value === "all" ? demoReadiness.prepChecklist.length :
+                      demoReadiness.prepChecklist.filter((item) => item.state === option.value).length;
+
+                    return (
+                      <button
+                        key={option.value}
+                        type="button"
+                        className={demoPrepFilter === option.value ? "active" : ""}
+                        onClick={() => setDemoPrepFilter(option.value)}
+                      >
+                        {option.label} {count}
+                      </button>
+                    );
+                  })}
+                </div>
+                {filteredDemoPrepChecklist.length === 0 ? <EmptyState text="当前筛选没有匹配的演示前清单项。" /> : null}
+                {filteredDemoPrepChecklist.map((item, index) => (
                   <article key={`${item.label}-${item.priority}`} className={`demo-prep-item ${item.priority}`}>
                     <strong>{index + 1}. {item.label}</strong>
                     <span>{prepStateLabel[item.state]} - {recoveryPriorityLabel[item.priority]}</span>

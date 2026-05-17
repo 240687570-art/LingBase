@@ -1371,6 +1371,27 @@ button:disabled {
   cursor: pointer;
 }
 
+.demo-prep-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.demo-prep-filter button {
+  border: 1px solid #d7d1c4;
+  background: #fff;
+  color: #102c2a;
+  min-height: 34px;
+  padding: 0 12px;
+  cursor: pointer;
+}
+
+.demo-prep-filter button.active {
+  border-color: #2d6b5f;
+  background: #d3ff7f;
+  font-weight: 800;
+}
+
 .demo-prep-item {
   display: grid;
   gap: 6px;
