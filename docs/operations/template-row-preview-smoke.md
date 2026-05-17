@@ -54,6 +54,18 @@ Use this when presenting the product at `http://localhost:4301/`.
 - The operator can switch preview tables without leaving the Database panel.
 - SDK handoff copy in `AI 建表` points to the same first table shown in Database.
 
+## Remediation
+
+Use this path when the latest result is `skipped` or `failed`:
+
+1. Confirm the API is running at `http://localhost:4300`.
+2. Start Postgres through Docker Compose or provide a valid `DATABASE_URL`.
+3. Run `npm run test:template-preview` again after Postgres is reachable.
+4. If Docker is unavailable on this machine, keep the result marked `skipped`.
+5. Use the manual Dashboard path only for UI walkthroughs until data-plane verification is available.
+
+Escalate to the Reliability Operator when Postgres, Docker, or customer deployment credentials are required.
+
 ## Demo Talk Track
 
 Say:

@@ -1114,6 +1114,16 @@ export function buildAutomationStatus(): AutomationStatusResponse {
       command: "npm run test:runtime-status",
       status: "ready",
       purpose: "Quickly verify API health, runtime warnings, and automation status before a local demo.",
+      remediation: {
+        summary: "Use this when the runtime smoke is skipped, not-run, or failed before a demo.",
+        nextSteps: [
+          "Start the API with npm run dev:api and wait for /health to return ok.",
+          "Confirm http://localhost:4300/v0/runtime/status is reachable.",
+          "Run npm run test:runtime-status again and refresh AI Control.",
+          "If it still fails, copy the handoff summary and inspect the API terminal output."
+        ],
+        escalation: "Escalate to the Engineering Lead if /health is down after the API is restarted or runtime status returns unsafe warnings."
+      },
       passCriteria: [
         "API health endpoint returns ok.",
         "Runtime status endpoint returns auth and rate-limit posture.",
@@ -1140,6 +1150,16 @@ export function buildAutomationStatus(): AutomationStatusResponse {
       command: "npm run test:template-preview",
       status: "ready",
       purpose: "Verify that generated China app template tables can be listed and previewed with sample rows.",
+      remediation: {
+        summary: "Use this when template preview is skipped or failed because the local data plane is not ready.",
+        nextSteps: [
+          "Confirm the API is running at http://localhost:4300.",
+          "Start Postgres through Docker Compose or provide a valid DATABASE_URL.",
+          "Run npm run test:template-preview again after Postgres is reachable.",
+          "If Docker is unavailable on this machine, keep the result marked skipped and use the manual Dashboard path only for UI walkthroughs."
+        ],
+        escalation: "Escalate to the Reliability Operator when Postgres, Docker, or customer deployment credentials are required."
+      },
       passCriteria: [
         "API health is reachable or the check reports a clear skip reason.",
         "With Postgres available, a temporary project and project API key are created.",

@@ -187,6 +187,11 @@ export interface AutomationSmokeCheck {
   command: string;
   status: "ready" | "blocked";
   purpose: string;
+  remediation: {
+    summary: string;
+    nextSteps: string[];
+    escalation: string;
+  };
   passCriteria: string[];
   manualSteps: string[];
   docPath: string;

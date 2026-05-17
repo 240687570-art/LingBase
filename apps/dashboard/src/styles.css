@@ -1297,6 +1297,26 @@ button:disabled {
   margin: 0;
 }
 
+.smoke-remediation {
+  display: grid;
+  gap: 8px;
+  border: 1px solid #e0bd72;
+  background: #fff8e6;
+  padding: 10px;
+}
+
+.smoke-remediation div {
+  display: grid;
+  gap: 4px;
+}
+
+.smoke-remediation ol {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 18px;
+}
+
 .smoke-history {
   display: grid;
   gap: 6px;
@@ -1361,6 +1381,9 @@ button:disabled {
 .smoke-result span,
 .smoke-result small,
 .smoke-result p,
+.smoke-remediation span,
+.smoke-remediation li,
+.smoke-remediation small,
 .smoke-history small,
 .smoke-history-row span,
 .smoke-history-row em,

@@ -1785,9 +1785,13 @@ function AiControlPanel(props: {
                   `${check.title}: ${check.lastResult.status}`,
                   check.lastResult.summary,
                   check.lastResult.detail,
+                  `Recovery: ${check.remediation.summary}`,
+                  ...check.remediation.nextSteps.map((step, index) => `${index + 1}. ${step}`),
+                  `Escalation: ${check.remediation.escalation}`,
                   `Command: ${check.command}`,
                   `Runbook: ${check.docPath}`
                 ].join("\n");
+                const showRemediation = check.lastResult.status !== "passed";
 
                 return (
                   <>
@@ -1804,6 +1808,20 @@ function AiControlPanel(props: {
                 <small>{check.lastResult.checkedAt ? new Date(check.lastResult.checkedAt).toLocaleString() : "No recorded run yet"}</small>
                 <p>{check.lastResult.detail}</p>
               </div>
+              {showRemediation ? (
+                <div className="smoke-remediation">
+                  <div>
+                    <strong>恢复指引</strong>
+                    <span>{check.remediation.summary}</span>
+                  </div>
+                  <ol>
+                    {check.remediation.nextSteps.map((step) => (
+                      <li key={step}>{step}</li>
+                    ))}
+                  </ol>
+                  <small>{check.remediation.escalation}</small>
+                </div>
+              ) : null}
               {check.history.length > 0 ? (
                 <div className="smoke-history">
                   <small>最近记录</small>

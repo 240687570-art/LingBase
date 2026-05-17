@@ -38,6 +38,18 @@ This smoke check is intentionally lighter than `npm run test:template-preview`. 
 - Automation status endpoint returns queue, next action, recent runs, and smoke check payload.
 - AI Control shows the recorded latest result.
 
+## Remediation
+
+Use this path when the latest result is `not-run`, `skipped`, or `failed`:
+
+1. Start the API with `npm run dev:api`.
+2. Confirm `http://localhost:4300/health` returns ok.
+3. Confirm `http://localhost:4300/v0/runtime/status` is reachable.
+4. Run `npm run test:runtime-status` again.
+5. Refresh AI Control and copy the handoff summary if the result still fails.
+
+Escalate to the Engineering Lead if `/health` stays down after the API is restarted or runtime status returns unsafe warnings.
+
 ## Guardrails
 
 - This check does not prove Postgres, Storage, Docker, or production providers are ready.
