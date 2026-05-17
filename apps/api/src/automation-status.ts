@@ -457,8 +457,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add demo next-meeting agenda",
-      status: "running",
+      status: "done",
       detail: "Prepare a customer-facing next meeting agenda based on recap, approvals, and validation blockers."
+    },
+    {
+      label: "Add demo next-meeting invite draft",
+      status: "running",
+      detail: "Turn the next-meeting agenda into a copyable customer invite message."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -527,6 +532,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_18_demo_next_meeting_agenda",
+      completedAt: "2026-05-18T03:25:00.000Z",
+      summary: "Added a next customer meeting agenda based on recap, approvals, and validation blockers.",
+      commit: "3652a8a feat: add demo next meeting agenda",
+      verification: "api and dashboard typecheck passed; focused tests passed; dashboard build passed; diff whitespace check passed; API status returned 200; browser verified next meeting agenda copy action, four agenda items, approval cards, and recap buttons render"
+    },
     {
       id: "run_2026_05_18_demo_approval_handoff_export",
       completedAt: "2026-05-18T02:55:00.000Z",
@@ -1844,8 +1856,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "8197aaf feat: add demo approval handoff export",
-    nextRecommendedAction: "Add demo next-meeting agenda so operators can turn recap, approvals, and validation blockers into the next customer meeting plan.",
+    lastCompletedCommit: "3652a8a feat: add demo next meeting agenda",
+    nextRecommendedAction: "Add demo next-meeting invite draft so operators can send the agenda to customer stakeholders quickly.",
     staff: [
       {
         role: "Engineering Lead",
