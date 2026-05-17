@@ -2058,6 +2058,34 @@ function AiControlPanel(props: {
     "",
     "请您确认是否同意按上述范围推进付费试点；如同意，我们会发送正式试点报价、交付计划和下一次启动会议时间。"
   ].join("\n");
+  const demoPaidPilotKickoffAgenda = [
+    {
+      topic: "参会人与决策链",
+      owner: "销售负责人 / 客户项目负责人",
+      outcome: "确认客户侧业务负责人、IT 负责人、验收负责人和 LingBase 交付负责人。"
+    },
+    {
+      topic: "试点范围锁定",
+      owner: "客户成功 / 实施负责人",
+      outcome: "锁定本次付费试点覆盖场景、数据边界、排除项和验收口径。"
+    },
+    {
+      topic: "时间线与检查点",
+      owner: "实施负责人 / Engineering Lead",
+      outcome: "确认启动日、周复盘节奏、风险升级路径和下一次验收检查点。"
+    },
+    {
+      topic: "成功指标与回滚标准",
+      owner: "Founder / 客户 IT",
+      outcome: "确认业务闭环、可靠性、支持响应、客户信心指标和回滚触发条件。"
+    }
+  ];
+  const demoPaidPilotKickoffAgendaExport = [
+    "LingBase 付费试点启动会议议程",
+    ...demoPaidPilotKickoffAgenda.map((item, index) =>
+      `${index + 1}. ${item.topic}\n负责人：${item.owner}\n会议目标：${item.outcome}`
+    )
+  ].join("\n\n");
   const filteredDemoReadinessChecks = demoReadiness?.checks.filter((check) =>
     demoReadinessFilter === "all" ? true : check.status === demoReadinessFilter
   ).sort((left, right) => {
@@ -2590,6 +2618,25 @@ function AiControlPanel(props: {
                     <span>覆盖试点范围、成功指标、双方确认事项和客户决策请求。</span>
                     <em>客户确认后，再发送正式报价、交付计划和启动会议时间。</em>
                   </article>
+                </div>
+                <div className="demo-paid-pilot-kickoff-agenda">
+                  <div>
+                    <small>付费试点启动会议议程</small>
+                    <strong>客户接受后锁定参会人、范围、时间线、指标和检查点</strong>
+                    <span>适合启动会前发给客户项目负责人、客户 IT 和内部交付团队。</span>
+                  </div>
+                  <button type="button" disabled={props.disabled} onClick={() => void props.copyText(demoPaidPilotKickoffAgendaExport)}>
+                    复制启动议程
+                  </button>
+                </div>
+                <div className="demo-paid-pilot-kickoff-items">
+                  {demoPaidPilotKickoffAgenda.map((item) => (
+                    <article key={item.topic}>
+                      <small>{item.topic}</small>
+                      <strong>{item.owner}</strong>
+                      <span>{item.outcome}</span>
+                    </article>
+                  ))}
                 </div>
                 {demoDebriefTemplate.sections.map((section) => (
                   <article key={section.heading} className="demo-debrief-section">
