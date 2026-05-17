@@ -222,6 +222,13 @@ export interface AutomationDemoReadiness {
   }>;
   blockers: string[];
   warnings: string[];
+  history: Array<{
+    status: "ready" | "warning" | "blocked";
+    checkedAt: string;
+    summary: string;
+    blockers: number;
+    warnings: number;
+  }>;
 }
 
 export interface AutomationStatusResponse {

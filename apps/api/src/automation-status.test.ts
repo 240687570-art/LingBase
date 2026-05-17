@@ -59,5 +59,7 @@ test("builds automation status for the AI control console", () => {
   assert.equal(status.demoReadiness.checks.every((check) => check.nextAction.length > 0), true);
   assert.equal(Array.isArray(status.demoReadiness.blockers), true);
   assert.equal(Array.isArray(status.demoReadiness.warnings), true);
+  assert.equal(status.demoReadiness.history.length > 0, true);
+  assert.equal(status.demoReadiness.history.every((entry) => entry.summary.length > 0), true);
   assert.equal(status.approvalGates.length > 0, true);
 });

@@ -1520,6 +1520,19 @@ function AiControlPanel(props: {
                 ) : null}
               </div>
             ) : null}
+            {demoReadiness.history.length > 0 ? (
+              <div className="demo-readiness-history">
+                <small>最近快照</small>
+                {demoReadiness.history.map((entry) => (
+                  <div key={`${entry.checkedAt}-${entry.summary}`} className={`demo-readiness-history-row ${entry.status}`}>
+                    <strong>{entry.status}</strong>
+                    <span>{entry.summary}</span>
+                    <em>{entry.blockers} 阻塞 / {entry.warnings} 提醒</em>
+                    <small>{new Date(entry.checkedAt).toLocaleString()}</small>
+                  </div>
+                ))}
+              </div>
+            ) : null}
           </div>
         ) : null}
       </div>

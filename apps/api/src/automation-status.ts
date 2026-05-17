@@ -1224,10 +1224,36 @@ export function buildAutomationStatus(): AutomationStatusResponse {
   const warningServiceChecks = serviceChecks.filter((check) => check.status === "warning");
   const failedSmokeChecks = smokeChecks.filter((check) => check.lastResult.status === "failed" || check.status === "blocked");
   const skippedSmokeChecks = smokeChecks.filter((check) => check.lastResult.status === "skipped" || check.lastResult.status === "not-run");
+  const latestSmokeCheckedAt = smokeChecks
+    .map((check) => check.lastResult.checkedAt)
+    .filter((checkedAt): checkedAt is string => Boolean(checkedAt))
+    .sort()
+    .at(-1);
   const demoReadinessStatus: AutomationStatusResponse["demoReadiness"]["status"] =
     failedSmokeChecks.length > 0 || blockedServiceChecks.length > 0 ? "blocked" :
       warningServiceChecks.length > 0 || skippedSmokeChecks.length > 0 ? "warning" :
         "ready";
+  const demoReadinessHistory: AutomationStatusResponse["demoReadiness"]["history"] = [
+    {
+      status: demoReadinessStatus,
+      checkedAt: latestSmokeCheckedAt ?? new Date().toISOString(),
+      summary: demoReadinessStatus === "ready" ? "Current local demo is ready." :
+        demoReadinessStatus === "warning" ? "Current local demo is usable with warnings." :
+          "Current local demo is blocked by service or smoke check issues.",
+      blockers: blockedServiceChecks.length + failedSmokeChecks.length,
+      warnings: warningServiceChecks.length + skippedSmokeChecks.length
+    },
+    ...smokeChecks
+      .flatMap((check) => check.history.map((entry) => ({
+        status: (entry.status === "failed" ? "blocked" : entry.status === "skipped" ? "warning" : "ready") as AutomationStatusResponse["demoReadiness"]["status"],
+        checkedAt: entry.checkedAt,
+        summary: `${check.title}: ${entry.summary}`,
+        blockers: entry.status === "failed" ? 1 : 0,
+        warnings: entry.status === "skipped" ? 1 : 0
+      })))
+      .sort((left, right) => right.checkedAt.localeCompare(left.checkedAt))
+      .slice(0, 4)
+  ].slice(0, 5);
   const demoReadiness: AutomationStatusResponse["demoReadiness"] = {
     status: demoReadinessStatus,
     title: demoReadinessStatus === "ready" ? "Local demo is ready" :
@@ -1236,7 +1262,7 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     summary: demoReadinessStatus === "ready" ? "Core local checks are passing and the Dashboard can be used for a customer walkthrough." :
       demoReadinessStatus === "warning" ? "The Dashboard can be shown, but data-plane or production-adjacent checks need context during the walkthrough." :
         "Resolve blocked service or failed smoke checks before presenting this as a working end-to-end demo.",
-    updatedAt: new Date().toISOString(),
+    updatedAt: latestSmokeCheckedAt ?? new Date().toISOString(),
     checks: [
       {
         label: "Runtime control plane",
@@ -1266,7 +1292,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     warnings: [
       ...warningServiceChecks.map((check) => `${check.label}: ${check.nextAction}`),
       ...skippedSmokeChecks.map((check) => `${check.title}: ${check.remediation.summary}`)
-    ]
+    ],
+    history: demoReadinessHistory
   };
 
   return {
