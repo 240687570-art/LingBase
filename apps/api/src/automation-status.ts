@@ -532,8 +532,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add demo paid pilot kickoff agenda",
-      status: "running",
+      status: "done",
       detail: "Prepare the kickoff agenda once the customer accepts the paid pilot, covering attendees, scope lock, timeline, metrics, and next checkpoints."
+    },
+    {
+      label: "Add demo paid pilot kickoff recap",
+      status: "running",
+      detail: "Prepare the post-kickoff recap covering locked scope, owners, timeline, metrics, risks, and next checkpoints."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -602,6 +607,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_18_demo_paid_pilot_kickoff_agenda",
+      completedAt: "2026-05-18T10:55:00.000Z",
+      summary: "Added a paid pilot kickoff agenda for attendees, scope lock, timeline, metrics, and checkpoints.",
+      commit: "9bdb41c feat: add demo paid pilot kickoff agenda",
+      verification: "dashboard typecheck and build passed; diff whitespace check passed; browser verified paid pilot kickoff agenda copy action, four agenda items, customer message, approval checklist, and offer brief render"
+    },
     {
       id: "run_2026_05_18_demo_paid_pilot_customer_message",
       completedAt: "2026-05-18T10:25:00.000Z",
@@ -2024,8 +2036,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "7921b26 feat: add demo paid pilot customer message",
-    nextRecommendedAction: "Add demo paid pilot kickoff agenda so accepted paid pilots start with attendees, scope lock, timeline, metrics, and checkpoints.",
+    lastCompletedCommit: "9bdb41c feat: add demo paid pilot kickoff agenda",
+    nextRecommendedAction: "Add demo paid pilot kickoff recap so the team can summarize locked scope, owners, timeline, metrics, risks, and next checkpoints.",
     staff: [
       {
         role: "Engineering Lead",

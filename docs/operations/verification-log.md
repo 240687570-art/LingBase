@@ -1,5 +1,36 @@
 # Verification Log
 
+## 2026-05-18 Demo Paid Pilot Kickoff Agenda
+
+Scope:
+
+- Dashboard AI Control now has a paid pilot kickoff agenda for attendees, scope lock, timeline, metrics, and checkpoints.
+- Operators can copy the kickoff agenda once the customer accepts the paid pilot.
+- Existing paid pilot customer message, approval checklist, offer brief, pilot expansion recommendation, pilot success scorecard, pilot launch checklist, customer pilot readiness summary, escalation owner briefing, follow-up risk escalation, validation follow-up tracker, decision log, owner matrix, prep checklist, invite, agenda, approval cards, and recap buttons remain available.
+- AI Control queue now points to paid pilot kickoff recap as the next post-demo workflow.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/dashboard
+npm run build --workspace @lingbase/dashboard
+npm run typecheck --workspace @lingbase/api
+npm test -- --test-reporter=spec apps/api/src/automation-status.test.ts
+Invoke-WebRequest -UseBasicParsing http://localhost:4300/v0/automation/status -TimeoutSec 5
+git diff --check
+```
+
+Results:
+
+- Dashboard typecheck passed.
+- Dashboard build passed.
+- API typecheck passed.
+- Focused automation status test run passed.
+- API status endpoint returned 200.
+- Git diff whitespace check passed.
+- Browser verification confirmed the paid pilot kickoff agenda copy action renders and remains enabled.
+- Browser verification confirmed four agenda items, customer message, approval checklist, and offer brief remain visible.
+
 ## 2026-05-18 Demo Paid Pilot Customer Message
 
 Scope:
