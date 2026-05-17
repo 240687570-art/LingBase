@@ -1,5 +1,36 @@
 # Verification Log
 
+## 2026-05-18 Demo Debrief Route Export
+
+Scope:
+
+- Dashboard AI Control now has a standalone copy action for the post-demo owner routing note.
+- Operators can copy only the role distribution without copying the full debrief package.
+- The existing debrief template and full debrief package copy actions remain available.
+- AI Control queue now points to a customer-facing recap draft as the next post-demo workflow.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/dashboard
+npm run build --workspace @lingbase/dashboard
+npm run typecheck --workspace @lingbase/api
+npm test -- --test-reporter=spec apps/api/src/automation-status.test.ts
+Invoke-WebRequest -UseBasicParsing http://localhost:4300/v0/automation/status -TimeoutSec 5
+git diff --check
+```
+
+Results:
+
+- Dashboard typecheck passed.
+- Dashboard build passed.
+- API typecheck passed.
+- Focused automation status test run passed.
+- API status endpoint returned 200.
+- Git diff whitespace check passed.
+- Browser verification confirmed the route export button renders and remains enabled.
+- Browser verification confirmed three owner routing cards remain visible.
+
 ## 2026-05-17 Demo Debrief Owner Routing
 
 Scope:

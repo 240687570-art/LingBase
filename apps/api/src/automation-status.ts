@@ -427,8 +427,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add demo debrief route export",
-      status: "running",
+      status: "done",
       detail: "Let operators copy the post-demo owner routing as a standalone handoff note."
+    },
+    {
+      label: "Add demo customer recap draft",
+      status: "running",
+      detail: "Give operators a customer-facing recap draft after demos so follow-up can happen faster."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -497,6 +502,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_18_demo_debrief_route_export",
+      completedAt: "2026-05-18T00:25:00.000Z",
+      summary: "Added a standalone Dashboard copy action for the post-demo owner routing note.",
+      commit: "0acef21 feat: add demo debrief route export",
+      verification: "api and dashboard typecheck passed; focused tests passed; dashboard build passed; diff whitespace check passed; API status returned 200; browser verified route export button, three owner routing cards, and enabled debrief copy actions render"
+    },
     {
       id: "run_2026_05_17_demo_debrief_owner_routing",
       completedAt: "2026-05-17T23:55:00.000Z",
@@ -1772,8 +1784,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "62023bb feat: add demo debrief owner routing",
-    nextRecommendedAction: "Add demo debrief route export so operators can copy the post-demo routing as a standalone handoff note.",
+    lastCompletedCommit: "0acef21 feat: add demo debrief route export",
+    nextRecommendedAction: "Add demo customer recap draft so operators can send a customer-facing follow-up note after demos.",
     staff: [
       {
         role: "Engineering Lead",
