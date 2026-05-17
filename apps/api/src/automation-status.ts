@@ -562,8 +562,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add demo paid pilot customer success handoff",
-      status: "running",
+      status: "done",
       detail: "Prepare the post-conversion handoff package for customer success, delivery owners, support cadence, metrics, and open risks."
+    },
+    {
+      label: "Add demo customer success monthly review",
+      status: "running",
+      detail: "Prepare a monthly customer success review for usage, value delivered, support quality, risks, and expansion opportunities."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -632,6 +637,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_18_demo_paid_pilot_customer_success_handoff",
+      completedAt: "2026-05-18T13:55:00.000Z",
+      summary: "Added a paid pilot customer success handoff package for owners, support cadence, metrics, and open risks.",
+      commit: "cb77b44 feat: add demo paid pilot success handoff",
+      verification: "dashboard typecheck and build passed; diff whitespace check passed; browser verified paid pilot customer success handoff copy action, four handoff items, conversion recommendation, acceptance checklist, and risk report render"
+    },
     {
       id: "run_2026_05_18_demo_paid_pilot_conversion_recommendation",
       completedAt: "2026-05-18T13:25:00.000Z",
@@ -2096,8 +2108,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "f73404f feat: add demo paid pilot conversion recommendation",
-    nextRecommendedAction: "Add demo paid pilot customer success handoff so converted pilots have owners, support cadence, metrics, and open risks ready for long-term operation.",
+    lastCompletedCommit: "cb77b44 feat: add demo paid pilot success handoff",
+    nextRecommendedAction: "Add demo customer success monthly review so converted customers have usage, value delivered, support quality, risks, and expansion opportunities reviewed monthly.",
     staff: [
       {
         role: "Engineering Lead",

@@ -1,5 +1,36 @@
 # Verification Log
 
+## 2026-05-18 Demo Paid Pilot Customer Success Handoff
+
+Scope:
+
+- Dashboard AI Control now has a paid pilot customer success handoff package for owners, support cadence, metrics, and open risks.
+- Operators can copy the handoff package after conversion so sales, customer success, support, and delivery know who owns long-term operation.
+- Existing paid pilot conversion recommendation, acceptance checklist, risk escalation report, weekly review, kickoff recap, kickoff agenda, customer message, approval checklist, offer brief, pilot expansion recommendation, pilot success scorecard, pilot launch checklist, customer pilot readiness summary, escalation owner briefing, follow-up risk escalation, validation follow-up tracker, decision log, owner matrix, prep checklist, invite, agenda, approval cards, and recap buttons remain available.
+- AI Control queue now points to customer success monthly review as the next post-conversion operating workflow.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/dashboard
+npm run build --workspace @lingbase/dashboard
+npm run typecheck --workspace @lingbase/api
+npm test -- --test-reporter=spec apps/api/src/automation-status.test.ts
+Invoke-WebRequest -UseBasicParsing http://localhost:4300/v0/automation/status -TimeoutSec 5
+git diff --check
+```
+
+Results:
+
+- Dashboard typecheck passed.
+- Dashboard build passed.
+- API typecheck passed.
+- Focused automation status test run passed.
+- API status endpoint returned 200.
+- Git diff whitespace check passed.
+- Browser verification confirmed the paid pilot customer success handoff copy action renders and remains enabled.
+- Browser verification confirmed four handoff items, conversion recommendation, acceptance checklist, and risk report remain visible.
+
 ## 2026-05-18 Demo Paid Pilot Conversion Recommendation
 
 Scope:
