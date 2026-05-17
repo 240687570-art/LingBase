@@ -1,5 +1,37 @@
 # Verification Log
 
+## 2026-05-18 Demo Recap Send Checklist
+
+Scope:
+
+- Dashboard AI Control now shows a customer recap send-before-review checklist.
+- The checklist covers actual demo scope, production commitment limits, environment/account dependencies, and next-step ownership.
+- The existing customer recap copy action remains available.
+- AI Control queue now points to a recap checklist export as the next post-demo workflow.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/dashboard
+npm run build --workspace @lingbase/dashboard
+npm run typecheck --workspace @lingbase/api
+npm test -- --test-reporter=spec apps/api/src/automation-status.test.ts
+Invoke-WebRequest -UseBasicParsing http://localhost:4300/v0/automation/status -TimeoutSec 5
+git diff --check
+```
+
+Results:
+
+- Dashboard typecheck passed.
+- Dashboard build passed.
+- API typecheck passed.
+- Focused automation status test run passed.
+- API status endpoint returned 200.
+- Git diff whitespace check passed.
+- Browser verification confirmed four recap send checklist items render.
+- Browser verification confirmed the customer recap copy action remains enabled.
+- Browser verification confirmed the debrief copy actions remain visible.
+
 ## 2026-05-18 Demo Customer Recap Draft
 
 Scope:

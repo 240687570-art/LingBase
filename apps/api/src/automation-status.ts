@@ -437,8 +437,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add demo recap send checklist",
-      status: "running",
+      status: "done",
       detail: "Show the review steps operators should complete before sending the customer-facing recap."
+    },
+    {
+      label: "Add demo recap checklist export",
+      status: "running",
+      detail: "Let operators copy the customer recap send checklist for internal review before sending."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -507,6 +512,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_18_demo_recap_send_checklist",
+      completedAt: "2026-05-18T01:25:00.000Z",
+      summary: "Added a send-before-review checklist for customer-facing demo recap notes.",
+      commit: "a9fd41c feat: add demo recap send checklist",
+      verification: "api and dashboard typecheck passed; focused tests passed; dashboard build passed; diff whitespace check passed; API status returned 200; browser verified four recap send checklist items, enabled customer recap copy action, and debrief buttons render"
+    },
     {
       id: "run_2026_05_18_demo_customer_recap_draft",
       completedAt: "2026-05-18T00:55:00.000Z",
@@ -1796,8 +1808,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "c3c10ba feat: add demo customer recap draft",
-    nextRecommendedAction: "Add demo recap send checklist so operators can review customer-facing notes before sending.",
+    lastCompletedCommit: "a9fd41c feat: add demo recap send checklist",
+    nextRecommendedAction: "Add demo recap checklist export so operators can copy the send-before-review checklist for internal approval.",
     staff: [
       {
         role: "Engineering Lead",
