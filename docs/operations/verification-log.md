@@ -1,5 +1,35 @@
 # Verification Log
 
+## 2026-05-17 Demo Readiness History
+
+Scope:
+
+- Automation status now includes recent demo readiness history.
+- Dashboard AI Control shows recent readiness snapshots inside the demo readiness card.
+- The history derives from current service posture and recent smoke check records.
+- AI Control queue now points to demo readiness focus filters as the next usability improvement.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/api
+npm run typecheck --workspace @lingbase/dashboard
+npm test -- --test-reporter=spec apps/api/src/automation-status.test.ts packages/sdk-js/src/index.test.ts
+npm run build --workspace @lingbase/dashboard
+git diff --check
+Invoke-WebRequest -UseBasicParsing http://localhost:4300/v0/automation/status -TimeoutSec 5
+```
+
+Results:
+
+- API typecheck passed.
+- Dashboard typecheck passed.
+- Focused API and SDK tests passed.
+- Dashboard build passed.
+- Git diff whitespace check passed.
+- API status returned 200.
+- Browser verification confirmed five readiness history rows render in AI Control.
+
 ## 2026-05-17 Demo Readiness Handoff Export
 
 Scope:

@@ -322,8 +322,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add demo readiness history",
-      status: "running",
+      status: "done",
       detail: "Track recent demo readiness snapshots so operators can compare local readiness over time."
+    },
+    {
+      label: "Add demo readiness focus filters",
+      status: "running",
+      detail: "Let operators quickly focus on blockers, warnings, or ready checks inside the demo readiness card."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -392,6 +397,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_17_demo_readiness_history",
+      completedAt: "2026-05-17T13:55:00.000Z",
+      summary: "Added recent demo readiness history to automation status and Dashboard AI Control.",
+      commit: "8b67f44 feat: add demo readiness history",
+      verification: "api and dashboard typecheck passed; focused tests passed; dashboard build passed; diff whitespace check passed; API status returned 200; browser verified five readiness history rows render"
+    },
     {
       id: "run_2026_05_17_demo_readiness_handoff_export",
       completedAt: "2026-05-17T13:25:00.000Z",
@@ -1301,8 +1313,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "3645f92 feat: add demo readiness handoff export",
-    nextRecommendedAction: "Add demo readiness history so operators can compare local readiness snapshots over time.",
+    lastCompletedCommit: "8b67f44 feat: add demo readiness history",
+    nextRecommendedAction: "Add demo readiness focus filters so operators can quickly isolate blockers, warnings, or ready checks.",
     staff: [
       {
         role: "Engineering Lead",
