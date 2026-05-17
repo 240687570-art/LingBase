@@ -1470,6 +1470,13 @@ function AiControlPanel(props: {
   const filteredDemoPrepChecklist = demoReadiness?.prepChecklist.filter((item) =>
     demoPrepFilter === "all" ? true : item.state === demoPrepFilter
   ) ?? [];
+  const activeDemoPrepFilterLabel = demoPrepFilterOptions.find((option) => option.value === demoPrepFilter)?.label ?? "当前筛选";
+  const demoPrepChecklistExport = demoReadiness ? [
+    `演示前清单（${activeDemoPrepFilterLabel} ${filteredDemoPrepChecklist.length}/${demoReadiness.prepChecklist.length}）`,
+    ...filteredDemoPrepChecklist.map((item, index) =>
+      `${index + 1}. ${prepStateLabel[item.state]} / ${recoveryPriorityLabel[item.priority]} / ${item.label}: ${item.action}\n状态说明：${item.stateDetail}\n命令或提示：${item.command}\nRunbook：${item.docPath}`
+    )
+  ].join("\n") : "";
   const showDemoReadinessBlockers = demoReadinessFilter === "all" || demoReadinessFilter === "blocked";
   const showDemoReadinessWarnings = demoReadinessFilter === "all" || demoReadinessFilter === "warning";
 
@@ -1589,15 +1596,10 @@ function AiControlPanel(props: {
                   <small>演示前清单</small>
                   <button
                     type="button"
-                    disabled={props.disabled}
-                    onClick={() => void props.copyText([
-                      "演示前清单",
-                      ...demoReadiness.prepChecklist.map((item, index) =>
-                        `${index + 1}. ${prepStateLabel[item.state]} / ${recoveryPriorityLabel[item.priority]} / ${item.label}: ${item.action}\n状态说明：${item.stateDetail}\n命令或提示：${item.command}\nRunbook：${item.docPath}`
-                      )
-                    ].join("\n"))}
+                    disabled={props.disabled || filteredDemoPrepChecklist.length === 0}
+                    onClick={() => void props.copyText(demoPrepChecklistExport)}
                   >
-                    复制清单
+                    复制当前筛选
                   </button>
                 </div>
                 <div className="demo-prep-filter" role="group" aria-label="Demo prep checklist filter">
