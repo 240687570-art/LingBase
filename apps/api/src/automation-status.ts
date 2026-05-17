@@ -522,8 +522,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add demo paid pilot approval checklist",
-      status: "running",
+      status: "done",
       detail: "Track the internal approvals needed before sending paid pilot scope, pricing, terms, and delivery promises to the customer."
+    },
+    {
+      label: "Add demo paid pilot customer message",
+      status: "running",
+      detail: "Draft the customer-facing paid pilot message after approvals are complete, including scope, terms, next steps, and decision request."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -592,6 +597,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_18_demo_paid_pilot_approval_checklist",
+      completedAt: "2026-05-18T09:55:00.000Z",
+      summary: "Added a paid pilot approval checklist for scope, pricing, terms, and delivery promises.",
+      commit: "7099022 feat: add demo paid pilot approval checklist",
+      verification: "dashboard typecheck and build passed; diff whitespace check passed; browser verified paid pilot approval checklist copy action, four approval items, offer brief, expansion recommendation, and scorecard render"
+    },
     {
       id: "run_2026_05_18_demo_paid_pilot_offer_brief",
       completedAt: "2026-05-18T09:25:00.000Z",
@@ -2000,8 +2012,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "67ea6ae feat: add demo paid pilot offer brief",
-    nextRecommendedAction: "Add demo paid pilot approval checklist so internal approvals are tracked before sales sends scope, pricing, terms, and delivery promises.",
+    lastCompletedCommit: "7099022 feat: add demo paid pilot approval checklist",
+    nextRecommendedAction: "Add demo paid pilot customer message so sales can send approved scope, terms, next steps, and decision request to the customer.",
     staff: [
       {
         role: "Engineering Lead",
