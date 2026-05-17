@@ -507,8 +507,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add demo pilot success scorecard",
-      status: "running",
+      status: "done",
       detail: "Define the scorecard that judges pilot success using business, reliability, support, and customer confidence signals."
+    },
+    {
+      label: "Add demo pilot expansion recommendation",
+      status: "running",
+      detail: "Recommend whether a successful pilot should expand usage, convert to paid pilot, or enter private deployment planning."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -577,6 +582,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_18_demo_pilot_success_scorecard",
+      completedAt: "2026-05-18T08:25:00.000Z",
+      summary: "Added a pilot success scorecard for business, reliability, support, and customer confidence signals.",
+      commit: "4b7ed7e feat: add demo pilot success scorecard",
+      verification: "dashboard typecheck and build passed; diff whitespace check passed; browser verified pilot success scorecard copy action, four scorecard signals, pilot launch checklist, readiness summary, and escalation owner briefing render"
+    },
     {
       id: "run_2026_05_18_demo_pilot_launch_checklist",
       completedAt: "2026-05-18T07:55:00.000Z",
@@ -1964,8 +1976,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "0e3d237 feat: add demo pilot launch checklist",
-    nextRecommendedAction: "Add demo pilot success scorecard so the team can judge pilot success across business, reliability, support, and customer confidence.",
+    lastCompletedCommit: "4b7ed7e feat: add demo pilot success scorecard",
+    nextRecommendedAction: "Add demo pilot expansion recommendation so the team can decide usage expansion, paid pilot, or private deployment planning.",
     staff: [
       {
         role: "Engineering Lead",
