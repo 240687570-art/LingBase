@@ -447,8 +447,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add demo approval handoff summary",
-      status: "running",
+      status: "done",
       detail: "Summarize which demo follow-up items need founder, cloud, or customer approval before execution."
+    },
+    {
+      label: "Add demo approval handoff export",
+      status: "running",
+      detail: "Let operators copy the approval handoff summary for founder and customer-side review."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -517,6 +522,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_18_demo_approval_handoff_summary",
+      completedAt: "2026-05-18T02:25:00.000Z",
+      summary: "Added an approval handoff summary for founder, cloud/environment, and customer-side confirmations after demos.",
+      commit: "0e0f0d7 feat: add demo approval handoff summary",
+      verification: "api and dashboard typecheck passed; focused tests passed; dashboard build passed; diff whitespace check passed; API status returned 200; browser verified three approval handoff cards, recap buttons, and checklist items render"
+    },
     {
       id: "run_2026_05_18_demo_recap_checklist_export",
       completedAt: "2026-05-18T01:55:00.000Z",
@@ -1820,8 +1832,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "e8b3c55 feat: add demo recap checklist export",
-    nextRecommendedAction: "Add demo approval handoff summary so operators can separate founder, cloud, and customer approvals before follow-up.",
+    lastCompletedCommit: "0e0f0d7 feat: add demo approval handoff summary",
+    nextRecommendedAction: "Add demo approval handoff export so operators can copy approval items for founder and customer-side review.",
     staff: [
       {
         role: "Engineering Lead",

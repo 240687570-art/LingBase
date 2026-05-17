@@ -1,5 +1,36 @@
 # Verification Log
 
+## 2026-05-18 Demo Approval Handoff Summary
+
+Scope:
+
+- Dashboard AI Control now shows a post-demo approval handoff summary.
+- The summary separates founder approval, cloud/environment approval, and customer-side confirmation.
+- Each approval card shows owner, decision scope, and what remains blocked until confirmation.
+- AI Control queue now points to approval handoff export as the next post-demo workflow.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/dashboard
+npm run build --workspace @lingbase/dashboard
+npm run typecheck --workspace @lingbase/api
+npm test -- --test-reporter=spec apps/api/src/automation-status.test.ts
+Invoke-WebRequest -UseBasicParsing http://localhost:4300/v0/automation/status -TimeoutSec 5
+git diff --check
+```
+
+Results:
+
+- Dashboard typecheck passed.
+- Dashboard build passed.
+- API typecheck passed.
+- Focused automation status test run passed.
+- API status endpoint returned 200.
+- Git diff whitespace check passed.
+- Browser verification confirmed three approval handoff cards render.
+- Browser verification confirmed recap buttons and checklist items remain visible.
+
 ## 2026-05-18 Demo Recap Checklist Export
 
 Scope:
