@@ -1594,6 +1594,10 @@ function AiControlPanel(props: {
       detail: "必须带上下一次端到端验证清单、负责人和预期时间。"
     }
   ];
+  const demoRecapChecklistExport = [
+    "LingBase 客户纪要发送前检查清单",
+    ...demoRecapSendChecklist.map((item, index) => `${index + 1}. ${item.label}: ${item.detail}`)
+  ].join("\n");
   const filteredDemoReadinessChecks = demoReadiness?.checks.filter((check) =>
     demoReadinessFilter === "all" ? true : check.status === demoReadinessFilter
   ).sort((left, right) => {
@@ -1816,6 +1820,9 @@ function AiControlPanel(props: {
                   </div>
                   <button type="button" disabled={props.disabled} onClick={() => void props.copyText(demoCustomerRecapDraft)}>
                     复制客户纪要
+                  </button>
+                  <button type="button" disabled={props.disabled} onClick={() => void props.copyText(demoRecapChecklistExport)}>
+                    复制检查清单
                   </button>
                 </div>
                 <div className="demo-recap-send-checklist" aria-label="客户纪要发送前检查清单">
