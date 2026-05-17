@@ -1292,46 +1292,46 @@ export function buildAutomationStatus(): AutomationStatusResponse {
   ].slice(0, 5);
   const demoReadiness: AutomationStatusResponse["demoReadiness"] = {
     status: demoReadinessStatus,
-    title: demoReadinessStatus === "ready" ? "Local demo is ready" :
-      demoReadinessStatus === "warning" ? "Local demo is usable with warnings" :
-        "Local demo is blocked",
-    summary: demoReadinessStatus === "ready" ? "Core local checks are passing and the Dashboard can be used for a customer walkthrough." :
-      demoReadinessStatus === "warning" ? "The Dashboard can be shown, but data-plane or production-adjacent checks need context during the walkthrough." :
-        "Resolve blocked service or failed smoke checks before presenting this as a working end-to-end demo.",
+    title: demoReadinessStatus === "ready" ? "本地演示已就绪" :
+      demoReadinessStatus === "warning" ? "本地演示可用但有提醒" :
+        "本地演示存在阻塞",
+    summary: demoReadinessStatus === "ready" ? "核心本地检查已通过，可以用于客户演示。" :
+      demoReadinessStatus === "warning" ? "Dashboard 可以演示，但数据层或生产相关检查需要在讲解时说明。" :
+        "正式演示端到端能力前，需要先处理阻塞服务或失败的烟测。",
     updatedAt: latestSmokeCheckedAt ?? new Date().toISOString(),
     checks: [
       {
-        label: "Runtime control plane",
+        label: "运行控制面",
         status: smokeChecks.find((check) => check.id === "smoke_runtime_status")?.lastResult.status === "passed" ? "ready" : "warning",
-        detail: smokeChecks.find((check) => check.id === "smoke_runtime_status")?.lastResult.summary ?? "Runtime smoke has not run.",
-        nextAction: "Run npm run test:runtime-status before a customer walkthrough.",
+        detail: smokeChecks.find((check) => check.id === "smoke_runtime_status")?.lastResult.summary ?? "运行状态烟测还没有执行。",
+        nextAction: "客户演示前运行 npm run test:runtime-status。",
         recoveryAction: {
-          label: "Copy runtime smoke command",
+          label: "复制运行烟测命令",
           command: "npm run test:runtime-status",
           docPath: "docs/operations/runtime-status-smoke.md"
         }
       },
       {
-        label: "Template data preview",
+        label: "模板数据预览",
         status: smokeChecks.find((check) => check.id === "smoke_template_row_preview")?.lastResult.status === "passed" ? "ready" : "warning",
-        detail: smokeChecks.find((check) => check.id === "smoke_template_row_preview")?.lastResult.summary ?? "Template preview smoke has not run.",
-        nextAction: "Start Postgres or keep this as a UI-only walkthrough until Docker is available.",
+        detail: smokeChecks.find((check) => check.id === "smoke_template_row_preview")?.lastResult.summary ?? "模板预览烟测还没有执行。",
+        nextAction: "启动 Postgres 后复测；如果 Docker 不可用，就只做 UI 流程演示。",
         recoveryAction: {
-          label: "Copy template smoke command",
+          label: "复制模板烟测命令",
           command: "npm run test:template-preview",
           docPath: "docs/operations/template-row-preview-smoke.md"
         }
       },
       {
-        label: "Infrastructure blockers",
+        label: "基础设施阻塞",
         status: blockedServiceChecks.length > 0 ? "blocked" : warningServiceChecks.length > 0 ? "warning" : "ready",
-        detail: blockedServiceChecks.length > 0 ? `${blockedServiceChecks.length} service check(s) are blocked.` :
-          warningServiceChecks.length > 0 ? `${warningServiceChecks.length} service check(s) have warnings.` :
-            "No blocked service checks.",
-        nextAction: blockedServiceChecks[0]?.nextAction ?? warningServiceChecks[0]?.nextAction ?? "Keep local API and Dashboard running.",
+        detail: blockedServiceChecks.length > 0 ? `${blockedServiceChecks.length} 项服务检查被阻塞。` :
+          warningServiceChecks.length > 0 ? `${warningServiceChecks.length} 项服务检查有提醒。` :
+            "没有被阻塞的服务检查。",
+        nextAction: blockedServiceChecks[0]?.nextAction ?? warningServiceChecks[0]?.nextAction ?? "保持本地 API 和 Dashboard 运行。",
         recoveryAction: {
-          label: "Copy infra runbook hint",
-          command: blockedServiceChecks[0]?.nextAction ?? warningServiceChecks[0]?.nextAction ?? "Keep local API and Dashboard running.",
+          label: "复制基础设施恢复提示",
+          command: blockedServiceChecks[0]?.nextAction ?? warningServiceChecks[0]?.nextAction ?? "保持本地 API 和 Dashboard 运行。",
           docPath: "docs/operations/verification-log.md"
         }
       }

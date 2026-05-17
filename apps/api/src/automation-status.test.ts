@@ -54,11 +54,12 @@ test("builds automation status for the AI control console", () => {
   assert.equal(status.smokeChecks.every((check) => Array.isArray(check.history)), true);
   assert.equal(status.smokeChecks.every((check) => check.remediation.nextSteps.length > 0), true);
   assert.equal(status.smokeChecks.every((check) => check.remediation.escalation.length > 0), true);
-  assert.match(status.demoReadiness.title, /demo/i);
+  assert.match(status.demoReadiness.title, /演示/);
   assert.equal(status.demoReadiness.checks.length > 0, true);
   assert.equal(status.demoReadiness.checks.every((check) => check.nextAction.length > 0), true);
   assert.equal(status.demoReadiness.checks.every((check) => check.recoveryAction.command.length > 0), true);
   assert.equal(status.demoReadiness.checks.every((check) => check.recoveryAction.docPath.length > 0), true);
+  assert.equal(status.demoReadiness.checks.some((check) => check.recoveryAction.label.includes("复制")), true);
   assert.equal(Array.isArray(status.demoReadiness.blockers), true);
   assert.equal(Array.isArray(status.demoReadiness.warnings), true);
   assert.equal(status.demoReadiness.history.length > 0, true);

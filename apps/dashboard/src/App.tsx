@@ -1426,17 +1426,17 @@ function AiControlPanel(props: {
     return check.lastResult.status === smokeFilter;
   });
   const demoReadinessHandoff = demoReadiness ? [
-    `Demo readiness: ${demoReadiness.status}`,
+    `演示状态: ${demoReadiness.status}`,
     demoReadiness.title,
     demoReadiness.summary,
-    `Updated: ${demoReadiness.updatedAt}`,
-    "Checks:",
-    ...demoReadiness.checks.map((check) => `- ${check.label}: ${check.status} - ${check.detail}; next: ${check.nextAction}`),
-    "Blockers:",
+    `更新时间: ${demoReadiness.updatedAt}`,
+    "检查项:",
+    ...demoReadiness.checks.map((check) => `- ${check.label}: ${check.status} - ${check.detail}; 下一步: ${check.nextAction}`),
+    "阻塞项:",
     ...(demoReadiness.blockers.length > 0 ? demoReadiness.blockers.map((blocker) => `- ${blocker}`) : ["- None"]),
-    "Warnings:",
+    "提醒项:",
     ...(demoReadiness.warnings.length > 0 ? demoReadiness.warnings.map((warning) => `- ${warning}`) : ["- None"]),
-    `Next recommended action: ${props.automationStatus?.nextRecommendedAction ?? "Continue local verification."}`
+    `下一步建议: ${props.automationStatus?.nextRecommendedAction ?? "继续本地验证。"}`
   ].join("\n") : "";
   const filteredDemoReadinessChecks = demoReadiness?.checks.filter((check) =>
     demoReadinessFilter === "all" ? true : check.status === demoReadinessFilter
@@ -1536,7 +1536,14 @@ function AiControlPanel(props: {
                     <button
                       type="button"
                       disabled={props.disabled}
-                      onClick={() => void props.copyText(`${check.recoveryAction.command}\nRunbook: ${check.recoveryAction.docPath}`)}
+                      onClick={() => void props.copyText([
+                        `恢复动作：${check.recoveryAction.label}`,
+                        `检查项：${check.label}`,
+                        `状态：${check.status}`,
+                        `建议：${check.nextAction}`,
+                        `命令或提示：${check.recoveryAction.command}`,
+                        `Runbook：${check.recoveryAction.docPath}`
+                      ].join("\n"))}
                     >
                       {check.recoveryAction.label}
                     </button>
