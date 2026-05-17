@@ -1757,6 +1757,38 @@ function AiControlPanel(props: {
       `${index + 1}. ${item.decision}\n状态：${item.status}\n负责人：${item.owner}\n下一步：${item.nextStep}`
     )
   ].join("\n\n");
+  const demoValidationFollowUpTracker = [
+    {
+      action: "发送会后纪要",
+      owner: "客户成功 / 销售负责人",
+      due: "会后 2 小时内",
+      customerNext: "确认纪要、验证范围和下一次会议时间。"
+    },
+    {
+      action: "补齐环境权限",
+      owner: "客户 IT / Engineering Lead",
+      due: "会后 1 个工作日内",
+      customerNext: "提供云账号、域名备案、短信/邮件通道和测试数据权限。"
+    },
+    {
+      action: "确认承诺边界",
+      owner: "Founder / 销售负责人",
+      due: "报价或生产承诺前",
+      customerNext: "确认价格、SLA、上线节奏和真实客户数据使用范围。"
+    },
+    {
+      action: "安排复验演示",
+      owner: "实施负责人 / Engineering Lead",
+      due: "阻塞项解除后 24 小时内",
+      customerNext: "参与复验并确认是否进入试点或私有化部署准备。"
+    }
+  ];
+  const demoValidationFollowUpExport = [
+    "LingBase 客户验证会后跟进追踪器",
+    ...demoValidationFollowUpTracker.map((item, index) =>
+      `${index + 1}. ${item.action}\n负责人：${item.owner}\n截止时间：${item.due}\n客户侧下一步：${item.customerNext}`
+    )
+  ].join("\n\n");
   const filteredDemoReadinessChecks = demoReadiness?.checks.filter((check) =>
     demoReadinessFilter === "all" ? true : check.status === demoReadinessFilter
   ).sort((left, right) => {
@@ -2090,6 +2122,26 @@ function AiControlPanel(props: {
                       <strong>{item.decision}</strong>
                       <span>负责人：{item.owner}</span>
                       <em>{item.nextStep}</em>
+                    </article>
+                  ))}
+                </div>
+                <div className="demo-validation-follow-up">
+                  <div>
+                    <small>会后跟进追踪器</small>
+                    <strong>把每个会后动作绑定负责人、截止时间和客户侧下一步</strong>
+                    <span>适合销售、实施、工程和客户成功每天同步验证推进状态。</span>
+                  </div>
+                  <button type="button" disabled={props.disabled} onClick={() => void props.copyText(demoValidationFollowUpExport)}>
+                    复制跟进追踪
+                  </button>
+                </div>
+                <div className="demo-validation-follow-up-items">
+                  {demoValidationFollowUpTracker.map((item) => (
+                    <article key={item.action}>
+                      <small>{item.due}</small>
+                      <strong>{item.action}</strong>
+                      <span>负责人：{item.owner}</span>
+                      <em>{item.customerNext}</em>
                     </article>
                   ))}
                 </div>
