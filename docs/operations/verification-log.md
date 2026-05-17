@@ -8,6 +8,7 @@ Scope:
 - Added `scripts/runtime-status-smoke.mjs` and shared smoke result merge utility.
 - AI Control now lists runtime status smoke alongside template preview smoke.
 - Smoke results now preserve multiple check outcomes in `docs/operations/smoke-check-results.json`.
+- AI Control queue now points to smoke check result history as the next reliability improvement.
 
 Commands:
 

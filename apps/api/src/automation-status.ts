@@ -319,6 +319,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
     {
+      id: "run_2026_05_17_runtime_status_smoke",
+      completedAt: "2026-05-17T10:15:00.000Z",
+      summary: "Added a lightweight runtime status smoke check for API health, runtime warnings, automation status, and pre-demo AI Control verification.",
+      commit: "68faf26 feat: add runtime status smoke check",
+      verification: "script syntax checks, runtime smoke, template smoke, typecheck, focused tests, build, API readback, Dashboard 200, and browser AI Control verification passed"
+    },
+    {
       id: "run_2026_05_17_smoke_check_results",
       completedAt: "2026-05-17T09:40:00.000Z",
       summary: "Recorded template smoke check outcomes in a non-secret handover file and surfaced the latest result in AI Control.",
@@ -1081,8 +1088,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "ec91351 feat: record smoke check results",
-    nextRecommendedAction: "Add a runtime status smoke check so API health, runtime warnings, and automation status can be verified before deeper product demos.",
+    lastCompletedCommit: "68faf26 feat: add runtime status smoke check",
+    nextRecommendedAction: "Add smoke check result history so operators can compare recent local verification outcomes over time.",
     staff: [
       {
         role: "Engineering Lead",
