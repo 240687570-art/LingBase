@@ -36,6 +36,7 @@ const apiUrl = import.meta.env.VITE_LINGBASE_API_URL ?? "http://localhost:4300";
 
 type Panel = "quickstart" | "keys" | "database" | "auth" | "storage" | "ai" | "control";
 type NoticeTone = "info" | "error" | "success";
+type SmokeFilter = "all" | "passed" | "skipped" | "failed" | "blocked";
 
 const navItems: Array<{ label: string; value: Panel; icon: typeof ListChecks }> = [
   { label: "开始接入", value: "quickstart", icon: ListChecks },
@@ -1394,8 +1395,27 @@ function AiControlPanel(props: {
   const goToMarketActions = props.automationStatus?.goToMarketActions ?? [];
   const salesAssets = props.automationStatus?.salesAssets ?? [];
   const smokeChecks = props.automationStatus?.smokeChecks ?? [];
+  const [smokeFilter, setSmokeFilter] = useState<SmokeFilter>("all");
   const approvalGates = props.automationStatus?.approvalGates ?? aiDecisionGates;
   const activeWarnings = props.runtimeStatus?.warnings ?? [];
+  const smokeFilterOptions: Array<{ label: string; value: SmokeFilter }> = [
+    { label: "全部", value: "all" },
+    { label: "通过", value: "passed" },
+    { label: "跳过", value: "skipped" },
+    { label: "失败", value: "failed" },
+    { label: "阻塞", value: "blocked" }
+  ];
+  const filteredSmokeChecks = smokeChecks.filter((check) => {
+    if (smokeFilter === "all") {
+      return true;
+    }
+
+    if (smokeFilter === "blocked") {
+      return check.status === "blocked";
+    }
+
+    return check.lastResult.status === smokeFilter;
+  });
 
   return (
     <section className="control-console">
@@ -1731,9 +1751,34 @@ function AiControlPanel(props: {
           </div>
           <TerminalSquare size={20} />
         </div>
+        <div className="smoke-filter-row" role="group" aria-label="Smoke check filter">
+          {smokeFilterOptions.map((option) => {
+            const count = smokeChecks.filter((check) => {
+              if (option.value === "all") {
+                return true;
+              }
+              if (option.value === "blocked") {
+                return check.status === "blocked";
+              }
+              return check.lastResult.status === option.value;
+            }).length;
+
+            return (
+              <button
+                key={option.value}
+                type="button"
+                className={smokeFilter === option.value ? "active" : ""}
+                onClick={() => setSmokeFilter(option.value)}
+              >
+                {option.label} {count}
+              </button>
+            );
+          })}
+        </div>
         <div className="smoke-grid">
           {smokeChecks.length === 0 ? <EmptyState text="Smoke checks will load after the API is available." /> : null}
-          {smokeChecks.map((check) => (
+          {smokeChecks.length > 0 && filteredSmokeChecks.length === 0 ? <EmptyState text="当前筛选没有匹配的 smoke check。" /> : null}
+          {filteredSmokeChecks.map((check) => (
             <article key={check.id} className={`smoke-item ${check.status}`}>
               <div className="smoke-title">
                 <div>

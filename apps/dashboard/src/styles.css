@@ -1214,6 +1214,28 @@ button:disabled {
   gap: 10px;
 }
 
+.smoke-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.smoke-filter-row button {
+  border: 1px solid #d7d1c4;
+  background: #fff;
+  color: #102c2a;
+  min-height: 34px;
+  padding: 0 12px;
+  cursor: pointer;
+}
+
+.smoke-filter-row button.active {
+  border-color: #2d6b5f;
+  background: #d3ff7f;
+  font-weight: 800;
+}
+
 .smoke-item {
   display: grid;
   gap: 12px;

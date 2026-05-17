@@ -1,5 +1,28 @@
 # Verification Log
 
+## 2026-05-17 Dashboard Smoke Check Filters
+
+Scope:
+
+- AI Control smoke checks now have local filters for all, passed, skipped, failed, and blocked states.
+- Filter buttons show matching counts.
+- Empty filtered states show a clear message instead of an empty panel.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/dashboard
+npm run build --workspace @lingbase/dashboard
+git diff --check
+```
+
+Results:
+
+- Dashboard typecheck passed.
+- Dashboard build passed.
+- Git diff whitespace check passed.
+- Browser verification confirmed all, passed, skipped, and empty failed filter states.
+
 ## 2026-05-17 Smoke Check Result History
 
 Scope:
