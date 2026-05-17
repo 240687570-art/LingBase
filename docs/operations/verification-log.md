@@ -1,5 +1,34 @@
 # Verification Log
 
+## 2026-05-17 Filtered Demo Prep Export
+
+Scope:
+
+- Dashboard AI Control demo prep checklist export now follows the current checklist state filter.
+- Operators can copy only pending, recheck, ready, or all checklist items for focused handoff.
+- AI Control queue now points to demo prep owner hints as the next handoff workflow.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/dashboard
+npm run typecheck --workspace @lingbase/api
+npm test -- --test-reporter=spec apps/api/src/automation-status.test.ts
+npm run build --workspace @lingbase/dashboard
+git diff --check
+Invoke-WebRequest -UseBasicParsing http://localhost:4300/v0/automation/status -TimeoutSec 5
+```
+
+Results:
+
+- Dashboard typecheck passed.
+- API typecheck passed.
+- Focused automation status test run passed across workspaces.
+- Dashboard build passed.
+- Git diff whitespace check passed.
+- API status returned 200.
+- Browser verification confirmed the current filtered checklist export action renders and stays enabled for the recheck filter.
+
 ## 2026-05-17 Demo Prep State Filters
 
 Scope:
