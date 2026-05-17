@@ -2192,6 +2192,59 @@ function AiControlPanel(props: {
       `${index + 1}. ${item.label}\n负责人：${item.owner}\n复盘重点：${item.detail}`
     )
   ].join("\n");
+  const demoPaidPilotRiskEscalationWeeklyReport = [
+    {
+      label: "阻塞事项",
+      owner: "交付负责人",
+      detail: "列出本周仍未解决的技术、客户材料、验收、合规或决策阻塞。"
+    },
+    {
+      label: "影响范围",
+      owner: "Engineering Lead",
+      detail: "说明阻塞对试点时间线、客户体验、数据安全、可靠性和商业转化的影响。"
+    },
+    {
+      label: "决策请求",
+      owner: "Founder / 客户决策人",
+      detail: "明确需要谁在什么时间前做出价格、范围、资源、回滚或升级决策。"
+    },
+    {
+      label: "恢复动作",
+      owner: "客户成功 / Reliability Operator",
+      detail: "记录下一步恢复动作、负责人、截止时间、验证方式和客户沟通口径。"
+    }
+  ];
+  const demoPaidPilotRiskEscalationWeeklyReportExport = [
+    "LingBase 付费试点风险升级周报",
+    "",
+    "一、本周阻塞事项",
+    "- 阻塞编号：",
+    "- 阻塞类型：技术 / 客户材料 / 验收 / 合规 / 商业决策",
+    "- 当前状态：",
+    "- 已尝试动作：",
+    "",
+    "二、影响范围",
+    "- 影响时间线：",
+    "- 影响客户体验：",
+    "- 影响可靠性或数据安全：",
+    "- 影响成交、续费或扩容：",
+    "",
+    "三、需要决策",
+    "- 决策人：",
+    "- 决策内容：",
+    "- 最晚时间：",
+    "- 不决策后果：",
+    "",
+    "四、恢复动作与客户沟通",
+    "- LingBase 下一步：",
+    "- 客户下一步：",
+    "- 验证方式：",
+    "- 对客户说法：",
+    "",
+    ...demoPaidPilotRiskEscalationWeeklyReport.map((item, index) =>
+      `${index + 1}. ${item.label}\n负责人：${item.owner}\n升级重点：${item.detail}`
+    )
+  ].join("\n");
   const filteredDemoReadinessChecks = demoReadiness?.checks.filter((check) =>
     demoReadinessFilter === "all" ? true : check.status === demoReadinessFilter
   ).sort((left, right) => {
@@ -2775,6 +2828,25 @@ function AiControlPanel(props: {
                 </div>
                 <div className="demo-paid-pilot-weekly-review-items">
                   {demoPaidPilotWeeklyReview.map((item) => (
+                    <article key={item.label}>
+                      <small>{item.label}</small>
+                      <strong>{item.owner}</strong>
+                      <span>{item.detail}</span>
+                    </article>
+                  ))}
+                </div>
+                <div className="demo-paid-pilot-risk-escalation-weekly-report">
+                  <div>
+                    <small>付费试点风险升级周报</small>
+                    <strong>把阻塞事项、影响范围、决策请求和恢复动作定期上报</strong>
+                    <span>适合每周发给创始人、客户项目负责人和交付负责人，保证风险有人决策、有人恢复。</span>
+                  </div>
+                  <button type="button" disabled={props.disabled} onClick={() => void props.copyText(demoPaidPilotRiskEscalationWeeklyReportExport)}>
+                    复制风险周报
+                  </button>
+                </div>
+                <div className="demo-paid-pilot-risk-escalation-weekly-report-items">
+                  {demoPaidPilotRiskEscalationWeeklyReport.map((item) => (
                     <article key={item.label}>
                       <small>{item.label}</small>
                       <strong>{item.owner}</strong>

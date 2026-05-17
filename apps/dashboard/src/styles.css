@@ -2896,6 +2896,78 @@ button:disabled {
   line-height: 1.45;
 }
 
+.demo-paid-pilot-risk-escalation-weekly-report {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  border: 1px solid rgba(132, 57, 57, 0.24);
+  background: #fff7f5;
+  padding: 10px;
+}
+
+.demo-paid-pilot-risk-escalation-weekly-report div {
+  display: grid;
+  gap: 4px;
+}
+
+.demo-paid-pilot-risk-escalation-weekly-report small {
+  color: #8a3f3f;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.demo-paid-pilot-risk-escalation-weekly-report strong {
+  color: #102c2a;
+  font-size: 13px;
+}
+
+.demo-paid-pilot-risk-escalation-weekly-report span {
+  color: #33433f;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.demo-paid-pilot-risk-escalation-weekly-report button {
+  border: 1px solid #d7d1c4;
+  background: #fff;
+  color: #102c2a;
+  min-height: 34px;
+  padding: 0 10px;
+  cursor: pointer;
+}
+
+.demo-paid-pilot-risk-escalation-weekly-report-items {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.demo-paid-pilot-risk-escalation-weekly-report-items article {
+  display: grid;
+  gap: 5px;
+  border: 1px solid rgba(132, 57, 57, 0.18);
+  background: #fff;
+  padding: 8px;
+}
+
+.demo-paid-pilot-risk-escalation-weekly-report-items small {
+  width: fit-content;
+  border: 1px solid #ecd0ca;
+  background: #fff0ec;
+  color: #8a3f3f;
+  padding: 3px 6px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.demo-paid-pilot-risk-escalation-weekly-report-items strong,
+.demo-paid-pilot-risk-escalation-weekly-report-items span {
+  color: #33433f;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
 .demo-debrief-section {
   display: grid;
   gap: 5px;
@@ -3444,6 +3516,8 @@ button:disabled {
   .demo-paid-pilot-kickoff-recap-items,
   .demo-paid-pilot-weekly-review,
   .demo-paid-pilot-weekly-review-items,
+  .demo-paid-pilot-risk-escalation-weekly-report,
+  .demo-paid-pilot-risk-escalation-weekly-report-items,
   .demo-readiness-grid,
   .demo-readiness-notes,
   .demo-readiness-recovery,
