@@ -1917,6 +1917,38 @@ function AiControlPanel(props: {
       `${index + 1}. ${item.item}\n负责人：${item.owner}\n要求：${item.requirement}\n完成标准：${item.doneWhen}`
     )
   ].join("\n\n");
+  const demoPilotSuccessScorecard = [
+    {
+      signal: "业务闭环",
+      target: "核心业务流程完成率 >= 90%",
+      owner: "客户项目负责人 / 客户成功",
+      evidence: "试点任务记录、客户确认截图、业务验收纪要。"
+    },
+    {
+      signal: "可靠性",
+      target: "关键接口和任务无 P0/P1 阻塞",
+      owner: "Engineering Lead / 客户 IT",
+      evidence: "运行状态、错误日志、回滚记录和复验结果。"
+    },
+    {
+      signal: "支持响应",
+      target: "高优先级问题 4 小时内响应",
+      owner: "实施负责人 / 客户成功",
+      evidence: "问题清单、响应时间、处理人和客户侧确认。"
+    },
+    {
+      signal: "客户信心",
+      target: "客户愿意进入扩容、付费试点或私有化准备",
+      owner: "销售负责人 / Founder",
+      evidence: "客户反馈、下一步会议、预算窗口和决策链确认。"
+    }
+  ];
+  const demoPilotSuccessScorecardExport = [
+    "LingBase 试点成功评分卡",
+    ...demoPilotSuccessScorecard.map((item, index) =>
+      `${index + 1}. ${item.signal}\n目标：${item.target}\n负责人：${item.owner}\n证据：${item.evidence}`
+    )
+  ].join("\n\n");
   const filteredDemoReadinessChecks = demoReadiness?.checks.filter((check) =>
     demoReadinessFilter === "all" ? true : check.status === demoReadinessFilter
   ).sort((left, right) => {
@@ -2350,6 +2382,26 @@ function AiControlPanel(props: {
                       <strong>{item.owner}</strong>
                       <span>{item.requirement}</span>
                       <em>{item.doneWhen}</em>
+                    </article>
+                  ))}
+                </div>
+                <div className="demo-pilot-success-scorecard">
+                  <div>
+                    <small>试点成功评分卡</small>
+                    <strong>用业务、可靠性、支持响应和客户信心判断试点是否成功</strong>
+                    <span>适合试点复盘时给客户侧负责人、Founder 和交付团队统一口径。</span>
+                  </div>
+                  <button type="button" disabled={props.disabled} onClick={() => void props.copyText(demoPilotSuccessScorecardExport)}>
+                    复制评分卡
+                  </button>
+                </div>
+                <div className="demo-pilot-success-items">
+                  {demoPilotSuccessScorecard.map((item) => (
+                    <article key={item.signal}>
+                      <small>{item.signal}</small>
+                      <strong>{item.target}</strong>
+                      <span>负责人：{item.owner}</span>
+                      <em>{item.evidence}</em>
                     </article>
                   ))}
                 </div>

@@ -2298,6 +2298,85 @@ button:disabled {
   line-height: 1.45;
 }
 
+.demo-pilot-success-scorecard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  border: 1px solid rgba(45, 107, 95, 0.28);
+  background: #f4fbff;
+  padding: 10px;
+}
+
+.demo-pilot-success-scorecard div {
+  display: grid;
+  gap: 4px;
+}
+
+.demo-pilot-success-scorecard small {
+  color: #476b80;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.demo-pilot-success-scorecard strong {
+  color: #102c2a;
+  font-size: 13px;
+}
+
+.demo-pilot-success-scorecard span {
+  color: #33433f;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.demo-pilot-success-scorecard button {
+  border: 1px solid #d7d1c4;
+  background: #fff;
+  color: #102c2a;
+  min-height: 34px;
+  padding: 0 10px;
+  cursor: pointer;
+}
+
+.demo-pilot-success-items {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.demo-pilot-success-items article {
+  display: grid;
+  gap: 5px;
+  border: 1px solid rgba(45, 107, 95, 0.22);
+  background: #fff;
+  padding: 8px;
+}
+
+.demo-pilot-success-items small {
+  width: fit-content;
+  border: 1px solid #d7d1c4;
+  background: #f4fbff;
+  color: #476b80;
+  padding: 3px 6px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.demo-pilot-success-items strong,
+.demo-pilot-success-items span {
+  color: #33433f;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.demo-pilot-success-items em {
+  color: #4b382b;
+  font-size: 12px;
+  font-style: normal;
+  line-height: 1.45;
+}
+
 .demo-debrief-section {
   display: grid;
   gap: 5px;
@@ -2830,6 +2909,8 @@ button:disabled {
   .demo-customer-pilot-readiness-items,
   .demo-pilot-launch-checklist,
   .demo-pilot-launch-items,
+  .demo-pilot-success-scorecard,
+  .demo-pilot-success-items,
   .demo-readiness-grid,
   .demo-readiness-notes,
   .demo-readiness-recovery,
