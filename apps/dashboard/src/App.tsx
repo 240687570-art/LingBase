@@ -1652,6 +1652,19 @@ function AiControlPanel(props: {
       `${index + 1}. ${item.topic}\n负责人：${item.owner}\n会议目标：${item.outcome}`
     )
   ].join("\n\n");
+  const demoNextMeetingInviteDraft = [
+    "LingBase 下一次端到端验证会议邀约",
+    "",
+    "您好，为了把本次演示后的验证事项推进清楚，我们建议安排一次端到端验证会议。",
+    "",
+    "会议目标：",
+    ...demoNextMeetingAgenda.map((item, index) => `${index + 1}. ${item.topic}: ${item.outcome}`),
+    "",
+    "建议参会人：客户项目负责人、客户 IT、业务验收负责人、LingBase 销售、实施和工程负责人。",
+    "会前请协助确认：业务场景、云/部署环境、账号权限、短信/邮件通道、域名备案边界，以及是否涉及真实客户数据。",
+    "",
+    "我们会在会议前准备端到端验证清单，并在会上确认下一次可演示范围和责任人。"
+  ].join("\n");
   const filteredDemoReadinessChecks = demoReadiness?.checks.filter((check) =>
     demoReadinessFilter === "all" ? true : check.status === demoReadinessFilter
   ).sort((left, right) => {
@@ -1918,6 +1931,16 @@ function AiControlPanel(props: {
                       <span>{item.outcome}</span>
                     </article>
                   ))}
+                </div>
+                <div className="demo-next-meeting-invite">
+                  <div>
+                    <small>会议邀约草稿</small>
+                    <strong>可直接发给客户项目负责人和客户 IT</strong>
+                    <span>包含会议目标、建议参会人和会前确认材料。</span>
+                  </div>
+                  <button type="button" disabled={props.disabled} onClick={() => void props.copyText(demoNextMeetingInviteDraft)}>
+                    复制会议邀约
+                  </button>
                 </div>
                 {demoDebriefTemplate.sections.map((section) => (
                   <article key={section.heading} className="demo-debrief-section">

@@ -1640,6 +1640,47 @@ button:disabled {
   line-height: 1.45;
 }
 
+.demo-next-meeting-invite {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  border: 1px solid rgba(45, 107, 95, 0.24);
+  background: #f8fbf6;
+  padding: 10px;
+}
+
+.demo-next-meeting-invite div {
+  display: grid;
+  gap: 4px;
+}
+
+.demo-next-meeting-invite small {
+  color: #5b6d58;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.demo-next-meeting-invite strong {
+  color: #102c2a;
+  font-size: 13px;
+}
+
+.demo-next-meeting-invite span {
+  color: #33433f;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.demo-next-meeting-invite button {
+  border: 1px solid #d7d1c4;
+  background: #fff;
+  color: #102c2a;
+  min-height: 34px;
+  padding: 0 10px;
+  cursor: pointer;
+}
+
 .demo-debrief-section {
   display: grid;
   gap: 5px;
@@ -2155,6 +2196,7 @@ button:disabled {
   .demo-approval-handoff,
   .demo-next-meeting-agenda,
   .demo-next-meeting-items,
+  .demo-next-meeting-invite,
   .demo-readiness-grid,
   .demo-readiness-notes,
   .demo-readiness-recovery,
