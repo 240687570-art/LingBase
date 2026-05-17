@@ -1393,6 +1393,7 @@ function AiControlPanel(props: {
   const offerPackages = props.automationStatus?.offerPackages ?? [];
   const goToMarketActions = props.automationStatus?.goToMarketActions ?? [];
   const salesAssets = props.automationStatus?.salesAssets ?? [];
+  const smokeChecks = props.automationStatus?.smokeChecks ?? [];
   const approvalGates = props.automationStatus?.approvalGates ?? aiDecisionGates;
   const activeWarnings = props.runtimeStatus?.warnings ?? [];
 
@@ -1717,6 +1718,55 @@ function AiControlPanel(props: {
               </div>
               <small>{asset.format} - {asset.owner}</small>
               <p>{asset.nextAction}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+
+      <div className="panel">
+        <div className="panel-heading">
+          <div>
+            <p>Smoke checks</p>
+            <h2>验收命令</h2>
+          </div>
+          <TerminalSquare size={20} />
+        </div>
+        <div className="smoke-grid">
+          {smokeChecks.length === 0 ? <EmptyState text="Smoke checks will load after the API is available." /> : null}
+          {smokeChecks.map((check) => (
+            <article key={check.id} className={`smoke-item ${check.status}`}>
+              <div className="smoke-title">
+                <div>
+                  <strong>{check.title}</strong>
+                  <span>{check.purpose}</span>
+                </div>
+                <em>{check.status}</em>
+              </div>
+              <div className="control-command compact">
+                <code>{check.command}</code>
+                <button type="button" disabled={props.disabled} onClick={() => void props.copyText(check.command)}>
+                  复制
+                </button>
+              </div>
+              <div className="smoke-columns">
+                <div>
+                  <small>通过标准</small>
+                  <ul>
+                    {check.passCriteria.map((criterion) => (
+                      <li key={criterion}>{criterion}</li>
+                    ))}
+                  </ul>
+                </div>
+                <div>
+                  <small>人工路径</small>
+                  <ol>
+                    {check.manualSteps.map((step) => (
+                      <li key={step}>{step}</li>
+                    ))}
+                  </ol>
+                </div>
+              </div>
+              <code className="doc-path">{check.docPath}</code>
             </article>
           ))}
         </div>

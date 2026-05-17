@@ -181,6 +181,17 @@ export interface AutomationSalesAsset {
   nextAction: string;
 }
 
+export interface AutomationSmokeCheck {
+  id: string;
+  title: string;
+  command: string;
+  status: "ready" | "blocked";
+  purpose: string;
+  passCriteria: string[];
+  manualSteps: string[];
+  docPath: string;
+}
+
 export interface AutomationStatusResponse {
   ok: true;
   mode: "heartbeat";
@@ -203,6 +214,7 @@ export interface AutomationStatusResponse {
   offerPackages: AutomationOfferPackage[];
   goToMarketActions: AutomationGoToMarketAction[];
   salesAssets: AutomationSalesAsset[];
+  smokeChecks: AutomationSmokeCheck[];
 }
 
 export interface AuthUser {

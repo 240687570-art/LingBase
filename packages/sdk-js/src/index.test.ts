@@ -215,6 +215,18 @@ test("automation status reads AI control console state", async () => {
               nextAction: "Draft script"
             }
           ],
+          smokeChecks: [
+            {
+              id: "smoke_test",
+              title: "Template row preview smoke",
+              command: "npm run test:template-preview",
+              status: "ready",
+              purpose: "Verify template rows",
+              passCriteria: ["Rows are visible"],
+              manualSteps: ["Open AI Control"],
+              docPath: "docs/operations/template-row-preview-smoke.md"
+            }
+          ],
           approvalGates: ["Cloud provider account"]
         }
       }),
@@ -253,6 +265,8 @@ test("automation status reads AI control console state", async () => {
     assert.equal(status.goToMarketActions[0]?.channel, "Builder demo");
     assert.equal(status.salesAssets[0]?.status, "ready-to-draft");
     assert.equal(status.salesAssets[0]?.format, "demo-script");
+    assert.equal(status.smokeChecks[0]?.command, "npm run test:template-preview");
+    assert.equal(status.smokeChecks[0]?.passCriteria[0], "Rows are visible");
   } finally {
     globalThis.fetch = originalFetch;
   }

@@ -966,6 +966,31 @@ export function buildAutomationStatus(): AutomationStatusResponse {
       nextAction: "Keep blocked until ICP/domain, billing, compliance wording, and production operations are approved."
     }
   ];
+  const smokeChecks: AutomationStatusResponse["smokeChecks"] = [
+    {
+      id: "smoke_template_row_preview",
+      title: "Template row preview smoke",
+      command: "npm run test:template-preview",
+      status: "ready",
+      purpose: "Verify that generated China app template tables can be listed and previewed with sample rows.",
+      passCriteria: [
+        "API health is reachable or the check reports a clear skip reason.",
+        "With Postgres available, a temporary project and project API key are created.",
+        "Template starter tables are created and listed.",
+        "The app_members preview returns the seeded demo member row.",
+        "Manual Dashboard demo confirms the first table highlight and table switching preview."
+      ],
+      manualSteps: [
+        "Create or select a demo project.",
+        "Create and verify a project API key.",
+        "Open AI 建表 and choose a China app template.",
+        "Click 创建模板表.",
+        "Confirm 数据表 highlights the template first table and shows preview rows.",
+        "Click 预览 on another generated table and confirm the preview heading changes."
+      ],
+      docPath: "docs/operations/template-row-preview-smoke.md"
+    }
+  ];
 
   return {
     ok: true,
@@ -1025,6 +1050,7 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     customerSegments,
     offerPackages,
     goToMarketActions,
-    salesAssets
+    salesAssets,
+    smokeChecks
   };
 }
