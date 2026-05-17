@@ -1534,6 +1534,26 @@ function AiControlPanel(props: {
       value: "演示结束后 30 分钟内，统一跟进结论、风险和下一步动作"
     }
   ] : [];
+  const demoDebriefOwnerRoutes = demoDebriefTemplate ? [
+    {
+      title: "客户话术",
+      owner: demoRiskExplanation?.ownerRole ?? "客户成功负责人",
+      recipient: "销售、客户成功、客户侧项目负责人",
+      action: "先统一对外口径，再发送给客户确认演示边界和降级方案。"
+    },
+    {
+      title: "会后行动",
+      owner: Array.from(new Set(demoFollowUpActions.map((action) => action.ownerRole))).join(" / ") || "实施负责人",
+      recipient: "实施、交付、销售负责人",
+      action: "按时间顺序拆分待办，确保每个客户承诺都有负责人和截止时间。"
+    },
+    {
+      title: "复盘模板",
+      owner: "产品值班负责人",
+      recipient: "内部交付群、产品和工程负责人",
+      action: "沉淀客户反馈、未决风险和下次演示前必须修正的问题。"
+    }
+  ] : [];
   const filteredDemoReadinessChecks = demoReadiness?.checks.filter((check) =>
     demoReadinessFilter === "all" ? true : check.status === demoReadinessFilter
   ).sort((left, right) => {
@@ -1733,6 +1753,16 @@ function AiControlPanel(props: {
                       <small>{item.label}</small>
                       <strong>{item.value}</strong>
                     </span>
+                  ))}
+                </div>
+                <div className="demo-debrief-owner-routes" aria-label="演示复盘包分发路线">
+                  {demoDebriefOwnerRoutes.map((route) => (
+                    <article key={route.title}>
+                      <small>{route.title}</small>
+                      <strong>{route.owner}</strong>
+                      <span>{route.recipient}</span>
+                      <em>{route.action}</em>
+                    </article>
                   ))}
                 </div>
                 {demoDebriefTemplate.sections.map((section) => (

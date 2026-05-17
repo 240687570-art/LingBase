@@ -1439,6 +1439,39 @@ button:disabled {
   line-height: 1.45;
 }
 
+.demo-debrief-owner-routes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.demo-debrief-owner-routes article {
+  display: grid;
+  gap: 5px;
+  border: 1px solid rgba(45, 107, 95, 0.24);
+  background: #fff;
+  padding: 9px;
+}
+
+.demo-debrief-owner-routes small {
+  color: #6d6254;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.demo-debrief-owner-routes strong {
+  color: #102c2a;
+  font-size: 13px;
+}
+
+.demo-debrief-owner-routes span,
+.demo-debrief-owner-routes em {
+  color: #33433f;
+  font-size: 12px;
+  font-style: normal;
+  line-height: 1.45;
+}
+
 .demo-debrief-section {
   display: grid;
   gap: 5px;
@@ -1948,6 +1981,7 @@ button:disabled {
   .gtm-grid,
   .asset-grid,
   .demo-debrief-package-summary,
+  .demo-debrief-owner-routes,
   .demo-readiness-grid,
   .demo-readiness-notes,
   .demo-readiness-recovery,
