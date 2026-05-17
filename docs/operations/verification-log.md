@@ -1,5 +1,36 @@
 # Verification Log
 
+## 2026-05-18 Demo Approval Handoff Export
+
+Scope:
+
+- Dashboard AI Control now has a standalone copy action for the demo approval handoff summary.
+- Operators can copy founder, cloud/environment, and customer-side approval items for internal or customer-side review.
+- Existing customer recap, recap checklist, approval cards, and debrief actions remain available.
+- AI Control queue now points to a next-meeting agenda as the next post-demo workflow.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/dashboard
+npm run build --workspace @lingbase/dashboard
+npm run typecheck --workspace @lingbase/api
+npm test -- --test-reporter=spec apps/api/src/automation-status.test.ts
+Invoke-WebRequest -UseBasicParsing http://localhost:4300/v0/automation/status -TimeoutSec 5
+git diff --check
+```
+
+Results:
+
+- Dashboard typecheck passed.
+- Dashboard build passed.
+- API typecheck passed.
+- Focused automation status test run passed.
+- API status endpoint returned 200.
+- Git diff whitespace check passed.
+- Browser verification confirmed the approval handoff copy action renders and remains enabled.
+- Browser verification confirmed three approval cards, recap buttons, checklist items, and debrief buttons remain visible.
+
 ## 2026-05-18 Demo Approval Handoff Summary
 
 Scope:

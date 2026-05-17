@@ -452,8 +452,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add demo approval handoff export",
-      status: "running",
+      status: "done",
       detail: "Let operators copy the approval handoff summary for founder and customer-side review."
+    },
+    {
+      label: "Add demo next-meeting agenda",
+      status: "running",
+      detail: "Prepare a customer-facing next meeting agenda based on recap, approvals, and validation blockers."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -522,6 +527,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_18_demo_approval_handoff_export",
+      completedAt: "2026-05-18T02:55:00.000Z",
+      summary: "Added a standalone copy action for the post-demo approval handoff summary.",
+      commit: "8197aaf feat: add demo approval handoff export",
+      verification: "api and dashboard typecheck passed; focused tests passed; dashboard build passed; diff whitespace check passed; API status returned 200; browser verified approval handoff copy action, three approval cards, recap buttons, checklist items, and debrief buttons render"
+    },
     {
       id: "run_2026_05_18_demo_approval_handoff_summary",
       completedAt: "2026-05-18T02:25:00.000Z",
@@ -1832,8 +1844,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "0e0f0d7 feat: add demo approval handoff summary",
-    nextRecommendedAction: "Add demo approval handoff export so operators can copy approval items for founder and customer-side review.",
+    lastCompletedCommit: "8197aaf feat: add demo approval handoff export",
+    nextRecommendedAction: "Add demo next-meeting agenda so operators can turn recap, approvals, and validation blockers into the next customer meeting plan.",
     staff: [
       {
         role: "Engineering Lead",
