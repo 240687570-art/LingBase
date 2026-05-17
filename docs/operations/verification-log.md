@@ -1,5 +1,35 @@
 # Verification Log
 
+## 2026-05-17 Demo Prep Completion States
+
+Scope:
+
+- Demo prep checklist items now include pending, recheck, or ready state.
+- Dashboard AI Control shows the checklist state and state detail for each item.
+- Copied checklist handoff now includes the state detail.
+- AI Control queue now points to demo prep state filters as the next operator workflow.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/api
+npm run typecheck --workspace @lingbase/dashboard
+npm test -- --test-reporter=spec apps/api/src/automation-status.test.ts packages/sdk-js/src/index.test.ts
+npm run build --workspace @lingbase/dashboard
+git diff --check
+Invoke-WebRequest -UseBasicParsing http://localhost:4300/v0/automation/status -TimeoutSec 5
+```
+
+Results:
+
+- API typecheck passed.
+- Dashboard typecheck passed.
+- Focused API and SDK tests passed.
+- Dashboard build passed.
+- Git diff whitespace check passed.
+- API status returned 200.
+- Browser verification confirmed pending and recheck states render in AI Control.
+
 ## 2026-05-17 Demo Prep Checklist
 
 Scope:
