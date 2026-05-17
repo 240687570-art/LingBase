@@ -442,8 +442,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add demo recap checklist export",
-      status: "running",
+      status: "done",
       detail: "Let operators copy the customer recap send checklist for internal review before sending."
+    },
+    {
+      label: "Add demo approval handoff summary",
+      status: "running",
+      detail: "Summarize which demo follow-up items need founder, cloud, or customer approval before execution."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -512,6 +517,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_18_demo_recap_checklist_export",
+      completedAt: "2026-05-18T01:55:00.000Z",
+      summary: "Added a standalone copy action for the customer recap send-before-review checklist.",
+      commit: "e8b3c55 feat: add demo recap checklist export",
+      verification: "api and dashboard typecheck passed; focused tests passed; dashboard build passed; diff whitespace check passed; API status returned 200; browser verified customer recap and checklist copy buttons, four checklist items, and debrief buttons render"
+    },
     {
       id: "run_2026_05_18_demo_recap_send_checklist",
       completedAt: "2026-05-18T01:25:00.000Z",
@@ -1808,8 +1820,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "a9fd41c feat: add demo recap send checklist",
-    nextRecommendedAction: "Add demo recap checklist export so operators can copy the send-before-review checklist for internal approval.",
+    lastCompletedCommit: "e8b3c55 feat: add demo recap checklist export",
+    nextRecommendedAction: "Add demo approval handoff summary so operators can separate founder, cloud, and customer approvals before follow-up.",
     staff: [
       {
         role: "Engineering Lead",
