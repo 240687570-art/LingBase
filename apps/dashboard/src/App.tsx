@@ -1725,6 +1725,38 @@ function AiControlPanel(props: {
       `${index + 1}. ${item.task}\n主责：${item.primary}\n协同：${item.support}\n交付物：${item.deliverable}`
     )
   ].join("\n\n");
+  const demoValidationDecisionLog = [
+    {
+      decision: "验证范围确认",
+      status: "已确认",
+      owner: "客户项目负责人",
+      nextStep: "按会议确认的业务场景准备验收数据和演示路径。"
+    },
+    {
+      decision: "环境权限确认",
+      status: "待补充",
+      owner: "客户 IT / Engineering Lead",
+      nextStep: "补齐云账号、域名备案、短信/邮件通道和测试数据访问权限。"
+    },
+    {
+      decision: "对外承诺边界",
+      status: "需审批",
+      owner: "Founder / 销售负责人",
+      nextStep: "确认价格、SLA、生产上线承诺和真实客户数据使用边界。"
+    },
+    {
+      decision: "会后推进动作",
+      status: "已分配",
+      owner: "客户成功 / 实施负责人",
+      nextStep: "整理会议纪要、阻塞项、责任人和下一次验证时间。"
+    }
+  ];
+  const demoValidationDecisionLogExport = [
+    "LingBase 客户验证会议决策记录",
+    ...demoValidationDecisionLog.map((item, index) =>
+      `${index + 1}. ${item.decision}\n状态：${item.status}\n负责人：${item.owner}\n下一步：${item.nextStep}`
+    )
+  ].join("\n\n");
   const filteredDemoReadinessChecks = demoReadiness?.checks.filter((check) =>
     demoReadinessFilter === "all" ? true : check.status === demoReadinessFilter
   ).sort((left, right) => {
@@ -2038,6 +2070,26 @@ function AiControlPanel(props: {
                       <strong>主责：{item.primary}</strong>
                       <span>协同：{item.support}</span>
                       <em>{item.deliverable}</em>
+                    </article>
+                  ))}
+                </div>
+                <div className="demo-validation-decision-log">
+                  <div>
+                    <small>客户验证决策记录</small>
+                    <strong>把批准、待补充和阻塞事项留在同一张会后记录里</strong>
+                    <span>适合会后发给创始人、销售、实施和客户侧项目负责人同步。</span>
+                  </div>
+                  <button type="button" disabled={props.disabled} onClick={() => void props.copyText(demoValidationDecisionLogExport)}>
+                    复制决策记录
+                  </button>
+                </div>
+                <div className="demo-validation-decision-items">
+                  {demoValidationDecisionLog.map((item) => (
+                    <article key={item.decision}>
+                      <small>{item.status}</small>
+                      <strong>{item.decision}</strong>
+                      <span>负责人：{item.owner}</span>
+                      <em>{item.nextStep}</em>
                     </article>
                   ))}
                 </div>
