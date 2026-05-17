@@ -502,8 +502,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add demo pilot launch checklist",
-      status: "running",
+      status: "done",
       detail: "Turn pilot readiness into launch tasks covering scope, success metrics, owner cadence, and rollback criteria."
+    },
+    {
+      label: "Add demo pilot success scorecard",
+      status: "running",
+      detail: "Define the scorecard that judges pilot success using business, reliability, support, and customer confidence signals."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -572,6 +577,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_18_demo_pilot_launch_checklist",
+      completedAt: "2026-05-18T07:55:00.000Z",
+      summary: "Added a pilot launch checklist for scope, success metrics, owner cadence, and rollback criteria.",
+      commit: "0e3d237 feat: add demo pilot launch checklist",
+      verification: "dashboard typecheck and build passed; diff whitespace check passed; browser verified pilot launch checklist copy action, four launch items, pilot readiness summary, escalation owner briefing, and risk escalation render"
+    },
     {
       id: "run_2026_05_18_demo_customer_pilot_readiness_summary",
       completedAt: "2026-05-18T07:25:00.000Z",
@@ -1952,8 +1964,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "cd5d8ed feat: add demo customer pilot readiness summary",
-    nextRecommendedAction: "Add demo pilot launch checklist so readiness decisions turn into scope, metrics, cadence, and rollback tasks.",
+    lastCompletedCommit: "0e3d237 feat: add demo pilot launch checklist",
+    nextRecommendedAction: "Add demo pilot success scorecard so the team can judge pilot success across business, reliability, support, and customer confidence.",
     staff: [
       {
         role: "Engineering Lead",
