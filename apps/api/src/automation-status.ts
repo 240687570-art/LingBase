@@ -482,8 +482,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add demo validation follow-up tracker",
-      status: "running",
+      status: "done",
       detail: "Track post-meeting follow-up owners, due timing, and customer-facing next actions."
+    },
+    {
+      label: "Add demo follow-up risk escalation",
+      status: "running",
+      detail: "Surface overdue or blocked validation follow-ups that need founder, customer IT, or delivery owner escalation."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -552,6 +557,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_18_demo_validation_follow_up_tracker",
+      completedAt: "2026-05-18T05:55:00.000Z",
+      summary: "Added a post-validation follow-up tracker for owners, due timing, and customer next actions.",
+      commit: "78c9f8d feat: add demo validation follow-up tracker",
+      verification: "dashboard typecheck and build passed; diff whitespace check passed; browser verified follow-up tracker copy action, four follow-up items, decision log, owner matrix, and prep checklist render"
+    },
     {
       id: "run_2026_05_18_demo_validation_decision_log",
       completedAt: "2026-05-18T05:25:00.000Z",
@@ -1904,8 +1916,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "c052754 feat: add demo validation decision log",
-    nextRecommendedAction: "Add demo validation follow-up tracker so teams can track post-meeting owners, due timing, and next actions.",
+    lastCompletedCommit: "78c9f8d feat: add demo validation follow-up tracker",
+    nextRecommendedAction: "Add demo follow-up risk escalation so overdue or blocked validation tasks surface to the right owner.",
     staff: [
       {
         role: "Engineering Lead",
