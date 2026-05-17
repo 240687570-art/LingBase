@@ -1314,6 +1314,22 @@ button:disabled {
   align-items: center;
 }
 
+.demo-readiness-recovery div {
+  display: grid;
+  gap: 5px;
+}
+
+.demo-readiness-recovery em {
+  width: fit-content;
+  border: 1px solid #d7d1c4;
+  background: #fff;
+  color: #102c2a;
+  padding: 3px 6px;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 800;
+}
+
 .demo-readiness-recovery code {
   overflow-wrap: anywhere;
   border: 1px solid #d7d1c4;
@@ -1547,6 +1563,7 @@ button:disabled {
 .demo-readiness-history small,
 .demo-readiness-history-row span,
 .demo-readiness-history-row em,
+.demo-readiness-recovery span,
 .smoke-remediation span,
 .smoke-remediation li,
 .smoke-remediation small,

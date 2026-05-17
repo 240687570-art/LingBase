@@ -1440,7 +1440,15 @@ function AiControlPanel(props: {
   ].join("\n") : "";
   const filteredDemoReadinessChecks = demoReadiness?.checks.filter((check) =>
     demoReadinessFilter === "all" ? true : check.status === demoReadinessFilter
-  ) ?? [];
+  ).sort((left, right) => {
+    const priorityOrder = { high: 0, medium: 1, low: 2 };
+    return priorityOrder[left.recoveryAction.priority] - priorityOrder[right.recoveryAction.priority];
+  }) ?? [];
+  const recoveryPriorityLabel = {
+    high: "高优先级",
+    medium: "中优先级",
+    low: "低优先级"
+  };
   const filteredDemoReadinessHistory = demoReadiness?.history.filter((entry) =>
     demoReadinessFilter === "all" ? true : entry.status === demoReadinessFilter
   ) ?? [];
@@ -1532,12 +1540,18 @@ function AiControlPanel(props: {
                   <span>{check.detail}</span>
                   <small>{check.nextAction}</small>
                   <div className="demo-readiness-recovery">
-                    <code>{check.recoveryAction.docPath}</code>
+                    <div>
+                      <em>{recoveryPriorityLabel[check.recoveryAction.priority]}</em>
+                      <span>{check.recoveryAction.reason}</span>
+                      <code>{check.recoveryAction.docPath}</code>
+                    </div>
                     <button
                       type="button"
                       disabled={props.disabled}
                       onClick={() => void props.copyText([
                         `恢复动作：${check.recoveryAction.label}`,
+                        `优先级：${recoveryPriorityLabel[check.recoveryAction.priority]}`,
+                        `原因：${check.recoveryAction.reason}`,
                         `检查项：${check.label}`,
                         `状态：${check.status}`,
                         `建议：${check.nextAction}`,

@@ -1320,7 +1320,11 @@ export function buildAutomationStatus(): AutomationStatusResponse {
         recoveryAction: {
           label: "复制运行烟测命令",
           command: "npm run test:runtime-status",
-          docPath: "docs/operations/runtime-status-smoke.md"
+          docPath: "docs/operations/runtime-status-smoke.md",
+          priority: smokeChecks.find((check) => check.id === "smoke_runtime_status")?.lastResult.status === "passed" ? "low" : "medium",
+          reason: smokeChecks.find((check) => check.id === "smoke_runtime_status")?.lastResult.status === "passed" ?
+            "运行控制面已通过，演示前只需要复验。" :
+            "运行控制面影响整个 Dashboard 演示，需要尽快确认。"
         }
       },
       {
@@ -1331,7 +1335,11 @@ export function buildAutomationStatus(): AutomationStatusResponse {
         recoveryAction: {
           label: "复制模板烟测命令",
           command: "npm run test:template-preview",
-          docPath: "docs/operations/template-row-preview-smoke.md"
+          docPath: "docs/operations/template-row-preview-smoke.md",
+          priority: smokeChecks.find((check) => check.id === "smoke_template_row_preview")?.lastResult.status === "passed" ? "low" : "medium",
+          reason: smokeChecks.find((check) => check.id === "smoke_template_row_preview")?.lastResult.status === "passed" ?
+            "模板数据预览已通过，演示前只需要复验。" :
+            "模板数据预览影响客户看到真实数据的环节，需要在演示前说明或恢复。"
         }
       },
       {
@@ -1344,7 +1352,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
         recoveryAction: {
           label: "复制基础设施恢复提示",
           command: blockedServiceChecks[0]?.nextAction ?? warningServiceChecks[0]?.nextAction ?? "保持本地 API 和 Dashboard 运行。",
-          docPath: "docs/operations/verification-log.md"
+          docPath: "docs/operations/verification-log.md",
+          priority: blockedServiceChecks.length > 0 ? "high" : warningServiceChecks.length > 0 ? "medium" : "low",
+          reason: blockedServiceChecks.length > 0 ?
+            "基础设施阻塞会影响端到端演示，必须优先处理。" :
+            warningServiceChecks.length > 0 ?
+              "基础设施有提醒，演示前需要准备说明或恢复计划。" :
+              "基础设施没有阻塞，保持运行即可。"
         }
       }
     ],

@@ -223,6 +223,8 @@ export interface AutomationDemoReadiness {
       label: string;
       command: string;
       docPath: string;
+      priority: "high" | "medium" | "low";
+      reason: string;
     };
   }>;
   blockers: string[];
