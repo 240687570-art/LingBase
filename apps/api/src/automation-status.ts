@@ -512,8 +512,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add demo pilot expansion recommendation",
-      status: "running",
+      status: "done",
       detail: "Recommend whether a successful pilot should expand usage, convert to paid pilot, or enter private deployment planning."
+    },
+    {
+      label: "Add demo paid pilot offer brief",
+      status: "running",
+      detail: "Draft the paid pilot offer brief with scope, price boundary, success terms, delivery owner, and approval gates."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -582,6 +587,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_18_demo_pilot_expansion_recommendation",
+      completedAt: "2026-05-18T08:55:00.000Z",
+      summary: "Added pilot expansion recommendations for usage expansion, paid pilot, private deployment planning, or continued observation.",
+      commit: "0fe43c0 feat: add demo pilot expansion recommendation",
+      verification: "dashboard typecheck and build passed; diff whitespace check passed; browser verified pilot expansion recommendation copy action, four expansion paths, pilot success scorecard, launch checklist, and readiness summary render"
+    },
     {
       id: "run_2026_05_18_demo_pilot_success_scorecard",
       completedAt: "2026-05-18T08:25:00.000Z",
@@ -1976,8 +1988,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "4b7ed7e feat: add demo pilot success scorecard",
-    nextRecommendedAction: "Add demo pilot expansion recommendation so the team can decide usage expansion, paid pilot, or private deployment planning.",
+    lastCompletedCommit: "0fe43c0 feat: add demo pilot expansion recommendation",
+    nextRecommendedAction: "Add demo paid pilot offer brief so sales can package scope, price boundary, success terms, delivery owner, and approval gates.",
     staff: [
       {
         role: "Engineering Lead",
