@@ -1501,6 +1501,15 @@ function AiControlPanel(props: {
       `${index + 1}. ${action.title}\n负责人：${action.ownerRole}\n时间：${action.timing}\n动作：${action.action}\n客户说明：${action.customerNote}`
     )
   ].join("\n\n") : "";
+  const demoDebriefTemplate = demoReadiness?.debriefTemplate;
+  const demoDebriefExport = demoDebriefTemplate ? [
+    demoDebriefTemplate.title,
+    ...demoDebriefTemplate.sections.map((section) => [
+      "",
+      `## ${section.heading}`,
+      ...section.prompts.map((prompt) => `- ${prompt}`)
+    ].join("\n"))
+  ].join("\n") : "";
   const filteredDemoReadinessChecks = demoReadiness?.checks.filter((check) =>
     demoReadinessFilter === "all" ? true : check.status === demoReadinessFilter
   ).sort((left, right) => {
@@ -1677,6 +1686,24 @@ function AiControlPanel(props: {
                     <span>{action.ownerRole} - {action.timing}</span>
                     <small>{action.action}</small>
                     <small>{action.customerNote}</small>
+                  </article>
+                ))}
+              </div>
+            ) : null}
+            {demoDebriefTemplate ? (
+              <div className="demo-debrief">
+                <div className="demo-debrief-title">
+                  <small>{demoDebriefTemplate.title}</small>
+                  <button type="button" disabled={props.disabled} onClick={() => void props.copyText(demoDebriefExport)}>
+                    复制复盘模板
+                  </button>
+                </div>
+                {demoDebriefTemplate.sections.map((section) => (
+                  <article key={section.heading} className="demo-debrief-section">
+                    <strong>{section.heading}</strong>
+                    {section.prompts.map((prompt) => (
+                      <span key={prompt}>{prompt}</span>
+                    ))}
                   </article>
                 ))}
               </div>

@@ -1652,6 +1652,47 @@ export function buildAutomationStatus(): AutomationStatusResponse {
       customerNote: "涉及价格、生产部署、账号、域名、备案或真实客户数据时，会先完成内部确认。"
     }
   ];
+  const demoDebriefTemplate: AutomationStatusResponse["demoReadiness"]["debriefTemplate"] = {
+    title: "LingBase 演示复盘记录",
+    sections: [
+      {
+        heading: "客户与场景",
+        prompts: [
+          "客户名称 / 联系人 / 行业：",
+          "客户当前最关心的业务场景：",
+          "客户是否关注私有部署、数据控制、AI 开发或运营交接："
+        ]
+      },
+      {
+        heading: "演示结论",
+        prompts: [
+          `本次演示状态：${demoReadinessStatus}`,
+          `执行摘要：${demoExecutiveSummary.headline}`,
+          `风险说明：${demoRiskExplanation.plainReason}`
+        ]
+      },
+      {
+        heading: "客户反馈",
+        prompts: [
+          "客户认可的点：",
+          "客户疑虑或反对意见：",
+          "客户要求补充演示或验证的能力："
+        ]
+      },
+      {
+        heading: "承诺边界",
+        prompts: [
+          demoRiskExplanation.approvalNeeded,
+          "本次是否涉及价格、SLA、生产部署、账号、域名、备案或真实客户数据承诺：",
+          "需要创始人确认的事项："
+        ]
+      },
+      {
+        heading: "会后行动",
+        prompts: demoFollowUpActions.map((action) => `${action.ownerRole} / ${action.timing}: ${action.action}`)
+      }
+    ]
+  };
   const demoReadiness: AutomationStatusResponse["demoReadiness"] = {
     status: demoReadinessStatus,
     title: demoReadinessStatus === "ready" ? "本地演示已就绪" :
@@ -1673,6 +1714,7 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     executiveSummary: demoExecutiveSummary,
     riskExplanation: demoRiskExplanation,
     followUpActions: demoFollowUpActions,
+    debriefTemplate: demoDebriefTemplate,
     prepChecklist: demoPrepChecklist,
     history: demoReadinessHistory
   };

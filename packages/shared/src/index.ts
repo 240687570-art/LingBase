@@ -261,6 +261,13 @@ export interface AutomationDemoReadiness {
     action: string;
     customerNote: string;
   }>;
+  debriefTemplate: {
+    title: string;
+    sections: Array<{
+      heading: string;
+      prompts: string[];
+    }>;
+  };
   prepChecklist: Array<{
     label: string;
     priority: "high" | "medium" | "low";
