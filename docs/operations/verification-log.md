@@ -1,5 +1,34 @@
 # Verification Log
 
+## 2026-05-17 AI Control Smoke Checks
+
+Scope:
+
+- Added `smokeChecks` to the automation status contract.
+- Dashboard AI Control now shows the template preview smoke command, pass criteria, manual steps, and runbook path.
+- SDK and API tests now cover the new smoke check payload.
+
+Commands:
+
+```bash
+npm run typecheck
+npm test -- --test-reporter=spec apps/api/src/automation-status.test.ts packages/sdk-js/src/index.test.ts
+npm run build
+npm run test:template-preview
+git diff --check
+Invoke-WebRequest -UseBasicParsing http://localhost:4300/health -TimeoutSec 5
+Invoke-WebRequest -UseBasicParsing http://localhost:4301/ -TimeoutSec 5
+```
+
+Results:
+
+- Workspace typecheck passed.
+- Focused API and SDK tests passed.
+- Workspace build passed.
+- Template preview smoke skipped cleanly when the API was not running, as designed.
+- Local API and Dashboard were started and returned HTTP 200.
+- Browser verification confirmed AI Control shows the smoke command, pass criteria, manual path, and runbook path.
+
 ## 2026-05-16 Template Row Preview Smoke Path
 
 Scope:

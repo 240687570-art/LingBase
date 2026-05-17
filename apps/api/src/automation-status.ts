@@ -209,8 +209,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Expose template preview smoke command in AI Control",
-      status: "running",
+      status: "done",
       detail: "Surface the template row preview command and manual pass criteria inside the product-facing AI Control console."
+    },
+    {
+      label: "Record smoke check results for handover",
+      status: "running",
+      detail: "Persist local smoke check outcomes so future AI staff can see the latest skipped, passed, or blocked result without rerunning first."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -279,6 +284,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_17_ai_control_smoke_checks",
+      completedAt: "2026-05-17T09:10:00.000Z",
+      summary: "Exposed template preview smoke checks, command copy, pass criteria, manual steps, and runbook path in the Dashboard AI Control console.",
+      commit: "68a5d8a feat: expose smoke checks in ai control",
+      verification: "typecheck, focused tests, build, diff whitespace check, template smoke skip behavior, local API/Dashboard 200, and browser AI Control verification passed"
+    },
     {
       id: "run_2026_05_16_template_row_preview_smoke_path",
       completedAt: "2026-05-16T11:00:00.000Z",
@@ -997,8 +1009,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "5ce8dc6 chore: add template row preview smoke path",
-    nextRecommendedAction: "Expose the template preview smoke command and pass criteria in the Dashboard AI Control console.",
+    lastCompletedCommit: "68a5d8a feat: expose smoke checks in ai control",
+    nextRecommendedAction: "Record smoke check results for handover so skipped, passed, and blocked outcomes are visible to future operators.",
     staff: [
       {
         role: "Engineering Lead",
