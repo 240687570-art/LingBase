@@ -230,7 +230,15 @@ test("automation status reads AI control console state", async () => {
                 checkedAt: "2026-05-17T01:00:00.000Z",
                 summary: "Runtime ok",
                 detail: "Runtime status smoke passed."
-              }
+              },
+              history: [
+                {
+                  status: "passed",
+                  checkedAt: "2026-05-17T01:00:00.000Z",
+                  summary: "Runtime ok",
+                  detail: "Runtime status smoke passed."
+                }
+              ]
             },
             {
               id: "smoke_test",
@@ -246,7 +254,15 @@ test("automation status reads AI control console state", async () => {
                 checkedAt: "2026-05-17T01:00:00.000Z",
                 summary: "Postgres is unavailable",
                 detail: "Template row preview smoke skipped."
-              }
+              },
+              history: [
+                {
+                  status: "skipped",
+                  checkedAt: "2026-05-17T01:00:00.000Z",
+                  summary: "Postgres is unavailable",
+                  detail: "Template row preview smoke skipped."
+                }
+              ]
             }
           ],
           approvalGates: ["Cloud provider account"]
@@ -289,6 +305,7 @@ test("automation status reads AI control console state", async () => {
     assert.equal(status.salesAssets[0]?.format, "demo-script");
     assert.equal(status.smokeChecks[0]?.command, "npm run test:runtime-status");
     assert.equal(status.smokeChecks[0]?.lastResult.status, "passed");
+    assert.equal(status.smokeChecks[0]?.history.length, 1);
     assert.equal(status.smokeChecks[1]?.command, "npm run test:template-preview");
     assert.equal(status.smokeChecks[1]?.passCriteria[0], "Rows are visible");
     assert.equal(status.smokeChecks[1]?.lastResult.status, "skipped");

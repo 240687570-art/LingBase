@@ -27,6 +27,7 @@ docs/operations/smoke-check-results.json
 ```
 
 AI Control reads this file so future operators can see whether the last run passed, skipped, or failed without rerunning the command first.
+The file also keeps up to five recent history entries for this smoke check so operators can compare repeated local outcomes.
 
 This check does not require cloud credentials, paid providers, public domains, or production secrets.
 

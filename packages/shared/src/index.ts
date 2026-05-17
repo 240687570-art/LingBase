@@ -196,6 +196,12 @@ export interface AutomationSmokeCheck {
     summary: string;
     detail: string;
   };
+  history: Array<{
+    status: "passed" | "skipped" | "failed";
+    checkedAt: string;
+    summary: string;
+    detail: string;
+  }>;
 }
 
 export interface AutomationStatusResponse {

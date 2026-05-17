@@ -13,13 +13,21 @@ async function readExistingResults() {
 }
 
 export async function recordSmokeResult(id, status, summary, detail) {
+  const existingResults = await readExistingResults();
+  const previous = existingResults[id] ?? {};
+  const nextResult = {
+    status,
+    checkedAt: new Date().toISOString(),
+    summary,
+    detail
+  };
+  const previousHistory = Array.isArray(previous.history) ? previous.history : [];
+
   const payload = {
-    ...(await readExistingResults()),
+    ...existingResults,
     [id]: {
-      status,
-      checkedAt: new Date().toISOString(),
-      summary,
-      detail
+      ...nextResult,
+      history: [nextResult, ...previousHistory].slice(0, 5)
     }
   };
 

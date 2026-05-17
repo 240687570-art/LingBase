@@ -1748,6 +1748,18 @@ function AiControlPanel(props: {
                 <small>{check.lastResult.checkedAt ? new Date(check.lastResult.checkedAt).toLocaleString() : "No recorded run yet"}</small>
                 <p>{check.lastResult.detail}</p>
               </div>
+              {check.history.length > 0 ? (
+                <div className="smoke-history">
+                  <small>最近记录</small>
+                  {check.history.map((entry) => (
+                    <div key={`${entry.checkedAt}-${entry.status}`} className={`smoke-history-row ${entry.status}`}>
+                      <strong>{entry.status}</strong>
+                      <span>{entry.summary}</span>
+                      <em>{new Date(entry.checkedAt).toLocaleString()}</em>
+                    </div>
+                  ))}
+                </div>
+              ) : null}
               <div className="control-command compact">
                 <code>{check.command}</code>
                 <button type="button" disabled={props.disabled} onClick={() => void props.copyText(check.command)}>

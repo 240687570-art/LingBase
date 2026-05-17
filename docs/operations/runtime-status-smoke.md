@@ -19,6 +19,7 @@ Expected results:
 - If the LingBase API is not running, the command records a skipped result.
 - If the API is running, the command checks `/health`, `/v0/runtime/status`, and `/v0/automation/status`.
 - The command records the latest result in `docs/operations/smoke-check-results.json`.
+- The result file keeps the latest outcome plus up to five recent history entries for this smoke check.
 
 This smoke check is intentionally lighter than `npm run test:template-preview`. It should work before a demo even when Postgres is unavailable.
 

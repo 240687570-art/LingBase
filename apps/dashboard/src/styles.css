@@ -1275,6 +1275,33 @@ button:disabled {
   margin: 0;
 }
 
+.smoke-history {
+  display: grid;
+  gap: 6px;
+}
+
+.smoke-history-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  border: 1px solid #e6dfd2;
+  background: rgba(255, 255, 255, 0.68);
+  padding: 8px;
+}
+
+.smoke-history-row.passed {
+  border-color: rgba(154, 203, 82, 0.52);
+}
+
+.smoke-history-row.skipped {
+  border-color: rgba(224, 189, 114, 0.62);
+}
+
+.smoke-history-row.failed {
+  border-color: rgba(217, 161, 141, 0.68);
+}
+
 .smoke-columns ul,
 .smoke-columns ol {
   display: grid;
@@ -1288,6 +1315,9 @@ button:disabled {
 .smoke-result span,
 .smoke-result small,
 .smoke-result p,
+.smoke-history small,
+.smoke-history-row span,
+.smoke-history-row em,
 .smoke-columns small,
 .smoke-columns li,
 .doc-path {

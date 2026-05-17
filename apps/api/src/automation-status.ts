@@ -3,7 +3,11 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { AutomationStatusResponse } from "@lingbase/shared";
 
-function readSmokeCheckResults(): Record<string, AutomationStatusResponse["smokeChecks"][number]["lastResult"]> {
+type SmokeCheckResultFile = Record<string, AutomationStatusResponse["smokeChecks"][number]["lastResult"] & {
+  history?: AutomationStatusResponse["smokeChecks"][number]["history"];
+}>;
+
+function readSmokeCheckResults(): SmokeCheckResultFile {
   const resultPaths = [
     join(process.cwd(), "docs", "operations", "smoke-check-results.json"),
     fileURLToPath(new URL("../../../docs/operations/smoke-check-results.json", import.meta.url))
@@ -15,13 +19,53 @@ function readSmokeCheckResults(): Record<string, AutomationStatusResponse["smoke
     }
 
     try {
-      return JSON.parse(readFileSync(resultPath, "utf8")) as Record<string, AutomationStatusResponse["smokeChecks"][number]["lastResult"]>;
+      return JSON.parse(readFileSync(resultPath, "utf8")) as SmokeCheckResultFile;
     } catch {
       return {};
     }
   }
 
   return {};
+}
+
+function getSmokeLastResult(
+  results: SmokeCheckResultFile,
+  id: string,
+  fallback: AutomationStatusResponse["smokeChecks"][number]["lastResult"]
+) {
+  const result = results[id];
+  if (!result) {
+    return fallback;
+  }
+
+  return {
+    status: result.status,
+    checkedAt: result.checkedAt,
+    summary: result.summary,
+    detail: result.detail
+  };
+}
+
+function getSmokeHistory(results: SmokeCheckResultFile, id: string) {
+  const result = results[id];
+  if (!result) {
+    return [];
+  }
+
+  if (Array.isArray(result.history)) {
+    return result.history.slice(0, 5);
+  }
+
+  if (result.status === "not-run" || !result.checkedAt) {
+    return [];
+  }
+
+  return [{
+    status: result.status,
+    checkedAt: result.checkedAt,
+    summary: result.summary,
+    detail: result.detail
+  }];
 }
 
 export function buildAutomationStatus(): AutomationStatusResponse {
@@ -1047,11 +1091,12 @@ export function buildAutomationStatus(): AutomationStatusResponse {
         "Confirm Runtime status smoke shows passed, skipped, or failed with a current timestamp."
       ],
       docPath: "docs/operations/runtime-status-smoke.md",
-      lastResult: smokeCheckResults.smoke_runtime_status ?? {
+      lastResult: getSmokeLastResult(smokeCheckResults, "smoke_runtime_status", {
         status: "not-run",
         summary: "No runtime smoke result recorded yet",
         detail: "Run npm run test:runtime-status before a local demo to record API health and automation status."
-      }
+      }),
+      history: getSmokeHistory(smokeCheckResults, "smoke_runtime_status")
     },
     {
       id: "smoke_template_row_preview",
@@ -1075,11 +1120,12 @@ export function buildAutomationStatus(): AutomationStatusResponse {
         "Click 预览 on another generated table and confirm the preview heading changes."
       ],
       docPath: "docs/operations/template-row-preview-smoke.md",
-      lastResult: smokeCheckResults.smoke_template_row_preview ?? {
+      lastResult: getSmokeLastResult(smokeCheckResults, "smoke_template_row_preview", {
         status: "not-run",
         summary: "No smoke result recorded yet",
         detail: "Run npm run test:template-preview to record the latest local outcome."
-      }
+      }),
+      history: getSmokeHistory(smokeCheckResults, "smoke_template_row_preview")
     }
   ];
 

@@ -1,14 +1,42 @@
 {
   "smoke_runtime_status": {
     "status": "passed",
-    "checkedAt": "2026-05-17T01:14:56.088Z",
+    "checkedAt": "2026-05-17T01:25:40.257Z",
     "summary": "Runtime smoke passed with 3 warning(s)",
-    "detail": "API health ok; automation status ok; next action: Add a runtime status smoke check so API health, runtime warnings, and automation status can be verified before deeper product demos."
+    "detail": "API health ok; automation status ok; next action: Add smoke check result history so operators can compare recent local verification outcomes over time.",
+    "history": [
+      {
+        "status": "passed",
+        "checkedAt": "2026-05-17T01:25:40.257Z",
+        "summary": "Runtime smoke passed with 3 warning(s)",
+        "detail": "API health ok; automation status ok; next action: Add smoke check result history so operators can compare recent local verification outcomes over time."
+      },
+      {
+        "status": "passed",
+        "checkedAt": "2026-05-17T01:24:46.095Z",
+        "summary": "Runtime smoke passed with 3 warning(s)",
+        "detail": "API health ok; automation status ok; next action: Add smoke check result history so operators can compare recent local verification outcomes over time."
+      }
+    ]
   },
   "smoke_template_row_preview": {
     "status": "skipped",
-    "checkedAt": "2026-05-17T01:14:56.027Z",
+    "checkedAt": "2026-05-17T01:25:40.231Z",
     "summary": "Postgres is unavailable",
-    "detail": "Template row preview smoke skipped: API is running but Postgres is unavailable."
+    "detail": "Template row preview smoke skipped: API is running but Postgres is unavailable.",
+    "history": [
+      {
+        "status": "skipped",
+        "checkedAt": "2026-05-17T01:25:40.231Z",
+        "summary": "Postgres is unavailable",
+        "detail": "Template row preview smoke skipped: API is running but Postgres is unavailable."
+      },
+      {
+        "status": "skipped",
+        "checkedAt": "2026-05-17T01:24:46.367Z",
+        "summary": "Postgres is unavailable",
+        "detail": "Template row preview smoke skipped: API is running but Postgres is unavailable."
+      }
+    ]
   }
 }

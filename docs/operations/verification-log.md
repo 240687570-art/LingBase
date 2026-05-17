@@ -1,5 +1,41 @@
 # Verification Log
 
+## 2026-05-17 Smoke Check Result History
+
+Scope:
+
+- Smoke result recording now keeps up to five recent history entries per smoke check.
+- Automation status exposes both `lastResult` and `history` for each smoke check.
+- Dashboard AI Control shows recent smoke records below each latest result.
+- Runtime and template smoke runbooks now explain history retention.
+
+Commands:
+
+```bash
+node --check scripts/smoke-result-utils.mjs
+node --check scripts/runtime-status-smoke.mjs
+node --check scripts/template-row-preview-smoke.mjs
+npm run test:runtime-status
+npm run test:template-preview
+npm run typecheck
+npm test -- --test-reporter=spec apps/api/src/automation-status.test.ts packages/sdk-js/src/index.test.ts
+npm run build
+git diff --check
+Invoke-WebRequest -UseBasicParsing http://localhost:4300/v0/automation/status -TimeoutSec 5
+```
+
+Results:
+
+- Smoke scripts passed syntax checks.
+- Runtime smoke recorded two recent passed entries.
+- Template preview smoke recorded two recent skipped entries because Postgres is unavailable.
+- Workspace typecheck passed.
+- Focused API and SDK tests passed.
+- Workspace build passed.
+- Git diff whitespace check passed.
+- API status returned history counts for both smoke checks.
+- Browser verification confirmed AI Control shows two smoke cards and four history rows.
+
 ## 2026-05-17 Runtime Status Smoke Check
 
 Scope:
