@@ -376,6 +376,11 @@ export function buildAutomationStatus(): AutomationStatusResponse {
       detail: "Let operators filter pre-demo checklist items by responsible AI staff role."
     },
     {
+      label: "Add plain-language backup handover",
+      status: "done",
+      detail: "Give operators and future AI staff a Chinese backup and handover guide that avoids provider-specific technical fields."
+    },
+    {
       label: "Add demo prep owner grouped export",
       status: "running",
       detail: "Let operators copy the pre-demo checklist grouped by responsible AI staff role for parallel handoff."
@@ -447,6 +452,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_17_plain_language_backup_handover",
+      completedAt: "2026-05-17T19:25:00.000Z",
+      summary: "Added plain-language Chinese handover and source backup guides, then generated a local non-secret source backup archive.",
+      commit: "739a53f docs: add plain language backup handover",
+      verification: "diff whitespace check passed; backup archive created under D:\\代码\\LingBase-backups; archive inspection found no .env, deployment.env, .git, node_modules, or .codex-logs entries"
+    },
     {
       id: "run_2026_05_17_demo_prep_owner_filters",
       completedAt: "2026-05-17T18:55:00.000Z",
@@ -1505,7 +1517,7 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "a4f65c1 feat: add demo prep owner filters",
+    lastCompletedCommit: "739a53f docs: add plain language backup handover",
     nextRecommendedAction: "Add demo prep owner grouped export so operators can hand off checklist work to each AI staff role in parallel.",
     staff: [
       {
