@@ -1693,6 +1693,38 @@ function AiControlPanel(props: {
       `${index + 1}. ${item.label}\n负责人：${item.owner}\n准备事项：${item.detail}`
     )
   ].join("\n\n");
+  const demoValidationOwnerMatrix = [
+    {
+      task: "端到端验证路径",
+      primary: "Engineering Lead",
+      support: "客户 IT",
+      deliverable: "验证命令、预期结果、失败回退和截图证据。"
+    },
+    {
+      task: "真实业务场景",
+      primary: "客户项目负责人",
+      support: "客户成功 / 实施负责人",
+      deliverable: "本次验证要覆盖的小程序、企业微信或内部系统验收标准。"
+    },
+    {
+      task: "环境与权限",
+      primary: "客户 IT",
+      support: "Engineering Lead",
+      deliverable: "云账号、Docker、域名备案、短信/邮件通道和测试数据权限确认。"
+    },
+    {
+      task: "承诺与对外口径",
+      primary: "Founder",
+      support: "销售负责人",
+      deliverable: "价格、生产承诺、客户数据、SLA 和公开表述边界。"
+    }
+  ];
+  const demoValidationOwnerMatrixExport = [
+    "LingBase 下一次客户验证责任人矩阵",
+    ...demoValidationOwnerMatrix.map((item, index) =>
+      `${index + 1}. ${item.task}\n主责：${item.primary}\n协同：${item.support}\n交付物：${item.deliverable}`
+    )
+  ].join("\n\n");
   const filteredDemoReadinessChecks = demoReadiness?.checks.filter((check) =>
     demoReadinessFilter === "all" ? true : check.status === demoReadinessFilter
   ).sort((left, right) => {
@@ -1986,6 +2018,26 @@ function AiControlPanel(props: {
                       <small>{item.label}</small>
                       <strong>{item.owner}</strong>
                       <span>{item.detail}</span>
+                    </article>
+                  ))}
+                </div>
+                <div className="demo-validation-owner-matrix">
+                  <div>
+                    <small>验证责任人矩阵</small>
+                    <strong>每个验证动作都绑定主责、协同和交付物</strong>
+                    <span>适合会前同步给内部团队和客户侧项目负责人，减少验证会现场临时找人。</span>
+                  </div>
+                  <button type="button" disabled={props.disabled} onClick={() => void props.copyText(demoValidationOwnerMatrixExport)}>
+                    复制责任矩阵
+                  </button>
+                </div>
+                <div className="demo-validation-owner-items">
+                  {demoValidationOwnerMatrix.map((item) => (
+                    <article key={item.task}>
+                      <small>{item.task}</small>
+                      <strong>主责：{item.primary}</strong>
+                      <span>协同：{item.support}</span>
+                      <em>{item.deliverable}</em>
                     </article>
                   ))}
                 </div>
