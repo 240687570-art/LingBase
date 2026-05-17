@@ -1436,6 +1436,8 @@ function AiControlPanel(props: {
     ...(demoReadiness.blockers.length > 0 ? demoReadiness.blockers.map((blocker) => `- ${blocker}`) : ["- None"]),
     "提醒项:",
     ...(demoReadiness.warnings.length > 0 ? demoReadiness.warnings.map((warning) => `- ${warning}`) : ["- None"]),
+    "演示前清单:",
+    ...demoReadiness.prepChecklist.map((item) => `- [${item.required ? "必做" : "复验"}] ${item.label}: ${item.action}`),
     `下一步建议: ${props.automationStatus?.nextRecommendedAction ?? "继续本地验证。"}`
   ].join("\n") : "";
   const filteredDemoReadinessChecks = demoReadiness?.checks.filter((check) =>
@@ -1565,6 +1567,33 @@ function AiControlPanel(props: {
                 </article>
               ))}
             </div>
+            {demoReadiness.prepChecklist.length > 0 ? (
+              <div className="demo-prep-checklist">
+                <div className="demo-prep-title">
+                  <small>演示前清单</small>
+                  <button
+                    type="button"
+                    disabled={props.disabled}
+                    onClick={() => void props.copyText([
+                      "演示前清单",
+                      ...demoReadiness.prepChecklist.map((item, index) =>
+                        `${index + 1}. ${item.required ? "必做" : "复验"} / ${recoveryPriorityLabel[item.priority]} / ${item.label}: ${item.action}\n命令或提示：${item.command}\nRunbook：${item.docPath}`
+                      )
+                    ].join("\n"))}
+                  >
+                    复制清单
+                  </button>
+                </div>
+                {demoReadiness.prepChecklist.map((item, index) => (
+                  <article key={`${item.label}-${item.priority}`} className={`demo-prep-item ${item.priority}`}>
+                    <strong>{index + 1}. {item.label}</strong>
+                    <span>{item.required ? "必做" : "复验"} - {recoveryPriorityLabel[item.priority]}</span>
+                    <small>{item.action}</small>
+                    <code>{item.command}</code>
+                  </article>
+                ))}
+              </div>
+            ) : null}
             {(showDemoReadinessBlockers && demoReadiness.blockers.length > 0) || (showDemoReadinessWarnings && demoReadiness.warnings.length > 0) ? (
               <div className="demo-readiness-notes">
                 {showDemoReadinessBlockers && demoReadiness.blockers.length > 0 ? (

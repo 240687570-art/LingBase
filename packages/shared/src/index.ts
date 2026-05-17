@@ -229,6 +229,14 @@ export interface AutomationDemoReadiness {
   }>;
   blockers: string[];
   warnings: string[];
+  prepChecklist: Array<{
+    label: string;
+    priority: "high" | "medium" | "low";
+    required: boolean;
+    action: string;
+    command: string;
+    docPath: string;
+  }>;
   history: Array<{
     status: "ready" | "warning" | "blocked";
     checkedAt: string;

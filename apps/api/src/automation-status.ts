@@ -1314,6 +1314,69 @@ export function buildAutomationStatus(): AutomationStatusResponse {
       .sort((left, right) => right.checkedAt.localeCompare(left.checkedAt))
       .slice(0, 4)
   ].slice(0, 5);
+  const demoReadinessChecks: AutomationStatusResponse["demoReadiness"]["checks"] = [
+    {
+      label: "运行控制面",
+      status: smokeChecks.find((check) => check.id === "smoke_runtime_status")?.lastResult.status === "passed" ? "ready" : "warning",
+      detail: smokeChecks.find((check) => check.id === "smoke_runtime_status")?.lastResult.summary ?? "运行状态烟测还没有执行。",
+      nextAction: "客户演示前运行 npm run test:runtime-status。",
+      recoveryAction: {
+        label: "复制运行烟测命令",
+        command: "npm run test:runtime-status",
+        docPath: "docs/operations/runtime-status-smoke.md",
+        priority: smokeChecks.find((check) => check.id === "smoke_runtime_status")?.lastResult.status === "passed" ? "low" : "medium",
+        reason: smokeChecks.find((check) => check.id === "smoke_runtime_status")?.lastResult.status === "passed" ?
+          "运行控制面已通过，演示前只需要复验。" :
+          "运行控制面影响整个 Dashboard 演示，需要尽快确认。"
+      }
+    },
+    {
+      label: "模板数据预览",
+      status: smokeChecks.find((check) => check.id === "smoke_template_row_preview")?.lastResult.status === "passed" ? "ready" : "warning",
+      detail: smokeChecks.find((check) => check.id === "smoke_template_row_preview")?.lastResult.summary ?? "模板预览烟测还没有执行。",
+      nextAction: "启动 Postgres 后复测；如果 Docker 不可用，就只做 UI 流程演示。",
+      recoveryAction: {
+        label: "复制模板烟测命令",
+        command: "npm run test:template-preview",
+        docPath: "docs/operations/template-row-preview-smoke.md",
+        priority: smokeChecks.find((check) => check.id === "smoke_template_row_preview")?.lastResult.status === "passed" ? "low" : "medium",
+        reason: smokeChecks.find((check) => check.id === "smoke_template_row_preview")?.lastResult.status === "passed" ?
+          "模板数据预览已通过，演示前只需要复验。" :
+          "模板数据预览影响客户看到真实数据的环节，需要在演示前说明或恢复。"
+      }
+    },
+    {
+      label: "基础设施阻塞",
+      status: blockedServiceChecks.length > 0 ? "blocked" : warningServiceChecks.length > 0 ? "warning" : "ready",
+      detail: blockedServiceChecks.length > 0 ? `${blockedServiceChecks.length} 项服务检查被阻塞。` :
+        warningServiceChecks.length > 0 ? `${warningServiceChecks.length} 项服务检查有提醒。` :
+          "没有被阻塞的服务检查。",
+      nextAction: blockedServiceChecks[0]?.nextAction ?? warningServiceChecks[0]?.nextAction ?? "保持本地 API 和 Dashboard 运行。",
+      recoveryAction: {
+        label: "复制基础设施恢复提示",
+        command: blockedServiceChecks[0]?.nextAction ?? warningServiceChecks[0]?.nextAction ?? "保持本地 API 和 Dashboard 运行。",
+        docPath: "docs/operations/verification-log.md",
+        priority: blockedServiceChecks.length > 0 ? "high" : warningServiceChecks.length > 0 ? "medium" : "low",
+        reason: blockedServiceChecks.length > 0 ?
+          "基础设施阻塞会影响端到端演示，必须优先处理。" :
+          warningServiceChecks.length > 0 ?
+            "基础设施有提醒，演示前需要准备说明或恢复计划。" :
+            "基础设施没有阻塞，保持运行即可。"
+      }
+    }
+  ];
+  const priorityOrder = { high: 0, medium: 1, low: 2 };
+  const demoPrepChecklist: AutomationStatusResponse["demoReadiness"]["prepChecklist"] = demoReadinessChecks
+    .slice()
+    .sort((left, right) => priorityOrder[left.recoveryAction.priority] - priorityOrder[right.recoveryAction.priority])
+    .map((check) => ({
+      label: check.label,
+      priority: check.recoveryAction.priority,
+      required: check.status !== "ready",
+      action: check.status === "ready" ? `复验：${check.nextAction}` : check.nextAction,
+      command: check.recoveryAction.command,
+      docPath: check.recoveryAction.docPath
+    }));
   const demoReadiness: AutomationStatusResponse["demoReadiness"] = {
     status: demoReadinessStatus,
     title: demoReadinessStatus === "ready" ? "本地演示已就绪" :
@@ -1323,57 +1386,7 @@ export function buildAutomationStatus(): AutomationStatusResponse {
       demoReadinessStatus === "warning" ? "Dashboard 可以演示，但数据层或生产相关检查需要在讲解时说明。" :
         "正式演示端到端能力前，需要先处理阻塞服务或失败的烟测。",
     updatedAt: latestSmokeCheckedAt ?? new Date().toISOString(),
-    checks: [
-      {
-        label: "运行控制面",
-        status: smokeChecks.find((check) => check.id === "smoke_runtime_status")?.lastResult.status === "passed" ? "ready" : "warning",
-        detail: smokeChecks.find((check) => check.id === "smoke_runtime_status")?.lastResult.summary ?? "运行状态烟测还没有执行。",
-        nextAction: "客户演示前运行 npm run test:runtime-status。",
-        recoveryAction: {
-          label: "复制运行烟测命令",
-          command: "npm run test:runtime-status",
-          docPath: "docs/operations/runtime-status-smoke.md",
-          priority: smokeChecks.find((check) => check.id === "smoke_runtime_status")?.lastResult.status === "passed" ? "low" : "medium",
-          reason: smokeChecks.find((check) => check.id === "smoke_runtime_status")?.lastResult.status === "passed" ?
-            "运行控制面已通过，演示前只需要复验。" :
-            "运行控制面影响整个 Dashboard 演示，需要尽快确认。"
-        }
-      },
-      {
-        label: "模板数据预览",
-        status: smokeChecks.find((check) => check.id === "smoke_template_row_preview")?.lastResult.status === "passed" ? "ready" : "warning",
-        detail: smokeChecks.find((check) => check.id === "smoke_template_row_preview")?.lastResult.summary ?? "模板预览烟测还没有执行。",
-        nextAction: "启动 Postgres 后复测；如果 Docker 不可用，就只做 UI 流程演示。",
-        recoveryAction: {
-          label: "复制模板烟测命令",
-          command: "npm run test:template-preview",
-          docPath: "docs/operations/template-row-preview-smoke.md",
-          priority: smokeChecks.find((check) => check.id === "smoke_template_row_preview")?.lastResult.status === "passed" ? "low" : "medium",
-          reason: smokeChecks.find((check) => check.id === "smoke_template_row_preview")?.lastResult.status === "passed" ?
-            "模板数据预览已通过，演示前只需要复验。" :
-            "模板数据预览影响客户看到真实数据的环节，需要在演示前说明或恢复。"
-        }
-      },
-      {
-        label: "基础设施阻塞",
-        status: blockedServiceChecks.length > 0 ? "blocked" : warningServiceChecks.length > 0 ? "warning" : "ready",
-        detail: blockedServiceChecks.length > 0 ? `${blockedServiceChecks.length} 项服务检查被阻塞。` :
-          warningServiceChecks.length > 0 ? `${warningServiceChecks.length} 项服务检查有提醒。` :
-            "没有被阻塞的服务检查。",
-        nextAction: blockedServiceChecks[0]?.nextAction ?? warningServiceChecks[0]?.nextAction ?? "保持本地 API 和 Dashboard 运行。",
-        recoveryAction: {
-          label: "复制基础设施恢复提示",
-          command: blockedServiceChecks[0]?.nextAction ?? warningServiceChecks[0]?.nextAction ?? "保持本地 API 和 Dashboard 运行。",
-          docPath: "docs/operations/verification-log.md",
-          priority: blockedServiceChecks.length > 0 ? "high" : warningServiceChecks.length > 0 ? "medium" : "low",
-          reason: blockedServiceChecks.length > 0 ?
-            "基础设施阻塞会影响端到端演示，必须优先处理。" :
-            warningServiceChecks.length > 0 ?
-              "基础设施有提醒，演示前需要准备说明或恢复计划。" :
-              "基础设施没有阻塞，保持运行即可。"
-        }
-      }
-    ],
+    checks: demoReadinessChecks,
     blockers: [
       ...blockedServiceChecks.map((check) => `${check.label}: ${check.nextAction}`),
       ...failedSmokeChecks.map((check) => `${check.title}: ${check.remediation.escalation}`)
@@ -1382,6 +1395,7 @@ export function buildAutomationStatus(): AutomationStatusResponse {
       ...warningServiceChecks.map((check) => `${check.label}: ${check.nextAction}`),
       ...skippedSmokeChecks.map((check) => `${check.title}: ${check.remediation.summary}`)
     ],
+    prepChecklist: demoPrepChecklist,
     history: demoReadinessHistory
   };
 
