@@ -1397,7 +1397,14 @@ button:disabled {
   align-items: center;
 }
 
-.demo-debrief-title button {
+.demo-debrief-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.demo-debrief-actions button {
   border: 1px solid #d7d1c4;
   background: #fff;
   color: #102c2a;

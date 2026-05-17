@@ -1510,6 +1510,12 @@ function AiControlPanel(props: {
       ...section.prompts.map((prompt) => `- ${prompt}`)
     ].join("\n"))
   ].join("\n") : "";
+  const demoDebriefPackageExport = [
+    "LingBase 演示复盘导出包",
+    demoRiskExplanation ? ["", demoTalkingPointsExport].join("\n") : "",
+    demoFollowUpExport ? ["", demoFollowUpExport].join("\n") : "",
+    demoDebriefExport ? ["", demoDebriefExport].join("\n") : ""
+  ].filter(Boolean).join("\n");
   const filteredDemoReadinessChecks = demoReadiness?.checks.filter((check) =>
     demoReadinessFilter === "all" ? true : check.status === demoReadinessFilter
   ).sort((left, right) => {
@@ -1694,9 +1700,14 @@ function AiControlPanel(props: {
               <div className="demo-debrief">
                 <div className="demo-debrief-title">
                   <small>{demoDebriefTemplate.title}</small>
-                  <button type="button" disabled={props.disabled} onClick={() => void props.copyText(demoDebriefExport)}>
-                    复制复盘模板
-                  </button>
+                  <div className="demo-debrief-actions">
+                    <button type="button" disabled={props.disabled} onClick={() => void props.copyText(demoDebriefExport)}>
+                      复制复盘模板
+                    </button>
+                    <button type="button" disabled={props.disabled} onClick={() => void props.copyText(demoDebriefPackageExport)}>
+                      复制复盘包
+                    </button>
+                  </div>
                 </div>
                 {demoDebriefTemplate.sections.map((section) => (
                   <article key={section.heading} className="demo-debrief-section">
