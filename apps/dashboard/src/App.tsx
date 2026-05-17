@@ -1624,6 +1624,34 @@ function AiControlPanel(props: {
       `${index + 1}. ${item.label}\n负责人：${item.owner}\n确认事项：${item.decision}\n未确认影响：${item.blocker}`
     )
   ].join("\n\n");
+  const demoNextMeetingAgenda = [
+    {
+      topic: "确认业务场景",
+      owner: "客户项目负责人",
+      outcome: "锁定下次端到端验证要覆盖的小程序、企业微信或内部系统场景。"
+    },
+    {
+      topic: "确认审批边界",
+      owner: "Founder / 销售负责人",
+      outcome: "明确价格、生产承诺、真实客户数据和公开口径哪些可以对外确认。"
+    },
+    {
+      topic: "确认环境账号",
+      owner: "Engineering Lead / 客户 IT",
+      outcome: "确认 Docker、云账号、短信/邮件通道、域名、备案和部署环境。"
+    },
+    {
+      topic: "确认验证计划",
+      owner: "客户成功 / 实施负责人",
+      outcome: "约定下一次演示时间、参与人、验收清单和会后负责人。"
+    }
+  ];
+  const demoNextMeetingAgendaExport = [
+    "LingBase 下一次客户会议议程",
+    ...demoNextMeetingAgenda.map((item, index) =>
+      `${index + 1}. ${item.topic}\n负责人：${item.owner}\n会议目标：${item.outcome}`
+    )
+  ].join("\n\n");
   const filteredDemoReadinessChecks = demoReadiness?.checks.filter((check) =>
     demoReadinessFilter === "all" ? true : check.status === demoReadinessFilter
   ).sort((left, right) => {
@@ -1869,6 +1897,25 @@ function AiControlPanel(props: {
                       <strong>{item.owner}</strong>
                       <span>{item.decision}</span>
                       <em>{item.blocker}</em>
+                    </article>
+                  ))}
+                </div>
+                <div className="demo-next-meeting-agenda" aria-label="下一次客户会议议程">
+                  <div>
+                    <small>下一次客户会议</small>
+                    <strong>把纪要、审批和验证阻塞转成会议议程</strong>
+                    <span>适合发给客户项目负责人、销售、实施和客户 IT 一起确认。</span>
+                  </div>
+                  <button type="button" disabled={props.disabled} onClick={() => void props.copyText(demoNextMeetingAgendaExport)}>
+                    复制会议议程
+                  </button>
+                </div>
+                <div className="demo-next-meeting-items">
+                  {demoNextMeetingAgenda.map((item) => (
+                    <article key={item.topic}>
+                      <small>{item.topic}</small>
+                      <strong>{item.owner}</strong>
+                      <span>{item.outcome}</span>
                     </article>
                   ))}
                 </div>

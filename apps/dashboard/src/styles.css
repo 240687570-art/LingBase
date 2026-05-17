@@ -1572,6 +1572,74 @@ button:disabled {
   line-height: 1.45;
 }
 
+.demo-next-meeting-agenda {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  border: 1px solid rgba(45, 107, 95, 0.28);
+  background: #f4fbff;
+  padding: 10px;
+}
+
+.demo-next-meeting-agenda div {
+  display: grid;
+  gap: 4px;
+}
+
+.demo-next-meeting-agenda small {
+  color: #476b80;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.demo-next-meeting-agenda strong {
+  color: #102c2a;
+  font-size: 13px;
+}
+
+.demo-next-meeting-agenda span {
+  color: #33433f;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.demo-next-meeting-agenda button {
+  border: 1px solid #d7d1c4;
+  background: #fff;
+  color: #102c2a;
+  min-height: 34px;
+  padding: 0 10px;
+  cursor: pointer;
+}
+
+.demo-next-meeting-items {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.demo-next-meeting-items article {
+  display: grid;
+  gap: 5px;
+  border: 1px solid rgba(45, 107, 95, 0.2);
+  background: #fff;
+  padding: 8px;
+}
+
+.demo-next-meeting-items small {
+  color: #476b80;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.demo-next-meeting-items strong,
+.demo-next-meeting-items span {
+  color: #33433f;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
 .demo-debrief-section {
   display: grid;
   gap: 5px;
@@ -2085,6 +2153,8 @@ button:disabled {
   .demo-customer-recap,
   .demo-recap-send-checklist,
   .demo-approval-handoff,
+  .demo-next-meeting-agenda,
+  .demo-next-meeting-items,
   .demo-readiness-grid,
   .demo-readiness-notes,
   .demo-readiness-recovery,
