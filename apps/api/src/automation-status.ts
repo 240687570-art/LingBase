@@ -337,8 +337,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Localize demo readiness recovery copy",
-      status: "running",
+      status: "done",
       detail: "Make recovery action labels and handoff hints clearer for China-market operators."
+    },
+    {
+      label: "Add demo readiness recovery priority",
+      status: "running",
+      detail: "Rank recovery actions so operators handle blockers before warnings during demo prep."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -407,6 +412,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_17_localized_demo_readiness_recovery",
+      completedAt: "2026-05-17T15:25:00.000Z",
+      summary: "Localized demo readiness titles, summaries, recovery labels, and handoff copy for China-market operators.",
+      commit: "27130be feat: localize demo readiness recovery copy",
+      verification: "api and dashboard typecheck passed; focused tests passed; dashboard build passed; diff whitespace check passed; API status returned 200; browser verified localized recovery labels render"
+    },
     {
       id: "run_2026_05_17_demo_readiness_recovery_actions",
       completedAt: "2026-05-17T14:55:00.000Z",
@@ -1352,8 +1364,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "3d7fb39 feat: add demo readiness recovery actions",
-    nextRecommendedAction: "Localize demo readiness recovery copy so China-market operators can understand each recovery action without engineering context.",
+    lastCompletedCommit: "27130be feat: localize demo readiness recovery copy",
+    nextRecommendedAction: "Add demo readiness recovery priority so operators handle blockers before warnings during demo prep.",
     staff: [
       {
         role: "Engineering Lead",

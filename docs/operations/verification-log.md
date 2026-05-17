@@ -1,5 +1,35 @@
 # Verification Log
 
+## 2026-05-17 Localized Demo Readiness Recovery Copy
+
+Scope:
+
+- Demo readiness titles and summaries are now Chinese operator-facing copy.
+- Recovery action labels are localized for runtime smoke, template smoke, and infrastructure blockers.
+- Dashboard handoff copy now uses Chinese labels for status, checks, blockers, warnings, and next action.
+- AI Control queue now points to recovery priority as the next demo-prep workflow.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/api
+npm run typecheck --workspace @lingbase/dashboard
+npm test -- --test-reporter=spec apps/api/src/automation-status.test.ts packages/sdk-js/src/index.test.ts
+npm run build --workspace @lingbase/dashboard
+git diff --check
+Invoke-WebRequest -UseBasicParsing http://localhost:4300/v0/automation/status -TimeoutSec 5
+```
+
+Results:
+
+- API typecheck passed.
+- Dashboard typecheck passed.
+- Focused API and SDK tests passed after updating the localized title assertion.
+- Dashboard build passed.
+- Git diff whitespace check passed.
+- API status returned 200.
+- Browser verification confirmed localized recovery labels render in AI Control.
+
 ## 2026-05-17 Demo Readiness Recovery Actions
 
 Scope:
