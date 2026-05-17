@@ -1665,6 +1665,34 @@ function AiControlPanel(props: {
     "",
     "我们会在会议前准备端到端验证清单，并在会上确认下一次可演示范围和责任人。"
   ].join("\n");
+  const demoNextMeetingPrepChecklist = [
+    {
+      label: "验证清单",
+      owner: "Engineering Lead",
+      detail: "准备端到端验证路径、命令、预期结果和回退说明。"
+    },
+    {
+      label: "客户场景",
+      owner: "客户项目负责人 / 客户成功",
+      detail: "确认要演示的小程序、企业微信或内部系统场景，以及验收标准。"
+    },
+    {
+      label: "环境权限",
+      owner: "客户 IT / Engineering Lead",
+      detail: "确认 Docker、云账号、短信/邮件、域名备案和测试数据权限。"
+    },
+    {
+      label: "会议材料",
+      owner: "销售 / 实施负责人",
+      detail: "准备会议邀约、议程、审批交接摘要和会后责任分配。"
+    }
+  ];
+  const demoNextMeetingPrepExport = [
+    "LingBase 下一次客户会议准备清单",
+    ...demoNextMeetingPrepChecklist.map((item, index) =>
+      `${index + 1}. ${item.label}\n负责人：${item.owner}\n准备事项：${item.detail}`
+    )
+  ].join("\n\n");
   const filteredDemoReadinessChecks = demoReadiness?.checks.filter((check) =>
     demoReadinessFilter === "all" ? true : check.status === demoReadinessFilter
   ).sort((left, right) => {
@@ -1941,6 +1969,25 @@ function AiControlPanel(props: {
                   <button type="button" disabled={props.disabled} onClick={() => void props.copyText(demoNextMeetingInviteDraft)}>
                     复制会议邀约
                   </button>
+                </div>
+                <div className="demo-next-meeting-prep">
+                  <div>
+                    <small>会前准备清单</small>
+                    <strong>开会前团队必须准备的材料</strong>
+                    <span>覆盖验证路径、客户场景、环境权限和会议材料。</span>
+                  </div>
+                  <button type="button" disabled={props.disabled} onClick={() => void props.copyText(demoNextMeetingPrepExport)}>
+                    复制准备清单
+                  </button>
+                </div>
+                <div className="demo-next-meeting-prep-items">
+                  {demoNextMeetingPrepChecklist.map((item) => (
+                    <article key={item.label}>
+                      <small>{item.label}</small>
+                      <strong>{item.owner}</strong>
+                      <span>{item.detail}</span>
+                    </article>
+                  ))}
                 </div>
                 {demoDebriefTemplate.sections.map((section) => (
                   <article key={section.heading} className="demo-debrief-section">
