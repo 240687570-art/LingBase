@@ -1362,7 +1362,14 @@ button:disabled {
   align-items: center;
 }
 
-.demo-prep-title button {
+.demo-prep-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.demo-prep-actions button {
   border: 1px solid #d7d1c4;
   background: #fff;
   color: #102c2a;

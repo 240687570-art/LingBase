@@ -1488,6 +1488,27 @@ function AiControlPanel(props: {
       `${index + 1}. ${prepStateLabel[item.state]} / ${recoveryPriorityLabel[item.priority]} / ${item.label}: ${item.action}\n负责人：${item.ownerRole}\n责任重点：${item.ownerFocus}\n状态说明：${item.stateDetail}\n命令或提示：${item.command}\nRunbook：${item.docPath}`
     )
   ].join("\n") : "";
+  const groupedDemoPrepChecklistExport = demoReadiness ? [
+    `演示前清单按负责人分组（${activeDemoPrepFilterLabel} / ${activeDemoPrepOwnerFilterLabel} ${filteredDemoPrepChecklist.length}/${demoReadiness.prepChecklist.length}）`,
+    ...demoPrepOwnerFilterOptions
+      .filter((option) => option.value !== "all")
+      .map((option) => {
+        const ownerItems = filteredDemoPrepChecklist.filter((item) => item.ownerRole === option.value);
+
+        if (ownerItems.length === 0) {
+          return "";
+        }
+
+        return [
+          "",
+          `${option.label}（${ownerItems.length}项）`,
+          ...ownerItems.map((item, index) =>
+            `${index + 1}. ${prepStateLabel[item.state]} / ${recoveryPriorityLabel[item.priority]} / ${item.label}\n责任重点：${item.ownerFocus}\n处理动作：${item.action}\n状态说明：${item.stateDetail}\n命令或提示：${item.command}\nRunbook：${item.docPath}`
+          )
+        ].join("\n");
+      })
+      .filter(Boolean)
+  ].join("\n") : "";
   const showDemoReadinessBlockers = demoReadinessFilter === "all" || demoReadinessFilter === "blocked";
   const showDemoReadinessWarnings = demoReadinessFilter === "all" || demoReadinessFilter === "warning";
 
@@ -1605,13 +1626,22 @@ function AiControlPanel(props: {
               <div className="demo-prep-checklist">
                 <div className="demo-prep-title">
                   <small>演示前清单</small>
-                  <button
-                    type="button"
-                    disabled={props.disabled || filteredDemoPrepChecklist.length === 0}
-                    onClick={() => void props.copyText(demoPrepChecklistExport)}
-                  >
-                    复制当前筛选
-                  </button>
+                  <div className="demo-prep-actions">
+                    <button
+                      type="button"
+                      disabled={props.disabled || filteredDemoPrepChecklist.length === 0}
+                      onClick={() => void props.copyText(demoPrepChecklistExport)}
+                    >
+                      复制当前筛选
+                    </button>
+                    <button
+                      type="button"
+                      disabled={props.disabled || filteredDemoPrepChecklist.length === 0}
+                      onClick={() => void props.copyText(groupedDemoPrepChecklistExport)}
+                    >
+                      按负责人导出
+                    </button>
+                  </div>
                 </div>
                 <div className="demo-prep-filter" role="group" aria-label="Demo prep checklist filter">
                   {demoPrepFilterOptions.map((option) => {
