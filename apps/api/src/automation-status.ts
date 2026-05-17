@@ -382,8 +382,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add demo prep owner grouped export",
-      status: "running",
+      status: "done",
       detail: "Let operators copy the pre-demo checklist grouped by responsible AI staff role for parallel handoff."
+    },
+    {
+      label: "Add demo prep executive summary",
+      status: "running",
+      detail: "Give non-technical operators a short summary of demo prep status, owners, and remaining blockers."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -452,6 +457,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_17_grouped_demo_prep_export",
+      completedAt: "2026-05-17T19:55:00.000Z",
+      summary: "Added a Dashboard action to copy demo prep checklist items grouped by responsible AI staff role.",
+      commit: "aa4b669 feat: add grouped demo prep export",
+      verification: "api and dashboard typecheck passed; focused tests passed; dashboard build passed; diff whitespace check passed; API status returned 200; browser verified grouped export action renders and remains enabled under Product Operator filtering"
+    },
     {
       id: "run_2026_05_17_plain_language_backup_handover",
       completedAt: "2026-05-17T19:25:00.000Z",
@@ -1517,8 +1529,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "739a53f docs: add plain language backup handover",
-    nextRecommendedAction: "Add demo prep owner grouped export so operators can hand off checklist work to each AI staff role in parallel.",
+    lastCompletedCommit: "aa4b669 feat: add grouped demo prep export",
+    nextRecommendedAction: "Add demo prep executive summary so non-technical operators can see status, owners, and blockers without reading every checklist item.",
     staff: [
       {
         role: "Engineering Lead",

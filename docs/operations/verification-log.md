@@ -1,5 +1,35 @@
 # Verification Log
 
+## 2026-05-17 Grouped Demo Prep Export
+
+Scope:
+
+- Dashboard AI Control demo prep checklist now has a grouped export action.
+- Operators can copy currently filtered checklist items grouped by responsible AI staff role.
+- Grouped export respects the active state and owner filters.
+- AI Control queue now points to demo prep executive summary as the next non-technical handoff workflow.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/dashboard
+npm run typecheck --workspace @lingbase/api
+npm test -- --test-reporter=spec apps/api/src/automation-status.test.ts
+npm run build --workspace @lingbase/dashboard
+git diff --check
+Invoke-WebRequest -UseBasicParsing http://localhost:4300/v0/automation/status -TimeoutSec 5
+```
+
+Results:
+
+- Dashboard typecheck passed.
+- API typecheck passed.
+- Focused automation status test run passed across workspaces.
+- Dashboard build passed.
+- Git diff whitespace check passed.
+- API status returned 200.
+- Browser verification confirmed the grouped export action renders and remains enabled under Product Operator filtering.
+
 ## 2026-05-17 Plain-language Backup Handover
 
 Scope:
