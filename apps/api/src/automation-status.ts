@@ -238,8 +238,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Record smoke check results for handover",
-      status: "running",
+      status: "done",
       detail: "Persist local smoke check outcomes so future AI staff can see the latest skipped, passed, or blocked result without rerunning first."
+    },
+    {
+      label: "Add runtime status smoke check",
+      status: "running",
+      detail: "Add a lightweight smoke check for API health, runtime warnings, and automation status so local demos have a fast control-plane verification path."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -308,6 +313,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_17_smoke_check_results",
+      completedAt: "2026-05-17T09:40:00.000Z",
+      summary: "Recorded template smoke check outcomes in a non-secret handover file and surfaced the latest result in AI Control.",
+      commit: "ec91351 feat: record smoke check results",
+      verification: "script syntax check, template smoke skip recording, typecheck, focused tests, build, API status readback, Dashboard 200, and browser AI Control result verification passed"
+    },
     {
       id: "run_2026_05_17_ai_control_smoke_checks",
       completedAt: "2026-05-17T09:10:00.000Z",
@@ -1039,8 +1051,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "68a5d8a feat: expose smoke checks in ai control",
-    nextRecommendedAction: "Record smoke check results for handover so skipped, passed, and blocked outcomes are visible to future operators.",
+    lastCompletedCommit: "ec91351 feat: record smoke check results",
+    nextRecommendedAction: "Add a runtime status smoke check so API health, runtime warnings, and automation status can be verified before deeper product demos.",
     staff: [
       {
         role: "Engineering Lead",

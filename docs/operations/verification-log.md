@@ -1,5 +1,37 @@
 # Verification Log
 
+## 2026-05-17 Smoke Check Result Recording
+
+Scope:
+
+- Template row preview smoke now records the latest non-secret result in `docs/operations/smoke-check-results.json`.
+- Automation status reads the recorded result and exposes it through `smokeChecks`.
+- Dashboard AI Control shows the latest smoke status, timestamp, summary, and detail.
+
+Commands:
+
+```bash
+node --check scripts/template-row-preview-smoke.mjs
+npm run test:template-preview
+npm run typecheck
+npm test -- --test-reporter=spec apps/api/src/automation-status.test.ts packages/sdk-js/src/index.test.ts
+npm run build
+git diff --check
+Invoke-WebRequest -UseBasicParsing http://localhost:4300/v0/automation/status -TimeoutSec 5
+Invoke-WebRequest -UseBasicParsing http://localhost:4301/ -TimeoutSec 5
+```
+
+Results:
+
+- Script syntax check passed.
+- Template preview smoke recorded a skipped result because the API is running but Postgres is unavailable.
+- Workspace typecheck passed.
+- Focused API and SDK tests passed.
+- Workspace build passed.
+- Git diff whitespace check passed.
+- API status readback showed `skipped / Postgres is unavailable`.
+- Browser verification confirmed AI Control shows the recorded smoke result.
+
 ## 2026-05-17 AI Control Smoke Checks
 
 Scope:
