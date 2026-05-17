@@ -1,5 +1,36 @@
 # Verification Log
 
+## 2026-05-18 Demo Escalation Owner Briefing
+
+Scope:
+
+- Dashboard AI Control now has escalation owner briefings for founder, customer IT, delivery, and sales owners.
+- Operators can copy each owner's focus, confirmation items, and communication points.
+- Existing follow-up risk escalation, validation follow-up tracker, decision log, owner matrix, prep checklist, invite, agenda, approval cards, and recap buttons remain available.
+- AI Control queue now points to customer pilot readiness summary as the next post-demo workflow.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/dashboard
+npm run build --workspace @lingbase/dashboard
+npm run typecheck --workspace @lingbase/api
+npm test -- --test-reporter=spec apps/api/src/automation-status.test.ts
+Invoke-WebRequest -UseBasicParsing http://localhost:4300/v0/automation/status -TimeoutSec 5
+git diff --check
+```
+
+Results:
+
+- Dashboard typecheck passed.
+- Dashboard build passed.
+- API typecheck passed.
+- Focused automation status test run passed.
+- API status endpoint returned 200.
+- Git diff whitespace check passed.
+- Browser verification confirmed the escalation owner briefing copy action renders and remains enabled.
+- Browser verification confirmed four owner briefings, risk escalation, follow-up tracker, and decision log remain visible.
+
 ## 2026-05-18 Demo Follow-Up Risk Escalation
 
 Scope:

@@ -492,8 +492,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add demo escalation owner briefing",
-      status: "running",
+      status: "done",
       detail: "Create a concise briefing that tells each escalation owner what to approve, unblock, or communicate."
+    },
+    {
+      label: "Add demo customer pilot readiness summary",
+      status: "running",
+      detail: "Summarize whether the customer is ready for pilot, private deployment prep, or another validation round."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -562,6 +567,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_18_demo_escalation_owner_briefing",
+      completedAt: "2026-05-18T06:55:00.000Z",
+      summary: "Added escalation owner briefings for founder, customer IT, delivery, and sales owners.",
+      commit: "19a5bcd feat: add demo escalation owner briefing",
+      verification: "dashboard typecheck and build passed; diff whitespace check passed; browser verified escalation owner briefing copy action, four owner briefings, risk escalation, follow-up tracker, and decision log render"
+    },
     {
       id: "run_2026_05_18_demo_follow_up_risk_escalation",
       completedAt: "2026-05-18T06:25:00.000Z",
@@ -1928,8 +1940,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "8938b9c feat: add demo follow-up risk escalation",
-    nextRecommendedAction: "Add demo escalation owner briefing so each owner knows what to approve, unblock, or communicate.",
+    lastCompletedCommit: "19a5bcd feat: add demo escalation owner briefing",
+    nextRecommendedAction: "Add demo customer pilot readiness summary so the team can decide pilot, private deployment prep, or another validation round.",
     staff: [
       {
         role: "Engineering Lead",
