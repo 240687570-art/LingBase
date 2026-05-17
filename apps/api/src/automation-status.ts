@@ -527,8 +527,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add demo paid pilot customer message",
-      status: "running",
+      status: "done",
       detail: "Draft the customer-facing paid pilot message after approvals are complete, including scope, terms, next steps, and decision request."
+    },
+    {
+      label: "Add demo paid pilot kickoff agenda",
+      status: "running",
+      detail: "Prepare the kickoff agenda once the customer accepts the paid pilot, covering attendees, scope lock, timeline, metrics, and next checkpoints."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -597,6 +602,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_18_demo_paid_pilot_customer_message",
+      completedAt: "2026-05-18T10:25:00.000Z",
+      summary: "Added a customer-facing paid pilot message for approved scope, terms, next steps, and decision request.",
+      commit: "7921b26 feat: add demo paid pilot customer message",
+      verification: "dashboard typecheck and build passed; diff whitespace check passed; browser verified paid pilot customer message copy action, preview, approval checklist, offer brief, and expansion recommendation render"
+    },
     {
       id: "run_2026_05_18_demo_paid_pilot_approval_checklist",
       completedAt: "2026-05-18T09:55:00.000Z",
@@ -2012,8 +2024,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "7099022 feat: add demo paid pilot approval checklist",
-    nextRecommendedAction: "Add demo paid pilot customer message so sales can send approved scope, terms, next steps, and decision request to the customer.",
+    lastCompletedCommit: "7921b26 feat: add demo paid pilot customer message",
+    nextRecommendedAction: "Add demo paid pilot kickoff agenda so accepted paid pilots start with attendees, scope lock, timeline, metrics, and checkpoints.",
     staff: [
       {
         role: "Engineering Lead",
