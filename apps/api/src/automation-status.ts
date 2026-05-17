@@ -367,8 +367,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add demo prep owner hints",
-      status: "running",
+      status: "done",
       detail: "Show which AI staff role should handle each pre-demo checklist item."
+    },
+    {
+      label: "Add demo prep owner filters",
+      status: "running",
+      detail: "Let operators filter pre-demo checklist items by responsible AI staff role."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -437,6 +442,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_17_demo_prep_owner_hints",
+      completedAt: "2026-05-17T18:25:00.000Z",
+      summary: "Added responsible AI staff role hints to demo prep checklist items and handoff exports.",
+      commit: "ee26317 feat: add demo prep owner hints",
+      verification: "workspace typecheck passed; focused tests passed; dashboard build passed; diff whitespace check passed; API status returned 200; browser verified Engineering Lead, Product Operator, and Reliability Operator owner hints render"
+    },
     {
       id: "run_2026_05_17_filtered_demo_prep_export",
       completedAt: "2026-05-17T17:55:00.000Z",
@@ -1481,8 +1493,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "9f90f9a feat: add filtered demo prep export",
-    nextRecommendedAction: "Add demo prep owner hints so each checklist item points to the AI staff role responsible for handling it.",
+    lastCompletedCommit: "ee26317 feat: add demo prep owner hints",
+    nextRecommendedAction: "Add demo prep owner filters so operators can focus the checklist by responsible AI staff role.",
     staff: [
       {
         role: "Engineering Lead",
