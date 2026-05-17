@@ -3040,6 +3040,78 @@ button:disabled {
   line-height: 1.45;
 }
 
+.demo-paid-pilot-conversion-recommendation {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  border: 1px solid rgba(45, 107, 95, 0.28);
+  background: #f4fbf1;
+  padding: 10px;
+}
+
+.demo-paid-pilot-conversion-recommendation div {
+  display: grid;
+  gap: 4px;
+}
+
+.demo-paid-pilot-conversion-recommendation small {
+  color: #2d6b5f;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.demo-paid-pilot-conversion-recommendation strong {
+  color: #102c2a;
+  font-size: 13px;
+}
+
+.demo-paid-pilot-conversion-recommendation span {
+  color: #33433f;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.demo-paid-pilot-conversion-recommendation button {
+  border: 1px solid #d7d1c4;
+  background: #fff;
+  color: #102c2a;
+  min-height: 34px;
+  padding: 0 10px;
+  cursor: pointer;
+}
+
+.demo-paid-pilot-conversion-recommendation-items {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.demo-paid-pilot-conversion-recommendation-items article {
+  display: grid;
+  gap: 5px;
+  border: 1px solid rgba(45, 107, 95, 0.18);
+  background: #fff;
+  padding: 8px;
+}
+
+.demo-paid-pilot-conversion-recommendation-items small {
+  width: fit-content;
+  border: 1px solid #cfe2d8;
+  background: #f3ffde;
+  color: #2d6b5f;
+  padding: 3px 6px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.demo-paid-pilot-conversion-recommendation-items strong,
+.demo-paid-pilot-conversion-recommendation-items span {
+  color: #33433f;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
 .demo-debrief-section {
   display: grid;
   gap: 5px;
@@ -3592,6 +3664,8 @@ button:disabled {
   .demo-paid-pilot-risk-escalation-weekly-report-items,
   .demo-paid-pilot-acceptance-prep-checklist,
   .demo-paid-pilot-acceptance-prep-checklist-items,
+  .demo-paid-pilot-conversion-recommendation,
+  .demo-paid-pilot-conversion-recommendation-items,
   .demo-readiness-grid,
   .demo-readiness-notes,
   .demo-readiness-recovery,

@@ -2298,6 +2298,59 @@ function AiControlPanel(props: {
       `${index + 1}. ${item.label}\n负责人：${item.owner}\n准备重点：${item.detail}`
     )
   ].join("\n");
+  const demoPaidPilotConversionRecommendation = [
+    {
+      label: "扩容",
+      owner: "Founder / 销售负责人",
+      detail: "当核心指标达标、客户信心高、业务场景仍有增量需求时，建议扩大用户、场景或调用量。"
+    },
+    {
+      label: "续费",
+      owner: "客户成功 / 客户项目负责人",
+      detail: "当试点价值明确但客户暂不扩容时，建议续费保持当前范围并继续沉淀使用数据。"
+    },
+    {
+      label: "私有化部署",
+      owner: "Engineering Lead / 客户 IT",
+      detail: "当客户对数据边界、内网、审计或系统集成有明确要求时，转入私有化部署评估。"
+    },
+    {
+      label: "风险修复",
+      owner: "Reliability Operator / 交付负责人",
+      detail: "当关键指标未达标或客户信心不足时，先进入风险修复，明确恢复动作和二次验收时间。"
+    }
+  ];
+  const demoPaidPilotConversionRecommendationExport = [
+    "LingBase 付费试点转化建议",
+    "",
+    "一、验收结论",
+    "- 客户是否验收通过：",
+    "- 达标指标：",
+    "- 未达标指标：",
+    "- 客户信心：高 / 中 / 低",
+    "",
+    "二、推荐路径",
+    "- 扩容：适合 / 不适合，原因：",
+    "- 续费：适合 / 不适合，原因：",
+    "- 私有化部署：适合 / 不适合，原因：",
+    "- 风险修复：需要 / 不需要，原因：",
+    "",
+    "三、商业下一步",
+    "- 推荐报价或范围：",
+    "- 需要客户确认：",
+    "- 需要 LingBase 准备：",
+    "- 下一次决策会议：",
+    "",
+    "四、风险说明",
+    "- 残余风险：",
+    "- 不推进的损失：",
+    "- 继续推进的条件：",
+    "- 内部负责人：",
+    "",
+    ...demoPaidPilotConversionRecommendation.map((item, index) =>
+      `${index + 1}. ${item.label}\n负责人：${item.owner}\n判断重点：${item.detail}`
+    )
+  ].join("\n");
   const filteredDemoReadinessChecks = demoReadiness?.checks.filter((check) =>
     demoReadinessFilter === "all" ? true : check.status === demoReadinessFilter
   ).sort((left, right) => {
@@ -2919,6 +2972,25 @@ function AiControlPanel(props: {
                 </div>
                 <div className="demo-paid-pilot-acceptance-prep-checklist-items">
                   {demoPaidPilotAcceptancePrepChecklist.map((item) => (
+                    <article key={item.label}>
+                      <small>{item.label}</small>
+                      <strong>{item.owner}</strong>
+                      <span>{item.detail}</span>
+                    </article>
+                  ))}
+                </div>
+                <div className="demo-paid-pilot-conversion-recommendation">
+                  <div>
+                    <small>付费试点转化建议</small>
+                    <strong>验收后判断扩容、续费、私有化部署或风险修复</strong>
+                    <span>适合验收会后给创始人、销售和客户成功判断下一步商业动作。</span>
+                  </div>
+                  <button type="button" disabled={props.disabled} onClick={() => void props.copyText(demoPaidPilotConversionRecommendationExport)}>
+                    复制转化建议
+                  </button>
+                </div>
+                <div className="demo-paid-pilot-conversion-recommendation-items">
+                  {demoPaidPilotConversionRecommendation.map((item) => (
                     <article key={item.label}>
                       <small>{item.label}</small>
                       <strong>{item.owner}</strong>
