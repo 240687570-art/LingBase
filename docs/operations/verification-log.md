@@ -1,5 +1,36 @@
 # Verification Log
 
+## 2026-05-17 Demo Debrief Owner Routing
+
+Scope:
+
+- Dashboard AI Control now shows owner routing for the post-demo export package.
+- The routing cards explain who owns customer talking points, follow-up actions, and the debrief template.
+- Each route shows recipients and the immediate handoff action.
+- AI Control queue now points to a standalone route export as the next post-demo handoff workflow.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/dashboard
+npm run build --workspace @lingbase/dashboard
+npm run typecheck --workspace @lingbase/api
+npm test -- --test-reporter=spec apps/api/src/automation-status.test.ts
+Invoke-WebRequest -UseBasicParsing http://localhost:4300/v0/automation/status -TimeoutSec 5
+git diff --check
+```
+
+Results:
+
+- Dashboard typecheck passed.
+- Dashboard build passed.
+- API typecheck passed.
+- Focused automation status test run passed.
+- API status endpoint returned 200.
+- Git diff whitespace check passed.
+- Browser verification confirmed three owner routing cards render.
+- Browser verification confirmed both debrief template and debrief package copy actions remain enabled.
+
 ## 2026-05-17 Demo Debrief Package Summary
 
 Scope:

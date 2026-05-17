@@ -422,8 +422,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add demo debrief owner routing",
-      status: "running",
+      status: "done",
       detail: "Show who should receive each part of the post-demo handoff so operators can route customer follow-up faster."
+    },
+    {
+      label: "Add demo debrief route export",
+      status: "running",
+      detail: "Let operators copy the post-demo owner routing as a standalone handoff note."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -492,6 +497,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_17_demo_debrief_owner_routing",
+      completedAt: "2026-05-17T23:55:00.000Z",
+      summary: "Added Dashboard owner routing for the post-demo handoff package so operators can see which role receives each section.",
+      commit: "62023bb feat: add demo debrief owner routing",
+      verification: "api and dashboard typecheck passed; focused tests passed; dashboard build passed; diff whitespace check passed; API status returned 200; browser verified three owner routing cards and enabled copy actions render"
+    },
     {
       id: "run_2026_05_17_demo_debrief_package_summary",
       completedAt: "2026-05-17T23:25:00.000Z",
@@ -1760,8 +1772,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "66fd422 feat: add demo debrief package summary",
-    nextRecommendedAction: "Add demo debrief owner routing so operators can see who should receive each part of the post-demo handoff.",
+    lastCompletedCommit: "62023bb feat: add demo debrief owner routing",
+    nextRecommendedAction: "Add demo debrief route export so operators can copy the post-demo routing as a standalone handoff note.",
     staff: [
       {
         role: "Engineering Lead",
