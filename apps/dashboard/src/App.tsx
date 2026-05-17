@@ -1853,6 +1853,38 @@ function AiControlPanel(props: {
       `${index + 1}. ${item.owner}\n关注点：${item.focus}\n需要确认：${item.approve}\n需要沟通：${item.communicate}`
     )
   ].join("\n\n");
+  const demoCustomerPilotReadinessSummary = [
+    {
+      path: "进入试点",
+      status: "可推进",
+      criteria: "验证范围已确认，关键阻塞已解除，客户侧验收负责人明确。",
+      nextAction: "确认试点范围、时间表、成功指标和双方负责人。"
+    },
+    {
+      path: "私有化部署准备",
+      status: "待审批",
+      criteria: "环境权限、域名备案、数据边界和生产承诺已进入审批流程。",
+      nextAction: "等待 Founder、客户 IT 和交付负责人确认部署前置条件。"
+    },
+    {
+      path: "再跑一轮验证",
+      status: "有条件",
+      criteria: "仍存在环境、权限、数据或复验时间的不确定项。",
+      nextAction: "按风险升级表清理阻塞，再安排复验演示。"
+    },
+    {
+      path: "暂缓推进",
+      status: "不建议",
+      criteria: "客户决策链、验收标准或商业边界仍不清晰。",
+      nextAction: "先补齐决策人、预算窗口和公开承诺边界。"
+    }
+  ];
+  const demoCustomerPilotReadinessExport = [
+    "LingBase 客户试点就绪摘要",
+    ...demoCustomerPilotReadinessSummary.map((item, index) =>
+      `${index + 1}. ${item.path}\n状态：${item.status}\n判断条件：${item.criteria}\n下一步：${item.nextAction}`
+    )
+  ].join("\n\n");
   const filteredDemoReadinessChecks = demoReadiness?.checks.filter((check) =>
     demoReadinessFilter === "all" ? true : check.status === demoReadinessFilter
   ).sort((left, right) => {
@@ -2246,6 +2278,26 @@ function AiControlPanel(props: {
                       <strong>{item.focus}</strong>
                       <span>确认：{item.approve}</span>
                       <em>沟通：{item.communicate}</em>
+                    </article>
+                  ))}
+                </div>
+                <div className="demo-customer-pilot-readiness">
+                  <div>
+                    <small>客户试点就绪摘要</small>
+                    <strong>把客户下一步归到试点、私有化准备、再验证或暂缓推进</strong>
+                    <span>适合会后给团队和客户侧项目负责人确认下一步路径。</span>
+                  </div>
+                  <button type="button" disabled={props.disabled} onClick={() => void props.copyText(demoCustomerPilotReadinessExport)}>
+                    复制就绪摘要
+                  </button>
+                </div>
+                <div className="demo-customer-pilot-readiness-items">
+                  {demoCustomerPilotReadinessSummary.map((item) => (
+                    <article key={item.path}>
+                      <small>{item.status}</small>
+                      <strong>{item.path}</strong>
+                      <span>{item.criteria}</span>
+                      <em>{item.nextAction}</em>
                     </article>
                   ))}
                 </div>

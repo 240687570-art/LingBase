@@ -2140,6 +2140,85 @@ button:disabled {
   line-height: 1.45;
 }
 
+.demo-customer-pilot-readiness {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  border: 1px solid rgba(45, 107, 95, 0.28);
+  background: #f2fbf7;
+  padding: 10px;
+}
+
+.demo-customer-pilot-readiness div {
+  display: grid;
+  gap: 4px;
+}
+
+.demo-customer-pilot-readiness small {
+  color: #2d6b5f;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.demo-customer-pilot-readiness strong {
+  color: #102c2a;
+  font-size: 13px;
+}
+
+.demo-customer-pilot-readiness span {
+  color: #33433f;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.demo-customer-pilot-readiness button {
+  border: 1px solid #d7d1c4;
+  background: #fff;
+  color: #102c2a;
+  min-height: 34px;
+  padding: 0 10px;
+  cursor: pointer;
+}
+
+.demo-customer-pilot-readiness-items {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.demo-customer-pilot-readiness-items article {
+  display: grid;
+  gap: 5px;
+  border: 1px solid rgba(45, 107, 95, 0.22);
+  background: #fff;
+  padding: 8px;
+}
+
+.demo-customer-pilot-readiness-items small {
+  width: fit-content;
+  border: 1px solid #d7d1c4;
+  background: #f3ffde;
+  color: #2d6b5f;
+  padding: 3px 6px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.demo-customer-pilot-readiness-items strong,
+.demo-customer-pilot-readiness-items span {
+  color: #33433f;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.demo-customer-pilot-readiness-items em {
+  color: #4b382b;
+  font-size: 12px;
+  font-style: normal;
+  line-height: 1.45;
+}
+
 .demo-debrief-section {
   display: grid;
   gap: 5px;
@@ -2668,6 +2747,8 @@ button:disabled {
   .demo-follow-up-risk-items,
   .demo-escalation-owner-briefing,
   .demo-escalation-owner-items,
+  .demo-customer-pilot-readiness,
+  .demo-customer-pilot-readiness-items,
   .demo-readiness-grid,
   .demo-readiness-notes,
   .demo-readiness-recovery,
