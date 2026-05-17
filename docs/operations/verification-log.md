@@ -8,6 +8,7 @@ Scope:
 - Automation status exposes both `lastResult` and `history` for each smoke check.
 - Dashboard AI Control shows recent smoke records below each latest result.
 - Runtime and template smoke runbooks now explain history retention.
+- AI Control queue now points to Dashboard smoke check filters as the next usability improvement.
 
 Commands:
 

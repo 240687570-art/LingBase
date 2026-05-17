@@ -292,8 +292,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add smoke check result history",
-      status: "running",
+      status: "done",
       detail: "Keep more than the latest smoke result so operators can compare recent local verification outcomes over time."
+    },
+    {
+      label: "Add Dashboard smoke check filters",
+      status: "running",
+      detail: "Let operators filter AI Control smoke checks by passed, skipped, failed, or blocked outcomes during demos."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -362,6 +367,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_17_smoke_check_history",
+      completedAt: "2026-05-17T10:45:00.000Z",
+      summary: "Added recent smoke check history to result files, automation status, SDK tests, and Dashboard AI Control.",
+      commit: "c274578 feat: add smoke check result history",
+      verification: "smoke scripts, repeated runtime/template smoke runs, typecheck, focused tests, build, API history readback, and browser AI Control history verification passed"
+    },
     {
       id: "run_2026_05_17_runtime_status_smoke",
       completedAt: "2026-05-17T10:15:00.000Z",
@@ -1134,8 +1146,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "68faf26 feat: add runtime status smoke check",
-    nextRecommendedAction: "Add smoke check result history so operators can compare recent local verification outcomes over time.",
+    lastCompletedCommit: "c274578 feat: add smoke check result history",
+    nextRecommendedAction: "Add Dashboard smoke check filters so operators can quickly focus on passed, skipped, failed, or blocked outcomes during demos.",
     staff: [
       {
         role: "Engineering Lead",
