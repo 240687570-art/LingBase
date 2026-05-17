@@ -537,8 +537,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add demo paid pilot kickoff recap",
-      status: "running",
+      status: "done",
       detail: "Prepare the post-kickoff recap covering locked scope, owners, timeline, metrics, risks, and next checkpoints."
+    },
+    {
+      label: "Add demo paid pilot weekly review",
+      status: "running",
+      detail: "Prepare a weekly paid pilot review template for progress, blockers, metrics, owner actions, and customer confidence."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -607,6 +612,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_18_demo_paid_pilot_kickoff_recap",
+      completedAt: "2026-05-18T11:25:00.000Z",
+      summary: "Added a paid pilot kickoff recap for locked scope, owners, timeline, metrics, risks, and next checkpoints.",
+      commit: "fd63ec7 feat: add demo paid pilot kickoff recap",
+      verification: "dashboard typecheck and build passed; diff whitespace check passed; browser verified paid pilot kickoff recap copy action, four recap items, kickoff agenda, customer message, and approval checklist render"
+    },
     {
       id: "run_2026_05_18_demo_paid_pilot_kickoff_agenda",
       completedAt: "2026-05-18T10:55:00.000Z",
@@ -2036,8 +2048,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "9bdb41c feat: add demo paid pilot kickoff agenda",
-    nextRecommendedAction: "Add demo paid pilot kickoff recap so the team can summarize locked scope, owners, timeline, metrics, risks, and next checkpoints.",
+    lastCompletedCommit: "fd63ec7 feat: add demo paid pilot kickoff recap",
+    nextRecommendedAction: "Add demo paid pilot weekly review so the team can track progress, blockers, metrics, owner actions, and customer confidence during the paid pilot.",
     staff: [
       {
         role: "Engineering Lead",
