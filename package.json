@@ -15,6 +15,7 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "test:smoke": "node scripts/smoke.mjs",
+    "test:runtime-status": "node scripts/runtime-status-smoke.mjs",
     "test:template-preview": "node scripts/template-row-preview-smoke.mjs",
     "test:deployment-check": "node --test scripts/deployment-check.test.mjs",
     "test:ai-workorders": "node --test scripts/ai-team-workorders.test.mjs",

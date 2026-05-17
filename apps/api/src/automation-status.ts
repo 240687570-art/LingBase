@@ -243,8 +243,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add runtime status smoke check",
-      status: "running",
+      status: "done",
       detail: "Add a lightweight smoke check for API health, runtime warnings, and automation status so local demos have a fast control-plane verification path."
+    },
+    {
+      label: "Add smoke check result history",
+      status: "running",
+      detail: "Keep more than the latest smoke result so operators can compare recent local verification outcomes over time."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -1016,6 +1021,31 @@ export function buildAutomationStatus(): AutomationStatusResponse {
   ];
   const smokeCheckResults = readSmokeCheckResults();
   const smokeChecks: AutomationStatusResponse["smokeChecks"] = [
+    {
+      id: "smoke_runtime_status",
+      title: "Runtime status smoke",
+      command: "npm run test:runtime-status",
+      status: "ready",
+      purpose: "Quickly verify API health, runtime warnings, and automation status before a local demo.",
+      passCriteria: [
+        "API health endpoint returns ok.",
+        "Runtime status endpoint returns auth and rate-limit posture.",
+        "Automation status endpoint returns AI Control queue, next action, and smoke check payload.",
+        "Latest result is recorded for handover."
+      ],
+      manualSteps: [
+        "Start the LingBase API.",
+        "Run npm run test:runtime-status.",
+        "Open AI 总控台.",
+        "Confirm Runtime status smoke shows passed, skipped, or failed with a current timestamp."
+      ],
+      docPath: "docs/operations/runtime-status-smoke.md",
+      lastResult: smokeCheckResults.smoke_runtime_status ?? {
+        status: "not-run",
+        summary: "No runtime smoke result recorded yet",
+        detail: "Run npm run test:runtime-status before a local demo to record API health and automation status."
+      }
+    },
     {
       id: "smoke_template_row_preview",
       title: "Template row preview smoke",

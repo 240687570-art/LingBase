@@ -1,5 +1,41 @@
 # Verification Log
 
+## 2026-05-17 Runtime Status Smoke Check
+
+Scope:
+
+- Added `npm run test:runtime-status` as a fast pre-demo control-plane smoke check.
+- Added `scripts/runtime-status-smoke.mjs` and shared smoke result merge utility.
+- AI Control now lists runtime status smoke alongside template preview smoke.
+- Smoke results now preserve multiple check outcomes in `docs/operations/smoke-check-results.json`.
+
+Commands:
+
+```bash
+node --check scripts/runtime-status-smoke.mjs
+node --check scripts/template-row-preview-smoke.mjs
+node --check scripts/smoke-result-utils.mjs
+npm run test:runtime-status
+npm run test:template-preview
+npm run typecheck
+npm test -- --test-reporter=spec apps/api/src/automation-status.test.ts packages/sdk-js/src/index.test.ts
+npm run build
+git diff --check
+Invoke-WebRequest -UseBasicParsing http://localhost:4300/v0/automation/status -TimeoutSec 5
+Invoke-WebRequest -UseBasicParsing http://localhost:4301/ -TimeoutSec 5
+```
+
+Results:
+
+- Runtime smoke passed with 3 local warnings.
+- Template preview smoke skipped cleanly because Postgres is unavailable.
+- Workspace typecheck passed.
+- Focused API and SDK tests passed.
+- Workspace build passed.
+- Git diff whitespace check passed.
+- API status returned runtime `passed` and template preview `skipped` smoke results.
+- Browser verification confirmed both smoke cards are visible in AI Control.
+
 ## 2026-05-17 Smoke Check Result Recording
 
 Scope:

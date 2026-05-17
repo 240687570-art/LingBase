@@ -1,0 +1,44 @@
+# Runtime Status Smoke
+
+Purpose:
+
+- Provide a fast pre-demo check for the local LingBase control plane.
+- Verify API health, runtime safety posture, and AI Control automation status without requiring Postgres.
+- Record a non-secret latest result for future AI staff and operators.
+
+## Automated Check
+
+Run:
+
+```bash
+npm run test:runtime-status
+```
+
+Expected results:
+
+- If the LingBase API is not running, the command records a skipped result.
+- If the API is running, the command checks `/health`, `/v0/runtime/status`, and `/v0/automation/status`.
+- The command records the latest result in `docs/operations/smoke-check-results.json`.
+
+This smoke check is intentionally lighter than `npm run test:template-preview`. It should work before a demo even when Postgres is unavailable.
+
+## Manual Dashboard Path
+
+1. Open `http://localhost:4301/`.
+2. Open `AI 总控台`.
+3. Find `Runtime status smoke`.
+4. Confirm the latest result shows `passed`, `skipped`, or `failed`.
+5. Confirm the detail mentions API health and automation status when passed.
+
+## Pass Criteria
+
+- API health endpoint returns ok.
+- Runtime status endpoint returns auth delivery and rate-limit posture.
+- Automation status endpoint returns queue, next action, recent runs, and smoke check payload.
+- AI Control shows the recorded latest result.
+
+## Guardrails
+
+- This check does not prove Postgres, Storage, Docker, or production providers are ready.
+- Treat runtime warnings as demo context, not as production approval.
+- Do not claim full end-to-end readiness from this smoke check alone.

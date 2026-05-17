@@ -46,6 +46,7 @@ test("builds automation status for the AI control console", () => {
   assert.equal(status.salesAssets.some((asset) => asset.status === "ready-to-draft"), true);
   assert.equal(status.salesAssets.some((asset) => asset.status === "blocked"), true);
   assert.equal(status.salesAssets.every((asset) => asset.nextAction.length > 0), true);
+  assert.equal(status.smokeChecks.some((check) => check.command === "npm run test:runtime-status"), true);
   assert.equal(status.smokeChecks.some((check) => check.command === "npm run test:template-preview"), true);
   assert.equal(status.smokeChecks.every((check) => check.passCriteria.length > 0), true);
   assert.equal(status.smokeChecks.every((check) => check.manualSteps.length > 0), true);

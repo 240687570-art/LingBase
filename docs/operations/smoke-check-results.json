@@ -1,7 +1,13 @@
 {
+  "smoke_runtime_status": {
+    "status": "passed",
+    "checkedAt": "2026-05-17T01:14:56.088Z",
+    "summary": "Runtime smoke passed with 3 warning(s)",
+    "detail": "API health ok; automation status ok; next action: Add a runtime status smoke check so API health, runtime warnings, and automation status can be verified before deeper product demos."
+  },
   "smoke_template_row_preview": {
     "status": "skipped",
-    "checkedAt": "2026-05-17T01:05:59.356Z",
+    "checkedAt": "2026-05-17T01:14:56.027Z",
     "summary": "Postgres is unavailable",
     "detail": "Template row preview smoke skipped: API is running but Postgres is unavailable."
   }

@@ -1,9 +1,7 @@
-import { mkdir, writeFile } from "node:fs/promises";
-import { dirname } from "node:path";
-import { fileURLToPath } from "node:url";
+import { recordSmokeResult } from "./smoke-result-utils.mjs";
 
 const apiUrl = process.env.LINGBASE_PUBLIC_API_URL ?? "http://localhost:4300";
-const resultPath = fileURLToPath(new URL("../docs/operations/smoke-check-results.json", import.meta.url));
+const smokeId = "smoke_template_row_preview";
 
 async function request(path, init) {
   const response = await fetch(`${apiUrl}${path}`, {
@@ -24,20 +22,6 @@ function assertOk(result, label) {
   }
 }
 
-async function recordResult(status, summary, detail) {
-  const payload = {
-    smoke_template_row_preview: {
-      status,
-      checkedAt: new Date().toISOString(),
-      summary,
-      detail
-    }
-  };
-
-  await mkdir(dirname(resultPath), { recursive: true });
-  await writeFile(resultPath, `${JSON.stringify(payload, null, 2)}\n`);
-}
-
 async function main() {
   try {
     const health = await request("/health");
@@ -46,7 +30,7 @@ async function main() {
     }
   } catch {
     const message = "Template row preview smoke skipped: LingBase API is not running.";
-    await recordResult("skipped", "API is not running", message);
+    await recordSmokeResult(smokeId, "skipped", "API is not running", message);
     console.log(message);
     return;
   }
@@ -54,7 +38,7 @@ async function main() {
   const projects = await request("/v0/projects");
   if (projects.response.status === 503) {
     const message = "Template row preview smoke skipped: API is running but Postgres is unavailable.";
-    await recordResult("skipped", "Postgres is unavailable", message);
+    await recordSmokeResult(smokeId, "skipped", "Postgres is unavailable", message);
     console.log(message);
     return;
   }
@@ -143,7 +127,7 @@ async function main() {
   }
 
   const message = "Template row preview smoke passed.";
-  await recordResult("passed", "Template preview rows are available", message);
+  await recordSmokeResult(smokeId, "passed", "Template preview rows are available", message);
   console.log(message);
 }
 
@@ -151,6 +135,6 @@ try {
   await main();
 } catch (error) {
   const detail = error instanceof Error ? error.message : "Unknown template row preview smoke failure.";
-  await recordResult("failed", "Template row preview smoke failed", detail);
+  await recordSmokeResult(smokeId, "failed", "Template row preview smoke failed", detail);
   throw error;
 }
