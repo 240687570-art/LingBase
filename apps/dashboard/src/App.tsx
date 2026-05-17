@@ -1618,6 +1618,12 @@ function AiControlPanel(props: {
       blocker: "未确认前，后续行动只能保持为内部准备事项。"
     }
   ];
+  const demoApprovalHandoffExport = [
+    "LingBase 演示审批交接摘要",
+    ...demoApprovalHandoffSummary.map((item, index) =>
+      `${index + 1}. ${item.label}\n负责人：${item.owner}\n确认事项：${item.decision}\n未确认影响：${item.blocker}`
+    )
+  ].join("\n\n");
   const filteredDemoReadinessChecks = demoReadiness?.checks.filter((check) =>
     demoReadinessFilter === "all" ? true : check.status === demoReadinessFilter
   ).sort((left, right) => {
@@ -1843,6 +1849,9 @@ function AiControlPanel(props: {
                   </button>
                   <button type="button" disabled={props.disabled} onClick={() => void props.copyText(demoRecapChecklistExport)}>
                     复制检查清单
+                  </button>
+                  <button type="button" disabled={props.disabled} onClick={() => void props.copyText(demoApprovalHandoffExport)}>
+                    复制审批交接
                   </button>
                 </div>
                 <div className="demo-recap-send-checklist" aria-label="客户纪要发送前检查清单">
