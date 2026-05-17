@@ -2351,6 +2351,59 @@ function AiControlPanel(props: {
       `${index + 1}. ${item.label}\n负责人：${item.owner}\n判断重点：${item.detail}`
     )
   ].join("\n");
+  const demoPaidPilotCustomerSuccessHandoff = [
+    {
+      label: "交接对象",
+      owner: "销售负责人 / 客户成功",
+      detail: "确认客户业务负责人、IT 负责人、日常使用负责人、续费或扩容决策人。"
+    },
+    {
+      label: "支持节奏",
+      owner: "客户成功 / 支持负责人",
+      detail: "明确周会、问题响应、故障升级、产品反馈和月度复盘节奏。"
+    },
+    {
+      label: "持续指标",
+      owner: "客户成功 / Engineering Lead",
+      detail: "跟踪使用量、成功业务闭环、稳定性、支持响应、客户满意度和扩容信号。"
+    },
+    {
+      label: "开放风险",
+      owner: "Reliability Operator / 交付负责人",
+      detail: "列出仍需关闭的技术风险、客户依赖、合规事项、私有化准备和商业承诺边界。"
+    }
+  ];
+  const demoPaidPilotCustomerSuccessHandoffExport = [
+    "LingBase 付费试点客户成功交接包",
+    "",
+    "一、交接对象",
+    "- 客户业务负责人：",
+    "- 客户 IT 负责人：",
+    "- 日常使用负责人：",
+    "- 续费或扩容决策人：",
+    "",
+    "二、支持节奏",
+    "- 周会节奏：",
+    "- 问题响应承诺：",
+    "- 故障升级路径：",
+    "- 产品反馈入口：",
+    "",
+    "三、持续指标",
+    "- 使用量指标：",
+    "- 业务闭环指标：",
+    "- 稳定性指标：",
+    "- 客户满意度或信心：",
+    "",
+    "四、开放风险与下一步",
+    "- 未关闭风险：",
+    "- 客户依赖：",
+    "- LingBase 依赖：",
+    "- 下一次复盘时间：",
+    "",
+    ...demoPaidPilotCustomerSuccessHandoff.map((item, index) =>
+      `${index + 1}. ${item.label}\n负责人：${item.owner}\n交接重点：${item.detail}`
+    )
+  ].join("\n");
   const filteredDemoReadinessChecks = demoReadiness?.checks.filter((check) =>
     demoReadinessFilter === "all" ? true : check.status === demoReadinessFilter
   ).sort((left, right) => {
@@ -2991,6 +3044,25 @@ function AiControlPanel(props: {
                 </div>
                 <div className="demo-paid-pilot-conversion-recommendation-items">
                   {demoPaidPilotConversionRecommendation.map((item) => (
+                    <article key={item.label}>
+                      <small>{item.label}</small>
+                      <strong>{item.owner}</strong>
+                      <span>{item.detail}</span>
+                    </article>
+                  ))}
+                </div>
+                <div className="demo-paid-pilot-customer-success-handoff">
+                  <div>
+                    <small>付费试点客户成功交接包</small>
+                    <strong>转化后交接客户负责人、支持节奏、持续指标和开放风险</strong>
+                    <span>适合销售完成转化后交给客户成功、支持和交付团队长期运营。</span>
+                  </div>
+                  <button type="button" disabled={props.disabled} onClick={() => void props.copyText(demoPaidPilotCustomerSuccessHandoffExport)}>
+                    复制交接包
+                  </button>
+                </div>
+                <div className="demo-paid-pilot-customer-success-handoff-items">
+                  {demoPaidPilotCustomerSuccessHandoff.map((item) => (
                     <article key={item.label}>
                       <small>{item.label}</small>
                       <strong>{item.owner}</strong>
