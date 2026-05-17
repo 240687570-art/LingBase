@@ -1949,6 +1949,38 @@ function AiControlPanel(props: {
       `${index + 1}. ${item.signal}\n目标：${item.target}\n负责人：${item.owner}\n证据：${item.evidence}`
     )
   ].join("\n\n");
+  const demoPilotExpansionRecommendations = [
+    {
+      path: "扩大使用",
+      trigger: "业务闭环达标，客户希望覆盖更多门店、账号或业务线。",
+      owner: "客户成功 / 销售负责人",
+      recommendation: "先扩展到相邻场景，保持同一套成功指标和周复盘节奏。"
+    },
+    {
+      path: "转付费试点",
+      trigger: "客户信心明确，预算窗口和决策链已确认。",
+      owner: "销售负责人 / Founder",
+      recommendation: "输出付费试点方案，锁定价格、期限、服务边界和验收指标。"
+    },
+    {
+      path: "私有化部署规划",
+      trigger: "客户关注数据边界、内网部署、合规或更高 SLA。",
+      owner: "Founder / Engineering Lead",
+      recommendation: "启动部署方案评估，确认云资源、域名备案、数据迁移和运维责任。"
+    },
+    {
+      path: "继续观察",
+      trigger: "评分卡存在未达标项或客户侧决策仍不稳定。",
+      owner: "客户成功 / 实施负责人",
+      recommendation: "保留当前试点范围，补齐证据后再进入商业推进。"
+    }
+  ];
+  const demoPilotExpansionRecommendationExport = [
+    "LingBase 试点扩展建议",
+    ...demoPilotExpansionRecommendations.map((item, index) =>
+      `${index + 1}. ${item.path}\n触发条件：${item.trigger}\n负责人：${item.owner}\n建议动作：${item.recommendation}`
+    )
+  ].join("\n\n");
   const filteredDemoReadinessChecks = demoReadiness?.checks.filter((check) =>
     demoReadinessFilter === "all" ? true : check.status === demoReadinessFilter
   ).sort((left, right) => {
@@ -2402,6 +2434,26 @@ function AiControlPanel(props: {
                       <strong>{item.target}</strong>
                       <span>负责人：{item.owner}</span>
                       <em>{item.evidence}</em>
+                    </article>
+                  ))}
+                </div>
+                <div className="demo-pilot-expansion-recommendation">
+                  <div>
+                    <small>试点扩展建议</small>
+                    <strong>把成功试点转成扩大使用、付费试点或私有化规划</strong>
+                    <span>适合试点复盘后给 Founder、销售和客户成功确认商业下一步。</span>
+                  </div>
+                  <button type="button" disabled={props.disabled} onClick={() => void props.copyText(demoPilotExpansionRecommendationExport)}>
+                    复制扩展建议
+                  </button>
+                </div>
+                <div className="demo-pilot-expansion-items">
+                  {demoPilotExpansionRecommendations.map((item) => (
+                    <article key={item.path}>
+                      <small>{item.path}</small>
+                      <strong>{item.trigger}</strong>
+                      <span>负责人：{item.owner}</span>
+                      <em>{item.recommendation}</em>
                     </article>
                   ))}
                 </div>
