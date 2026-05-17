@@ -1324,6 +1324,30 @@ button:disabled {
   border-color: rgba(217, 161, 141, 0.68);
 }
 
+.smoke-runbook-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.smoke-runbook-actions code {
+  overflow-wrap: anywhere;
+  border: 1px solid #d7d1c4;
+  background: #fffaf1;
+  padding: 8px;
+  font-size: 13px;
+}
+
+.smoke-runbook-actions button {
+  border: 1px solid #d7d1c4;
+  background: #fff;
+  color: #102c2a;
+  min-height: 34px;
+  padding: 0 10px;
+  cursor: pointer;
+}
+
 .smoke-columns ul,
 .smoke-columns ol {
   display: grid;

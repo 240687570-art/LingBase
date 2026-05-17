@@ -1780,6 +1780,17 @@ function AiControlPanel(props: {
           {smokeChecks.length > 0 && filteredSmokeChecks.length === 0 ? <EmptyState text="当前筛选没有匹配的 smoke check。" /> : null}
           {filteredSmokeChecks.map((check) => (
             <article key={check.id} className={`smoke-item ${check.status}`}>
+              {(() => {
+                const handoffText = [
+                  `${check.title}: ${check.lastResult.status}`,
+                  check.lastResult.summary,
+                  check.lastResult.detail,
+                  `Command: ${check.command}`,
+                  `Runbook: ${check.docPath}`
+                ].join("\n");
+
+                return (
+                  <>
               <div className="smoke-title">
                 <div>
                   <strong>{check.title}</strong>
@@ -1811,6 +1822,15 @@ function AiControlPanel(props: {
                   复制
                 </button>
               </div>
+              <div className="smoke-runbook-actions">
+                <code>{check.docPath}</code>
+                <button type="button" disabled={props.disabled} onClick={() => void props.copyText(check.docPath)}>
+                  复制 Runbook
+                </button>
+                <button type="button" disabled={props.disabled} onClick={() => void props.copyText(handoffText)}>
+                  复制交接摘要
+                </button>
+              </div>
               <div className="smoke-columns">
                 <div>
                   <small>通过标准</small>
@@ -1829,7 +1849,9 @@ function AiControlPanel(props: {
                   </ol>
                 </div>
               </div>
-              <code className="doc-path">{check.docPath}</code>
+                  </>
+                );
+              })()}
             </article>
           ))}
         </div>
