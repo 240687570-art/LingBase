@@ -219,6 +219,11 @@ export interface AutomationDemoReadiness {
     status: "ready" | "warning" | "blocked";
     detail: string;
     nextAction: string;
+    recoveryAction: {
+      label: string;
+      command: string;
+      docPath: string;
+    };
   }>;
   blockers: string[];
   warnings: string[];

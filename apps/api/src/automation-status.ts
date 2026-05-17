@@ -1292,13 +1292,23 @@ export function buildAutomationStatus(): AutomationStatusResponse {
         label: "Runtime control plane",
         status: smokeChecks.find((check) => check.id === "smoke_runtime_status")?.lastResult.status === "passed" ? "ready" : "warning",
         detail: smokeChecks.find((check) => check.id === "smoke_runtime_status")?.lastResult.summary ?? "Runtime smoke has not run.",
-        nextAction: "Run npm run test:runtime-status before a customer walkthrough."
+        nextAction: "Run npm run test:runtime-status before a customer walkthrough.",
+        recoveryAction: {
+          label: "Copy runtime smoke command",
+          command: "npm run test:runtime-status",
+          docPath: "docs/operations/runtime-status-smoke.md"
+        }
       },
       {
         label: "Template data preview",
         status: smokeChecks.find((check) => check.id === "smoke_template_row_preview")?.lastResult.status === "passed" ? "ready" : "warning",
         detail: smokeChecks.find((check) => check.id === "smoke_template_row_preview")?.lastResult.summary ?? "Template preview smoke has not run.",
-        nextAction: "Start Postgres or keep this as a UI-only walkthrough until Docker is available."
+        nextAction: "Start Postgres or keep this as a UI-only walkthrough until Docker is available.",
+        recoveryAction: {
+          label: "Copy template smoke command",
+          command: "npm run test:template-preview",
+          docPath: "docs/operations/template-row-preview-smoke.md"
+        }
       },
       {
         label: "Infrastructure blockers",
@@ -1306,7 +1316,12 @@ export function buildAutomationStatus(): AutomationStatusResponse {
         detail: blockedServiceChecks.length > 0 ? `${blockedServiceChecks.length} service check(s) are blocked.` :
           warningServiceChecks.length > 0 ? `${warningServiceChecks.length} service check(s) have warnings.` :
             "No blocked service checks.",
-        nextAction: blockedServiceChecks[0]?.nextAction ?? warningServiceChecks[0]?.nextAction ?? "Keep local API and Dashboard running."
+        nextAction: blockedServiceChecks[0]?.nextAction ?? warningServiceChecks[0]?.nextAction ?? "Keep local API and Dashboard running.",
+        recoveryAction: {
+          label: "Copy infra runbook hint",
+          command: blockedServiceChecks[0]?.nextAction ?? warningServiceChecks[0]?.nextAction ?? "Keep local API and Dashboard running.",
+          docPath: "docs/operations/verification-log.md"
+        }
       }
     ],
     blockers: [

@@ -1531,6 +1531,16 @@ function AiControlPanel(props: {
                   <strong>{check.label}</strong>
                   <span>{check.detail}</span>
                   <small>{check.nextAction}</small>
+                  <div className="demo-readiness-recovery">
+                    <code>{check.recoveryAction.docPath}</code>
+                    <button
+                      type="button"
+                      disabled={props.disabled}
+                      onClick={() => void props.copyText(`${check.recoveryAction.command}\nRunbook: ${check.recoveryAction.docPath}`)}
+                    >
+                      {check.recoveryAction.label}
+                    </button>
+                  </div>
                 </article>
               ))}
             </div>

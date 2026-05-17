@@ -1307,6 +1307,30 @@ button:disabled {
   border-color: rgba(217, 161, 141, 0.72);
 }
 
+.demo-readiness-recovery {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.demo-readiness-recovery code {
+  overflow-wrap: anywhere;
+  border: 1px solid #d7d1c4;
+  background: #fffaf1;
+  padding: 8px;
+  font-size: 13px;
+}
+
+.demo-readiness-recovery button {
+  border: 1px solid #d7d1c4;
+  background: #fff;
+  color: #102c2a;
+  min-height: 34px;
+  padding: 0 10px;
+  cursor: pointer;
+}
+
 .demo-readiness-notes {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1627,6 +1651,7 @@ button:disabled {
   .asset-grid,
   .demo-readiness-grid,
   .demo-readiness-notes,
+  .demo-readiness-recovery,
   .demo-readiness-history-row {
     grid-template-columns: 1fr;
   }
