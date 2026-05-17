@@ -467,8 +467,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add demo next-meeting prep checklist",
-      status: "running",
+      status: "done",
       detail: "Show what the team must prepare before the next customer validation meeting."
+    },
+    {
+      label: "Add demo validation owner matrix",
+      status: "running",
+      detail: "Map next-meeting validation tasks to Engineering, Customer IT, Customer Success, and Founder owners."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -537,6 +542,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_18_demo_next_meeting_prep_checklist",
+      completedAt: "2026-05-18T04:25:00.000Z",
+      summary: "Added a next meeting prep checklist and copy action for customer validation meetings.",
+      commit: "d20f68d feat: add demo next meeting prep checklist",
+      verification: "dashboard typecheck and build passed; diff whitespace check passed; browser verified next meeting prep checklist copy action, four prep items, invite, agenda, and approval cards render"
+    },
     {
       id: "run_2026_05_18_demo_next_meeting_invite_draft",
       completedAt: "2026-05-18T03:55:00.000Z",
@@ -1868,8 +1880,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "af26675 feat: add demo next meeting invite draft",
-    nextRecommendedAction: "Add demo next-meeting prep checklist so operators know what to prepare before the customer validation meeting.",
+    lastCompletedCommit: "d20f68d feat: add demo next meeting prep checklist",
+    nextRecommendedAction: "Add demo validation owner matrix so teams can see who owns each next-meeting validation task.",
     staff: [
       {
         role: "Engineering Lead",
