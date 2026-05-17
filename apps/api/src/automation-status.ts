@@ -347,8 +347,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add demo prep checklist",
-      status: "running",
+      status: "done",
       detail: "Turn readiness checks and recovery priorities into a concise pre-demo checklist for operators."
+    },
+    {
+      label: "Add demo prep completion states",
+      status: "running",
+      detail: "Show which pre-demo checklist items are required, pending, or ready to recheck."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -417,6 +422,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_17_demo_prep_checklist",
+      completedAt: "2026-05-17T16:25:00.000Z",
+      summary: "Added a prioritized demo prep checklist to automation status and Dashboard AI Control.",
+      commit: "875b594 feat: add demo prep checklist",
+      verification: "api and dashboard typecheck passed; focused tests passed; dashboard build passed; diff whitespace check passed; API status returned 200; browser verified the prioritized checklist and copy action render"
+    },
     {
       id: "run_2026_05_17_demo_readiness_recovery_priority",
       completedAt: "2026-05-17T15:55:00.000Z",
@@ -1404,8 +1416,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "d41e441 feat: add demo readiness recovery priority",
-    nextRecommendedAction: "Add demo prep checklist so readiness checks and recovery priorities become a concise pre-demo operator flow.",
+    lastCompletedCommit: "875b594 feat: add demo prep checklist",
+    nextRecommendedAction: "Add demo prep completion states so operators can see which checklist items are required, pending, or ready to recheck.",
     staff: [
       {
         role: "Engineering Lead",

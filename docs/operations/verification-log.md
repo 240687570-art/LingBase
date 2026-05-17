@@ -1,5 +1,35 @@
 # Verification Log
 
+## 2026-05-17 Demo Prep Checklist
+
+Scope:
+
+- Demo readiness now exposes a prioritized pre-demo checklist.
+- Dashboard AI Control shows required and recheck items in recovery priority order.
+- Operators can copy the full demo prep checklist for handoff.
+- AI Control queue now points to checklist completion states as the next operator workflow.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/api
+npm run typecheck --workspace @lingbase/dashboard
+npm test -- --test-reporter=spec apps/api/src/automation-status.test.ts packages/sdk-js/src/index.test.ts
+npm run build --workspace @lingbase/dashboard
+git diff --check
+Invoke-WebRequest -UseBasicParsing http://localhost:4300/v0/automation/status -TimeoutSec 5
+```
+
+Results:
+
+- API typecheck passed.
+- Dashboard typecheck passed.
+- Focused API and SDK tests passed.
+- Dashboard build passed.
+- Git diff whitespace check passed.
+- API status returned 200.
+- Browser verification confirmed the prioritized checklist and copy action render in AI Control.
+
 ## 2026-05-17 Demo Readiness Recovery Priority
 
 Scope:
