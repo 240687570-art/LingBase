@@ -412,8 +412,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add demo debrief export package",
-      status: "running",
+      status: "done",
       detail: "Bundle talking points, follow-up actions, and debrief template into one copyable post-demo handoff."
+    },
+    {
+      label: "Add demo debrief package summary",
+      status: "running",
+      detail: "Show a compact summary of what the post-demo export package contains before copying."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -482,6 +487,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_17_demo_debrief_export_package",
+      completedAt: "2026-05-17T22:55:00.000Z",
+      summary: "Added a Dashboard copy action that bundles demo talking points, follow-up actions, and debrief prompts.",
+      commit: "f1ffce0 feat: add demo debrief export package",
+      verification: "api and dashboard typecheck passed; focused tests passed; dashboard build passed; diff whitespace check passed; API status returned 200; browser verified debrief template and debrief package copy actions render"
+    },
     {
       id: "run_2026_05_17_demo_debrief_template",
       completedAt: "2026-05-17T22:25:00.000Z",
@@ -1736,8 +1748,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "f6b06b1 feat: add demo debrief template",
-    nextRecommendedAction: "Add demo debrief export package so operators can copy talking points, follow-up actions, and debrief prompts together.",
+    lastCompletedCommit: "f1ffce0 feat: add demo debrief export package",
+    nextRecommendedAction: "Add demo debrief package summary so operators can see what is included before copying the post-demo handoff.",
     staff: [
       {
         role: "Engineering Lead",

@@ -1,5 +1,35 @@
 # Verification Log
 
+## 2026-05-17 Demo Debrief Export Package
+
+Scope:
+
+- Dashboard AI Control now has a copy action for a full post-demo export package.
+- The package combines customer talking points, follow-up actions, and the debrief template.
+- The existing individual copy actions remain available.
+- AI Control queue now points to demo debrief package summary as the next post-demo handoff workflow.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/dashboard
+npm run build --workspace @lingbase/dashboard
+npm run typecheck --workspace @lingbase/api
+npm test -- --test-reporter=spec apps/api/src/automation-status.test.ts
+Invoke-WebRequest -UseBasicParsing http://localhost:4300/v0/automation/status -TimeoutSec 5
+git diff --check
+```
+
+Results:
+
+- Dashboard typecheck passed.
+- Dashboard build passed.
+- API typecheck passed.
+- Focused automation status test run passed.
+- API status endpoint returned 200.
+- Git diff whitespace check passed.
+- Browser verification confirmed both debrief template and debrief package copy actions render.
+
 ## 2026-05-17 Demo Debrief Template
 
 Scope:
