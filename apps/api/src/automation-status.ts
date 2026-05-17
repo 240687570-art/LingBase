@@ -357,8 +357,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add demo prep state filters",
-      status: "running",
+      status: "done",
       detail: "Let operators filter the pre-demo checklist by pending, recheck, or ready state."
+    },
+    {
+      label: "Add filtered demo prep export",
+      status: "running",
+      detail: "Let operators copy only pending, recheck, or ready checklist items for focused handoff."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -427,6 +432,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_17_demo_prep_state_filters",
+      completedAt: "2026-05-17T17:25:00.000Z",
+      summary: "Added local state filters for the Dashboard AI Control demo prep checklist.",
+      commit: "0bb11e6 feat: add demo prep state filters",
+      verification: "dashboard typecheck and build passed; diff whitespace check passed; API status returned 200; browser verified all, pending, recheck, and ready checklist counts plus recheck filtering"
+    },
     {
       id: "run_2026_05_17_demo_prep_completion_states",
       completedAt: "2026-05-17T16:55:00.000Z",
@@ -1434,8 +1446,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "03520d0 feat: add demo prep completion states",
-    nextRecommendedAction: "Add demo prep state filters so operators can focus the checklist on pending, recheck, or ready items.",
+    lastCompletedCommit: "0bb11e6 feat: add demo prep state filters",
+    nextRecommendedAction: "Add filtered demo prep export so operators can copy only pending, recheck, or ready checklist items for focused handoff.",
     staff: [
       {
         role: "Engineering Lead",

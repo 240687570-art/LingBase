@@ -1,5 +1,30 @@
 # Verification Log
 
+## 2026-05-17 Demo Prep State Filters
+
+Scope:
+
+- Dashboard AI Control demo prep checklist now has local filters for all, pending, recheck, and ready items.
+- The filter is independent from the readiness filter above it.
+- AI Control queue now points to filtered demo prep export as the next handoff workflow.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/dashboard
+npm run build --workspace @lingbase/dashboard
+git diff --check
+Invoke-WebRequest -UseBasicParsing http://localhost:4300/v0/automation/status -TimeoutSec 5
+```
+
+Results:
+
+- Dashboard typecheck passed.
+- Dashboard build passed.
+- Git diff whitespace check passed.
+- API status returned 200.
+- Browser verification confirmed all, pending, recheck, and ready checklist counts plus recheck filtering.
+
 ## 2026-05-17 Demo Prep Completion States
 
 Scope:
