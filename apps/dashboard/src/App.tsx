@@ -2009,6 +2009,38 @@ function AiControlPanel(props: {
       `${index + 1}. ${item.item}\n负责人：${item.owner}\n说明：${item.detail}`
     )
   ].join("\n\n");
+  const demoPaidPilotApprovalChecklist = [
+    {
+      approval: "范围审批",
+      owner: "销售负责人 / 客户项目负责人",
+      requirement: "确认试点场景、用户范围、数据边界和不包含能力。",
+      gate: "客户侧验收负责人已书面确认。"
+    },
+    {
+      approval: "价格审批",
+      owner: "Founder / 销售负责人",
+      requirement: "确认价格区间、优惠条件、付款节点和超范围服务计费方式。",
+      gate: "Founder 已批准报价边界。"
+    },
+    {
+      approval: "条款审批",
+      owner: "客户成功 / Founder",
+      requirement: "确认成功指标、服务边界、SLA 口径和试点结束条件。",
+      gate: "条款不包含未经批准的生产承诺。"
+    },
+    {
+      approval: "交付审批",
+      owner: "实施负责人 / Engineering Lead",
+      requirement: "确认交付负责人、周复盘节奏、回滚标准和风险升级路径。",
+      gate: "交付团队确认资源和时间窗口。"
+    }
+  ];
+  const demoPaidPilotApprovalChecklistExport = [
+    "LingBase 付费试点审批清单",
+    ...demoPaidPilotApprovalChecklist.map((item, index) =>
+      `${index + 1}. ${item.approval}\n负责人：${item.owner}\n审批内容：${item.requirement}\n放行门槛：${item.gate}`
+    )
+  ].join("\n\n");
   const filteredDemoReadinessChecks = demoReadiness?.checks.filter((check) =>
     demoReadinessFilter === "all" ? true : check.status === demoReadinessFilter
   ).sort((left, right) => {
@@ -2501,6 +2533,26 @@ function AiControlPanel(props: {
                       <small>{item.item}</small>
                       <strong>{item.owner}</strong>
                       <span>{item.detail}</span>
+                    </article>
+                  ))}
+                </div>
+                <div className="demo-paid-pilot-approval-checklist">
+                  <div>
+                    <small>付费试点审批清单</small>
+                    <strong>销售对外发范围、价格、条款和交付承诺前先过内部审批</strong>
+                    <span>适合报价前给 Founder、销售、客户成功和交付负责人逐项确认。</span>
+                  </div>
+                  <button type="button" disabled={props.disabled} onClick={() => void props.copyText(demoPaidPilotApprovalChecklistExport)}>
+                    复制审批清单
+                  </button>
+                </div>
+                <div className="demo-paid-pilot-approval-items">
+                  {demoPaidPilotApprovalChecklist.map((item) => (
+                    <article key={item.approval}>
+                      <small>{item.approval}</small>
+                      <strong>{item.owner}</strong>
+                      <span>{item.requirement}</span>
+                      <em>{item.gate}</em>
                     </article>
                   ))}
                 </div>
