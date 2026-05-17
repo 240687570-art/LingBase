@@ -1981,6 +1981,34 @@ function AiControlPanel(props: {
       `${index + 1}. ${item.path}\n触发条件：${item.trigger}\n负责人：${item.owner}\n建议动作：${item.recommendation}`
     )
   ].join("\n\n");
+  const demoPaidPilotOfferBrief = [
+    {
+      item: "试点范围",
+      owner: "销售负责人 / 客户项目负责人",
+      detail: "限定 1-2 个核心业务场景、明确用户范围、数据边界和不包含能力。"
+    },
+    {
+      item: "价格边界",
+      owner: "Founder / 销售负责人",
+      detail: "确认试点价格区间、优惠条件、付款节点和超范围服务计费方式。"
+    },
+    {
+      item: "成功条款",
+      owner: "客户成功 / 客户项目负责人",
+      detail: "沿用试点评分卡，明确业务闭环、可靠性、支持响应和客户信心指标。"
+    },
+    {
+      item: "交付与审批",
+      owner: "实施负责人 / Founder",
+      detail: "绑定交付负责人、周复盘节奏、验收口径、生产承诺和审批门槛。"
+    }
+  ];
+  const demoPaidPilotOfferBriefExport = [
+    "LingBase 付费试点报价简报",
+    ...demoPaidPilotOfferBrief.map((item, index) =>
+      `${index + 1}. ${item.item}\n负责人：${item.owner}\n说明：${item.detail}`
+    )
+  ].join("\n\n");
   const filteredDemoReadinessChecks = demoReadiness?.checks.filter((check) =>
     demoReadinessFilter === "all" ? true : check.status === demoReadinessFilter
   ).sort((left, right) => {
@@ -2454,6 +2482,25 @@ function AiControlPanel(props: {
                       <strong>{item.trigger}</strong>
                       <span>负责人：{item.owner}</span>
                       <em>{item.recommendation}</em>
+                    </article>
+                  ))}
+                </div>
+                <div className="demo-paid-pilot-offer-brief">
+                  <div>
+                    <small>付费试点报价简报</small>
+                    <strong>把范围、价格边界、成功条款和审批门槛打包给销售</strong>
+                    <span>适合从成功试点转入商务确认前，先完成内部报价和交付边界对齐。</span>
+                  </div>
+                  <button type="button" disabled={props.disabled} onClick={() => void props.copyText(demoPaidPilotOfferBriefExport)}>
+                    复制报价简报
+                  </button>
+                </div>
+                <div className="demo-paid-pilot-offer-items">
+                  {demoPaidPilotOfferBrief.map((item) => (
+                    <article key={item.item}>
+                      <small>{item.item}</small>
+                      <strong>{item.owner}</strong>
+                      <span>{item.detail}</span>
                     </article>
                   ))}
                 </div>
