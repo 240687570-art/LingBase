@@ -2139,6 +2139,59 @@ function AiControlPanel(props: {
       `${index + 1}. ${item.label}\n负责人：${item.owner}\n记录重点：${item.detail}`
     )
   ].join("\n");
+  const demoPaidPilotWeeklyReview = [
+    {
+      label: "本周进展",
+      owner: "客户成功 / 交付负责人",
+      detail: "记录已完成交付、客户已确认事项、指标变化和业务价值信号。"
+    },
+    {
+      label: "阻塞与风险",
+      owner: "Engineering Lead / 客户 IT",
+      detail: "记录技术阻塞、客户材料缺口、可靠性风险、合规风险和升级路径。"
+    },
+    {
+      label: "负责人动作",
+      owner: "双方项目负责人",
+      detail: "明确客户侧、LingBase 侧各自下周动作、截止时间和交付物。"
+    },
+    {
+      label: "客户信心",
+      owner: "Founder / 销售负责人",
+      detail: "评估客户信心、续费或扩容可能性、决策链变化和需要补强的话术。"
+    }
+  ];
+  const demoPaidPilotWeeklyReviewExport = [
+    "LingBase 付费试点周复盘",
+    "",
+    "一、本周进展",
+    "- 已完成交付：",
+    "- 客户已确认：",
+    "- 指标变化：",
+    "- 业务价值信号：",
+    "",
+    "二、阻塞与风险",
+    "- 当前阻塞：",
+    "- 风险等级：",
+    "- 影响范围：",
+    "- 升级路径：",
+    "",
+    "三、下周负责人动作",
+    "- 客户侧动作：",
+    "- LingBase 动作：",
+    "- 截止时间：",
+    "- 交付物：",
+    "",
+    "四、客户信心与商业判断",
+    "- 客户信心：",
+    "- 决策链变化：",
+    "- 扩容或续费信号：",
+    "- 需要补强：",
+    "",
+    ...demoPaidPilotWeeklyReview.map((item, index) =>
+      `${index + 1}. ${item.label}\n负责人：${item.owner}\n复盘重点：${item.detail}`
+    )
+  ].join("\n");
   const filteredDemoReadinessChecks = demoReadiness?.checks.filter((check) =>
     demoReadinessFilter === "all" ? true : check.status === demoReadinessFilter
   ).sort((left, right) => {
@@ -2703,6 +2756,25 @@ function AiControlPanel(props: {
                 </div>
                 <div className="demo-paid-pilot-kickoff-recap-items">
                   {demoPaidPilotKickoffRecap.map((item) => (
+                    <article key={item.label}>
+                      <small>{item.label}</small>
+                      <strong>{item.owner}</strong>
+                      <span>{item.detail}</span>
+                    </article>
+                  ))}
+                </div>
+                <div className="demo-paid-pilot-weekly-review">
+                  <div>
+                    <small>付费试点周复盘</small>
+                    <strong>每周追踪进展、阻塞、指标、负责人动作和客户信心</strong>
+                    <span>适合客户成功、交付和销售在每周复盘后同步给创始人和客户项目负责人。</span>
+                  </div>
+                  <button type="button" disabled={props.disabled} onClick={() => void props.copyText(demoPaidPilotWeeklyReviewExport)}>
+                    复制周复盘
+                  </button>
+                </div>
+                <div className="demo-paid-pilot-weekly-review-items">
+                  {demoPaidPilotWeeklyReview.map((item) => (
                     <article key={item.label}>
                       <small>{item.label}</small>
                       <strong>{item.owner}</strong>
