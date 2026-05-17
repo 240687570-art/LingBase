@@ -1789,6 +1789,38 @@ function AiControlPanel(props: {
       `${index + 1}. ${item.action}\n负责人：${item.owner}\n截止时间：${item.due}\n客户侧下一步：${item.customerNext}`
     )
   ].join("\n\n");
+  const demoFollowUpRiskEscalations = [
+    {
+      risk: "纪要未确认",
+      trigger: "会后 2 小时仍未确认纪要或下一次会议时间",
+      escalateTo: "客户成功负责人 / 销售负责人",
+      action: "重新发送纪要并在群内确认客户侧验收负责人。"
+    },
+    {
+      risk: "环境权限阻塞",
+      trigger: "会后 1 个工作日仍缺云账号、域名备案、短信/邮件或测试数据权限",
+      escalateTo: "客户 IT / Engineering Lead",
+      action: "列出缺口清单，约定补齐时间，并同步是否影响复验。"
+    },
+    {
+      risk: "承诺边界未批",
+      trigger: "报价、SLA、生产上线或真实客户数据使用前仍未审批",
+      escalateTo: "Founder / 销售负责人",
+      action: "暂停对外承诺，先确认可公开口径和商业边界。"
+    },
+    {
+      risk: "复验时间漂移",
+      trigger: "阻塞解除后 24 小时仍未安排复验演示",
+      escalateTo: "实施负责人 / Engineering Lead",
+      action: "给出新的复验时间、演示范围和负责交付物。"
+    }
+  ];
+  const demoFollowUpRiskEscalationExport = [
+    "LingBase 客户验证跟进风险升级表",
+    ...demoFollowUpRiskEscalations.map((item, index) =>
+      `${index + 1}. ${item.risk}\n触发条件：${item.trigger}\n升级给：${item.escalateTo}\n处理动作：${item.action}`
+    )
+  ].join("\n\n");
   const filteredDemoReadinessChecks = demoReadiness?.checks.filter((check) =>
     demoReadinessFilter === "all" ? true : check.status === demoReadinessFilter
   ).sort((left, right) => {
@@ -2142,6 +2174,26 @@ function AiControlPanel(props: {
                       <strong>{item.action}</strong>
                       <span>负责人：{item.owner}</span>
                       <em>{item.customerNext}</em>
+                    </article>
+                  ))}
+                </div>
+                <div className="demo-follow-up-risk-escalation">
+                  <div>
+                    <small>跟进风险升级</small>
+                    <strong>逾期、阻塞和需审批事项直接升级到对应负责人</strong>
+                    <span>适合每天站会或客户群同步前检查，避免验证事项沉没。</span>
+                  </div>
+                  <button type="button" disabled={props.disabled} onClick={() => void props.copyText(demoFollowUpRiskEscalationExport)}>
+                    复制升级表
+                  </button>
+                </div>
+                <div className="demo-follow-up-risk-items">
+                  {demoFollowUpRiskEscalations.map((item) => (
+                    <article key={item.risk}>
+                      <small>{item.risk}</small>
+                      <strong>{item.trigger}</strong>
+                      <span>升级给：{item.escalateTo}</span>
+                      <em>{item.action}</em>
                     </article>
                   ))}
                 </div>
