@@ -1552,6 +1552,30 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     readyCount: readyDemoPrepCount,
     ownerLoads: demoPrepOwnerLoads
   };
+  const demoRiskExplanation: AutomationStatusResponse["demoReadiness"]["riskExplanation"] = {
+    level: demoReadinessStatus === "blocked" ? "high" : demoReadinessStatus === "warning" ? "medium" : "low",
+    plainReason: demoReadinessStatus === "blocked" ?
+      "当前主要问题不是产品界面，而是本机缺少完整端到端演示环境，部分数据库、缓存或文件存储链路不能完整跑通。" :
+      demoReadinessStatus === "warning" ?
+        "当前界面可以讲解，但部分数据或运行检查需要在演示前复验，避免客户误以为已经是生产可用状态。" :
+        "当前没有明显阻塞，演示前保持服务运行并复验关键路径即可。",
+    customerImpact: demoReadinessStatus === "blocked" ?
+      "可以展示产品方向、Dashboard 和 AI 总控台，但不适合承诺完整私有部署或真实生产链路已经跑通。" :
+      demoReadinessStatus === "warning" ?
+        "可以给客户做产品演示，但需要说明部分能力仍处于本地验证阶段。" :
+        "可以按正常演示流程介绍核心能力。",
+    downgradePath: demoReadinessStatus === "blocked" ?
+      "降级为产品 UI、AI 总控台、交接文档和业务流程演示；端到端部署能力改为说明方案和下一步验证计划。" :
+      demoReadinessStatus === "warning" ?
+        "保留核心演示，跳过未复验链路，并把未复验项放进会后行动清单。" :
+        "不需要降级，演示前复验 API 和 Dashboard 即可。",
+    approvalNeeded: demoReadinessStatus === "blocked" ?
+      "如果要对外承诺部署、云服务、短信、邮件、域名、备案或真实客户数据，需要创始人批准。" :
+      demoReadinessStatus === "warning" ?
+        "如果客户要求生产承诺或价格承诺，需要创始人确认。" :
+        "无需额外审批，除非演示涉及真实账号、客户数据或公开承诺。",
+    ownerRole: nextDemoPrepItem?.ownerRole ?? "Reliability Operator"
+  };
   const demoReadiness: AutomationStatusResponse["demoReadiness"] = {
     status: demoReadinessStatus,
     title: demoReadinessStatus === "ready" ? "本地演示已就绪" :
@@ -1571,6 +1595,7 @@ export function buildAutomationStatus(): AutomationStatusResponse {
       ...skippedSmokeChecks.map((check) => `${check.title}: ${check.remediation.summary}`)
     ],
     executiveSummary: demoExecutiveSummary,
+    riskExplanation: demoRiskExplanation,
     prepChecklist: demoPrepChecklist,
     history: demoReadinessHistory
   };

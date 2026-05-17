@@ -66,6 +66,10 @@ test("builds automation status for the AI control console", () => {
   assert.equal(status.demoReadiness.executiveSummary.nextOwner.length > 0, true);
   assert.equal(status.demoReadiness.executiveSummary.ownerLoads.length > 0, true);
   assert.equal(status.demoReadiness.executiveSummary.ownerLoads.every((load) => load.ownerRole.length > 0), true);
+  assert.equal(status.demoReadiness.riskExplanation.plainReason.length > 0, true);
+  assert.equal(status.demoReadiness.riskExplanation.customerImpact.length > 0, true);
+  assert.equal(status.demoReadiness.riskExplanation.downgradePath.length > 0, true);
+  assert.equal(status.demoReadiness.riskExplanation.approvalNeeded.length > 0, true);
   assert.equal(status.demoReadiness.prepChecklist.length, status.demoReadiness.checks.length);
   assert.equal(status.demoReadiness.prepChecklist[0]?.priority, "high");
   assert.equal(status.demoReadiness.prepChecklist.every((item) => item.action.length > 0), true);

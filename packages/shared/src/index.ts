@@ -245,6 +245,14 @@ export interface AutomationDemoReadiness {
       total: number;
     }>;
   };
+  riskExplanation: {
+    level: "low" | "medium" | "high";
+    plainReason: string;
+    customerImpact: string;
+    downgradePath: string;
+    approvalNeeded: string;
+    ownerRole: string;
+  };
   prepChecklist: Array<{
     label: string;
     priority: "high" | "medium" | "low";

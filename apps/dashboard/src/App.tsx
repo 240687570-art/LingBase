@@ -1446,6 +1446,7 @@ function AiControlPanel(props: {
     ready: "已就绪"
   };
   const demoExecutiveSummary = demoReadiness?.executiveSummary;
+  const demoRiskExplanation = demoReadiness?.riskExplanation;
   const demoReadinessHandoff = demoReadiness ? [
     `演示状态: ${demoReadiness.status}`,
     demoReadiness.title,
@@ -1454,6 +1455,8 @@ function AiControlPanel(props: {
     demoExecutiveSummary ? `决策建议: ${demoExecutiveSummary.decision}` : "",
     demoExecutiveSummary ? `下一负责人: ${demoExecutiveSummary.nextOwner}` : "",
     demoExecutiveSummary ? `首要风险: ${demoExecutiveSummary.topRisk}` : "",
+    demoRiskExplanation ? `风险解释: ${demoRiskExplanation.plainReason}` : "",
+    demoRiskExplanation ? `降级方案: ${demoRiskExplanation.downgradePath}` : "",
     `更新时间: ${demoReadiness.updatedAt}`,
     "检查项:",
     ...demoReadiness.checks.map((check) => `- ${check.label}: ${check.status} - ${check.detail}; 下一步: ${check.nextAction}`),
@@ -1474,7 +1477,14 @@ function AiControlPanel(props: {
     "负责人负载：",
     ...demoExecutiveSummary.ownerLoads.map((load) =>
       `- ${load.ownerRole}: 共 ${load.total} 项，待处理 ${load.pending}，待复验 ${load.recheck}，已就绪 ${load.ready}`
-    )
+    ),
+    ...(demoRiskExplanation ? [
+      "风险解释：",
+      `- 原因：${demoRiskExplanation.plainReason}`,
+      `- 客户影响：${demoRiskExplanation.customerImpact}`,
+      `- 降级方案：${demoRiskExplanation.downgradePath}`,
+      `- 审批边界：${demoRiskExplanation.approvalNeeded}`
+    ] : [])
   ].join("\n") : "";
   const filteredDemoReadinessChecks = demoReadiness?.checks.filter((check) =>
     demoReadinessFilter === "all" ? true : check.status === demoReadinessFilter
@@ -1607,6 +1617,24 @@ function AiControlPanel(props: {
                 <button type="button" disabled={props.disabled} onClick={() => void props.copyText(demoExecutiveSummaryExport)}>
                   复制执行摘要
                 </button>
+              </div>
+            ) : null}
+            {demoRiskExplanation ? (
+              <div className={`demo-risk-explanation ${demoRiskExplanation.level}`}>
+                <div>
+                  <small>风险解释</small>
+                  <strong>{demoRiskExplanation.plainReason}</strong>
+                  <span>{demoRiskExplanation.customerImpact}</span>
+                </div>
+                <div>
+                  <small>降级方案</small>
+                  <span>{demoRiskExplanation.downgradePath}</span>
+                </div>
+                <div>
+                  <small>审批边界</small>
+                  <span>{demoRiskExplanation.approvalNeeded}</span>
+                </div>
+                <em>{demoRiskExplanation.ownerRole}</em>
               </div>
             ) : null}
             <div className="demo-readiness-filter" role="group" aria-label="Demo readiness filter">
