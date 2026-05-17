@@ -497,8 +497,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add demo customer pilot readiness summary",
-      status: "running",
+      status: "done",
       detail: "Summarize whether the customer is ready for pilot, private deployment prep, or another validation round."
+    },
+    {
+      label: "Add demo pilot launch checklist",
+      status: "running",
+      detail: "Turn pilot readiness into launch tasks covering scope, success metrics, owner cadence, and rollback criteria."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -567,6 +572,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_18_demo_customer_pilot_readiness_summary",
+      completedAt: "2026-05-18T07:25:00.000Z",
+      summary: "Added a customer pilot readiness summary for pilot, private deployment prep, validation, or pause decisions.",
+      commit: "cd5d8ed feat: add demo customer pilot readiness summary",
+      verification: "dashboard typecheck and build passed; diff whitespace check passed; browser verified pilot readiness summary copy action, four readiness paths, escalation owner briefing, and risk escalation render"
+    },
     {
       id: "run_2026_05_18_demo_escalation_owner_briefing",
       completedAt: "2026-05-18T06:55:00.000Z",
@@ -1940,8 +1952,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "19a5bcd feat: add demo escalation owner briefing",
-    nextRecommendedAction: "Add demo customer pilot readiness summary so the team can decide pilot, private deployment prep, or another validation round.",
+    lastCompletedCommit: "cd5d8ed feat: add demo customer pilot readiness summary",
+    nextRecommendedAction: "Add demo pilot launch checklist so readiness decisions turn into scope, metrics, cadence, and rollback tasks.",
     staff: [
       {
         role: "Engineering Lead",
