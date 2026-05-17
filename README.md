@@ -115,6 +115,8 @@ See:
 
 - [AI_ORG.md](AI_ORG.md)
 - [HANDOVER.md](HANDOVER.md)
+- [中文接手总览](docs/management/plain-language-handover.md)
+- [源码与交接材料备份指南](docs/operations/source-backup-guide.md)
 - [JavaScript SDK guide](packages/sdk-js/README.md)
 - [AI team plan](docs/product/ai-team-plan.md)
 - [Weekly plan](docs/management/weekly-plan.md)

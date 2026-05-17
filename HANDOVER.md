@@ -4,6 +4,11 @@ Date: 2026-05-13
 
 This document is the main handover memo for future AI employees, human employees, external platforms, contractors, or new accounts that need to take over LingBase work.
 
+For a plain-language Chinese handover that avoids service-provider technical fields, start with:
+
+- `docs/management/plain-language-handover.md`
+- `docs/operations/source-backup-guide.md`
+
 ## 1. Project Identity
 
 Project name:

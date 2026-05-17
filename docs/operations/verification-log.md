@@ -1,5 +1,35 @@
 # Verification Log
 
+## 2026-05-17 Plain-language Backup Handover
+
+Scope:
+
+- Added a plain-language Chinese handover guide for founders, operators, AI staff, contractors, and new accounts.
+- Added a source and handover backup guide that explains what to back up, what to exclude, and how to restore on a new machine.
+- Linked the new handover guides from README and the main handover memo.
+- Created a local non-secret source backup archive at `D:\代码\LingBase-backups\lingbase-source-2026-05-17-1153.zip`.
+
+Commands:
+
+```bash
+git status --short
+```
+
+```powershell
+Compress-Archive -Path (Join-Path $tempRoot "*") -DestinationPath $zipPath -Force
+```
+
+```powershell
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+```
+
+Results:
+
+- Working tree was clean before starting.
+- Source backup archive was created under `D:\代码\LingBase-backups`.
+- Backup archive inspection found no `.env`, `deployment.env`, `.git`, `node_modules`, or `.codex-logs` entries.
+- Handover docs avoid service-provider technical fields and describe project handling in plain Chinese.
+
 ## 2026-05-17 Demo Prep Owner Filters
 
 Scope:
