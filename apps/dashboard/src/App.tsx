@@ -1455,7 +1455,7 @@ function AiControlPanel(props: {
     "提醒项:",
     ...(demoReadiness.warnings.length > 0 ? demoReadiness.warnings.map((warning) => `- ${warning}`) : ["- None"]),
     "演示前清单:",
-    ...demoReadiness.prepChecklist.map((item) => `- [${prepStateLabel[item.state]}] ${item.label}: ${item.action}`),
+    ...demoReadiness.prepChecklist.map((item) => `- [${prepStateLabel[item.state]}] ${item.label}: ${item.action}; 负责人: ${item.ownerRole}`),
     `下一步建议: ${props.automationStatus?.nextRecommendedAction ?? "继续本地验证。"}`
   ].join("\n") : "";
   const filteredDemoReadinessChecks = demoReadiness?.checks.filter((check) =>
@@ -1474,7 +1474,7 @@ function AiControlPanel(props: {
   const demoPrepChecklistExport = demoReadiness ? [
     `演示前清单（${activeDemoPrepFilterLabel} ${filteredDemoPrepChecklist.length}/${demoReadiness.prepChecklist.length}）`,
     ...filteredDemoPrepChecklist.map((item, index) =>
-      `${index + 1}. ${prepStateLabel[item.state]} / ${recoveryPriorityLabel[item.priority]} / ${item.label}: ${item.action}\n状态说明：${item.stateDetail}\n命令或提示：${item.command}\nRunbook：${item.docPath}`
+      `${index + 1}. ${prepStateLabel[item.state]} / ${recoveryPriorityLabel[item.priority]} / ${item.label}: ${item.action}\n负责人：${item.ownerRole}\n责任重点：${item.ownerFocus}\n状态说明：${item.stateDetail}\n命令或提示：${item.command}\nRunbook：${item.docPath}`
     )
   ].join("\n") : "";
   const showDemoReadinessBlockers = demoReadinessFilter === "all" || demoReadinessFilter === "blocked";
@@ -1624,6 +1624,8 @@ function AiControlPanel(props: {
                   <article key={`${item.label}-${item.priority}`} className={`demo-prep-item ${item.priority}`}>
                     <strong>{index + 1}. {item.label}</strong>
                     <span>{prepStateLabel[item.state]} - {recoveryPriorityLabel[item.priority]}</span>
+                    <em>{item.ownerRole}</em>
+                    <small>{item.ownerFocus}</small>
                     <small>{item.stateDetail}</small>
                     <small>{item.action}</small>
                     <code>{item.command}</code>

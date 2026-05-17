@@ -1412,6 +1412,17 @@ button:disabled {
   border-color: rgba(154, 203, 82, 0.72);
 }
 
+.demo-prep-item em {
+  width: fit-content;
+  border: 1px solid rgba(44, 87, 102, 0.22);
+  background: #eef8fb;
+  color: #214d5a;
+  padding: 3px 7px;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 800;
+}
+
 .demo-prep-item code {
   overflow-wrap: anywhere;
   border: 1px solid #d7d1c4;

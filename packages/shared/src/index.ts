@@ -235,6 +235,8 @@ export interface AutomationDemoReadiness {
     required: boolean;
     state: "pending" | "recheck" | "ready";
     stateDetail: string;
+    ownerRole: string;
+    ownerFocus: string;
     action: string;
     command: string;
     docPath: string;

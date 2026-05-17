@@ -1414,23 +1414,46 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const priorityOrder = { high: 0, medium: 1, low: 2 };
+  const demoPrepOwnerHints: Record<string, { ownerRole: string; ownerFocus: string }> = {
+    "运行控制面": {
+      ownerRole: "Reliability Operator",
+      ownerFocus: "复验 API、Dashboard 和运行状态接口，保证演示入口稳定。"
+    },
+    "模板数据预览": {
+      ownerRole: "Product Operator",
+      ownerFocus: "准备模板数据讲解路径，并在 Docker 不可用时提供 UI 演示替代方案。"
+    },
+    "基础设施阻塞": {
+      ownerRole: "Engineering Lead",
+      ownerFocus: "判断阻塞是否需要环境、账号或创始人决策，并给出演示降级方案。"
+    }
+  };
   const demoPrepChecklist: AutomationStatusResponse["demoReadiness"]["prepChecklist"] = demoReadinessChecks
     .slice()
     .sort((left, right) => priorityOrder[left.recoveryAction.priority] - priorityOrder[right.recoveryAction.priority])
-    .map((check) => ({
-      label: check.label,
-      priority: check.recoveryAction.priority,
-      required: check.status !== "ready",
-      state: (check.status === "ready" ? "recheck" : "pending") as "pending" | "recheck" | "ready",
-      stateDetail: check.status === "ready" ?
-        "该项当前可用，演示前复验即可。" :
-        check.status === "blocked" ?
-          "该项仍在阻塞状态，演示前必须处理。" :
-          "该项存在提醒，演示前需要恢复或准备说明。",
-      action: check.status === "ready" ? `复验：${check.nextAction}` : check.nextAction,
-      command: check.recoveryAction.command,
-      docPath: check.recoveryAction.docPath
-    }));
+    .map((check) => {
+      const ownerHint = demoPrepOwnerHints[check.label] ?? {
+        ownerRole: "Engineering Lead",
+        ownerFocus: "确认清单项状态并分配后续恢复动作。"
+      };
+
+      return {
+        label: check.label,
+        priority: check.recoveryAction.priority,
+        required: check.status !== "ready",
+        state: (check.status === "ready" ? "recheck" : "pending") as "pending" | "recheck" | "ready",
+        stateDetail: check.status === "ready" ?
+          "该项当前可用，演示前复验即可。" :
+          check.status === "blocked" ?
+            "该项仍在阻塞状态，演示前必须处理。" :
+            "该项存在提醒，演示前需要恢复或准备说明。",
+        ownerRole: ownerHint.ownerRole,
+        ownerFocus: ownerHint.ownerFocus,
+        action: check.status === "ready" ? `复验：${check.nextAction}` : check.nextAction,
+        command: check.recoveryAction.command,
+        docPath: check.recoveryAction.docPath
+      };
+    });
   const demoReadiness: AutomationStatusResponse["demoReadiness"] = {
     status: demoReadinessStatus,
     title: demoReadinessStatus === "ready" ? "本地演示已就绪" :
