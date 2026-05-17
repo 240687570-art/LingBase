@@ -39,6 +39,7 @@ type NoticeTone = "info" | "error" | "success";
 type SmokeFilter = "all" | "passed" | "skipped" | "failed" | "blocked";
 type DemoReadinessFilter = "all" | "blocked" | "warning" | "ready";
 type DemoPrepFilter = "all" | "pending" | "recheck" | "ready";
+type DemoPrepOwnerFilter = "all" | string;
 
 const navItems: Array<{ label: string; value: Panel; icon: typeof ListChecks }> = [
   { label: "开始接入", value: "quickstart", icon: ListChecks },
@@ -1401,6 +1402,7 @@ function AiControlPanel(props: {
   const [smokeFilter, setSmokeFilter] = useState<SmokeFilter>("all");
   const [demoReadinessFilter, setDemoReadinessFilter] = useState<DemoReadinessFilter>("all");
   const [demoPrepFilter, setDemoPrepFilter] = useState<DemoPrepFilter>("all");
+  const [demoPrepOwnerFilter, setDemoPrepOwnerFilter] = useState<DemoPrepOwnerFilter>("all");
   const approvalGates = props.automationStatus?.approvalGates ?? aiDecisionGates;
   const activeWarnings = props.runtimeStatus?.warnings ?? [];
   const demoReadinessFilterOptions: Array<{ label: string; value: DemoReadinessFilter }> = [
@@ -1467,12 +1469,21 @@ function AiControlPanel(props: {
   const filteredDemoReadinessHistory = demoReadiness?.history.filter((entry) =>
     demoReadinessFilter === "all" ? true : entry.status === demoReadinessFilter
   ) ?? [];
+  const demoPrepOwnerFilterOptions: Array<{ label: string; value: DemoPrepOwnerFilter }> = [
+    { label: "全部负责人", value: "all" },
+    ...Array.from(new Set(demoReadiness?.prepChecklist.map((item) => item.ownerRole) ?? [])).map((ownerRole) => ({
+      label: ownerRole,
+      value: ownerRole
+    }))
+  ];
   const filteredDemoPrepChecklist = demoReadiness?.prepChecklist.filter((item) =>
-    demoPrepFilter === "all" ? true : item.state === demoPrepFilter
+    (demoPrepFilter === "all" ? true : item.state === demoPrepFilter) &&
+    (demoPrepOwnerFilter === "all" ? true : item.ownerRole === demoPrepOwnerFilter)
   ) ?? [];
   const activeDemoPrepFilterLabel = demoPrepFilterOptions.find((option) => option.value === demoPrepFilter)?.label ?? "当前筛选";
+  const activeDemoPrepOwnerFilterLabel = demoPrepOwnerFilterOptions.find((option) => option.value === demoPrepOwnerFilter)?.label ?? "当前负责人";
   const demoPrepChecklistExport = demoReadiness ? [
-    `演示前清单（${activeDemoPrepFilterLabel} ${filteredDemoPrepChecklist.length}/${demoReadiness.prepChecklist.length}）`,
+    `演示前清单（${activeDemoPrepFilterLabel} / ${activeDemoPrepOwnerFilterLabel} ${filteredDemoPrepChecklist.length}/${demoReadiness.prepChecklist.length}）`,
     ...filteredDemoPrepChecklist.map((item, index) =>
       `${index + 1}. ${prepStateLabel[item.state]} / ${recoveryPriorityLabel[item.priority]} / ${item.label}: ${item.action}\n负责人：${item.ownerRole}\n责任重点：${item.ownerFocus}\n状态说明：${item.stateDetail}\n命令或提示：${item.command}\nRunbook：${item.docPath}`
     )
@@ -1604,8 +1615,10 @@ function AiControlPanel(props: {
                 </div>
                 <div className="demo-prep-filter" role="group" aria-label="Demo prep checklist filter">
                   {demoPrepFilterOptions.map((option) => {
-                    const count = option.value === "all" ? demoReadiness.prepChecklist.length :
-                      demoReadiness.prepChecklist.filter((item) => item.state === option.value).length;
+                    const count = demoReadiness.prepChecklist.filter((item) =>
+                      (option.value === "all" ? true : item.state === option.value) &&
+                      (demoPrepOwnerFilter === "all" ? true : item.ownerRole === demoPrepOwnerFilter)
+                    ).length;
 
                     return (
                       <button
@@ -1613,6 +1626,25 @@ function AiControlPanel(props: {
                         type="button"
                         className={demoPrepFilter === option.value ? "active" : ""}
                         onClick={() => setDemoPrepFilter(option.value)}
+                      >
+                        {option.label} {count}
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="demo-prep-filter" role="group" aria-label="Demo prep owner filter">
+                  {demoPrepOwnerFilterOptions.map((option) => {
+                    const count = demoReadiness.prepChecklist.filter((item) =>
+                      (demoPrepFilter === "all" ? true : item.state === demoPrepFilter) &&
+                      (option.value === "all" ? true : item.ownerRole === option.value)
+                    ).length;
+
+                    return (
+                      <button
+                        key={option.value}
+                        type="button"
+                        className={demoPrepOwnerFilter === option.value ? "active" : ""}
+                        onClick={() => setDemoPrepOwnerFilter(option.value)}
                       >
                         {option.label} {count}
                       </button>
