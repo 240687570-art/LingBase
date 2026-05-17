@@ -1299,7 +1299,7 @@ button:disabled {
 
 .demo-risk-explanation {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.9fr) minmax(0, 0.9fr) minmax(0, 1.15fr) auto;
   gap: 10px;
   align-items: start;
   border: 1px solid rgba(20, 32, 29, 0.12);
@@ -1327,6 +1327,10 @@ button:disabled {
   gap: 4px;
 }
 
+.demo-risk-actions {
+  justify-items: end;
+}
+
 .demo-risk-explanation em {
   border: 1px solid rgba(44, 87, 102, 0.22);
   background: #eef8fb;
@@ -1335,6 +1339,15 @@ button:disabled {
   font-size: 12px;
   font-style: normal;
   font-weight: 800;
+}
+
+.demo-risk-explanation button {
+  border: 1px solid #d7d1c4;
+  background: #fff;
+  color: #102c2a;
+  min-height: 34px;
+  padding: 0 10px;
+  cursor: pointer;
 }
 
 .demo-readiness-filter {

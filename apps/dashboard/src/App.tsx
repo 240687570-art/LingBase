@@ -1483,8 +1483,16 @@ function AiControlPanel(props: {
       `- 原因：${demoRiskExplanation.plainReason}`,
       `- 客户影响：${demoRiskExplanation.customerImpact}`,
       `- 降级方案：${demoRiskExplanation.downgradePath}`,
-      `- 审批边界：${demoRiskExplanation.approvalNeeded}`
+      `- 审批边界：${demoRiskExplanation.approvalNeeded}`,
+      "客户话术：",
+      ...demoRiskExplanation.talkingPoints.map((point, index) => `${index + 1}. ${point}`)
     ] : [])
+  ].join("\n") : "";
+  const demoTalkingPointsExport = demoRiskExplanation ? [
+    "客户演示降级话术",
+    ...demoRiskExplanation.talkingPoints.map((point, index) => `${index + 1}. ${point}`),
+    "",
+    `内部提醒：${demoRiskExplanation.approvalNeeded}`
   ].join("\n") : "";
   const filteredDemoReadinessChecks = demoReadiness?.checks.filter((check) =>
     demoReadinessFilter === "all" ? true : check.status === demoReadinessFilter
@@ -1634,7 +1642,18 @@ function AiControlPanel(props: {
                   <small>审批边界</small>
                   <span>{demoRiskExplanation.approvalNeeded}</span>
                 </div>
-                <em>{demoRiskExplanation.ownerRole}</em>
+                <div>
+                  <small>客户话术</small>
+                  {demoRiskExplanation.talkingPoints.map((point) => (
+                    <span key={point}>{point}</span>
+                  ))}
+                </div>
+                <div className="demo-risk-actions">
+                  <em>{demoRiskExplanation.ownerRole}</em>
+                  <button type="button" disabled={props.disabled} onClick={() => void props.copyText(demoTalkingPointsExport)}>
+                    复制客户话术
+                  </button>
+                </div>
               </div>
             ) : null}
             <div className="demo-readiness-filter" role="group" aria-label="Demo readiness filter">

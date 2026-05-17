@@ -252,6 +252,7 @@ export interface AutomationDemoReadiness {
     downgradePath: string;
     approvalNeeded: string;
     ownerRole: string;
+    talkingPoints: string[];
   };
   prepChecklist: Array<{
     label: string;

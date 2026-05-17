@@ -1586,7 +1586,20 @@ export function buildAutomationStatus(): AutomationStatusResponse {
       demoReadinessStatus === "warning" ?
         "如果客户要求生产承诺或价格承诺，需要创始人确认。" :
         "无需额外审批，除非演示涉及真实账号、客户数据或公开承诺。",
-    ownerRole: nextDemoPrepItem?.ownerRole ?? "Reliability Operator"
+    ownerRole: nextDemoPrepItem?.ownerRole ?? "Reliability Operator",
+    talkingPoints: demoReadinessStatus === "blocked" ? [
+      "今天我们先演示 LingBase 的产品方向、控制台体验、AI 总控台和交接流程，完整端到端部署链路会在具备 Docker 或客户指定环境后单独验证。",
+      "这次降级不影响您判断产品是否适合业务场景，但我们不会在当前环境下承诺生产部署已经跑通。",
+      "会后我们会补一份验证清单，明确需要的环境、账号和下一次可演示的端到端范围。"
+    ] : demoReadinessStatus === "warning" ? [
+      "今天可以正常看核心产品流程，但有少量运行检查需要演示前或会后复验。",
+      "涉及生产部署、真实通知发送或客户数据的能力，我们会按交付清单单独确认，不在本次演示里直接承诺。",
+      "会后我们会把未复验项整理成行动清单，并给出下一次确认时间。"
+    ] : [
+      "当前本地演示链路已经具备演示条件，我们会按产品流程展示核心能力。",
+      "如果讨论到生产部署、客户数据或云服务账号，我们会单独进入审批和实施流程。",
+      "会后可以根据您的业务场景整理试点范围和下一步交付清单。"
+    ]
   };
   const demoReadiness: AutomationStatusResponse["demoReadiness"] = {
     status: demoReadinessStatus,
