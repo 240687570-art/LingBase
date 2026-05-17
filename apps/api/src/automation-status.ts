@@ -397,8 +397,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add demo downgrade talking points",
-      status: "running",
+      status: "done",
       detail: "Give operators copyable customer-facing talking points for downgraded demos."
+    },
+    {
+      label: "Add demo follow-up action list",
+      status: "running",
+      detail: "Turn demo risks and prep status into copyable post-demo follow-up actions."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -467,6 +472,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_17_demo_downgrade_talking_points",
+      completedAt: "2026-05-17T21:25:00.000Z",
+      summary: "Added customer-facing demo downgrade talking points and a Dashboard copy action.",
+      commit: "83cf83e feat: add demo downgrade talking points",
+      verification: "workspace typecheck passed; focused tests passed; dashboard build passed; diff whitespace check passed; API status returned 200; browser verified talking points and copy action render"
+    },
     {
       id: "run_2026_05_17_demo_prep_risk_explanation",
       completedAt: "2026-05-17T20:55:00.000Z",
@@ -1630,8 +1642,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "e2f797a feat: add demo prep risk explanation",
-    nextRecommendedAction: "Add demo downgrade talking points so operators can copy customer-facing language when a demo must be downgraded.",
+    lastCompletedCommit: "83cf83e feat: add demo downgrade talking points",
+    nextRecommendedAction: "Add demo follow-up action list so operators can copy post-demo next steps after a downgraded or warning demo.",
     staff: [
       {
         role: "Engineering Lead",

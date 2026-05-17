@@ -1,5 +1,33 @@
 # Verification Log
 
+## 2026-05-17 Demo Downgrade Talking Points
+
+Scope:
+
+- Demo risk explanation now includes customer-facing talking points.
+- Dashboard AI Control shows the talking points inside the risk explanation card.
+- Operators can copy the customer-facing downgrade language without writing it from scratch.
+- AI Control queue now points to demo follow-up action list as the next post-demo handoff workflow.
+
+Commands:
+
+```bash
+npm run typecheck --workspaces --if-present
+npm test -- --test-reporter=spec apps/api/src/automation-status.test.ts packages/sdk-js/src/index.test.ts
+npm run build --workspace @lingbase/dashboard
+git diff --check
+Invoke-WebRequest -UseBasicParsing http://localhost:4300/v0/automation/status -TimeoutSec 5
+```
+
+Results:
+
+- Workspace typecheck passed.
+- Focused API and SDK tests passed.
+- Dashboard build passed.
+- Git diff whitespace check passed.
+- API status returned 200.
+- Browser verification confirmed customer-facing talking points and copy action render.
+
 ## 2026-05-17 Demo Prep Risk Explanation
 
 Scope:
