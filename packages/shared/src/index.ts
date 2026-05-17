@@ -233,6 +233,8 @@ export interface AutomationDemoReadiness {
     label: string;
     priority: "high" | "medium" | "low";
     required: boolean;
+    state: "pending" | "recheck" | "ready";
+    stateDetail: string;
     action: string;
     command: string;
     docPath: string;

@@ -66,6 +66,9 @@ test("builds automation status for the AI control console", () => {
   assert.equal(status.demoReadiness.prepChecklist[0]?.priority, "high");
   assert.equal(status.demoReadiness.prepChecklist.every((item) => item.action.length > 0), true);
   assert.equal(status.demoReadiness.prepChecklist.every((item) => item.docPath.length > 0), true);
+  assert.equal(status.demoReadiness.prepChecklist.some((item) => item.state === "pending"), true);
+  assert.equal(status.demoReadiness.prepChecklist.some((item) => item.state === "recheck"), true);
+  assert.equal(status.demoReadiness.prepChecklist.every((item) => item.stateDetail.length > 0), true);
   assert.equal(Array.isArray(status.demoReadiness.blockers), true);
   assert.equal(Array.isArray(status.demoReadiness.warnings), true);
   assert.equal(status.demoReadiness.history.length > 0, true);

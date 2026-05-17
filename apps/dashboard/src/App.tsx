@@ -1425,6 +1425,16 @@ function AiControlPanel(props: {
 
     return check.lastResult.status === smokeFilter;
   });
+  const recoveryPriorityLabel = {
+    high: "高优先级",
+    medium: "中优先级",
+    low: "低优先级"
+  };
+  const prepStateLabel = {
+    pending: "待处理",
+    recheck: "待复验",
+    ready: "已就绪"
+  };
   const demoReadinessHandoff = demoReadiness ? [
     `演示状态: ${demoReadiness.status}`,
     demoReadiness.title,
@@ -1437,7 +1447,7 @@ function AiControlPanel(props: {
     "提醒项:",
     ...(demoReadiness.warnings.length > 0 ? demoReadiness.warnings.map((warning) => `- ${warning}`) : ["- None"]),
     "演示前清单:",
-    ...demoReadiness.prepChecklist.map((item) => `- [${item.required ? "必做" : "复验"}] ${item.label}: ${item.action}`),
+    ...demoReadiness.prepChecklist.map((item) => `- [${prepStateLabel[item.state]}] ${item.label}: ${item.action}`),
     `下一步建议: ${props.automationStatus?.nextRecommendedAction ?? "继续本地验证。"}`
   ].join("\n") : "";
   const filteredDemoReadinessChecks = demoReadiness?.checks.filter((check) =>
@@ -1446,11 +1456,6 @@ function AiControlPanel(props: {
     const priorityOrder = { high: 0, medium: 1, low: 2 };
     return priorityOrder[left.recoveryAction.priority] - priorityOrder[right.recoveryAction.priority];
   }) ?? [];
-  const recoveryPriorityLabel = {
-    high: "高优先级",
-    medium: "中优先级",
-    low: "低优先级"
-  };
   const filteredDemoReadinessHistory = demoReadiness?.history.filter((entry) =>
     demoReadinessFilter === "all" ? true : entry.status === demoReadinessFilter
   ) ?? [];
@@ -1577,7 +1582,7 @@ function AiControlPanel(props: {
                     onClick={() => void props.copyText([
                       "演示前清单",
                       ...demoReadiness.prepChecklist.map((item, index) =>
-                        `${index + 1}. ${item.required ? "必做" : "复验"} / ${recoveryPriorityLabel[item.priority]} / ${item.label}: ${item.action}\n命令或提示：${item.command}\nRunbook：${item.docPath}`
+                        `${index + 1}. ${prepStateLabel[item.state]} / ${recoveryPriorityLabel[item.priority]} / ${item.label}: ${item.action}\n状态说明：${item.stateDetail}\n命令或提示：${item.command}\nRunbook：${item.docPath}`
                       )
                     ].join("\n"))}
                   >
@@ -1587,7 +1592,8 @@ function AiControlPanel(props: {
                 {demoReadiness.prepChecklist.map((item, index) => (
                   <article key={`${item.label}-${item.priority}`} className={`demo-prep-item ${item.priority}`}>
                     <strong>{index + 1}. {item.label}</strong>
-                    <span>{item.required ? "必做" : "复验"} - {recoveryPriorityLabel[item.priority]}</span>
+                    <span>{prepStateLabel[item.state]} - {recoveryPriorityLabel[item.priority]}</span>
+                    <small>{item.stateDetail}</small>
                     <small>{item.action}</small>
                     <code>{item.command}</code>
                   </article>

@@ -1385,6 +1385,12 @@ export function buildAutomationStatus(): AutomationStatusResponse {
       label: check.label,
       priority: check.recoveryAction.priority,
       required: check.status !== "ready",
+      state: (check.status === "ready" ? "recheck" : "pending") as "pending" | "recheck" | "ready",
+      stateDetail: check.status === "ready" ?
+        "该项当前可用，演示前复验即可。" :
+        check.status === "blocked" ?
+          "该项仍在阻塞状态，演示前必须处理。" :
+          "该项存在提醒，演示前需要恢复或准备说明。",
       action: check.status === "ready" ? `复验：${check.nextAction}` : check.nextAction,
       command: check.recoveryAction.command,
       docPath: check.recoveryAction.docPath
