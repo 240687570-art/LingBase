@@ -2041,6 +2041,23 @@ function AiControlPanel(props: {
       `${index + 1}. ${item.approval}\n负责人：${item.owner}\n审批内容：${item.requirement}\n放行门槛：${item.gate}`
     )
   ].join("\n\n");
+  const demoPaidPilotCustomerMessage = [
+    "LingBase 付费试点方案确认",
+    "",
+    "您好，基于本轮试点验证和双方确认的成功指标，我们建议进入付费试点阶段。",
+    "",
+    "本次付费试点建议范围：",
+    "1. 覆盖 1-2 个已验证的核心业务场景。",
+    "2. 沿用已确认的业务闭环、可靠性、支持响应和客户信心指标。",
+    "3. 明确试点用户范围、数据边界、服务边界和不包含能力。",
+    "",
+    "双方需要确认的事项：",
+    "1. 试点周期、付款节点和验收方式。",
+    "2. 双方负责人、周复盘节奏和风险升级路径。",
+    "3. 是否涉及生产上线承诺、真实客户数据或私有化部署准备。",
+    "",
+    "请您确认是否同意按上述范围推进付费试点；如同意，我们会发送正式试点报价、交付计划和下一次启动会议时间。"
+  ].join("\n");
   const filteredDemoReadinessChecks = demoReadiness?.checks.filter((check) =>
     demoReadinessFilter === "all" ? true : check.status === demoReadinessFilter
   ).sort((left, right) => {
@@ -2555,6 +2572,24 @@ function AiControlPanel(props: {
                       <em>{item.gate}</em>
                     </article>
                   ))}
+                </div>
+                <div className="demo-paid-pilot-customer-message">
+                  <div>
+                    <small>付费试点客户消息</small>
+                    <strong>审批完成后给客户确认范围、条款、下一步和决策请求</strong>
+                    <span>适合销售在正式报价前发送给客户项目负责人做口径确认。</span>
+                  </div>
+                  <button type="button" disabled={props.disabled} onClick={() => void props.copyText(demoPaidPilotCustomerMessage)}>
+                    复制客户消息
+                  </button>
+                </div>
+                <div className="demo-paid-pilot-customer-message-preview">
+                  <article>
+                    <small>消息内容</small>
+                    <strong>付费试点方案确认</strong>
+                    <span>覆盖试点范围、成功指标、双方确认事项和客户决策请求。</span>
+                    <em>客户确认后，再发送正式报价、交付计划和启动会议时间。</em>
+                  </article>
                 </div>
                 {demoDebriefTemplate.sections.map((section) => (
                   <article key={section.heading} className="demo-debrief-section">
