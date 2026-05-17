@@ -552,8 +552,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add demo paid pilot acceptance prep checklist",
-      status: "running",
+      status: "done",
       detail: "Prepare the customer acceptance checklist for evidence, metric proof, owner sign-off, risks, and conversion next steps."
+    },
+    {
+      label: "Add demo paid pilot conversion recommendation",
+      status: "running",
+      detail: "Recommend whether an accepted paid pilot should expand, renew, move to private deployment, or stay in risk recovery."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -622,6 +627,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_18_demo_paid_pilot_acceptance_checklist",
+      completedAt: "2026-05-18T12:55:00.000Z",
+      summary: "Added a paid pilot acceptance prep checklist for evidence, metrics, sign-off, risks, and conversion next steps.",
+      commit: "e0541b8 feat: add demo paid pilot acceptance checklist",
+      verification: "dashboard typecheck and build passed; diff whitespace check passed; browser verified paid pilot acceptance checklist copy action, four checklist items, risk report, weekly review, and kickoff recap render"
+    },
     {
       id: "run_2026_05_18_demo_paid_pilot_risk_escalation_report",
       completedAt: "2026-05-18T12:25:00.000Z",
@@ -2072,8 +2084,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "e7b7ec7 feat: add demo paid pilot risk escalation report",
-    nextRecommendedAction: "Add demo paid pilot acceptance prep checklist so customer acceptance has evidence, metric proof, owner sign-off, risks, and conversion next steps.",
+    lastCompletedCommit: "e0541b8 feat: add demo paid pilot acceptance checklist",
+    nextRecommendedAction: "Add demo paid pilot conversion recommendation so accepted pilots can expand, renew, move to private deployment, or stay in risk recovery.",
     staff: [
       {
         role: "Engineering Lead",
