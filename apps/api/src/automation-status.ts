@@ -327,8 +327,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add demo readiness focus filters",
-      status: "running",
+      status: "done",
       detail: "Let operators quickly focus on blockers, warnings, or ready checks inside the demo readiness card."
+    },
+    {
+      label: "Add demo readiness recovery actions",
+      status: "running",
+      detail: "Attach copyable recovery commands or runbook hints to blocked and warning readiness checks."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -397,6 +402,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_17_demo_readiness_focus_filters",
+      completedAt: "2026-05-17T14:25:00.000Z",
+      summary: "Added local focus filters to the Dashboard AI Control demo readiness card.",
+      commit: "9fad63a feat: add demo readiness focus filters",
+      verification: "dashboard typecheck and build passed; diff whitespace check passed; browser verified all, blocked, warning, and ready counts plus blocked filtering"
+    },
     {
       id: "run_2026_05_17_demo_readiness_history",
       completedAt: "2026-05-17T13:55:00.000Z",
@@ -1313,8 +1325,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "8b67f44 feat: add demo readiness history",
-    nextRecommendedAction: "Add demo readiness focus filters so operators can quickly isolate blockers, warnings, or ready checks.",
+    lastCompletedCommit: "9fad63a feat: add demo readiness focus filters",
+    nextRecommendedAction: "Add demo readiness recovery actions so blocked and warning checks point to copyable recovery commands or runbook hints.",
     staff: [
       {
         role: "Engineering Lead",

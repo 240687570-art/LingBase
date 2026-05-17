@@ -1,5 +1,28 @@
 # Verification Log
 
+## 2026-05-17 Demo Readiness Focus Filters
+
+Scope:
+
+- Dashboard AI Control demo readiness card now has local filters for all, blocked, warning, and ready checks.
+- The filters update readiness checks, notes, and history rows together.
+- AI Control queue now points to demo readiness recovery actions as the next operator workflow.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/dashboard
+npm run build --workspace @lingbase/dashboard
+git diff --check
+```
+
+Results:
+
+- Dashboard typecheck passed.
+- Dashboard build passed.
+- Git diff whitespace check passed.
+- Browser verification confirmed all, blocked, warning, and ready counts plus blocked filtering.
+
 ## 2026-05-17 Demo Readiness History
 
 Scope:
