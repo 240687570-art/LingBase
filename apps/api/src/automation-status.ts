@@ -402,8 +402,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add demo follow-up action list",
-      status: "running",
+      status: "done",
       detail: "Turn demo risks and prep status into copyable post-demo follow-up actions."
+    },
+    {
+      label: "Add demo debrief template",
+      status: "running",
+      detail: "Give operators a copyable post-demo debrief template for customer notes and next commitments."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -472,6 +477,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_17_demo_follow_up_actions",
+      completedAt: "2026-05-17T21:55:00.000Z",
+      summary: "Added copyable post-demo follow-up actions based on demo risks and prep status.",
+      commit: "6de3fc0 feat: add demo follow-up actions",
+      verification: "workspace typecheck passed; focused tests passed; dashboard build passed; diff whitespace check passed; API status returned 200; browser verified follow-up action card and copy action render"
+    },
     {
       id: "run_2026_05_17_demo_downgrade_talking_points",
       completedAt: "2026-05-17T21:25:00.000Z",
@@ -1670,8 +1682,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "83cf83e feat: add demo downgrade talking points",
-    nextRecommendedAction: "Add demo follow-up action list so operators can copy post-demo next steps after a downgraded or warning demo.",
+    lastCompletedCommit: "6de3fc0 feat: add demo follow-up actions",
+    nextRecommendedAction: "Add demo debrief template so operators can capture customer notes, decisions, and next commitments after each demo.",
     staff: [
       {
         role: "Engineering Lead",

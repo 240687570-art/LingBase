@@ -1,5 +1,33 @@
 # Verification Log
 
+## 2026-05-17 Demo Follow-up Actions
+
+Scope:
+
+- Demo readiness now exposes post-demo follow-up actions.
+- Dashboard AI Control shows follow-up owner, timing, action, and customer note for each item.
+- Operators can copy the full post-demo action list after a downgraded or warning demo.
+- AI Control queue now points to demo debrief template as the next post-demo workflow.
+
+Commands:
+
+```bash
+npm run typecheck --workspaces --if-present
+npm test -- --test-reporter=spec apps/api/src/automation-status.test.ts packages/sdk-js/src/index.test.ts
+npm run build --workspace @lingbase/dashboard
+git diff --check
+Invoke-WebRequest -UseBasicParsing http://localhost:4300/v0/automation/status -TimeoutSec 5
+```
+
+Results:
+
+- Workspace typecheck passed.
+- Focused API and SDK tests passed.
+- Dashboard build passed.
+- Git diff whitespace check passed.
+- API status returned 200.
+- Browser verification confirmed follow-up action card and copy action render.
+
 ## 2026-05-17 Demo Downgrade Talking Points
 
 Scope:
