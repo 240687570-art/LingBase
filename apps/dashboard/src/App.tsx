@@ -1885,6 +1885,38 @@ function AiControlPanel(props: {
       `${index + 1}. ${item.path}\n状态：${item.status}\n判断条件：${item.criteria}\n下一步：${item.nextAction}`
     )
   ].join("\n\n");
+  const demoPilotLaunchChecklist = [
+    {
+      item: "试点范围",
+      owner: "销售负责人 / 客户项目负责人",
+      requirement: "确认试点业务场景、用户范围、数据边界和不纳入本轮的能力。",
+      doneWhen: "双方确认试点清单、排除项和验收负责人。"
+    },
+    {
+      item: "成功指标",
+      owner: "Founder / 客户成功",
+      requirement: "定义响应时间、验证通过率、业务闭环完成率和客户反馈口径。",
+      doneWhen: "成功指标写入试点纪要，并得到客户侧确认。"
+    },
+    {
+      item: "负责人节奏",
+      owner: "实施负责人 / Engineering Lead",
+      requirement: "约定每日同步、风险升级、复验窗口和交付物更新节奏。",
+      doneWhen: "建立固定同步节奏和问题升级联系人。"
+    },
+    {
+      item: "回滚标准",
+      owner: "Engineering Lead / 客户 IT",
+      requirement: "定义试点中断、数据回退、账号权限回收和客户通知方式。",
+      doneWhen: "回滚条件、执行人和通知模板完成确认。"
+    }
+  ];
+  const demoPilotLaunchChecklistExport = [
+    "LingBase 试点启动清单",
+    ...demoPilotLaunchChecklist.map((item, index) =>
+      `${index + 1}. ${item.item}\n负责人：${item.owner}\n要求：${item.requirement}\n完成标准：${item.doneWhen}`
+    )
+  ].join("\n\n");
   const filteredDemoReadinessChecks = demoReadiness?.checks.filter((check) =>
     demoReadinessFilter === "all" ? true : check.status === demoReadinessFilter
   ).sort((left, right) => {
@@ -2298,6 +2330,26 @@ function AiControlPanel(props: {
                       <strong>{item.path}</strong>
                       <span>{item.criteria}</span>
                       <em>{item.nextAction}</em>
+                    </article>
+                  ))}
+                </div>
+                <div className="demo-pilot-launch-checklist">
+                  <div>
+                    <small>试点启动清单</small>
+                    <strong>把试点判断落到范围、指标、节奏和回滚标准</strong>
+                    <span>适合试点启动前给客户项目负责人和内部交付团队逐项确认。</span>
+                  </div>
+                  <button type="button" disabled={props.disabled} onClick={() => void props.copyText(demoPilotLaunchChecklistExport)}>
+                    复制启动清单
+                  </button>
+                </div>
+                <div className="demo-pilot-launch-items">
+                  {demoPilotLaunchChecklist.map((item) => (
+                    <article key={item.item}>
+                      <small>{item.item}</small>
+                      <strong>{item.owner}</strong>
+                      <span>{item.requirement}</span>
+                      <em>{item.doneWhen}</em>
                     </article>
                   ))}
                 </div>
