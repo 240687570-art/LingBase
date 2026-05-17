@@ -1245,6 +1245,21 @@ button:disabled {
   gap: 4px;
 }
 
+.demo-readiness-actions {
+  display: grid;
+  gap: 8px;
+  justify-items: end;
+}
+
+.demo-readiness-actions button {
+  border: 1px solid #d7d1c4;
+  background: #fff;
+  color: #102c2a;
+  min-height: 34px;
+  padding: 0 10px;
+  cursor: pointer;
+}
+
 .demo-readiness-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1452,6 +1467,7 @@ button:disabled {
 .demo-readiness-title small,
 .demo-readiness-title span,
 .demo-readiness-title em,
+.demo-readiness-actions em,
 .demo-readiness-check span,
 .demo-readiness-check small,
 .demo-readiness-notes small,

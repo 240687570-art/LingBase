@@ -1417,6 +1417,19 @@ function AiControlPanel(props: {
 
     return check.lastResult.status === smokeFilter;
   });
+  const demoReadinessHandoff = demoReadiness ? [
+    `Demo readiness: ${demoReadiness.status}`,
+    demoReadiness.title,
+    demoReadiness.summary,
+    `Updated: ${demoReadiness.updatedAt}`,
+    "Checks:",
+    ...demoReadiness.checks.map((check) => `- ${check.label}: ${check.status} - ${check.detail}; next: ${check.nextAction}`),
+    "Blockers:",
+    ...(demoReadiness.blockers.length > 0 ? demoReadiness.blockers.map((blocker) => `- ${blocker}`) : ["- None"]),
+    "Warnings:",
+    ...(demoReadiness.warnings.length > 0 ? demoReadiness.warnings.map((warning) => `- ${warning}`) : ["- None"]),
+    `Next recommended action: ${props.automationStatus?.nextRecommendedAction ?? "Continue local verification."}`
+  ].join("\n") : "";
 
   return (
     <section className="control-console">
@@ -1471,7 +1484,12 @@ function AiControlPanel(props: {
                 <strong>{demoReadiness.title}</strong>
                 <span>{demoReadiness.summary}</span>
               </div>
-              <em>{demoReadiness.status}</em>
+              <div className="demo-readiness-actions">
+                <em>{demoReadiness.status}</em>
+                <button type="button" disabled={props.disabled} onClick={() => void props.copyText(demoReadinessHandoff)}>
+                  复制交接摘要
+                </button>
+              </div>
             </div>
             <div className="demo-readiness-grid">
               {demoReadiness.checks.map((check) => (
