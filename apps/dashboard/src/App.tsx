@@ -1821,6 +1821,38 @@ function AiControlPanel(props: {
       `${index + 1}. ${item.risk}\n触发条件：${item.trigger}\n升级给：${item.escalateTo}\n处理动作：${item.action}`
     )
   ].join("\n\n");
+  const demoEscalationOwnerBriefings = [
+    {
+      owner: "Founder",
+      focus: "商业承诺与对外口径",
+      approve: "价格、SLA、生产上线承诺、真实客户数据使用边界。",
+      communicate: "哪些能力可以承诺，哪些必须等复验或合同确认。"
+    },
+    {
+      owner: "客户 IT",
+      focus: "环境权限与数据通道",
+      approve: "云账号、域名备案、短信/邮件通道、测试数据访问。",
+      communicate: "缺口清单、预计补齐时间，以及是否影响复验。"
+    },
+    {
+      owner: "交付负责人",
+      focus: "复验范围与交付节奏",
+      approve: "复验时间、演示路径、交付物和失败回退方案。",
+      communicate: "下一次复验安排、需要客户配合的材料和验收标准。"
+    },
+    {
+      owner: "销售负责人",
+      focus: "客户预期与成交推进",
+      approve: "报价节奏、试点范围、客户群沟通方式和会后纪要。",
+      communicate: "确认客户决策链、下一次会议目标和商业推进节点。"
+    }
+  ];
+  const demoEscalationOwnerBriefingExport = [
+    "LingBase 升级负责人简报",
+    ...demoEscalationOwnerBriefings.map((item, index) =>
+      `${index + 1}. ${item.owner}\n关注点：${item.focus}\n需要确认：${item.approve}\n需要沟通：${item.communicate}`
+    )
+  ].join("\n\n");
   const filteredDemoReadinessChecks = demoReadiness?.checks.filter((check) =>
     demoReadinessFilter === "all" ? true : check.status === demoReadinessFilter
   ).sort((left, right) => {
@@ -2194,6 +2226,26 @@ function AiControlPanel(props: {
                       <strong>{item.trigger}</strong>
                       <span>升级给：{item.escalateTo}</span>
                       <em>{item.action}</em>
+                    </article>
+                  ))}
+                </div>
+                <div className="demo-escalation-owner-briefing">
+                  <div>
+                    <small>升级负责人简报</small>
+                    <strong>每个负责人只看自己要审批、解阻和沟通的内容</strong>
+                    <span>适合会后发给创始人、客户 IT、交付负责人和销售负责人快速对齐。</span>
+                  </div>
+                  <button type="button" disabled={props.disabled} onClick={() => void props.copyText(demoEscalationOwnerBriefingExport)}>
+                    复制负责人简报
+                  </button>
+                </div>
+                <div className="demo-escalation-owner-items">
+                  {demoEscalationOwnerBriefings.map((item) => (
+                    <article key={item.owner}>
+                      <small>{item.owner}</small>
+                      <strong>{item.focus}</strong>
+                      <span>确认：{item.approve}</span>
+                      <em>沟通：{item.communicate}</em>
                     </article>
                   ))}
                 </div>
