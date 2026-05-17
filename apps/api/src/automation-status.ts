@@ -417,8 +417,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add demo debrief package summary",
-      status: "running",
+      status: "done",
       detail: "Show a compact summary of what the post-demo export package contains before copying."
+    },
+    {
+      label: "Add demo debrief owner routing",
+      status: "running",
+      detail: "Show who should receive each part of the post-demo handoff so operators can route customer follow-up faster."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -487,6 +492,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_17_demo_debrief_package_summary",
+      completedAt: "2026-05-17T23:25:00.000Z",
+      summary: "Added a compact Dashboard summary that explains what the post-demo export package contains, who should receive it, and when to use it.",
+      commit: "66fd422 feat: add demo debrief package summary",
+      verification: "api and dashboard typecheck passed; focused tests passed; dashboard build passed; diff whitespace check passed; API status returned 200; browser verified three debrief package summary items and enabled copy actions render"
+    },
     {
       id: "run_2026_05_17_demo_debrief_export_package",
       completedAt: "2026-05-17T22:55:00.000Z",
@@ -1748,8 +1760,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "f1ffce0 feat: add demo debrief export package",
-    nextRecommendedAction: "Add demo debrief package summary so operators can see what is included before copying the post-demo handoff.",
+    lastCompletedCommit: "66fd422 feat: add demo debrief package summary",
+    nextRecommendedAction: "Add demo debrief owner routing so operators can see who should receive each part of the post-demo handoff.",
     staff: [
       {
         role: "Engineering Lead",
