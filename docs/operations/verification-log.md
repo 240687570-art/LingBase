@@ -7,6 +7,7 @@ Scope:
 - AI Control smoke checks now have local filters for all, passed, skipped, failed, and blocked states.
 - Filter buttons show matching counts.
 - Empty filtered states show a clear message instead of an empty panel.
+- AI Control queue now points to runbook links near smoke check filters as the next handoff improvement.
 
 Commands:
 
