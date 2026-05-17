@@ -2245,6 +2245,59 @@ function AiControlPanel(props: {
       `${index + 1}. ${item.label}\n负责人：${item.owner}\n升级重点：${item.detail}`
     )
   ].join("\n");
+  const demoPaidPilotAcceptancePrepChecklist = [
+    {
+      label: "证据材料",
+      owner: "客户成功 / 交付负责人",
+      detail: "整理演示截图、API 调用记录、业务闭环样例、客户确认记录和交付物链接。"
+    },
+    {
+      label: "指标证明",
+      owner: "Engineering Lead / Reliability Operator",
+      detail: "准备成功指标、可靠性结果、支持响应、风险恢复记录和异常说明。"
+    },
+    {
+      label: "验收签字",
+      owner: "销售负责人 / 客户项目负责人",
+      detail: "确认客户业务负责人、IT 负责人、验收负责人和内部负责人是否具备签字条件。"
+    },
+    {
+      label: "转化下一步",
+      owner: "Founder / 客户成功",
+      detail: "明确扩容、续费、私有化部署、暂停观察或风险修复的下一步路径。"
+    }
+  ];
+  const demoPaidPilotAcceptancePrepChecklistExport = [
+    "LingBase 付费试点验收准备清单",
+    "",
+    "一、验收证据",
+    "- 业务闭环样例：",
+    "- API / Dashboard 记录：",
+    "- 客户确认记录：",
+    "- 交付物链接：",
+    "",
+    "二、指标证明",
+    "- 成功指标结果：",
+    "- 可靠性结果：",
+    "- 支持响应记录：",
+    "- 异常和恢复说明：",
+    "",
+    "三、签字条件",
+    "- 客户业务负责人：",
+    "- 客户 IT 负责人：",
+    "- 客户验收负责人：",
+    "- LingBase 负责人：",
+    "",
+    "四、转化下一步",
+    "- 建议路径：扩容 / 续费 / 私有化部署 / 暂停观察 / 风险修复",
+    "- 商业机会：",
+    "- 未决风险：",
+    "- 下一次决策会议：",
+    "",
+    ...demoPaidPilotAcceptancePrepChecklist.map((item, index) =>
+      `${index + 1}. ${item.label}\n负责人：${item.owner}\n准备重点：${item.detail}`
+    )
+  ].join("\n");
   const filteredDemoReadinessChecks = demoReadiness?.checks.filter((check) =>
     demoReadinessFilter === "all" ? true : check.status === demoReadinessFilter
   ).sort((left, right) => {
@@ -2847,6 +2900,25 @@ function AiControlPanel(props: {
                 </div>
                 <div className="demo-paid-pilot-risk-escalation-weekly-report-items">
                   {demoPaidPilotRiskEscalationWeeklyReport.map((item) => (
+                    <article key={item.label}>
+                      <small>{item.label}</small>
+                      <strong>{item.owner}</strong>
+                      <span>{item.detail}</span>
+                    </article>
+                  ))}
+                </div>
+                <div className="demo-paid-pilot-acceptance-prep-checklist">
+                  <div>
+                    <small>付费试点验收准备清单</small>
+                    <strong>验收前整理证据、指标、签字条件、残余风险和转化下一步</strong>
+                    <span>适合客户验收会前发给销售、客户成功、交付和客户项目负责人对齐。</span>
+                  </div>
+                  <button type="button" disabled={props.disabled} onClick={() => void props.copyText(demoPaidPilotAcceptancePrepChecklistExport)}>
+                    复制验收清单
+                  </button>
+                </div>
+                <div className="demo-paid-pilot-acceptance-prep-checklist-items">
+                  {demoPaidPilotAcceptancePrepChecklist.map((item) => (
                     <article key={item.label}>
                       <small>{item.label}</small>
                       <strong>{item.owner}</strong>

@@ -2968,6 +2968,78 @@ button:disabled {
   line-height: 1.45;
 }
 
+.demo-paid-pilot-acceptance-prep-checklist {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  border: 1px solid rgba(45, 76, 132, 0.24);
+  background: #f6f9ff;
+  padding: 10px;
+}
+
+.demo-paid-pilot-acceptance-prep-checklist div {
+  display: grid;
+  gap: 4px;
+}
+
+.demo-paid-pilot-acceptance-prep-checklist small {
+  color: #405a91;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.demo-paid-pilot-acceptance-prep-checklist strong {
+  color: #102c2a;
+  font-size: 13px;
+}
+
+.demo-paid-pilot-acceptance-prep-checklist span {
+  color: #33433f;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.demo-paid-pilot-acceptance-prep-checklist button {
+  border: 1px solid #d7d1c4;
+  background: #fff;
+  color: #102c2a;
+  min-height: 34px;
+  padding: 0 10px;
+  cursor: pointer;
+}
+
+.demo-paid-pilot-acceptance-prep-checklist-items {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.demo-paid-pilot-acceptance-prep-checklist-items article {
+  display: grid;
+  gap: 5px;
+  border: 1px solid rgba(45, 76, 132, 0.18);
+  background: #fff;
+  padding: 8px;
+}
+
+.demo-paid-pilot-acceptance-prep-checklist-items small {
+  width: fit-content;
+  border: 1px solid #cfdbf0;
+  background: #eef4ff;
+  color: #405a91;
+  padding: 3px 6px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.demo-paid-pilot-acceptance-prep-checklist-items strong,
+.demo-paid-pilot-acceptance-prep-checklist-items span {
+  color: #33433f;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
 .demo-debrief-section {
   display: grid;
   gap: 5px;
@@ -3518,6 +3590,8 @@ button:disabled {
   .demo-paid-pilot-weekly-review-items,
   .demo-paid-pilot-risk-escalation-weekly-report,
   .demo-paid-pilot-risk-escalation-weekly-report-items,
+  .demo-paid-pilot-acceptance-prep-checklist,
+  .demo-paid-pilot-acceptance-prep-checklist-items,
   .demo-readiness-grid,
   .demo-readiness-notes,
   .demo-readiness-recovery,
