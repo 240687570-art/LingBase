@@ -224,7 +224,13 @@ test("automation status reads AI control console state", async () => {
               purpose: "Verify template rows",
               passCriteria: ["Rows are visible"],
               manualSteps: ["Open AI Control"],
-              docPath: "docs/operations/template-row-preview-smoke.md"
+              docPath: "docs/operations/template-row-preview-smoke.md",
+              lastResult: {
+                status: "skipped",
+                checkedAt: "2026-05-17T01:00:00.000Z",
+                summary: "Postgres is unavailable",
+                detail: "Template row preview smoke skipped."
+              }
             }
           ],
           approvalGates: ["Cloud provider account"]
@@ -267,6 +273,7 @@ test("automation status reads AI control console state", async () => {
     assert.equal(status.salesAssets[0]?.format, "demo-script");
     assert.equal(status.smokeChecks[0]?.command, "npm run test:template-preview");
     assert.equal(status.smokeChecks[0]?.passCriteria[0], "Rows are visible");
+    assert.equal(status.smokeChecks[0]?.lastResult.status, "skipped");
   } finally {
     globalThis.fetch = originalFetch;
   }

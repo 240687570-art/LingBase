@@ -1245,6 +1245,36 @@ button:disabled {
   gap: 14px;
 }
 
+.smoke-result {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: start;
+  border: 1px solid #d7d1c4;
+  background: #fffaf1;
+  padding: 10px;
+}
+
+.smoke-result.passed {
+  border-color: #9acb52;
+  background: #f7ffe8;
+}
+
+.smoke-result.skipped {
+  border-color: #e0bd72;
+  background: #fff8e6;
+}
+
+.smoke-result.failed {
+  border-color: #d9a18d;
+  background: #fff4ef;
+}
+
+.smoke-result p {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
 .smoke-columns ul,
 .smoke-columns ol {
   display: grid;
@@ -1255,6 +1285,9 @@ button:disabled {
 
 .smoke-title span,
 .smoke-title em,
+.smoke-result span,
+.smoke-result small,
+.smoke-result p,
 .smoke-columns small,
 .smoke-columns li,
 .doc-path {

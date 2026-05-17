@@ -1,0 +1,8 @@
+{
+  "smoke_template_row_preview": {
+    "status": "skipped",
+    "checkedAt": "2026-05-17T01:05:59.356Z",
+    "summary": "Postgres is unavailable",
+    "detail": "Template row preview smoke skipped: API is running but Postgres is unavailable."
+  }
+}

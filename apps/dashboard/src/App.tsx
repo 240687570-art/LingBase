@@ -1742,6 +1742,12 @@ function AiControlPanel(props: {
                 </div>
                 <em>{check.status}</em>
               </div>
+              <div className={`smoke-result ${check.lastResult.status}`}>
+                <strong>{check.lastResult.status}</strong>
+                <span>{check.lastResult.summary}</span>
+                <small>{check.lastResult.checkedAt ? new Date(check.lastResult.checkedAt).toLocaleString() : "No recorded run yet"}</small>
+                <p>{check.lastResult.detail}</p>
+              </div>
               <div className="control-command compact">
                 <code>{check.command}</code>
                 <button type="button" disabled={props.disabled} onClick={() => void props.copyText(check.command)}>

@@ -20,6 +20,14 @@ Expected results:
 - If the API is running but Postgres is unavailable, the command prints a skipped message.
 - If API and Postgres are available, the command creates a temporary project, creates a project API key, creates `app_members` and `app_member_orders`, inserts one demo member row, lists generated tables, and confirms `app_members` preview rows include the seeded member.
 
+Each run writes the latest non-secret result to:
+
+```text
+docs/operations/smoke-check-results.json
+```
+
+AI Control reads this file so future operators can see whether the last run passed, skipped, or failed without rerunning the command first.
+
 This check does not require cloud credentials, paid providers, public domains, or production secrets.
 
 ## Manual Dashboard Path

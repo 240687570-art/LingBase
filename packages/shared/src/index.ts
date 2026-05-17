@@ -190,6 +190,12 @@ export interface AutomationSmokeCheck {
   passCriteria: string[];
   manualSteps: string[];
   docPath: string;
+  lastResult: {
+    status: "not-run" | "passed" | "skipped" | "failed";
+    checkedAt?: string;
+    summary: string;
+    detail: string;
+  };
 }
 
 export interface AutomationStatusResponse {

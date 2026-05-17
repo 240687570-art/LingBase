@@ -1,4 +1,28 @@
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import type { AutomationStatusResponse } from "@lingbase/shared";
+
+function readSmokeCheckResults(): Record<string, AutomationStatusResponse["smokeChecks"][number]["lastResult"]> {
+  const resultPaths = [
+    join(process.cwd(), "docs", "operations", "smoke-check-results.json"),
+    fileURLToPath(new URL("../../../docs/operations/smoke-check-results.json", import.meta.url))
+  ];
+
+  for (const resultPath of resultPaths) {
+    if (!existsSync(resultPath)) {
+      continue;
+    }
+
+    try {
+      return JSON.parse(readFileSync(resultPath, "utf8")) as Record<string, AutomationStatusResponse["smokeChecks"][number]["lastResult"]>;
+    } catch {
+      return {};
+    }
+  }
+
+  return {};
+}
 
 export function buildAutomationStatus(): AutomationStatusResponse {
   const queue: AutomationStatusResponse["queue"] = [
@@ -978,6 +1002,7 @@ export function buildAutomationStatus(): AutomationStatusResponse {
       nextAction: "Keep blocked until ICP/domain, billing, compliance wording, and production operations are approved."
     }
   ];
+  const smokeCheckResults = readSmokeCheckResults();
   const smokeChecks: AutomationStatusResponse["smokeChecks"] = [
     {
       id: "smoke_template_row_preview",
@@ -1000,7 +1025,12 @@ export function buildAutomationStatus(): AutomationStatusResponse {
         "Confirm 数据表 highlights the template first table and shows preview rows.",
         "Click 预览 on another generated table and confirm the preview heading changes."
       ],
-      docPath: "docs/operations/template-row-preview-smoke.md"
+      docPath: "docs/operations/template-row-preview-smoke.md",
+      lastResult: smokeCheckResults.smoke_template_row_preview ?? {
+        status: "not-run",
+        summary: "No smoke result recorded yet",
+        detail: "Run npm run test:template-preview to record the latest local outcome."
+      }
     }
   ];
 
