@@ -372,8 +372,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add demo prep owner filters",
-      status: "running",
+      status: "done",
       detail: "Let operators filter pre-demo checklist items by responsible AI staff role."
+    },
+    {
+      label: "Add demo prep owner grouped export",
+      status: "running",
+      detail: "Let operators copy the pre-demo checklist grouped by responsible AI staff role for parallel handoff."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -442,6 +447,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_17_demo_prep_owner_filters",
+      completedAt: "2026-05-17T18:55:00.000Z",
+      summary: "Added responsible AI staff role filters to the Dashboard demo prep checklist.",
+      commit: "a4f65c1 feat: add demo prep owner filters",
+      verification: "api and dashboard typecheck passed; focused tests passed; dashboard build passed; diff whitespace check passed; API status returned 200; browser verified Product Operator filtering keeps only the matching demo prep item"
+    },
     {
       id: "run_2026_05_17_demo_prep_owner_hints",
       completedAt: "2026-05-17T18:25:00.000Z",
@@ -1493,8 +1505,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "ee26317 feat: add demo prep owner hints",
-    nextRecommendedAction: "Add demo prep owner filters so operators can focus the checklist by responsible AI staff role.",
+    lastCompletedCommit: "a4f65c1 feat: add demo prep owner filters",
+    nextRecommendedAction: "Add demo prep owner grouped export so operators can hand off checklist work to each AI staff role in parallel.",
     staff: [
       {
         role: "Engineering Lead",

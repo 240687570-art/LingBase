@@ -1,5 +1,35 @@
 # Verification Log
 
+## 2026-05-17 Demo Prep Owner Filters
+
+Scope:
+
+- Dashboard AI Control demo prep checklist now has owner filters for responsible AI staff roles.
+- State and owner filters combine, and filter counts update against the active counterpart filter.
+- Filtered checklist export now includes both state and owner filter labels.
+- AI Control queue now points to owner grouped export as the next parallel handoff workflow.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/dashboard
+npm run typecheck --workspace @lingbase/api
+npm test -- --test-reporter=spec apps/api/src/automation-status.test.ts
+npm run build --workspace @lingbase/dashboard
+git diff --check
+Invoke-WebRequest -UseBasicParsing http://localhost:4300/v0/automation/status -TimeoutSec 5
+```
+
+Results:
+
+- Dashboard typecheck passed.
+- API typecheck passed.
+- Focused automation status test run passed across workspaces.
+- Dashboard build passed.
+- Git diff whitespace check passed.
+- API status returned 200.
+- Browser verification confirmed Product Operator filtering keeps only the matching demo prep item and leaves copy enabled.
+
 ## 2026-05-17 Demo Prep Owner Hints
 
 Scope:
