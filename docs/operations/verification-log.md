@@ -1,5 +1,33 @@
 # Verification Log
 
+## 2026-05-17 Demo Prep Risk Explanation
+
+Scope:
+
+- Automation demo readiness now exposes a plain-language risk explanation.
+- Dashboard AI Control explains why a demo is risky, how customers may be affected, what downgrade path to use, and where founder approval is required.
+- Demo handoff and executive summary copy include the risk explanation and downgrade guidance.
+- AI Control queue now points to demo downgrade talking points as the next customer-facing handoff workflow.
+
+Commands:
+
+```bash
+npm run typecheck --workspaces --if-present
+npm test -- --test-reporter=spec apps/api/src/automation-status.test.ts packages/sdk-js/src/index.test.ts
+npm run build --workspace @lingbase/dashboard
+git diff --check
+Invoke-WebRequest -UseBasicParsing http://localhost:4300/v0/automation/status -TimeoutSec 5
+```
+
+Results:
+
+- Workspace typecheck passed.
+- Focused API and SDK tests passed.
+- Dashboard build passed.
+- Git diff whitespace check passed.
+- API status returned 200.
+- Browser verification confirmed high-risk explanation, downgrade path, and approval boundary render.
+
 ## 2026-05-17 Demo Prep Executive Summary
 
 Scope:

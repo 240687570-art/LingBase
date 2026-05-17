@@ -392,8 +392,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add demo prep risk explanation",
-      status: "running",
+      status: "done",
       detail: "Explain demo prep blockers in plain language with downgrade guidance for non-technical operators."
+    },
+    {
+      label: "Add demo downgrade talking points",
+      status: "running",
+      detail: "Give operators copyable customer-facing talking points for downgraded demos."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -462,6 +467,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_17_demo_prep_risk_explanation",
+      completedAt: "2026-05-17T20:55:00.000Z",
+      summary: "Added plain-language demo prep risk explanation and downgrade guidance to AI Control.",
+      commit: "e2f797a feat: add demo prep risk explanation",
+      verification: "workspace typecheck passed; focused tests passed; dashboard build passed; diff whitespace check passed; API status returned 200; browser verified high-risk explanation, downgrade path, and approval boundary render"
+    },
     {
       id: "run_2026_05_17_demo_prep_executive_summary",
       completedAt: "2026-05-17T20:25:00.000Z",
@@ -1605,8 +1617,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "051311e feat: add demo prep executive summary",
-    nextRecommendedAction: "Add demo prep risk explanation so non-technical operators can understand blockers and choose a downgrade path before demos.",
+    lastCompletedCommit: "e2f797a feat: add demo prep risk explanation",
+    nextRecommendedAction: "Add demo downgrade talking points so operators can copy customer-facing language when a demo must be downgraded.",
     staff: [
       {
         role: "Engineering Lead",
