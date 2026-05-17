@@ -1,5 +1,35 @@
 # Verification Log
 
+## 2026-05-17 Demo Readiness Snapshot
+
+Scope:
+
+- Automation status now returns a structured demo readiness snapshot.
+- Dashboard AI Control shows whether the local demo is ready, warning, or blocked.
+- The snapshot summarizes runtime smoke, template preview smoke, service warnings, blockers, and next actions.
+- AI Control queue now points to demo readiness handoff export as the next operator workflow.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/api
+npm run typecheck --workspace @lingbase/dashboard
+npm test -- --test-reporter=spec apps/api/src/automation-status.test.ts packages/sdk-js/src/index.test.ts
+npm run build --workspace @lingbase/dashboard
+git diff --check
+Invoke-WebRequest -UseBasicParsing http://localhost:4300/v0/automation/status -TimeoutSec 5
+```
+
+Results:
+
+- API typecheck passed.
+- Dashboard typecheck passed.
+- Focused API and SDK tests passed.
+- Dashboard build passed.
+- Git diff whitespace check passed.
+- API status returned 200.
+- Browser verification confirmed the demo readiness card renders in AI Control with current blocked state and Docker next action.
+
 ## 2026-05-17 Smoke Check Remediation Guidance
 
 Scope:

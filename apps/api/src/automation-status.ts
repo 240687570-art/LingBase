@@ -312,8 +312,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add demo readiness snapshot",
-      status: "running",
+      status: "done",
       detail: "Summarize local demo readiness from runtime smoke, template smoke, warnings, and blockers in one AI Control card."
+    },
+    {
+      label: "Add demo readiness handoff export",
+      status: "running",
+      detail: "Let operators copy a compact demo readiness summary for sales, implementation, or future AI staff."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -382,6 +387,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_17_demo_readiness_snapshot",
+      completedAt: "2026-05-17T12:55:00.000Z",
+      summary: "Added a demo readiness snapshot to automation status and Dashboard AI Control with local readiness checks, warnings, and blockers.",
+      commit: "1420cc8 feat: add demo readiness snapshot",
+      verification: "api and dashboard typecheck passed; focused tests passed; dashboard build passed; diff whitespace check passed; API status returned 200; browser verified the demo readiness card renders"
+    },
     {
       id: "run_2026_05_17_smoke_remediation_guidance",
       completedAt: "2026-05-17T12:20:00.000Z",
@@ -1250,8 +1262,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "6b65a0b feat: add smoke remediation guidance",
-    nextRecommendedAction: "Add a demo readiness snapshot so operators can see whether the local environment is ready, warning, or blocked before a customer walkthrough.",
+    lastCompletedCommit: "1420cc8 feat: add demo readiness snapshot",
+    nextRecommendedAction: "Add demo readiness handoff export so operators can copy the current demo status for sales, implementation, or future AI staff.",
     staff: [
       {
         role: "Engineering Lead",
