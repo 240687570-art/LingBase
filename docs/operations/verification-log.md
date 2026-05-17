@@ -1,5 +1,29 @@
 # Verification Log
 
+## 2026-05-17 Smoke Check Runbook Actions
+
+Scope:
+
+- AI Control smoke cards now show runbook paths next to each result.
+- Operators can copy the runbook path or a compact handoff summary for the selected smoke check.
+- The actions reuse the existing Dashboard copy flow.
+- AI Control queue now points to smoke check remediation guidance as the next recovery improvement.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/dashboard
+npm run build --workspace @lingbase/dashboard
+git diff --check
+```
+
+Results:
+
+- Dashboard typecheck passed.
+- Dashboard build passed.
+- Git diff whitespace check passed.
+- Browser verification confirmed runbook and handoff action buttons render for both smoke checks.
+
 ## 2026-05-17 Dashboard Smoke Check Filters
 
 Scope:

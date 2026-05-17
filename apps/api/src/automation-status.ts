@@ -302,8 +302,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add smoke check runbook links to AI Control filters",
-      status: "running",
+      status: "done",
       detail: "Make filtered smoke checks easier to hand off by surfacing runbook guidance and next action copy near each result."
+    },
+    {
+      label: "Add smoke check remediation guidance",
+      status: "running",
+      detail: "Show operator next steps for skipped or failed smoke results so demos can recover faster."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -372,6 +377,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_17_smoke_runbook_actions",
+      completedAt: "2026-05-17T11:35:00.000Z",
+      summary: "Added smoke check runbook and handoff summary actions to Dashboard AI Control cards.",
+      commit: "6408f2a feat: add smoke check runbook actions",
+      verification: "dashboard typecheck and build passed; diff whitespace check passed; browser verified runbook and handoff action buttons render for both smoke checks"
+    },
     {
       id: "run_2026_05_17_dashboard_smoke_filters",
       completedAt: "2026-05-17T11:10:00.000Z",
@@ -1158,8 +1170,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "accb721 feat: add smoke check filters",
-    nextRecommendedAction: "Add smoke check runbook links to AI Control filters so operators can move from a filtered result to the right handoff guidance.",
+    lastCompletedCommit: "6408f2a feat: add smoke check runbook actions",
+    nextRecommendedAction: "Add smoke check remediation guidance so skipped and failed results point operators to the next recovery step.",
     staff: [
       {
         role: "Engineering Lead",
