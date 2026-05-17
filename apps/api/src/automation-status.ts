@@ -317,8 +317,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add demo readiness handoff export",
-      status: "running",
+      status: "done",
       detail: "Let operators copy a compact demo readiness summary for sales, implementation, or future AI staff."
+    },
+    {
+      label: "Add demo readiness history",
+      status: "running",
+      detail: "Track recent demo readiness snapshots so operators can compare local readiness over time."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -387,6 +392,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_17_demo_readiness_handoff_export",
+      completedAt: "2026-05-17T13:25:00.000Z",
+      summary: "Added a one-click demo readiness handoff export action to Dashboard AI Control.",
+      commit: "3645f92 feat: add demo readiness handoff export",
+      verification: "dashboard typecheck and build passed; diff whitespace check passed; browser verified the demo readiness handoff button renders"
+    },
     {
       id: "run_2026_05_17_demo_readiness_snapshot",
       completedAt: "2026-05-17T12:55:00.000Z",
@@ -1262,8 +1274,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "1420cc8 feat: add demo readiness snapshot",
-    nextRecommendedAction: "Add demo readiness handoff export so operators can copy the current demo status for sales, implementation, or future AI staff.",
+    lastCompletedCommit: "3645f92 feat: add demo readiness handoff export",
+    nextRecommendedAction: "Add demo readiness history so operators can compare local readiness snapshots over time.",
     staff: [
       {
         role: "Engineering Lead",

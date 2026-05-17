@@ -1,5 +1,28 @@
 # Verification Log
 
+## 2026-05-17 Demo Readiness Handoff Export
+
+Scope:
+
+- Dashboard AI Control demo readiness card now has a one-click handoff export action.
+- The copied summary includes readiness status, checks, blockers, warnings, and the next recommended action.
+- AI Control queue now points to demo readiness history as the next operator workflow.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/dashboard
+npm run build --workspace @lingbase/dashboard
+git diff --check
+```
+
+Results:
+
+- Dashboard typecheck passed.
+- Dashboard build passed.
+- Git diff whitespace check passed.
+- Browser verification confirmed the demo readiness handoff button renders in AI Control.
+
 ## 2026-05-17 Demo Readiness Snapshot
 
 Scope:
