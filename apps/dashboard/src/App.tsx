@@ -2510,6 +2510,59 @@ function AiControlPanel(props: {
       `${index + 1}. ${item.label}\n负责人：${item.owner}\n简报重点：${item.detail}`
     )
   ].join("\n");
+  const demoCustomerSuccessRenewalRiskBrief = [
+    {
+      label: "使用下降",
+      owner: "客户成功",
+      detail: "识别活跃项目、API 调用、核心用户或关键场景的下降趋势和触发原因。"
+    },
+    {
+      label: "支持未闭环",
+      owner: "支持负责人 / Reliability Operator",
+      detail: "列出未关闭问题、重复故障、响应超时、客户不满和需要升级的服务缺口。"
+    },
+    {
+      label: "价值证明不足",
+      owner: "销售负责人 / 客户业务负责人",
+      detail: "判断客户是否看不到业务价值、节省效果、风险降低或管理层认可。"
+    },
+    {
+      label: "预算风险",
+      owner: "Founder / 销售负责人",
+      detail: "确认预算窗口、采购流程、竞品影响、合同风险和续费恢复动作。"
+    }
+  ];
+  const demoCustomerSuccessRenewalRiskBriefExport = [
+    "LingBase 客户成功续费风险简报",
+    "",
+    "一、使用下降",
+    "- 下降指标：",
+    "- 影响用户：",
+    "- 触发原因：",
+    "- 是否需要客户访谈：",
+    "",
+    "二、支持未闭环",
+    "- 未关闭问题：",
+    "- 重复故障：",
+    "- 响应风险：",
+    "- 升级负责人：",
+    "",
+    "三、价值证明不足",
+    "- 客户未感知价值：",
+    "- 缺少的数据或案例：",
+    "- 需要补充的复盘材料：",
+    "- 管理层沟通动作：",
+    "",
+    "四、预算与恢复动作",
+    "- 预算窗口：",
+    "- 采购或合同风险：",
+    "- 竞品或替代方案：",
+    "- 恢复动作和截止时间：",
+    "",
+    ...demoCustomerSuccessRenewalRiskBrief.map((item, index) =>
+      `${index + 1}. ${item.label}\n负责人：${item.owner}\n风险重点：${item.detail}`
+    )
+  ].join("\n");
   const filteredDemoReadinessChecks = demoReadiness?.checks.filter((check) =>
     demoReadinessFilter === "all" ? true : check.status === demoReadinessFilter
   ).sort((left, right) => {
@@ -3207,6 +3260,25 @@ function AiControlPanel(props: {
                 </div>
                 <div className="demo-customer-success-expansion-brief-items">
                   {demoCustomerSuccessExpansionBrief.map((item) => (
+                    <article key={item.label}>
+                      <small>{item.label}</small>
+                      <strong>{item.owner}</strong>
+                      <span>{item.detail}</span>
+                    </article>
+                  ))}
+                </div>
+                <div className="demo-customer-success-renewal-risk-brief">
+                  <div>
+                    <small>客户成功续费风险简报</small>
+                    <strong>提前暴露使用下降、支持未闭环、价值证明不足和预算风险</strong>
+                    <span>适合月度复盘后同步给客户成功、销售和创始人，提前做续费恢复。</span>
+                  </div>
+                  <button type="button" disabled={props.disabled} onClick={() => void props.copyText(demoCustomerSuccessRenewalRiskBriefExport)}>
+                    复制续费风险
+                  </button>
+                </div>
+                <div className="demo-customer-success-renewal-risk-brief-items">
+                  {demoCustomerSuccessRenewalRiskBrief.map((item) => (
                     <article key={item.label}>
                       <small>{item.label}</small>
                       <strong>{item.owner}</strong>
