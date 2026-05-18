@@ -572,8 +572,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add demo customer success expansion brief",
-      status: "running",
+      status: "done",
       detail: "Prepare an expansion brief for new scenarios, more users, private deployment needs, commercial timing, and founder follow-up."
+    },
+    {
+      label: "Add demo customer success renewal risk brief",
+      status: "running",
+      detail: "Prepare a renewal risk brief for declining usage, unresolved support issues, weak value proof, budget risk, and recovery actions."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -642,6 +647,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_18_demo_customer_success_expansion_brief",
+      completedAt: "2026-05-18T14:55:00.000Z",
+      summary: "Added a customer success expansion brief for new scenarios, more users, private deployment needs, commercial timing, and founder follow-up.",
+      commit: "4c85e5c feat: add customer success expansion brief",
+      verification: "dashboard typecheck and build passed; diff whitespace check passed; browser verified customer success expansion brief copy action, four expansion items, monthly review, handoff, and conversion recommendation render"
+    },
     {
       id: "run_2026_05_18_demo_customer_success_monthly_review",
       completedAt: "2026-05-18T14:25:00.000Z",
@@ -2120,8 +2132,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "2d008d4 feat: add customer success monthly review",
-    nextRecommendedAction: "Add demo customer success expansion brief so new scenarios, more users, private deployment needs, commercial timing, and founder follow-up are ready.",
+    lastCompletedCommit: "4c85e5c feat: add customer success expansion brief",
+    nextRecommendedAction: "Add demo customer success renewal risk brief so declining usage, unresolved support issues, weak value proof, budget risk, and recovery actions are visible.",
     staff: [
       {
         role: "Engineering Lead",

@@ -1,5 +1,36 @@
 # Verification Log
 
+## 2026-05-18 Demo Customer Success Expansion Brief
+
+Scope:
+
+- Dashboard AI Control now has a customer success expansion brief for new scenarios, more users, private deployment needs, commercial timing, and founder follow-up.
+- Operators can copy the expansion brief after monthly reviews so customer success, sales, and founder can turn operating signals into expansion motions.
+- Existing customer success monthly review, paid pilot customer success handoff, conversion recommendation, acceptance checklist, risk escalation report, weekly review, kickoff recap, kickoff agenda, customer message, approval checklist, offer brief, pilot expansion recommendation, pilot success scorecard, pilot launch checklist, customer pilot readiness summary, escalation owner briefing, follow-up risk escalation, validation follow-up tracker, decision log, owner matrix, prep checklist, invite, agenda, approval cards, and recap buttons remain available.
+- AI Control queue now points to customer success renewal risk brief as the next post-conversion operating workflow.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/dashboard
+npm run build --workspace @lingbase/dashboard
+npm run typecheck --workspace @lingbase/api
+npm test -- --test-reporter=spec apps/api/src/automation-status.test.ts
+Invoke-WebRequest -UseBasicParsing http://localhost:4300/v0/automation/status -TimeoutSec 5
+git diff --check
+```
+
+Results:
+
+- Dashboard typecheck passed.
+- Dashboard build passed.
+- API typecheck passed.
+- Focused automation status test run passed.
+- API status endpoint returned 200.
+- Git diff whitespace check passed.
+- Browser verification confirmed the customer success expansion brief copy action renders and remains enabled.
+- Browser verification confirmed four expansion items, customer success monthly review, handoff, and conversion recommendation remain visible.
+
 ## 2026-05-18 Demo Customer Success Monthly Review
 
 Scope:
