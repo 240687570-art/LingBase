@@ -577,8 +577,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add demo customer success renewal risk brief",
-      status: "running",
+      status: "done",
       detail: "Prepare a renewal risk brief for declining usage, unresolved support issues, weak value proof, budget risk, and recovery actions."
+    },
+    {
+      label: "Add demo customer success recovery plan",
+      status: "running",
+      detail: "Prepare a customer recovery plan for usage recovery, support closure, value proof, executive outreach, and renewal protection."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -647,6 +652,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_18_demo_customer_success_renewal_risk_brief",
+      completedAt: "2026-05-18T15:25:00.000Z",
+      summary: "Added a customer success renewal risk brief for declining usage, support gaps, weak value proof, budget risk, and recovery actions.",
+      commit: "325db85 feat: add customer success renewal risk brief",
+      verification: "dashboard typecheck and build passed; diff whitespace check passed; browser verified customer success renewal risk brief copy action, four risk items, expansion brief, monthly review, and handoff render"
+    },
     {
       id: "run_2026_05_18_demo_customer_success_expansion_brief",
       completedAt: "2026-05-18T14:55:00.000Z",
@@ -2132,8 +2144,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "4c85e5c feat: add customer success expansion brief",
-    nextRecommendedAction: "Add demo customer success renewal risk brief so declining usage, unresolved support issues, weak value proof, budget risk, and recovery actions are visible.",
+    lastCompletedCommit: "325db85 feat: add customer success renewal risk brief",
+    nextRecommendedAction: "Add demo customer success recovery plan so usage recovery, support closure, value proof, executive outreach, and renewal protection are actionable.",
     staff: [
       {
         role: "Engineering Lead",
