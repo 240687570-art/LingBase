@@ -2563,6 +2563,59 @@ function AiControlPanel(props: {
       `${index + 1}. ${item.label}\n负责人：${item.owner}\n风险重点：${item.detail}`
     )
   ].join("\n");
+  const demoCustomerSuccessRecoveryPlan = [
+    {
+      label: "使用恢复",
+      owner: "客户成功 / 客户项目负责人",
+      detail: "安排关键用户回访、场景重启、使用培训和下周最低活跃目标。"
+    },
+    {
+      label: "支持闭环",
+      owner: "支持负责人 / Reliability Operator",
+      detail: "关闭未解决问题，明确故障复盘、修复验收、响应承诺和升级路径。"
+    },
+    {
+      label: "价值证明",
+      owner: "销售负责人 / 客户业务负责人",
+      detail: "补齐业务价值数据、节省案例、风险降低证据和管理层可读复盘材料。"
+    },
+    {
+      label: "高层沟通",
+      owner: "Founder / 销售负责人",
+      detail: "安排创始人或负责人沟通，确认续费障碍、预算窗口、决策人和保护动作。"
+    }
+  ];
+  const demoCustomerSuccessRecoveryPlanExport = [
+    "LingBase 客户成功挽回计划",
+    "",
+    "一、使用恢复",
+    "- 关键用户：",
+    "- 需要重启的场景：",
+    "- 培训或陪跑动作：",
+    "- 下周最低活跃目标：",
+    "",
+    "二、支持闭环",
+    "- 未解决问题：",
+    "- 修复负责人：",
+    "- 验收方式：",
+    "- 对客户承诺：",
+    "",
+    "三、价值证明",
+    "- 需要补齐的数据：",
+    "- 可展示案例：",
+    "- 管理层材料：",
+    "- 价值复盘时间：",
+    "",
+    "四、高层沟通与续费保护",
+    "- 需要参与的人：",
+    "- 续费障碍：",
+    "- 预算窗口：",
+    "- 下一次决策动作：",
+    "",
+    ...demoCustomerSuccessRecoveryPlan.map((item, index) =>
+      `${index + 1}. ${item.label}\n负责人：${item.owner}\n挽回动作：${item.detail}`
+    )
+  ].join("\n");
   const filteredDemoReadinessChecks = demoReadiness?.checks.filter((check) =>
     demoReadinessFilter === "all" ? true : check.status === demoReadinessFilter
   ).sort((left, right) => {
@@ -3279,6 +3332,25 @@ function AiControlPanel(props: {
                 </div>
                 <div className="demo-customer-success-renewal-risk-brief-items">
                   {demoCustomerSuccessRenewalRiskBrief.map((item) => (
+                    <article key={item.label}>
+                      <small>{item.label}</small>
+                      <strong>{item.owner}</strong>
+                      <span>{item.detail}</span>
+                    </article>
+                  ))}
+                </div>
+                <div className="demo-customer-success-recovery-plan">
+                  <div>
+                    <small>客户成功挽回计划</small>
+                    <strong>把续费风险转成使用恢复、支持闭环、价值证明和高层沟通动作</strong>
+                    <span>适合客户出现流失苗头后，由客户成功、支持、销售和创始人联合执行。</span>
+                  </div>
+                  <button type="button" disabled={props.disabled} onClick={() => void props.copyText(demoCustomerSuccessRecoveryPlanExport)}>
+                    复制挽回计划
+                  </button>
+                </div>
+                <div className="demo-customer-success-recovery-plan-items">
+                  {demoCustomerSuccessRecoveryPlan.map((item) => (
                     <article key={item.label}>
                       <small>{item.label}</small>
                       <strong>{item.owner}</strong>
