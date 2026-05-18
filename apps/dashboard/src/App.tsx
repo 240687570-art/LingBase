@@ -2616,6 +2616,59 @@ function AiControlPanel(props: {
       `${index + 1}. ${item.label}\n负责人：${item.owner}\n挽回动作：${item.detail}`
     )
   ].join("\n");
+  const demoCustomerChurnWarningRules = [
+    {
+      label: "使用预警",
+      owner: "客户成功",
+      detail: "连续两周活跃项目、API 调用、核心用户或关键场景明显下降时触发。"
+    },
+    {
+      label: "支持预警",
+      owner: "支持负责人 / Reliability Operator",
+      detail: "关键问题超过约定时间未关闭、重复故障出现或客户明确表达不满时触发。"
+    },
+    {
+      label: "互动预警",
+      owner: "销售负责人 / 客户成功",
+      detail: "客户负责人不参加复盘、不回复关键确认或决策链出现降温时触发。"
+    },
+    {
+      label: "商业预警",
+      owner: "Founder / 销售负责人",
+      detail: "价值证明不足、预算窗口延后、采购流程停滞或竞品介入时触发。"
+    }
+  ];
+  const demoCustomerChurnWarningRulesExport = [
+    "LingBase 客户流失预警规则",
+    "",
+    "一、使用预警",
+    "- 触发信号：活跃项目 / API 调用 / 核心用户 / 关键场景下降",
+    "- 观察周期：",
+    "- 当前证据：",
+    "- 触发后动作：启动客户成功挽回计划",
+    "",
+    "二、支持预警",
+    "- 触发信号：未关闭问题 / 重复故障 / 响应超时 / 客户不满",
+    "- 影响范围：",
+    "- 升级负责人：",
+    "- 触发后动作：进入支持闭环和故障复盘",
+    "",
+    "三、互动预警",
+    "- 触发信号：不参会 / 不回复 / 决策人缺席 / 项目优先级下降",
+    "- 关键联系人：",
+    "- 恢复动作：",
+    "- 触发后动作：安排负责人或创始人沟通",
+    "",
+    "四、商业预警",
+    "- 触发信号：价值证明不足 / 预算延后 / 采购停滞 / 竞品介入",
+    "- 商业影响：",
+    "- 需要补强：",
+    "- 触发后动作：补齐价值证明和续费保护动作",
+    "",
+    ...demoCustomerChurnWarningRules.map((item, index) =>
+      `${index + 1}. ${item.label}\n负责人：${item.owner}\n触发规则：${item.detail}`
+    )
+  ].join("\n");
   const filteredDemoReadinessChecks = demoReadiness?.checks.filter((check) =>
     demoReadinessFilter === "all" ? true : check.status === demoReadinessFilter
   ).sort((left, right) => {
@@ -3351,6 +3404,25 @@ function AiControlPanel(props: {
                 </div>
                 <div className="demo-customer-success-recovery-plan-items">
                   {demoCustomerSuccessRecoveryPlan.map((item) => (
+                    <article key={item.label}>
+                      <small>{item.label}</small>
+                      <strong>{item.owner}</strong>
+                      <span>{item.detail}</span>
+                    </article>
+                  ))}
+                </div>
+                <div className="demo-customer-churn-warning-rules">
+                  <div>
+                    <small>客户流失预警规则</small>
+                    <strong>在流失前用使用、支持、互动和商业信号提前触发挽回</strong>
+                    <span>适合客户成功每周巡检，发现苗头后直接启动续费风险简报和挽回计划。</span>
+                  </div>
+                  <button type="button" disabled={props.disabled} onClick={() => void props.copyText(demoCustomerChurnWarningRulesExport)}>
+                    复制预警规则
+                  </button>
+                </div>
+                <div className="demo-customer-churn-warning-rules-items">
+                  {demoCustomerChurnWarningRules.map((item) => (
                     <article key={item.label}>
                       <small>{item.label}</small>
                       <strong>{item.owner}</strong>

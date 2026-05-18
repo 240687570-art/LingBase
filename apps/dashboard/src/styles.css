@@ -3472,6 +3472,78 @@ button:disabled {
   line-height: 1.45;
 }
 
+.demo-customer-churn-warning-rules {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  border: 1px solid rgba(92, 77, 45, 0.26);
+  background: #fffaf0;
+  padding: 10px;
+}
+
+.demo-customer-churn-warning-rules div {
+  display: grid;
+  gap: 4px;
+}
+
+.demo-customer-churn-warning-rules small {
+  color: #6b5a2d;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.demo-customer-churn-warning-rules strong {
+  color: #102c2a;
+  font-size: 13px;
+}
+
+.demo-customer-churn-warning-rules span {
+  color: #33433f;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.demo-customer-churn-warning-rules button {
+  border: 1px solid #d7d1c4;
+  background: #fff;
+  color: #102c2a;
+  min-height: 34px;
+  padding: 0 10px;
+  cursor: pointer;
+}
+
+.demo-customer-churn-warning-rules-items {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.demo-customer-churn-warning-rules-items article {
+  display: grid;
+  gap: 5px;
+  border: 1px solid rgba(92, 77, 45, 0.2);
+  background: #fff;
+  padding: 8px;
+}
+
+.demo-customer-churn-warning-rules-items small {
+  width: fit-content;
+  border: 1px solid #e1d6bd;
+  background: #fff4cf;
+  color: #6b5a2d;
+  padding: 3px 6px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.demo-customer-churn-warning-rules-items strong,
+.demo-customer-churn-warning-rules-items span {
+  color: #33433f;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
 .demo-debrief-section {
   display: grid;
   gap: 5px;
@@ -4036,6 +4108,8 @@ button:disabled {
   .demo-customer-success-renewal-risk-brief-items,
   .demo-customer-success-recovery-plan,
   .demo-customer-success-recovery-plan-items,
+  .demo-customer-churn-warning-rules,
+  .demo-customer-churn-warning-rules-items,
   .demo-readiness-grid,
   .demo-readiness-notes,
   .demo-readiness-recovery,
