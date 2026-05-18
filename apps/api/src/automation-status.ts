@@ -582,8 +582,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add demo customer success recovery plan",
-      status: "running",
+      status: "done",
       detail: "Prepare a customer recovery plan for usage recovery, support closure, value proof, executive outreach, and renewal protection."
+    },
+    {
+      label: "Add demo customer churn warning rules",
+      status: "running",
+      detail: "Prepare churn warning rules for usage decline, unresolved issues, low stakeholder engagement, weak value proof, and budget risk."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -652,6 +657,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_18_demo_customer_success_recovery_plan",
+      completedAt: "2026-05-18T15:55:00.000Z",
+      summary: "Added a customer success recovery plan for usage recovery, support closure, value proof, executive outreach, and renewal protection.",
+      commit: "18dc7cd feat: add customer success recovery plan",
+      verification: "dashboard typecheck and build passed; diff whitespace check passed; browser verified customer success recovery plan copy action, four recovery items, renewal risk brief, expansion brief, and monthly review render"
+    },
     {
       id: "run_2026_05_18_demo_customer_success_renewal_risk_brief",
       completedAt: "2026-05-18T15:25:00.000Z",
@@ -2144,8 +2156,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "325db85 feat: add customer success renewal risk brief",
-    nextRecommendedAction: "Add demo customer success recovery plan so usage recovery, support closure, value proof, executive outreach, and renewal protection are actionable.",
+    lastCompletedCommit: "18dc7cd feat: add customer success recovery plan",
+    nextRecommendedAction: "Add demo customer churn warning rules so usage decline, unresolved issues, low stakeholder engagement, weak value proof, and budget risk trigger earlier recovery.",
     staff: [
       {
         role: "Engineering Lead",
