@@ -2404,6 +2404,59 @@ function AiControlPanel(props: {
       `${index + 1}. ${item.label}\n负责人：${item.owner}\n交接重点：${item.detail}`
     )
   ].join("\n");
+  const demoCustomerSuccessMonthlyReview = [
+    {
+      label: "使用情况",
+      owner: "客户成功",
+      detail: "复盘本月活跃项目、API 调用、核心用户、关键场景和使用变化。"
+    },
+    {
+      label: "价值交付",
+      owner: "销售负责人 / 客户业务负责人",
+      detail: "确认本月完成的业务闭环、节省时间、降低风险、提升交付效率或客户认可。"
+    },
+    {
+      label: "服务质量",
+      owner: "支持负责人 / Reliability Operator",
+      detail: "复盘响应时效、故障处理、未关闭问题、客户满意度和服务改进项。"
+    },
+    {
+      label: "扩容机会",
+      owner: "Founder / 客户成功",
+      detail: "识别新增场景、更多用户、私有化需求、续费信号和需要创始人介入的机会。"
+    }
+  ];
+  const demoCustomerSuccessMonthlyReviewExport = [
+    "LingBase 客户成功月度复盘",
+    "",
+    "一、使用情况",
+    "- 活跃项目：",
+    "- API 调用或关键使用量：",
+    "- 核心用户：",
+    "- 使用变化：",
+    "",
+    "二、价值交付",
+    "- 完成业务闭环：",
+    "- 客户认可：",
+    "- 节省时间或成本：",
+    "- 降低风险：",
+    "",
+    "三、服务质量",
+    "- 支持响应：",
+    "- 故障或异常：",
+    "- 未关闭问题：",
+    "- 改进动作：",
+    "",
+    "四、扩容机会与下月计划",
+    "- 新增场景：",
+    "- 续费或扩容信号：",
+    "- 需要客户确认：",
+    "- 下月负责人动作：",
+    "",
+    ...demoCustomerSuccessMonthlyReview.map((item, index) =>
+      `${index + 1}. ${item.label}\n负责人：${item.owner}\n复盘重点：${item.detail}`
+    )
+  ].join("\n");
   const filteredDemoReadinessChecks = demoReadiness?.checks.filter((check) =>
     demoReadinessFilter === "all" ? true : check.status === demoReadinessFilter
   ).sort((left, right) => {
@@ -3063,6 +3116,25 @@ function AiControlPanel(props: {
                 </div>
                 <div className="demo-paid-pilot-customer-success-handoff-items">
                   {demoPaidPilotCustomerSuccessHandoff.map((item) => (
+                    <article key={item.label}>
+                      <small>{item.label}</small>
+                      <strong>{item.owner}</strong>
+                      <span>{item.detail}</span>
+                    </article>
+                  ))}
+                </div>
+                <div className="demo-customer-success-monthly-review">
+                  <div>
+                    <small>客户成功月度复盘</small>
+                    <strong>每月复盘使用情况、价值交付、服务质量和扩容机会</strong>
+                    <span>适合客户转化后长期运营，给客户成功、销售、支持和创始人同步经营信号。</span>
+                  </div>
+                  <button type="button" disabled={props.disabled} onClick={() => void props.copyText(demoCustomerSuccessMonthlyReviewExport)}>
+                    复制月度复盘
+                  </button>
+                </div>
+                <div className="demo-customer-success-monthly-review-items">
+                  {demoCustomerSuccessMonthlyReview.map((item) => (
                     <article key={item.label}>
                       <small>{item.label}</small>
                       <strong>{item.owner}</strong>
