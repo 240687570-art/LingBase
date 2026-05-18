@@ -2457,6 +2457,59 @@ function AiControlPanel(props: {
       `${index + 1}. ${item.label}\n负责人：${item.owner}\n复盘重点：${item.detail}`
     )
   ].join("\n");
+  const demoCustomerSuccessExpansionBrief = [
+    {
+      label: "新增场景",
+      owner: "客户成功 / 客户业务负责人",
+      detail: "记录客户本月提出的新业务场景、使用痛点、关联部门和预计业务价值。"
+    },
+    {
+      label: "更多用户",
+      owner: "销售负责人 / 客户项目负责人",
+      detail: "判断是否适合扩大到更多团队、角色、门店、子公司或外部协作方。"
+    },
+    {
+      label: "私有化需求",
+      owner: "Engineering Lead / 客户 IT",
+      detail: "识别内网部署、审计、数据边界、系统集成和客户安全评审需求。"
+    },
+    {
+      label: "商业时机",
+      owner: "Founder / 销售负责人",
+      detail: "确认预算窗口、决策链变化、报价时机、创始人跟进动作和不推进风险。"
+    }
+  ];
+  const demoCustomerSuccessExpansionBriefExport = [
+    "LingBase 客户成功扩容机会简报",
+    "",
+    "一、新增场景",
+    "- 场景名称：",
+    "- 业务部门：",
+    "- 当前痛点：",
+    "- 预计价值：",
+    "",
+    "二、更多用户",
+    "- 可扩展团队：",
+    "- 新增角色：",
+    "- 使用边界：",
+    "- 培训或支持需求：",
+    "",
+    "三、私有化或集成需求",
+    "- 数据边界：",
+    "- 内网或审计要求：",
+    "- 系统集成对象：",
+    "- 安全评审状态：",
+    "",
+    "四、商业跟进",
+    "- 预算窗口：",
+    "- 决策人：",
+    "- 推荐报价或范围：",
+    "- 创始人跟进动作：",
+    "",
+    ...demoCustomerSuccessExpansionBrief.map((item, index) =>
+      `${index + 1}. ${item.label}\n负责人：${item.owner}\n简报重点：${item.detail}`
+    )
+  ].join("\n");
   const filteredDemoReadinessChecks = demoReadiness?.checks.filter((check) =>
     demoReadinessFilter === "all" ? true : check.status === demoReadinessFilter
   ).sort((left, right) => {
@@ -3135,6 +3188,25 @@ function AiControlPanel(props: {
                 </div>
                 <div className="demo-customer-success-monthly-review-items">
                   {demoCustomerSuccessMonthlyReview.map((item) => (
+                    <article key={item.label}>
+                      <small>{item.label}</small>
+                      <strong>{item.owner}</strong>
+                      <span>{item.detail}</span>
+                    </article>
+                  ))}
+                </div>
+                <div className="demo-customer-success-expansion-brief">
+                  <div>
+                    <small>客户成功扩容机会简报</small>
+                    <strong>把新增场景、更多用户、私有化需求和商业时机交给销售跟进</strong>
+                    <span>适合月度复盘后同步给创始人、销售负责人和客户成功，推动扩容或续费。</span>
+                  </div>
+                  <button type="button" disabled={props.disabled} onClick={() => void props.copyText(demoCustomerSuccessExpansionBriefExport)}>
+                    复制扩容简报
+                  </button>
+                </div>
+                <div className="demo-customer-success-expansion-brief-items">
+                  {demoCustomerSuccessExpansionBrief.map((item) => (
                     <article key={item.label}>
                       <small>{item.label}</small>
                       <strong>{item.owner}</strong>
