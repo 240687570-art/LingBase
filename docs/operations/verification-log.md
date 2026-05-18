@@ -1,5 +1,36 @@
 # Verification Log
 
+## 2026-05-18 Demo Customer Churn Warning Rules
+
+Scope:
+
+- Dashboard AI Control now has customer churn warning rules for usage, support, stakeholder engagement, value proof, and commercial risk signals.
+- Operators can copy the warning rules during customer success reviews so churn recovery starts before renewal risk becomes urgent.
+- Existing customer success recovery plan, renewal risk brief, expansion brief, monthly review, paid pilot customer success handoff, conversion recommendation, acceptance checklist, risk escalation report, weekly review, kickoff recap, kickoff agenda, customer message, approval checklist, offer brief, pilot expansion recommendation, pilot success scorecard, pilot launch checklist, customer pilot readiness summary, escalation owner briefing, follow-up risk escalation, validation follow-up tracker, decision log, owner matrix, prep checklist, invite, agenda, approval cards, and recap buttons remain available.
+- AI Control queue now points to commercial launch internal checklist as the next pre-launch operating workflow.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/dashboard
+npm run build --workspace @lingbase/dashboard
+npm run typecheck --workspace @lingbase/api
+npm test -- --test-reporter=spec apps/api/src/automation-status.test.ts
+Invoke-WebRequest -UseBasicParsing http://localhost:4300/v0/automation/status -TimeoutSec 5
+git diff --check
+```
+
+Results:
+
+- Dashboard typecheck passed.
+- Dashboard build passed.
+- API typecheck passed.
+- Focused automation status test run passed.
+- API status endpoint returned 200.
+- Git diff whitespace check passed.
+- Browser verification confirmed the customer churn warning rules copy action renders and remains enabled.
+- Browser verification confirmed four warning items, recovery plan, renewal risk brief, and expansion brief remain visible.
+
 ## 2026-05-18 Demo Customer Success Recovery Plan
 
 Scope:

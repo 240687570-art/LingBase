@@ -587,8 +587,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add demo customer churn warning rules",
-      status: "running",
+      status: "done",
       detail: "Prepare churn warning rules for usage decline, unresolved issues, low stakeholder engagement, weak value proof, and budget risk."
+    },
+    {
+      label: "Add commercial launch internal checklist",
+      status: "running",
+      detail: "Prepare an internal commercial launch checklist for product readiness, production verification, support operations, sales assets, and founder approvals."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -657,6 +662,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_18_demo_customer_churn_warning_rules",
+      completedAt: "2026-05-18T16:25:00.000Z",
+      summary: "Added customer churn warning rules for usage, support, stakeholder engagement, value proof, and commercial risk signals.",
+      commit: "3dc6315 feat: add customer churn warning rules",
+      verification: "dashboard typecheck and build passed; diff whitespace check passed; browser verified customer churn warning rules copy action, four warning items, recovery plan, renewal risk brief, and expansion brief render"
+    },
     {
       id: "run_2026_05_18_demo_customer_success_recovery_plan",
       completedAt: "2026-05-18T15:55:00.000Z",
@@ -2156,8 +2168,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "18dc7cd feat: add customer success recovery plan",
-    nextRecommendedAction: "Add demo customer churn warning rules so usage decline, unresolved issues, low stakeholder engagement, weak value proof, and budget risk trigger earlier recovery.",
+    lastCompletedCommit: "3dc6315 feat: add customer churn warning rules",
+    nextRecommendedAction: "Add commercial launch internal checklist so product readiness, production verification, support operations, sales assets, and founder approvals are visible before launch.",
     staff: [
       {
         role: "Engineering Lead",
