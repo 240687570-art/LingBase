@@ -3832,6 +3832,78 @@ button:disabled {
   line-height: 1.45;
 }
 
+.first-deal-contract-payment-checklist {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  border: 1px solid rgba(106, 70, 116, 0.24);
+  background: #fbf6ff;
+  padding: 10px;
+}
+
+.first-deal-contract-payment-checklist div {
+  display: grid;
+  gap: 4px;
+}
+
+.first-deal-contract-payment-checklist small {
+  color: #72477d;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.first-deal-contract-payment-checklist strong {
+  color: #102c2a;
+  font-size: 13px;
+}
+
+.first-deal-contract-payment-checklist span {
+  color: #33433f;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.first-deal-contract-payment-checklist button {
+  min-height: 34px;
+  border: 1px solid #d7d1c4;
+  background: #fff;
+  color: #102c2a;
+  padding: 0 10px;
+  cursor: pointer;
+}
+
+.first-deal-contract-payment-checklist-items {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.first-deal-contract-payment-checklist-items article {
+  display: grid;
+  gap: 5px;
+  border: 1px solid rgba(106, 70, 116, 0.18);
+  background: #fff;
+  padding: 8px;
+}
+
+.first-deal-contract-payment-checklist-items small {
+  width: fit-content;
+  border: 1px solid #e6d3ec;
+  background: #fbecff;
+  color: #72477d;
+  padding: 3px 6px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.first-deal-contract-payment-checklist-items strong,
+.first-deal-contract-payment-checklist-items span {
+  color: #33433f;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
 .demo-debrief-section {
   display: grid;
   gap: 5px;
@@ -4406,6 +4478,8 @@ button:disabled {
   .sales-demo-script-package-items,
   .first-deal-pilot-proposal-package,
   .first-deal-pilot-proposal-package-items,
+  .first-deal-contract-payment-checklist,
+  .first-deal-contract-payment-checklist-items,
   .demo-readiness-grid,
   .demo-readiness-notes,
   .demo-readiness-recovery,

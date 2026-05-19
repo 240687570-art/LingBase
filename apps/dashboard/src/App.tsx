@@ -2929,6 +2929,80 @@ function AiControlPanel(props: {
       `${index + 1}. ${item.label}\n负责人：${item.owner}\n执行重点：${item.detail}`
     )
   ].join("\n");
+  const firstDealContractPaymentChecklist = [
+    {
+      label: "合同条款",
+      owner: "Founder / 法务顾问",
+      detail: "确认主体信息、服务范围、交付边界、知识产权、保密、违约、终止和争议处理。"
+    },
+    {
+      label: "发票流程",
+      owner: "财务负责人 / Founder",
+      detail: "确认开票主体、税号、发票类型、开票时间、付款账户和客户内部付款流程。"
+    },
+    {
+      label: "付款触发",
+      owner: "销售负责人 / 客户成功",
+      detail: "写清预付款、启动条件、验收付款、逾期处理、暂停交付和续费触发条件。"
+    },
+    {
+      label: "交付承诺",
+      owner: "Engineering Lead / 交付负责人",
+      detail: "对齐交付物、响应时限、数据边界、排除事项、验收证据和风险升级路径。"
+    },
+    {
+      label: "审批归档",
+      owner: "Founder",
+      detail: "归档合同版本、报价、客户确认、付款截图、发票记录、交付承诺和上线审批。"
+    }
+  ];
+  const firstDealContractPaymentChecklistExport = [
+    "LingBase 首单合同与收款检查清单",
+    "",
+    "一、合同条款",
+    "- 合同主体：",
+    "- 服务范围：",
+    "- 交付边界：",
+    "- 知识产权：",
+    "- 保密条款：",
+    "- 违约和终止：",
+    "",
+    "二、发票流程",
+    "- 开票主体：",
+    "- 客户税号：",
+    "- 发票类型：",
+    "- 开票时间：",
+    "- 收款账户：",
+    "- 客户内部付款流程：",
+    "",
+    "三、付款触发",
+    "- 预付款比例或金额：",
+    "- 启动条件：",
+    "- 验收付款条件：",
+    "- 逾期处理：",
+    "- 暂停交付条件：",
+    "- 续费触发条件：",
+    "",
+    "四、交付承诺",
+    "- 交付物：",
+    "- 响应时限：",
+    "- 数据边界：",
+    "- 排除事项：",
+    "- 验收证据：",
+    "- 风险升级路径：",
+    "",
+    "五、审批归档",
+    "- 合同版本：",
+    "- 报价版本：",
+    "- 客户确认记录：",
+    "- 付款截图或银行回单：",
+    "- 发票记录：",
+    "- 创始人最终确认：",
+    "",
+    ...firstDealContractPaymentChecklist.map((item, index) =>
+      `${index + 1}. ${item.label}\n负责人：${item.owner}\n检查重点：${item.detail}`
+    )
+  ].join("\n");
   const filteredDemoReadinessChecks = demoReadiness?.checks.filter((check) =>
     demoReadinessFilter === "all" ? true : check.status === demoReadinessFilter
   ).sort((left, right) => {
@@ -3759,6 +3833,25 @@ function AiControlPanel(props: {
                 </div>
                 <div className="first-deal-pilot-proposal-package-items">
                   {firstDealPilotProposalPackage.map((item) => (
+                    <article key={item.label}>
+                      <small>{item.label}</small>
+                      <strong>{item.owner}</strong>
+                      <span>{item.detail}</span>
+                    </article>
+                  ))}
+                </div>
+                <div className="first-deal-contract-payment-checklist">
+                  <div>
+                    <small>首单合同与收款检查清单</small>
+                    <strong>把合同条款、发票流程、付款触发、交付承诺和审批归档逐项确认</strong>
+                    <span>适合首单签约前复制给创始人、销售、财务和交付负责人，避免成交后补漏洞。</span>
+                  </div>
+                  <button type="button" disabled={props.disabled} onClick={() => void props.copyText(firstDealContractPaymentChecklistExport)}>
+                    复制合同收款清单
+                  </button>
+                </div>
+                <div className="first-deal-contract-payment-checklist-items">
+                  {firstDealContractPaymentChecklist.map((item) => (
                     <article key={item.label}>
                       <small>{item.label}</small>
                       <strong>{item.owner}</strong>
