@@ -592,8 +592,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add commercial launch internal checklist",
-      status: "running",
+      status: "done",
       detail: "Prepare an internal commercial launch checklist for product readiness, production verification, support operations, sales assets, and founder approvals."
+    },
+    {
+      label: "Add first customer pilot SOP",
+      status: "running",
+      detail: "Prepare the first-customer pilot SOP for lead intake, qualification, demo, paid pilot setup, weekly review, acceptance, and conversion."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -662,6 +667,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_19_commercial_launch_checklist",
+      completedAt: "2026-05-19T09:25:00.000Z",
+      summary: "Added a commercial launch internal checklist for product readiness, production verification, support operations, sales assets, and founder approvals.",
+      commit: "f84ae9e feat: add commercial launch checklist",
+      verification: "dashboard typecheck and build passed; diff whitespace check passed; browser verified commercial launch checklist copy action, five checklist items, churn warning rules, recovery plan, and renewal risk brief render"
+    },
     {
       id: "run_2026_05_18_demo_customer_churn_warning_rules",
       completedAt: "2026-05-18T16:25:00.000Z",
@@ -2168,8 +2180,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "3dc6315 feat: add customer churn warning rules",
-    nextRecommendedAction: "Add commercial launch internal checklist so product readiness, production verification, support operations, sales assets, and founder approvals are visible before launch.",
+    lastCompletedCommit: "f84ae9e feat: add commercial launch checklist",
+    nextRecommendedAction: "Add first customer pilot SOP so lead intake, qualification, demo, paid pilot setup, weekly review, acceptance, and conversion are repeatable.",
     staff: [
       {
         role: "Engineering Lead",

@@ -1,5 +1,36 @@
 # Verification Log
 
+## 2026-05-19 Commercial Launch Checklist
+
+Scope:
+
+- Dashboard AI Control now has a commercial launch internal checklist for product readiness, production verification, support operations, sales assets, and founder approvals.
+- Operators can copy the launch checklist before commercial launch so AI-executable work and founder approval items are separated clearly.
+- Existing customer churn warning rules, recovery plan, renewal risk brief, expansion brief, monthly review, paid pilot customer success handoff, conversion recommendation, acceptance checklist, risk escalation report, weekly review, kickoff recap, kickoff agenda, customer message, approval checklist, offer brief, pilot expansion recommendation, pilot success scorecard, pilot launch checklist, customer pilot readiness summary, escalation owner briefing, follow-up risk escalation, validation follow-up tracker, decision log, owner matrix, prep checklist, invite, agenda, approval cards, and recap buttons remain available.
+- AI Control queue now points to first customer pilot SOP as the next pre-launch operating workflow.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/dashboard
+npm run build --workspace @lingbase/dashboard
+npm run typecheck --workspace @lingbase/api
+npm test -- --test-reporter=spec apps/api/src/automation-status.test.ts
+Invoke-WebRequest -UseBasicParsing http://localhost:4300/v0/automation/status -TimeoutSec 5
+git diff --check
+```
+
+Results:
+
+- Dashboard typecheck passed.
+- Dashboard build passed.
+- API typecheck passed.
+- Focused automation status test run passed.
+- API status endpoint returned 200.
+- Git diff whitespace check passed.
+- Browser verification confirmed the commercial launch checklist copy action renders and remains enabled.
+- Browser verification confirmed five checklist items, churn warning rules, recovery plan, and renewal risk brief remain visible.
+
 ## 2026-05-18 Demo Customer Churn Warning Rules
 
 Scope:
