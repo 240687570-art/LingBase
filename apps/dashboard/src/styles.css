@@ -3688,6 +3688,78 @@ button:disabled {
   line-height: 1.45;
 }
 
+.sales-demo-script-package {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  border: 1px solid rgba(119, 83, 45, 0.24);
+  background: #fff8ed;
+  padding: 10px;
+}
+
+.sales-demo-script-package div {
+  display: grid;
+  gap: 4px;
+}
+
+.sales-demo-script-package small {
+  color: #8a5525;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.sales-demo-script-package strong {
+  color: #102c2a;
+  font-size: 13px;
+}
+
+.sales-demo-script-package span {
+  color: #33433f;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.sales-demo-script-package button {
+  min-height: 34px;
+  border: 1px solid #d7d1c4;
+  background: #fff;
+  color: #102c2a;
+  padding: 0 10px;
+  cursor: pointer;
+}
+
+.sales-demo-script-package-items {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.sales-demo-script-package-items article {
+  display: grid;
+  gap: 5px;
+  border: 1px solid rgba(119, 83, 45, 0.18);
+  background: #fff;
+  padding: 8px;
+}
+
+.sales-demo-script-package-items small {
+  width: fit-content;
+  border: 1px solid #ead8bd;
+  background: #fff3dc;
+  color: #8a5525;
+  padding: 3px 6px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.sales-demo-script-package-items strong,
+.sales-demo-script-package-items span {
+  color: #33433f;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
 .demo-debrief-section {
   display: grid;
   gap: 5px;
@@ -4258,6 +4330,8 @@ button:disabled {
   .commercial-launch-internal-checklist-items,
   .first-customer-pilot-sop,
   .first-customer-pilot-sop-items,
+  .sales-demo-script-package,
+  .sales-demo-script-package-items,
   .demo-readiness-grid,
   .demo-readiness-notes,
   .demo-readiness-recovery,

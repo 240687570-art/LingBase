@@ -2797,6 +2797,69 @@ function AiControlPanel(props: {
       `${index + 1}. ${item.label}\n负责人：${item.owner}\n执行重点：${item.detail}`
     )
   ].join("\n");
+  const salesDemoScriptPackage = [
+    {
+      label: "开场定位",
+      owner: "Founder / 销售负责人",
+      detail: "用 60 秒说明 LingBase 是面向中国团队的 AI 应用后端底座，重点解决可落地、可交付、可运营。"
+    },
+    {
+      label: "客户确认",
+      owner: "销售负责人",
+      detail: "确认客户当前 AI 项目、数据边界、上线压力、团队角色、已有工具和最急的交付阻塞。"
+    },
+    {
+      label: "演示路径",
+      owner: "Engineering Lead / Product Operator",
+      detail: "按项目创建、数据服务、认证权限、自动化总控台、交付模板和本地化运营材料顺序演示。"
+    },
+    {
+      label: "异议处理",
+      owner: "Founder / 客户成功",
+      detail: "回应国内可用性、私有化、数据安全、价格、迁移成本和是否能替代现有工具的顾虑。"
+    },
+    {
+      label: "下一步收口",
+      owner: "销售负责人 / Founder",
+      detail: "把客户反馈转成试点范围、验收指标、付费试点报价、双方负责人和下次会议时间。"
+    }
+  ];
+  const salesDemoScriptPackageExport = [
+    "LingBase 销售演示脚本包",
+    "",
+    "一、60 秒开场",
+    "我们做的是面向中国团队的 AI 应用后端底座。不是只给开发者一个数据库，而是把认证、数据、自动化运营、交付模板和 AI 员工总控台放在一起，让 AI 应用能更快从演示走到真实交付。",
+    "",
+    "二、客户确认问题",
+    "- 你们现在最想落地的 AI 应用是什么？",
+    "- 数据、权限、部署、运营里最卡的是哪一环？",
+    "- 这个项目有没有明确上线时间和负责人？",
+    "- 如果试点成功，验收指标是什么？",
+    "",
+    "三、现场演示路径",
+    "- 项目和 API 能力：创建项目、接口、密钥和状态总览",
+    "- 数据和权限：表结构、认证、安全边界和本地化部署口径",
+    "- AI 总控台：队列、运行记录、审批门槛和交接日志",
+    "- 商业交付：上线清单、客户试点 SOP、客户成功预警和复制模板",
+    "",
+    "四、常见异议回应",
+    "- 国内可用性：优先支持国内可达模型、私有化和服务商替换",
+    "- 数据安全：按项目隔离、密钥管控、审计记录和可部署边界",
+    "- 成本顾虑：先做付费试点，用明确验收指标判断是否扩容",
+    "- 替代疑问：不是复制 Supabase，而是融合中国客户交付、AI 员工和运营闭环",
+    "",
+    "五、下一步收口",
+    "- 试点范围：",
+    "- 验收指标：",
+    "- 试点周期：",
+    "- 双方负责人：",
+    "- 下次会议时间：",
+    "- 需要创始人确认：",
+    "",
+    ...salesDemoScriptPackage.map((item, index) =>
+      `${index + 1}. ${item.label}\n负责人：${item.owner}\n执行重点：${item.detail}`
+    )
+  ].join("\n");
   const filteredDemoReadinessChecks = demoReadiness?.checks.filter((check) =>
     demoReadinessFilter === "all" ? true : check.status === demoReadinessFilter
   ).sort((left, right) => {
@@ -3589,6 +3652,25 @@ function AiControlPanel(props: {
                 </div>
                 <div className="first-customer-pilot-sop-items">
                   {firstCustomerPilotSop.map((item) => (
+                    <article key={item.label}>
+                      <small>{item.label}</small>
+                      <strong>{item.owner}</strong>
+                      <span>{item.detail}</span>
+                    </article>
+                  ))}
+                </div>
+                <div className="sales-demo-script-package">
+                  <div>
+                    <small>销售演示脚本包</small>
+                    <strong>把开场定位、客户确认、现场演示、异议处理和下一步收口固定下来</strong>
+                    <span>适合创始人或销售在首次演示前复制，确保每次演示都能转成试点动作。</span>
+                  </div>
+                  <button type="button" disabled={props.disabled} onClick={() => void props.copyText(salesDemoScriptPackageExport)}>
+                    复制演示脚本
+                  </button>
+                </div>
+                <div className="sales-demo-script-package-items">
+                  {salesDemoScriptPackage.map((item) => (
                     <article key={item.label}>
                       <small>{item.label}</small>
                       <strong>{item.owner}</strong>
