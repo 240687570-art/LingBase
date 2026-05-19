@@ -2860,6 +2860,75 @@ function AiControlPanel(props: {
       `${index + 1}. ${item.label}\n负责人：${item.owner}\n执行重点：${item.detail}`
     )
   ].join("\n");
+  const firstDealPilotProposalPackage = [
+    {
+      label: "试点范围",
+      owner: "销售负责人 / Product Operator",
+      detail: "把客户需求收敛成 1 个核心业务场景、2 到 3 个关键能力和明确不做的边界。"
+    },
+    {
+      label: "成功指标",
+      owner: "客户成功 / Founder",
+      detail: "定义验收指标、业务证据、上线时间、客户负责人和每周复盘要看的数据。"
+    },
+    {
+      label: "交付排期",
+      owner: "Engineering Lead / 交付负责人",
+      detail: "拆成准备、配置、联调、演示、试运行、验收 6 个阶段，并写明双方输入物。"
+    },
+    {
+      label: "价格锚点",
+      owner: "Founder / 销售负责人",
+      detail: "给出付费试点价格、包含内容、超出范围计费、续费路径和扩容口径。"
+    },
+    {
+      label: "审批收口",
+      owner: "Founder",
+      detail: "列出需要创始人确认的报价、承诺、交付风险、客户可公开程度和合同下一步。"
+    }
+  ];
+  const firstDealPilotProposalPackageExport = [
+    "LingBase 首单付费试点方案包",
+    "",
+    "一、试点范围",
+    "- 核心业务场景：",
+    "- 本次交付能力：",
+    "- 明确不做的边界：",
+    "- 客户现有系统或数据来源：",
+    "",
+    "二、成功指标",
+    "- 验收指标：",
+    "- 业务证据：",
+    "- 上线时间：",
+    "- 客户负责人：",
+    "- 每周复盘数据：",
+    "",
+    "三、交付排期",
+    "- 准备阶段：",
+    "- 配置阶段：",
+    "- 联调阶段：",
+    "- 演示阶段：",
+    "- 试运行阶段：",
+    "- 验收阶段：",
+    "",
+    "四、价格锚点",
+    "- 付费试点价格：",
+    "- 包含内容：",
+    "- 超出范围计费：",
+    "- 续费路径：",
+    "- 扩容口径：",
+    "",
+    "五、审批收口",
+    "- 需要创始人确认的报价：",
+    "- 需要创始人确认的交付承诺：",
+    "- 未关闭风险：",
+    "- 是否可作为案例：",
+    "- 合同或付款下一步：",
+    "",
+    ...firstDealPilotProposalPackage.map((item, index) =>
+      `${index + 1}. ${item.label}\n负责人：${item.owner}\n执行重点：${item.detail}`
+    )
+  ].join("\n");
   const filteredDemoReadinessChecks = demoReadiness?.checks.filter((check) =>
     demoReadinessFilter === "all" ? true : check.status === demoReadinessFilter
   ).sort((left, right) => {
@@ -3671,6 +3740,25 @@ function AiControlPanel(props: {
                 </div>
                 <div className="sales-demo-script-package-items">
                   {salesDemoScriptPackage.map((item) => (
+                    <article key={item.label}>
+                      <small>{item.label}</small>
+                      <strong>{item.owner}</strong>
+                      <span>{item.detail}</span>
+                    </article>
+                  ))}
+                </div>
+                <div className="first-deal-pilot-proposal-package">
+                  <div>
+                    <small>首单付费试点方案包</small>
+                    <strong>把试点范围、成功指标、交付排期、价格锚点和创始人审批固定下来</strong>
+                    <span>适合演示结束后复制给客户或内部团队，快速进入首单试点谈判。</span>
+                  </div>
+                  <button type="button" disabled={props.disabled} onClick={() => void props.copyText(firstDealPilotProposalPackageExport)}>
+                    复制试点方案
+                  </button>
+                </div>
+                <div className="first-deal-pilot-proposal-package-items">
+                  {firstDealPilotProposalPackage.map((item) => (
                     <article key={item.label}>
                       <small>{item.label}</small>
                       <strong>{item.owner}</strong>

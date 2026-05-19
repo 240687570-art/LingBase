@@ -3760,6 +3760,78 @@ button:disabled {
   line-height: 1.45;
 }
 
+.first-deal-pilot-proposal-package {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  border: 1px solid rgba(65, 95, 68, 0.24);
+  background: #f5fbf2;
+  padding: 10px;
+}
+
+.first-deal-pilot-proposal-package div {
+  display: grid;
+  gap: 4px;
+}
+
+.first-deal-pilot-proposal-package small {
+  color: #3f7449;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.first-deal-pilot-proposal-package strong {
+  color: #102c2a;
+  font-size: 13px;
+}
+
+.first-deal-pilot-proposal-package span {
+  color: #33433f;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.first-deal-pilot-proposal-package button {
+  min-height: 34px;
+  border: 1px solid #d7d1c4;
+  background: #fff;
+  color: #102c2a;
+  padding: 0 10px;
+  cursor: pointer;
+}
+
+.first-deal-pilot-proposal-package-items {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.first-deal-pilot-proposal-package-items article {
+  display: grid;
+  gap: 5px;
+  border: 1px solid rgba(65, 95, 68, 0.18);
+  background: #fff;
+  padding: 8px;
+}
+
+.first-deal-pilot-proposal-package-items small {
+  width: fit-content;
+  border: 1px solid #d7e8cf;
+  background: #effbe8;
+  color: #3f7449;
+  padding: 3px 6px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.first-deal-pilot-proposal-package-items strong,
+.first-deal-pilot-proposal-package-items span {
+  color: #33433f;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
 .demo-debrief-section {
   display: grid;
   gap: 5px;
@@ -4332,6 +4404,8 @@ button:disabled {
   .first-customer-pilot-sop-items,
   .sales-demo-script-package,
   .sales-demo-script-package-items,
+  .first-deal-pilot-proposal-package,
+  .first-deal-pilot-proposal-package-items,
   .demo-readiness-grid,
   .demo-readiness-notes,
   .demo-readiness-recovery,
