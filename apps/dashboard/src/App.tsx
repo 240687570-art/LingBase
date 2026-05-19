@@ -1141,6 +1141,23 @@ export function App() {
     { label: "AI 建表", done: Boolean(schemaPrompt), detail: "用中文业务描述生成建表提示。" },
     { label: "私有化", done: false, detail: "等待 Docker 环境跑完整验收。" }
   ];
+  const heroProofItems = [
+    {
+      label: "API 状态",
+      value: runtimeStatus ? "已连接" : "检查中",
+      detail: runtimeStatus ? `${runtimeStatus.warnings.length} 条上线提醒` : "等待本地 API 返回运行状态"
+    },
+    {
+      label: "最近完成",
+      value: automationStatus?.lastCompletedCommit.split(" ")[0] ?? "本地预览",
+      detail: automationStatus?.lastCompletedCommit ?? "尚未同步自动化运行记录"
+    },
+    {
+      label: "上线下一步",
+      value: automationStatus?.queue.find((item) => item.status === "running")?.label ?? "收集输入",
+      detail: automationStatus?.nextRecommendedAction ?? "等待创始人生产上线输入"
+    }
+  ];
 
   return (
     <main className="shell">
@@ -1172,7 +1189,7 @@ export function App() {
         <header className="topbar">
           <div>
             <p>{status}</p>
-            <h1>国内 AI 应用开发工作台</h1>
+            <h1>LingBase 开发者平台</h1>
           </div>
           <select value={selectedProjectId} onChange={(event) => setSelectedProjectId(event.target.value)}>
             <option value="">未选择项目</option>
@@ -1181,6 +1198,42 @@ export function App() {
             ))}
           </select>
         </header>
+
+        <section className="platform-hero">
+          <div className="platform-hero-copy">
+            <span className="platform-eyebrow">AI-native backend cloud for China teams</span>
+            <h2>面向中国团队的 AI 应用后端与交付总控台</h2>
+            <p>
+              把数据、认证、文件、AI 自动化、客户试点、合同收款和上线交接放在同一个平台里，
+              让 AI 应用从 Demo 更快走到真实交付。
+            </p>
+            <div className="platform-hero-actions">
+              <button type="button" onClick={() => setActivePanel("quickstart")}>
+                <PlayCircle size={17} />
+                开始创建项目
+              </button>
+              <button type="button" className="secondary" onClick={() => setActivePanel("control")}>
+                <Activity size={17} />
+                查看 AI 总控台
+              </button>
+            </div>
+          </div>
+          <div className="platform-proof-panel">
+            <div className="platform-proof-header">
+              <span>Launch Readiness</span>
+              <strong>{automationStatus?.mode.toUpperCase() ?? "LOCAL"}</strong>
+            </div>
+            <div className="platform-proof-grid">
+              {heroProofItems.map((item) => (
+                <article key={item.label}>
+                  <span>{item.label}</span>
+                  <strong>{item.value}</strong>
+                  <em>{item.detail}</em>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
 
         {notice ? <p className={`notice ${noticeTone}`}>{notice}</p> : null}
         {busy ? <p className="muted">{busy}</p> : null}
