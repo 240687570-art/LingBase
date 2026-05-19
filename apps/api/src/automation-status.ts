@@ -698,6 +698,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
     {
+      id: "run_2026_05_19_developer_platform_hero",
+      completedAt: "2026-05-19T12:35:00.000Z",
+      summary: "Added a developer-platform homepage hero inspired by GitHub's trust-building structure, with China-market positioning, primary actions, and live launch readiness proof.",
+      commit: "c8c8e21 feat: add developer platform hero",
+      verification: "dashboard typecheck and build passed; browser verified platform hero, primary actions, launch readiness proof labels, latest automation status, and active navigation render"
+    },
+    {
       id: "run_2026_05_19_may_21_release_candidate_verification",
       completedAt: "2026-05-19T12:10:00.000Z",
       summary: "Ran May 21 release candidate verification and documented passed checks, skipped checks, deployment blockers, required production inputs, founder gates, and launch recommendation.",
@@ -2252,7 +2259,7 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "ed3371c docs: add may 21 release candidate verification",
+    lastCompletedCommit: "c8c8e21 feat: add developer platform hero",
     nextRecommendedAction: "Collect founder production launch inputs so production host, domain, payment path, contract/order form, provider credentials, pricing, public wording, and support owner are ready.",
     staff: [
       {

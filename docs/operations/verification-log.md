@@ -1,5 +1,36 @@
 # Verification Log
 
+## 2026-05-19 Developer Platform Hero
+
+Scope:
+
+- Dashboard homepage now has a developer-platform hero inspired by GitHub's trust-building structure without copying GitHub assets or copy.
+- The first viewport now explains LingBase as a China-market AI application backend and delivery control console.
+- Added primary actions for project creation and AI Control, plus live launch readiness proof for API status, latest completed work, and current launch input blocker.
+- Mobile layout keeps the hero, proof panel, and CTA buttons readable without overlap.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/dashboard
+npm run build --workspace @lingbase/dashboard
+npm run typecheck --workspace @lingbase/api
+npm test -- --test-reporter=spec apps/api/src/automation-status.test.ts
+Invoke-WebRequest -UseBasicParsing http://127.0.0.1:4300/v0/automation/status -TimeoutSec 5
+Invoke-WebRequest -UseBasicParsing http://127.0.0.1:4301/ -TimeoutSec 5
+git diff --check
+```
+
+Results:
+
+- Dashboard typecheck passed.
+- Dashboard build passed.
+- API typecheck passed.
+- Focused automation status test run passed.
+- API status endpoint returned 200.
+- Dashboard dev endpoint returned 200.
+- Browser verification confirmed the platform hero, primary actions, launch readiness proof labels, latest automation status, and active navigation render.
+
 ## 2026-05-19 May 21 Release Candidate Verification
 
 Scope:
