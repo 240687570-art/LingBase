@@ -1,5 +1,41 @@
 # Verification Log
 
+## 2026-05-19 May 21 Release Candidate Verification
+
+Scope:
+
+- Added `docs/operations/may-21-release-candidate-verification.md` with passed checks, skipped checks, production blockers, required inputs, approval gates, and launch recommendation.
+- Confirmed LingBase is conditionally ready for a founder-approved paid pilot path, while full public commercial launch remains blocked by production credentials and founder approvals.
+- AI Control queue now points to collecting founder production launch inputs as the next launch workflow.
+
+Commands:
+
+```bash
+npm run typecheck
+npm run build
+npm test
+npm run test:smoke
+npm run test:runtime-status
+npm run test:template-preview
+npm run test:deployment-check
+npm run check:deployment
+Invoke-WebRequest -UseBasicParsing http://127.0.0.1:4300/v0/automation/status -TimeoutSec 5
+Invoke-WebRequest -UseBasicParsing http://127.0.0.1:4301/ -TimeoutSec 5
+git diff --check
+```
+
+Results:
+
+- Workspace typecheck passed.
+- Workspace build passed.
+- Full workspace tests passed.
+- Runtime status smoke passed with local development warnings.
+- Deployment-check test suite passed.
+- API status endpoint returned 200.
+- Dashboard dev endpoint returned 200.
+- Postgres-backed smoke and template preview checks skipped because local Postgres is unavailable.
+- Private deployment check correctly blocked on missing production credentials and approval-gated launch items.
+
 ## 2026-05-19 May 21 Founder Launch Checklist
 
 Scope:

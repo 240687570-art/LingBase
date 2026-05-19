@@ -622,8 +622,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Run May 21 release candidate verification",
-      status: "running",
+      status: "done",
       detail: "Run a release-candidate verification pass for local build, API health, Dashboard health, status endpoint, handover docs, and known launch blockers."
+    },
+    {
+      label: "Collect founder production launch inputs",
+      status: "running",
+      detail: "Collect founder decisions and credentials for production host, domain, payment path, contract/order form, provider credentials, pricing, public wording, and support owner."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -692,6 +697,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_19_may_21_release_candidate_verification",
+      completedAt: "2026-05-19T12:10:00.000Z",
+      summary: "Ran May 21 release candidate verification and documented passed checks, skipped checks, deployment blockers, required production inputs, founder gates, and launch recommendation.",
+      commit: "ed3371c docs: add may 21 release candidate verification",
+      verification: "workspace typecheck, build, tests, runtime status smoke, deployment-check tests, API endpoint, and Dashboard endpoint passed; Postgres-backed smoke checks skipped; production deployment check blocked on required credentials and approvals"
+    },
     {
       id: "run_2026_05_19_may_21_founder_launch_checklist",
       completedAt: "2026-05-19T11:40:00.000Z",
@@ -2240,8 +2252,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "820cc3c docs: add may 21 founder launch checklist",
-    nextRecommendedAction: "Run May 21 release candidate verification so local build, API health, Dashboard health, status endpoint, handover docs, and known launch blockers are clear.",
+    lastCompletedCommit: "ed3371c docs: add may 21 release candidate verification",
+    nextRecommendedAction: "Collect founder production launch inputs so production host, domain, payment path, contract/order form, provider credentials, pricing, public wording, and support owner are ready.",
     staff: [
       {
         role: "Engineering Lead",
