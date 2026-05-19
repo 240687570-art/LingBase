@@ -3544,6 +3544,78 @@ button:disabled {
   line-height: 1.45;
 }
 
+.commercial-launch-internal-checklist {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  border: 1px solid rgba(20, 32, 29, 0.18);
+  background: #f7fbf7;
+  padding: 10px;
+}
+
+.commercial-launch-internal-checklist div {
+  display: grid;
+  gap: 4px;
+}
+
+.commercial-launch-internal-checklist small {
+  color: #2d6b5f;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.commercial-launch-internal-checklist strong {
+  color: #102c2a;
+  font-size: 13px;
+}
+
+.commercial-launch-internal-checklist span {
+  color: #33433f;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.commercial-launch-internal-checklist button {
+  border: 1px solid #d7d1c4;
+  background: #fff;
+  color: #102c2a;
+  min-height: 34px;
+  padding: 0 10px;
+  cursor: pointer;
+}
+
+.commercial-launch-internal-checklist-items {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.commercial-launch-internal-checklist-items article {
+  display: grid;
+  gap: 5px;
+  border: 1px solid rgba(20, 32, 29, 0.14);
+  background: #fff;
+  padding: 8px;
+}
+
+.commercial-launch-internal-checklist-items small {
+  width: fit-content;
+  border: 1px solid #cfe2d8;
+  background: #f3ffde;
+  color: #2d6b5f;
+  padding: 3px 6px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.commercial-launch-internal-checklist-items strong,
+.commercial-launch-internal-checklist-items span {
+  color: #33433f;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
 .demo-debrief-section {
   display: grid;
   gap: 5px;
@@ -4110,6 +4182,8 @@ button:disabled {
   .demo-customer-success-recovery-plan-items,
   .demo-customer-churn-warning-rules,
   .demo-customer-churn-warning-rules-items,
+  .commercial-launch-internal-checklist,
+  .commercial-launch-internal-checklist-items,
   .demo-readiness-grid,
   .demo-readiness-notes,
   .demo-readiness-recovery,

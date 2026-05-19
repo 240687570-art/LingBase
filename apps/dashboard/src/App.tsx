@@ -2669,6 +2669,70 @@ function AiControlPanel(props: {
       `${index + 1}. ${item.label}\n负责人：${item.owner}\n触发规则：${item.detail}`
     )
   ].join("\n");
+  const commercialLaunchInternalChecklist = [
+    {
+      label: "产品就绪",
+      owner: "Product Operator / Engineering Lead",
+      detail: "确认核心项目、API 密钥、认证、数据表、存储、SDK、Dashboard 和文档可稳定演示。"
+    },
+    {
+      label: "生产验证",
+      owner: "Reliability Operator",
+      detail: "确认 Docker E2E、备份恢复、日志监控、限流、权限边界和生产环境变量。"
+    },
+    {
+      label: "支持运营",
+      owner: "客户成功 / 支持负责人",
+      detail: "确认工单入口、响应节奏、故障升级、客户成功复盘、流失预警和挽回计划。"
+    },
+    {
+      label: "销售资产",
+      owner: "销售负责人 / Founder",
+      detail: "确认演示脚本、内测邀请、报价边界、付费试点材料、案例话术和续费扩容动作。"
+    },
+    {
+      label: "创始人审批",
+      owner: "Founder",
+      detail: "确认域名备案、服务商、定价、合同、收款开票、公开定位和上线窗口。"
+    }
+  ];
+  const commercialLaunchInternalChecklistExport = [
+    "LingBase 商用上线内部检查清单",
+    "",
+    "一、产品就绪",
+    "- 核心功能可演示：",
+    "- SDK / Quickstart：",
+    "- Dashboard 关键流程：",
+    "- 文档和交接材料：",
+    "",
+    "二、生产验证",
+    "- Docker E2E：",
+    "- 备份恢复：",
+    "- 日志监控：",
+    "- 权限和限流：",
+    "",
+    "三、支持运营",
+    "- 工单入口：",
+    "- 响应节奏：",
+    "- 故障升级：",
+    "- 客户成功复盘：",
+    "",
+    "四、销售资产",
+    "- 演示脚本：",
+    "- 内测邀请：",
+    "- 报价边界：",
+    "- 试点和转化材料：",
+    "",
+    "五、需要创始人审批",
+    "- 域名 / 备案：",
+    "- 服务商 / 密钥：",
+    "- 定价 / 合同 / 收款开票：",
+    "- 公开定位 / 上线窗口：",
+    "",
+    ...commercialLaunchInternalChecklist.map((item, index) =>
+      `${index + 1}. ${item.label}\n负责人：${item.owner}\n检查重点：${item.detail}`
+    )
+  ].join("\n");
   const filteredDemoReadinessChecks = demoReadiness?.checks.filter((check) =>
     demoReadinessFilter === "all" ? true : check.status === demoReadinessFilter
   ).sort((left, right) => {
@@ -3423,6 +3487,25 @@ function AiControlPanel(props: {
                 </div>
                 <div className="demo-customer-churn-warning-rules-items">
                   {demoCustomerChurnWarningRules.map((item) => (
+                    <article key={item.label}>
+                      <small>{item.label}</small>
+                      <strong>{item.owner}</strong>
+                      <span>{item.detail}</span>
+                    </article>
+                  ))}
+                </div>
+                <div className="commercial-launch-internal-checklist">
+                  <div>
+                    <small>商用上线内部检查清单</small>
+                    <strong>上线前集中检查产品、生产、支持、销售和创始人审批项</strong>
+                    <span>适合每天收口上线状态，把 AI 可推进事项和需要负责人拍板的事项分清楚。</span>
+                  </div>
+                  <button type="button" disabled={props.disabled} onClick={() => void props.copyText(commercialLaunchInternalChecklistExport)}>
+                    复制上线清单
+                  </button>
+                </div>
+                <div className="commercial-launch-internal-checklist-items">
+                  {commercialLaunchInternalChecklist.map((item) => (
                     <article key={item.label}>
                       <small>{item.label}</small>
                       <strong>{item.owner}</strong>
