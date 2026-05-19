@@ -612,8 +612,18 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add first deal contract and payment checklist",
-      status: "running",
+      status: "done",
       detail: "Prepare a first-deal contract and payment checklist for legal terms, invoice flow, payment trigger, delivery promises, and founder approval."
+    },
+    {
+      label: "Prepare May 21 founder launch checklist",
+      status: "done",
+      detail: "Prepare a founder-facing checklist for domain, ICP, cloud accounts, provider credentials, pricing, legal wording, payment, and launch approval."
+    },
+    {
+      label: "Run May 21 release candidate verification",
+      status: "running",
+      detail: "Run a release-candidate verification pass for local build, API health, Dashboard health, status endpoint, handover docs, and known launch blockers."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -682,6 +692,20 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_19_may_21_founder_launch_checklist",
+      completedAt: "2026-05-19T11:40:00.000Z",
+      summary: "Added a May 21 founder launch checklist for launch decisions, accounts, credentials, legal, compliance, payment, verification, and go/no-go rules.",
+      commit: "820cc3c docs: add may 21 founder launch checklist",
+      verification: "documentation checklist created for founder decisions, domain, ICP, cloud accounts, provider credentials, pricing, legal wording, payment path, production verification, and launch approval"
+    },
+    {
+      id: "run_2026_05_19_first_deal_contract_payment_checklist",
+      completedAt: "2026-05-19T11:25:00.000Z",
+      summary: "Added a first deal contract and payment checklist for legal terms, invoice flow, payment trigger, delivery promises, and founder approval.",
+      commit: "e08c4e9 feat: add first deal contract payment checklist",
+      verification: "dashboard typecheck and build passed; diff whitespace check passed; browser verified contract payment checklist copy action, five checklist sections, first deal proposal, sales demo script, and first customer pilot SOP render"
+    },
     {
       id: "run_2026_05_19_first_deal_pilot_proposal_package",
       completedAt: "2026-05-19T10:55:00.000Z",
@@ -2216,8 +2240,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "0709bac feat: add first deal pilot proposal package",
-    nextRecommendedAction: "Add first deal contract and payment checklist so legal terms, invoice flow, payment trigger, delivery promises, and founder approval are repeatable.",
+    lastCompletedCommit: "820cc3c docs: add may 21 founder launch checklist",
+    nextRecommendedAction: "Run May 21 release candidate verification so local build, API health, Dashboard health, status endpoint, handover docs, and known launch blockers are clear.",
     staff: [
       {
         role: "Engineering Lead",

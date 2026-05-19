@@ -1,5 +1,65 @@
 # Verification Log
 
+## 2026-05-19 May 21 Founder Launch Checklist
+
+Scope:
+
+- Added `docs/operations/may-21-commercial-launch-founder-checklist.md` for founder decisions, accounts, credentials, legal, compliance, payment, verification, and go/no-go rules before the planned May 21 commercial launch.
+- The checklist separates what AI staff can keep doing from what requires founder account access, paid service setup, legal approval, pricing approval, domain, ICP, payment, and production launch decisions.
+- AI Control queue now points to May 21 release candidate verification as the next pre-launch operating workflow.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/api
+npm test -- --test-reporter=spec apps/api/src/automation-status.test.ts
+Invoke-WebRequest -UseBasicParsing http://127.0.0.1:4300/v0/automation/status -TimeoutSec 5
+Invoke-WebRequest -UseBasicParsing http://127.0.0.1:4301/ -TimeoutSec 5
+git diff --check
+```
+
+Results:
+
+- Founder launch checklist document created.
+- API typecheck passed.
+- Focused automation status test run passed.
+- API status endpoint returned 200.
+- Dashboard dev endpoint returned 200.
+- Git diff whitespace check passed.
+
+## 2026-05-19 First Deal Contract Payment Checklist
+
+Scope:
+
+- Dashboard AI Control now has a first deal contract and payment checklist for legal terms, invoice flow, payment trigger, delivery promises, and founder approval.
+- Operators can copy the checklist before first deal signing so sales, finance, delivery, and founder confirm contract and payment risks before committing.
+- Existing first deal pilot proposal package, sales demo script, first customer pilot SOP, commercial launch checklist, customer churn warning rules, recovery plan, renewal risk brief, expansion brief, monthly review, paid pilot customer success handoff, conversion recommendation, acceptance checklist, risk escalation report, weekly review, kickoff recap, kickoff agenda, customer message, approval checklist, offer brief, pilot expansion recommendation, pilot success scorecard, pilot launch checklist, customer pilot readiness summary, escalation owner briefing, follow-up risk escalation, validation follow-up tracker, decision log, owner matrix, prep checklist, invite, agenda, approval cards, and recap buttons remain available.
+- AI Control queue now points to the May 21 founder launch checklist as the next pre-launch operating workflow.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/dashboard
+npm run build --workspace @lingbase/dashboard
+npm run typecheck --workspace @lingbase/api
+npm test -- --test-reporter=spec apps/api/src/automation-status.test.ts
+Invoke-WebRequest -UseBasicParsing http://127.0.0.1:4300/v0/automation/status -TimeoutSec 5
+Invoke-WebRequest -UseBasicParsing http://127.0.0.1:4301/ -TimeoutSec 5
+git diff --check
+```
+
+Results:
+
+- Dashboard typecheck passed.
+- Dashboard build passed.
+- API typecheck passed.
+- Focused automation status test run passed.
+- API status endpoint returned 200.
+- Dashboard dev endpoint returned 200.
+- Git diff whitespace check passed.
+- Browser verification confirmed the first deal contract and payment checklist copy action renders and remains enabled.
+- Browser verification confirmed five checklist sections, first deal proposal, sales demo script, and first customer pilot SOP remain visible.
+
 ## 2026-05-19 First Deal Pilot Proposal Package
 
 Scope:
