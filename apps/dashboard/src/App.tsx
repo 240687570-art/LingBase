@@ -2733,6 +2733,70 @@ function AiControlPanel(props: {
       `${index + 1}. ${item.label}\n负责人：${item.owner}\n检查重点：${item.detail}`
     )
   ].join("\n");
+  const firstCustomerPilotSop = [
+    {
+      label: "线索进入",
+      owner: "销售负责人 / Founder",
+      detail: "记录客户来源、联系人、业务场景、AI 应用后端需求、预算信号和下一次沟通时间。"
+    },
+    {
+      label: "客户筛选",
+      owner: "Product Operator / 客户成功",
+      detail: "判断客户是否有真实项目、明确数据边界、试点负责人、验收指标和付费可能。"
+    },
+    {
+      label: "演示推进",
+      owner: "销售负责人 / Engineering Lead",
+      detail: "安排 10 分钟演示，记录痛点、技术问题、采购顾虑、试点范围和决策链。"
+    },
+    {
+      label: "付费试点",
+      owner: "Founder / 交付负责人",
+      detail: "锁定试点范围、周期、负责人、周复盘节奏、验收指标、风险边界和报价口径。"
+    },
+    {
+      label: "验收转化",
+      owner: "客户成功 / 销售负责人",
+      detail: "准备验收证据，判断扩容、续费、私有化部署或风险修复，并安排下一次商业动作。"
+    }
+  ];
+  const firstCustomerPilotSopExport = [
+    "LingBase 首批客户试点 SOP",
+    "",
+    "一、线索进入",
+    "- 客户来源：",
+    "- 联系人和角色：",
+    "- AI 应用或后端需求：",
+    "- 下一次沟通时间：",
+    "",
+    "二、客户筛选",
+    "- 是否有真实项目：",
+    "- 试点负责人：",
+    "- 数据边界：",
+    "- 验收指标：",
+    "",
+    "三、演示推进",
+    "- 演示时间：",
+    "- 演示重点：",
+    "- 客户痛点：",
+    "- 决策链和顾虑：",
+    "",
+    "四、付费试点",
+    "- 试点范围：",
+    "- 试点周期：",
+    "- 双方负责人：",
+    "- 周复盘节奏：",
+    "",
+    "五、验收转化",
+    "- 验收证据：",
+    "- 推荐转化路径：",
+    "- 未关闭风险：",
+    "- 下一步商业动作：",
+    "",
+    ...firstCustomerPilotSop.map((item, index) =>
+      `${index + 1}. ${item.label}\n负责人：${item.owner}\n执行重点：${item.detail}`
+    )
+  ].join("\n");
   const filteredDemoReadinessChecks = demoReadiness?.checks.filter((check) =>
     demoReadinessFilter === "all" ? true : check.status === demoReadinessFilter
   ).sort((left, right) => {
@@ -3506,6 +3570,25 @@ function AiControlPanel(props: {
                 </div>
                 <div className="commercial-launch-internal-checklist-items">
                   {commercialLaunchInternalChecklist.map((item) => (
+                    <article key={item.label}>
+                      <small>{item.label}</small>
+                      <strong>{item.owner}</strong>
+                      <span>{item.detail}</span>
+                    </article>
+                  ))}
+                </div>
+                <div className="first-customer-pilot-sop">
+                  <div>
+                    <small>首批客户试点 SOP</small>
+                    <strong>把线索进入、客户筛选、演示、付费试点和验收转化变成标准动作</strong>
+                    <span>适合第一个客户开始试点前复制给销售、客户成功、交付和创始人执行。</span>
+                  </div>
+                  <button type="button" disabled={props.disabled} onClick={() => void props.copyText(firstCustomerPilotSopExport)}>
+                    复制试点 SOP
+                  </button>
+                </div>
+                <div className="first-customer-pilot-sop-items">
+                  {firstCustomerPilotSop.map((item) => (
                     <article key={item.label}>
                       <small>{item.label}</small>
                       <strong>{item.owner}</strong>
