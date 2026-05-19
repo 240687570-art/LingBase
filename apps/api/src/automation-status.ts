@@ -602,8 +602,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add sales demo script package",
-      status: "running",
+      status: "done",
       detail: "Prepare a sales demo script package for opening talk, China-market positioning, live demo path, objection handling, and next-step close."
+    },
+    {
+      label: "Add first deal pilot proposal package",
+      status: "running",
+      detail: "Prepare a first-deal pilot proposal package for scope, success metrics, timeline, responsibilities, price anchor, and founder approval."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -672,6 +677,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_19_sales_demo_script_package",
+      completedAt: "2026-05-19T10:25:00.000Z",
+      summary: "Added a sales demo script package for opening talk, China-market positioning, live demo path, objection handling, and next-step close.",
+      commit: "e58aa04 feat: add sales demo script package",
+      verification: "dashboard typecheck and build passed; diff whitespace check passed; browser verified sales demo script package copy action, five script stages, first customer pilot SOP, commercial launch checklist, and churn warning rules render"
+    },
     {
       id: "run_2026_05_19_first_customer_pilot_sop",
       completedAt: "2026-05-19T09:55:00.000Z",
@@ -2192,8 +2204,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "a54c4e8 feat: add first customer pilot sop",
-    nextRecommendedAction: "Add sales demo script package so opening talk, China-market positioning, live demo path, objection handling, and next-step close are repeatable.",
+    lastCompletedCommit: "e58aa04 feat: add sales demo script package",
+    nextRecommendedAction: "Add first deal pilot proposal package so scope, success metrics, timeline, responsibilities, price anchor, and founder approval are repeatable.",
     staff: [
       {
         role: "Engineering Lead",
