@@ -1,5 +1,38 @@
 # Verification Log
 
+## 2026-05-19 First Deal Pilot Proposal Package
+
+Scope:
+
+- Dashboard AI Control now has a first deal pilot proposal package for scope, success metrics, timeline, responsibilities, price anchor, and founder approval.
+- Operators can copy the proposal package after a sales demo so the first paid pilot moves from verbal interest to a concrete commercial plan.
+- Existing sales demo script, first customer pilot SOP, commercial launch checklist, customer churn warning rules, recovery plan, renewal risk brief, expansion brief, monthly review, paid pilot customer success handoff, conversion recommendation, acceptance checklist, risk escalation report, weekly review, kickoff recap, kickoff agenda, customer message, approval checklist, offer brief, pilot expansion recommendation, pilot success scorecard, pilot launch checklist, customer pilot readiness summary, escalation owner briefing, follow-up risk escalation, validation follow-up tracker, decision log, owner matrix, prep checklist, invite, agenda, approval cards, and recap buttons remain available.
+- AI Control queue now points to first deal contract and payment checklist as the next pre-launch operating workflow.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/dashboard
+npm run build --workspace @lingbase/dashboard
+npm run typecheck --workspace @lingbase/api
+npm test -- --test-reporter=spec apps/api/src/automation-status.test.ts
+Invoke-WebRequest -UseBasicParsing http://127.0.0.1:4300/v0/automation/status -TimeoutSec 5
+Invoke-WebRequest -UseBasicParsing http://127.0.0.1:4301/ -TimeoutSec 5
+git diff --check
+```
+
+Results:
+
+- Dashboard typecheck passed.
+- Dashboard build passed.
+- API typecheck passed.
+- Focused automation status test run passed.
+- API status endpoint returned 200.
+- Dashboard dev endpoint returned 200.
+- Git diff whitespace check passed.
+- Browser verification confirmed the first deal pilot proposal copy action renders and remains enabled.
+- Browser verification confirmed five proposal sections, sales demo script, first customer pilot SOP, and commercial launch checklist remain visible.
+
 ## 2026-05-19 Sales Demo Script Package
 
 Scope:

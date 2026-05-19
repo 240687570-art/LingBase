@@ -607,8 +607,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add first deal pilot proposal package",
-      status: "running",
+      status: "done",
       detail: "Prepare a first-deal pilot proposal package for scope, success metrics, timeline, responsibilities, price anchor, and founder approval."
+    },
+    {
+      label: "Add first deal contract and payment checklist",
+      status: "running",
+      detail: "Prepare a first-deal contract and payment checklist for legal terms, invoice flow, payment trigger, delivery promises, and founder approval."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -677,6 +682,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_19_first_deal_pilot_proposal_package",
+      completedAt: "2026-05-19T10:55:00.000Z",
+      summary: "Added a first deal pilot proposal package for scope, success metrics, timeline, responsibilities, price anchor, and founder approval.",
+      commit: "0709bac feat: add first deal pilot proposal package",
+      verification: "dashboard typecheck and build passed; diff whitespace check passed; browser verified first deal pilot proposal copy action, five proposal sections, sales demo script, first customer pilot SOP, and commercial launch checklist render"
+    },
     {
       id: "run_2026_05_19_sales_demo_script_package",
       completedAt: "2026-05-19T10:25:00.000Z",
@@ -2204,8 +2216,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "e58aa04 feat: add sales demo script package",
-    nextRecommendedAction: "Add first deal pilot proposal package so scope, success metrics, timeline, responsibilities, price anchor, and founder approval are repeatable.",
+    lastCompletedCommit: "0709bac feat: add first deal pilot proposal package",
+    nextRecommendedAction: "Add first deal contract and payment checklist so legal terms, invoice flow, payment trigger, delivery promises, and founder approval are repeatable.",
     staff: [
       {
         role: "Engineering Lead",
