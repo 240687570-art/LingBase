@@ -1,5 +1,38 @@
 # Verification Log
 
+## 2026-05-19 First Customer Pilot SOP
+
+Scope:
+
+- Dashboard AI Control now has a first customer pilot SOP for lead intake, qualification, demo, paid pilot setup, weekly review, acceptance, and conversion.
+- Operators can copy the SOP when the first real customer enters the pipeline so sales, customer success, delivery, and founder execute the same path.
+- Existing commercial launch checklist, customer churn warning rules, recovery plan, renewal risk brief, expansion brief, monthly review, paid pilot customer success handoff, conversion recommendation, acceptance checklist, risk escalation report, weekly review, kickoff recap, kickoff agenda, customer message, approval checklist, offer brief, pilot expansion recommendation, pilot success scorecard, pilot launch checklist, customer pilot readiness summary, escalation owner briefing, follow-up risk escalation, validation follow-up tracker, decision log, owner matrix, prep checklist, invite, agenda, approval cards, and recap buttons remain available.
+- AI Control queue now points to sales demo script package as the next pre-launch operating workflow.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/dashboard
+npm run build --workspace @lingbase/dashboard
+npm run typecheck --workspace @lingbase/api
+npm test -- --test-reporter=spec apps/api/src/automation-status.test.ts
+Invoke-WebRequest -UseBasicParsing http://127.0.0.1:4300/v0/automation/status -TimeoutSec 5
+Invoke-WebRequest -UseBasicParsing http://127.0.0.1:4301/ -TimeoutSec 5
+git diff --check
+```
+
+Results:
+
+- Dashboard typecheck passed.
+- Dashboard build passed.
+- API typecheck passed.
+- Focused automation status test run passed.
+- API status endpoint returned 200.
+- Dashboard dev endpoint returned 200.
+- Git diff whitespace check passed.
+- Browser verification confirmed the first customer pilot SOP copy action renders and remains enabled.
+- Browser verification confirmed five SOP steps, commercial launch checklist, churn warning rules, and recovery plan remain visible.
+
 ## 2026-05-19 Commercial Launch Checklist
 
 Scope:

@@ -597,8 +597,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     },
     {
       label: "Add first customer pilot SOP",
-      status: "running",
+      status: "done",
       detail: "Prepare the first-customer pilot SOP for lead intake, qualification, demo, paid pilot setup, weekly review, acceptance, and conversion."
+    },
+    {
+      label: "Add sales demo script package",
+      status: "running",
+      detail: "Prepare a sales demo script package for opening talk, China-market positioning, live demo path, objection handling, and next-step close."
     },
     {
       label: "Run Docker Compose end-to-end",
@@ -667,6 +672,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     }
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
+    {
+      id: "run_2026_05_19_first_customer_pilot_sop",
+      completedAt: "2026-05-19T09:55:00.000Z",
+      summary: "Added a first customer pilot SOP for lead intake, qualification, demo, paid pilot setup, weekly review, acceptance, and conversion.",
+      commit: "a54c4e8 feat: add first customer pilot sop",
+      verification: "dashboard typecheck and build passed; diff whitespace check passed; browser verified first customer pilot SOP copy action, five SOP steps, commercial launch checklist, churn warning rules, and recovery plan render"
+    },
     {
       id: "run_2026_05_19_commercial_launch_checklist",
       completedAt: "2026-05-19T09:25:00.000Z",
@@ -2180,8 +2192,8 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "f84ae9e feat: add commercial launch checklist",
-    nextRecommendedAction: "Add first customer pilot SOP so lead intake, qualification, demo, paid pilot setup, weekly review, acceptance, and conversion are repeatable.",
+    lastCompletedCommit: "a54c4e8 feat: add first customer pilot sop",
+    nextRecommendedAction: "Add sales demo script package so opening talk, China-market positioning, live demo path, objection handling, and next-step close are repeatable.",
     staff: [
       {
         role: "Engineering Lead",
