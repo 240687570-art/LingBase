@@ -1158,6 +1158,32 @@ export function App() {
       detail: automationStatus?.nextRecommendedAction ?? "等待创始人生产上线输入"
     }
   ];
+  const platformHighlights: Array<{ label: string; title: string; detail: string; icon: typeof ListChecks }> = [
+    {
+      label: "Build",
+      title: "后端能力一次接入",
+      detail: "项目、API 密钥、数据表、认证、文件存储和 SDK 放在同一个开发者工作台。",
+      icon: Database
+    },
+    {
+      label: "Automate",
+      title: "AI 员工持续推进",
+      detail: "队列、运行记录、审批门槛和交接日志让 AI 团队能接着干活。",
+      icon: Bot
+    },
+    {
+      label: "Deliver",
+      title: "从演示走到收款",
+      detail: "销售脚本、试点方案、合同收款清单和客户成功流程都能一键复制。",
+      icon: Layers
+    },
+    {
+      label: "Launch",
+      title: "上线阻塞清晰可见",
+      detail: "生产密钥、Docker、域名、支付、合同和服务商输入被拆成明确审批项。",
+      icon: Shield
+    }
+  ];
 
   return (
     <main className="shell">
@@ -1183,6 +1209,11 @@ export function App() {
             </button>
           ))}
         </nav>
+
+        <div className="sidebar-status">
+          <span>Launch queue</span>
+          <strong>{automationStatus?.queue.find((item) => item.status === "running")?.label ?? "Collect founder inputs"}</strong>
+        </div>
       </aside>
 
       <section className="workspace">
@@ -1223,6 +1254,10 @@ export function App() {
               <span>Launch Readiness</span>
               <strong>{automationStatus?.mode.toUpperCase() ?? "LOCAL"}</strong>
             </div>
+            <div className="platform-proof-command">
+              <TerminalSquare size={16} />
+              <code>continue-lingbase-work</code>
+            </div>
             <div className="platform-proof-grid">
               {heroProofItems.map((item) => (
                 <article key={item.label}>
@@ -1233,6 +1268,19 @@ export function App() {
               ))}
             </div>
           </div>
+        </section>
+
+        <section className="platform-highlights" aria-label="LingBase platform capabilities">
+          {platformHighlights.map((item) => (
+            <article key={item.label}>
+              <div>
+                <item.icon size={18} />
+                <span>{item.label}</span>
+              </div>
+              <strong>{item.title}</strong>
+              <p>{item.detail}</p>
+            </article>
+          ))}
         </section>
 
         {notice ? <p className={`notice ${noticeTone}`}>{notice}</p> : null}
