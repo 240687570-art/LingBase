@@ -1,5 +1,36 @@
 # Verification Log
 
+## 2026-05-20 Landing Page Polish
+
+Scope:
+
+- Redesigned the landing page into a more polished developer-platform first screen.
+- Added sidebar launch queue status, command-style launch readiness proof, and Build / Automate / Deliver / Launch capability cards.
+- Updated the visual system with a cleaner dark platform shell, white capability surfaces, tighter spacing, rounded operational controls, and mobile-safe layout.
+- Preserved the existing project creation, AI Control, quickstart, and runtime status workflows.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/dashboard
+npm run build --workspace @lingbase/dashboard
+npm run typecheck --workspace @lingbase/api
+npm test -- --test-reporter=spec apps/api/src/automation-status.test.ts
+Invoke-WebRequest -UseBasicParsing http://localhost:4300/v0/automation/status -TimeoutSec 5
+Invoke-WebRequest -UseBasicParsing http://localhost:4301/ -TimeoutSec 5
+git diff --check
+```
+
+Results:
+
+- Dashboard typecheck passed.
+- Dashboard build passed.
+- API typecheck passed.
+- Focused automation status test run passed.
+- API status endpoint returned 200.
+- Dashboard dev endpoint returned 200 after restarting the Dashboard dev server.
+- Browser verification confirmed hero, primary actions, command proof, four platform capability cards, sidebar launch queue, and quickstart section render.
+
 ## 2026-05-19 Developer Platform Hero
 
 Scope:

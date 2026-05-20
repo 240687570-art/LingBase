@@ -698,6 +698,13 @@ export function buildAutomationStatus(): AutomationStatusResponse {
   ];
   const recentRuns: AutomationStatusResponse["recentRuns"] = [
     {
+      id: "run_2026_05_20_landing_page_polish",
+      completedAt: "2026-05-20T08:55:00.000Z",
+      summary: "Redesigned the landing page with a polished developer-platform visual system, sidebar launch queue, command-style launch readiness proof, and Build/Automate/Deliver/Launch capability cards.",
+      commit: "3a4a5a2 feat: redesign landing page polish",
+      verification: "dashboard typecheck and build passed; browser verified hero, primary actions, command proof, four platform capability cards, sidebar launch queue, and quickstart section render"
+    },
+    {
       id: "run_2026_05_19_developer_platform_hero",
       completedAt: "2026-05-19T12:35:00.000Z",
       summary: "Added a developer-platform homepage hero inspired by GitHub's trust-building structure, with China-market positioning, primary actions, and live launch readiness proof.",
@@ -2259,7 +2266,7 @@ export function buildAutomationStatus(): AutomationStatusResponse {
     mode: "heartbeat",
     cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
-    lastCompletedCommit: "c8c8e21 feat: add developer platform hero",
+    lastCompletedCommit: "3a4a5a2 feat: redesign landing page polish",
     nextRecommendedAction: "Collect founder production launch inputs so production host, domain, payment path, contract/order form, provider credentials, pricing, public wording, and support owner are ready.",
     staff: [
       {
