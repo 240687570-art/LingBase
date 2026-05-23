@@ -3,11 +3,11 @@ const shouldUploadStorageObject = process.env.LINGBASE_SMOKE_STORAGE_UPLOAD === 
 
 async function request(path, init) {
   const response = await fetch(`${apiUrl}${path}`, {
+    ...init,
     headers: {
       "content-type": "application/json",
       ...init?.headers
-    },
-    ...init
+    }
   });
   const text = await response.text();
   const body = text ? JSON.parse(text) : undefined;
@@ -236,18 +236,18 @@ async function main() {
       })
     });
     assertOk(confirmed, "Storage upload confirm");
-  }
 
-  const downloadUrl = await request(`/v0/projects/${project.id}/storage/sign-download`, {
-    method: "POST",
-    headers: authHeaders,
-    body: JSON.stringify({
-      bucketName,
-      path: objectPath,
-      expiresInSeconds: 300
-    })
-  });
-  assertOk(downloadUrl, "Storage download URL");
+    const downloadUrl = await request(`/v0/projects/${project.id}/storage/sign-download`, {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify({
+        bucketName,
+        path: objectPath,
+        expiresInSeconds: 300
+      })
+    });
+    assertOk(downloadUrl, "Storage download URL");
+  }
 
   console.log("Smoke passed.");
 }

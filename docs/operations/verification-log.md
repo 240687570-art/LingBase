@@ -1,5 +1,42 @@
 # Verification Log
 
+## 2026-05-23 Local Runtime E2E
+
+Scope:
+
+- Installed and started native PostgreSQL 16 for local development after Docker Desktop failed to start because virtualization is unavailable on this Windows host.
+- Created the local `lingbase` Postgres user and database with development credentials.
+- Installed and started native MinIO Server with local development credentials.
+- Restarted the API so Postgres schema setup could run against the live database.
+- Fixed `scripts/smoke.mjs` so authenticated JSON requests preserve `content-type`.
+- Fixed default smoke storage coverage so signed download URL is checked only after a real upload confirmation.
+- Verified Dashboard panels against the live API, Postgres, and MinIO-backed runtime.
+
+Commands:
+
+```bash
+docker compose -f infra/docker/docker-compose.yml up -d postgres redis minio
+winget install -e --id PostgreSQL.PostgreSQL.16 --accept-source-agreements --accept-package-agreements --silent --override "--mode unattended --unattendedmodeui none --superpassword lingbase --serverport 5432 --servicename postgresql-x64-16"
+winget install -e --id MinIO.Server --accept-source-agreements --accept-package-agreements --silent
+npm run test:smoke
+$env:LINGBASE_SMOKE_STORAGE_UPLOAD="1"; npm run test:smoke
+npm run typecheck
+npm test
+npm run build
+npm run test:deployment-check
+```
+
+Results:
+
+- Docker Compose dependency startup is still blocked on this machine because Docker Desktop reports no virtualization available.
+- Native PostgreSQL listens on `localhost:5432`; `lingbase` user/database creation passed.
+- Native MinIO listens on `localhost:9000` and health check returned 200.
+- API `/health` returned 200 and `/v0/projects` returned 200 after API restart.
+- Default smoke passed.
+- Storage upload smoke with `LINGBASE_SMOKE_STORAGE_UPLOAD=1` passed, including signed upload, provider HEAD confirmation, and signed download URL generation.
+- Dashboard loaded `Basevora Console`, selected a real smoke project, and API Key, Database, Auth, Storage, and AI Control panels rendered without browser console errors.
+- Typecheck, tests, build, and deployment-check tests passed.
+
 ## 2026-05-22 Pilot Lead Intake Loop
 
 Scope:

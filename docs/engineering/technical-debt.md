@@ -48,11 +48,11 @@ Status: Partially Closed
 
 Impact:
 
-Docker Compose includes the API service, Postgres, Redis, and MinIO, but this machine does not have Docker installed, so end-to-end verification has not run locally.
+Docker Compose includes the API service, Postgres, Redis, and MinIO, but Docker Desktop cannot start on this Windows host because virtualization is unavailable. Local end-to-end smoke has run through native PostgreSQL 16 and native MinIO instead of Docker Compose.
 
 Plan:
 
-Run Docker Compose end-to-end on a machine with Docker and record results.
+Run Docker Compose end-to-end on a machine with working virtualization/Docker and record results.
 
 ### Auth is a V0 prototype
 
@@ -72,8 +72,8 @@ Status: Open
 
 Impact:
 
-Storage bucket metadata, object metadata, MinIO bucket provisioning, signed upload URLs, upload confirmation with provider HEAD checks, project bucket ownership validation, project-isolated object keys, signed download URLs, not-found-only HEAD handling, and idempotent missing-object deletes exist. Provider-level list reconciliation and broader provider error mapping are not finished yet.
+Storage bucket metadata, object metadata, MinIO bucket provisioning, signed upload URLs, upload confirmation with provider HEAD checks, project bucket ownership validation, project-isolated object keys, signed download URLs, not-found-only HEAD handling, and idempotent missing-object deletes exist. Local native-MinIO smoke has passed the signed upload, provider HEAD confirmation, and signed download path. Provider-level list reconciliation and broader provider error mapping are not finished yet.
 
 Plan:
 
-Add provider-level object list reconciliation, broader provider error mapping, and full end-to-end tests against MinIO.
+Add provider-level object list reconciliation, broader provider error mapping, and Docker-based end-to-end tests against MinIO.
