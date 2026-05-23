@@ -12,6 +12,8 @@ coverage/
 npm-debug.log*
 .codex-logs/
 .private/
+.agents/
+outputs/browser-verification/
 pnpm-lock.yaml
 yarn.lock
 .DS_Store
