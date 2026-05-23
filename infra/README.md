@@ -30,3 +30,9 @@ To include the real Storage upload/confirm path after MinIO is running:
 $env:LINGBASE_SMOKE_STORAGE_UPLOAD="1"
 npm run test:smoke
 ```
+
+## Windows Native Fallback
+
+If Docker Desktop cannot start because virtualization or WSL2 is unavailable, use the native Windows runtime guide:
+
+- `docs/operations/windows-native-local-runtime.md`

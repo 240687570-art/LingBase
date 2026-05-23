@@ -1,5 +1,34 @@
 # Verification Log
 
+## 2026-05-23 Local Runtime Reproducibility
+
+Scope:
+
+- Refactored `scripts/smoke.mjs` into an importable runner while preserving `npm run test:smoke`.
+- Added smoke script regression tests for authenticated JSON content-type preservation.
+- Added smoke script regression tests to prevent default storage smoke from requesting a signed download URL before upload confirmation.
+- Added a Windows native local runtime guide for the non-Docker Postgres and MinIO path.
+- Linked the Windows native fallback from `infra/README.md`.
+- Updated the root `npm test` script so script-level tests run with workspace tests.
+
+Commands:
+
+```bash
+npm run test:smoke-script
+npm run test:scripts
+npm test
+npm run test:smoke
+$env:LINGBASE_SMOKE_STORAGE_UPLOAD="1"; npm run test:smoke
+```
+
+Results:
+
+- Smoke script regression tests passed.
+- Script-level tests passed.
+- Full `npm test` passed, including workspace tests and script tests.
+- Default smoke passed against the live local API/Postgres/MinIO setup.
+- Storage upload smoke passed against live MinIO.
+
 ## 2026-05-23 Local Runtime E2E
 
 Scope:
