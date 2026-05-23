@@ -6,8 +6,12 @@ dist/
 coverage/
 .env
 .env.local
+**/.env.*.local
+**/.env.production
+**/.htpasswd
 npm-debug.log*
 .codex-logs/
+.private/
 pnpm-lock.yaml
 yarn.lock
 .DS_Store

@@ -1,0 +1,9 @@
+[Unit]
+Description=Check LingBase production health
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+Environment=LINGBASE_DEPLOY_ROOT=/opt/lingbase
+ExecStart=/usr/local/bin/lingbase-health-check

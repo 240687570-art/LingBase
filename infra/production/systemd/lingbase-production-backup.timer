@@ -1,0 +1,10 @@
+[Unit]
+Description=Run LingBase production backup daily
+
+[Timer]
+OnCalendar=*-*-* 03:20:00
+Persistent=true
+Unit=lingbase-production-backup.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,7 @@
+﻿Task mode: create
+Primary profile: product-platform
+Secondary gates: gtm-growth, engineering-platform
+Required proof objects: platform map, workflow journey, commercial model, China-market operational stack, roadmap.
+Source rules: use only verified internal implementation status and cautious public claims. No formal SLA or certification claims.
+Design system: 16:9, deep ink/green executive palette, large claim titles, minimal boxes, product system diagrams over feature grids.
+Known missing inputs: no formal customer logos, no audited market-size data, no public SaaS claim.

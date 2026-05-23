@@ -1,0 +1,11 @@
+﻿Slide rhythm plan:
+01 Cover with command line and bold positioning
+02 Market pressure, three operational frictions
+03 Platform map, domestic AI delivery stack
+04 User journey, demo to paid pilot
+05 Product proof, current launched capabilities
+06 Supabase gap framing, China delivery angle
+07 Commercial loop, lead to payment to handover
+08 Adoption path, first 30 days
+09 Roadmap, controlled public expansion
+10 Closing ask, paid pilot invitation

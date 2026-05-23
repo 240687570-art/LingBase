@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /site/
+Allow: /llms.txt
+Allow: /sitemap.xml
+Disallow: /
+
+Sitemap: https://basevora.tokenaicloud.com/sitemap.xml

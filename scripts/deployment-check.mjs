@@ -45,6 +45,14 @@ const required = [
     detail: "Secret used for Auth access token signing."
   },
   {
+    name: "LINGBASE_CONTROL_PLANE_TOKEN",
+    detail: "Shared token required for project and API key management routes."
+  },
+  {
+    name: "VITE_LINGBASE_CONTROL_PLANE_TOKEN",
+    detail: "Dashboard build-time token used to call protected control-plane routes."
+  },
+  {
     name: "AUTH_RETURN_TEST_TOKENS",
     expected: "false",
     detail: "Must be false outside local development."
@@ -287,6 +295,8 @@ const exampleValues = new Map([
   ["DATABASE_URL", "postgres://lingbase:REPLACE_ME@postgres:5432/lingbase"],
   ["API_KEY_PEPPER", "REPLACE_WITH_RANDOM_32_BYTES"],
   ["JWT_SECRET", "REPLACE_WITH_RANDOM_32_BYTES"],
+  ["LINGBASE_CONTROL_PLANE_TOKEN", "REPLACE_WITH_RANDOM_32_BYTES"],
+  ["VITE_LINGBASE_CONTROL_PLANE_TOKEN", "REPLACE_WITH_RANDOM_32_BYTES"],
   ["AUTH_RETURN_TEST_TOKENS", "false"],
   ["AUTH_DELIVERY_PROVIDER", "webhook"],
   ["AUTH_DELIVERY_WEBHOOK_URL", "https://notify.example.com/lingbase/auth"],

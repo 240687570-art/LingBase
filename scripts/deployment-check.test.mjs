@@ -39,6 +39,8 @@ test("deployment check passes with complete private deployment configuration", (
     DATABASE_URL: "postgres://user:pass@example.com:5432/lingbase",
     API_KEY_PEPPER: "super-secret-pepper",
     JWT_SECRET: "super-secret-jwt",
+    LINGBASE_CONTROL_PLANE_TOKEN: "super-secret-control",
+    VITE_LINGBASE_CONTROL_PLANE_TOKEN: "super-secret-control",
     AUTH_RETURN_TEST_TOKENS: "false",
     AUTH_DELIVERY_PROVIDER: "webhook",
     AUTH_DELIVERY_WEBHOOK_URL: "https://notify.example.com/lingbase",
@@ -76,6 +78,8 @@ test("deployment check reads complete configuration from env file", () => {
       "DATABASE_URL=postgres://user:pass@example.com:5432/lingbase",
       "API_KEY_PEPPER=super-secret-pepper",
       "JWT_SECRET=super-secret-jwt",
+      "LINGBASE_CONTROL_PLANE_TOKEN=super-secret-control",
+      "VITE_LINGBASE_CONTROL_PLANE_TOKEN=super-secret-control",
       "AUTH_RETURN_TEST_TOKENS=false",
       "AUTH_DELIVERY_PROVIDER=webhook",
       "AUTH_DELIVERY_WEBHOOK_URL=https://notify.example.com/lingbase",
@@ -121,6 +125,8 @@ test("deployment check writes a safe env example template", () => {
   assert.equal(report.result, "template-written");
   assert.equal(report.summary.required > 0, true);
   assert.match(content, /DATABASE_URL=postgres:\/\/lingbase:REPLACE_ME@postgres:5432\/lingbase/);
+  assert.match(content, /LINGBASE_CONTROL_PLANE_TOKEN=REPLACE_WITH_RANDOM_32_BYTES/);
+  assert.match(content, /VITE_LINGBASE_CONTROL_PLANE_TOKEN=REPLACE_WITH_RANDOM_32_BYTES/);
   assert.match(content, /AUTH_RETURN_TEST_TOKENS=false/);
   assert.match(content, /AUTH_DELIVERY_PROVIDER=webhook/);
   assert.match(content, /S3_SECRET_KEY=REPLACE_WITH_S3_SECRET_KEY/);
@@ -139,6 +145,8 @@ test("deployment check writes a non-secret handover manifest", () => {
       "DATABASE_URL=postgres://user:pass@example.com:5432/lingbase",
       "API_KEY_PEPPER=super-secret-pepper",
       "JWT_SECRET=super-secret-jwt",
+      "LINGBASE_CONTROL_PLANE_TOKEN=super-secret-control",
+      "VITE_LINGBASE_CONTROL_PLANE_TOKEN=super-secret-control",
       "AUTH_RETURN_TEST_TOKENS=false",
       "AUTH_DELIVERY_PROVIDER=webhook",
       "AUTH_DELIVERY_WEBHOOK_URL=https://notify.example.com/lingbase",
@@ -184,6 +192,8 @@ test("deployment check writes a readable non-secret handover report", () => {
       "DATABASE_URL=postgres://user:pass@example.com:5432/lingbase",
       "API_KEY_PEPPER=super-secret-pepper",
       "JWT_SECRET=super-secret-jwt",
+      "LINGBASE_CONTROL_PLANE_TOKEN=super-secret-control",
+      "VITE_LINGBASE_CONTROL_PLANE_TOKEN=super-secret-control",
       "AUTH_RETURN_TEST_TOKENS=false",
       "AUTH_DELIVERY_PROVIDER=webhook",
       "AUTH_DELIVERY_WEBHOOK_URL=https://notify.example.com/lingbase",
@@ -237,6 +247,8 @@ test("deployment check writes a non-secret acceptance checklist", () => {
       "DATABASE_URL=postgres://user:pass@example.com:5432/lingbase",
       "API_KEY_PEPPER=super-secret-pepper",
       "JWT_SECRET=super-secret-jwt",
+      "LINGBASE_CONTROL_PLANE_TOKEN=super-secret-control",
+      "VITE_LINGBASE_CONTROL_PLANE_TOKEN=super-secret-control",
       "AUTH_RETURN_TEST_TOKENS=false",
       "AUTH_DELIVERY_PROVIDER=webhook",
       "AUTH_DELIVERY_WEBHOOK_URL=https://notify.example.com/lingbase",
@@ -290,6 +302,8 @@ test("deployment check writes a non-secret package manifest", () => {
       "DATABASE_URL=postgres://user:pass@example.com:5432/lingbase",
       "API_KEY_PEPPER=super-secret-pepper",
       "JWT_SECRET=super-secret-jwt",
+      "LINGBASE_CONTROL_PLANE_TOKEN=super-secret-control",
+      "VITE_LINGBASE_CONTROL_PLANE_TOKEN=super-secret-control",
       "AUTH_RETURN_TEST_TOKENS=false",
       "AUTH_DELIVERY_PROVIDER=webhook",
       "AUTH_DELIVERY_WEBHOOK_URL=https://notify.example.com/lingbase",
@@ -345,6 +359,8 @@ test("deployment check writes a non-secret backup manifest", () => {
       "DATABASE_URL=postgres://user:pass@example.com:5432/lingbase",
       "API_KEY_PEPPER=super-secret-pepper",
       "JWT_SECRET=super-secret-jwt",
+      "LINGBASE_CONTROL_PLANE_TOKEN=super-secret-control",
+      "VITE_LINGBASE_CONTROL_PLANE_TOKEN=super-secret-control",
       "AUTH_RETURN_TEST_TOKENS=false",
       "AUTH_DELIVERY_PROVIDER=webhook",
       "AUTH_DELIVERY_WEBHOOK_URL=https://notify.example.com/lingbase",
@@ -397,6 +413,8 @@ test("deployment check writes a complete non-secret package directory", () => {
       "DATABASE_URL=postgres://user:pass@example.com:5432/lingbase",
       "API_KEY_PEPPER=super-secret-pepper",
       "JWT_SECRET=super-secret-jwt",
+      "LINGBASE_CONTROL_PLANE_TOKEN=super-secret-control",
+      "VITE_LINGBASE_CONTROL_PLANE_TOKEN=super-secret-control",
       "AUTH_RETURN_TEST_TOKENS=false",
       "AUTH_DELIVERY_PROVIDER=webhook",
       "AUTH_DELIVERY_WEBHOOK_URL=https://notify.example.com/lingbase",

@@ -4,12 +4,12 @@ This checklist is for the founder to complete on May 20 before the planned May 2
 
 ## Founder Decisions
 
-- Launch type: private paid pilot, public beta, or public commercial launch.
-- Public positioning: "AI application backend for China teams" or revised wording.
-- Pricing: first paid pilot price, renewal price, private deployment price, and any launch discount.
+- Launch type: recommended default is controlled private paid pilot.
+- Public positioning: recommended default is "China-ready backend and delivery control platform for AI product teams".
+- Pricing: recommended default is RMB 9,800 / 30-day paid pilot, discount floor RMB 4,980 with founder approval, renewal RMB 2,980 to 6,980 / month, private deployment RMB 30,000+ / year.
 - First customer target: named customer, segment, or invited pilot list.
 - Public claims: what we can say about China availability, private deployment, data security, and AI employee automation.
-- Support promise: response time, support channel, and founder escalation rules.
+- Support promise: recommended default is business-hours support, normal response within 1 business day, best effort same-day response for production-blocking pilot issues.
 
 ## Accounts And Credentials
 
@@ -31,6 +31,16 @@ This checklist is for the founder to complete on May 20 before the planned May 2
 - Data processing boundary for customer data.
 - ICP status or decision to use an already compliant deployment channel.
 - Contract template owner: founder, lawyer, customer template, or lightweight pilot order form.
+
+## Drafted Commercial Assets
+
+- Pricing draft: `docs/business/pricing-draft.md`
+- Day-one paid pilot package: `docs/business/day-one-paid-pilot-package.md`
+- First customer send pack: `docs/business/first-customer-send-pack.md`
+- Lightweight order form: `docs/business/order-form-template.md`
+- Payment and invoice checklist: `docs/business/payment-and-invoice-checklist.md`
+- Support promise draft: `docs/business/support-promise.md`
+- Public launch wording draft: `docs/business/public-launch-wording.md`
 
 ## Launch Verification
 

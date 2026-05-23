@@ -236,9 +236,10 @@ Important limitation:
 
 - Project and API key data is now intended to use Postgres.
 - API keys are generated once, stored as hashes, can be verified, and can be revoked.
+- Non-local API startup now validates production safety settings and refuses unsafe defaults such as missing `LINGBASE_CONTROL_PLANE_TOKEN`, `dev_change_me` secrets, test-token return, or `dev-log` Auth delivery.
 - Auth is a V0 prototype with access-token verification, refresh token rotation, signout, password reset token flow, email verification token flow, user status management, disabled-user session revocation, max-active-session enforcement, audit logging, in-memory rate limiting, project-level provider configuration, and swappable auth notification providers. Test token responses can be disabled with `AUTH_RETURN_TEST_TOKENS=false`; local dev delivery logs tokens with `AUTH_DELIVERY_PROVIDER=dev-log`, `AUTH_DELIVERY_PROVIDER=none` suppresses delivery, and `AUTH_DELIVERY_PROVIDER=webhook` posts signed events to `AUTH_DELIVERY_WEBHOOK_URL`. Auth still needs first-party delivery providers, retry/outbox behavior, Redis-backed distributed limits, and broader security review.
 - Storage can provision a shared S3-compatible physical bucket, generate signed upload URLs, confirm uploaded object metadata with provider HEAD checks, and generate signed download URLs. Real provider integration still needs end-to-end MinIO testing.
-- Dashboard is still a V0 single-page workspace, but it now includes project context, API Key, Database, Auth, Storage, AI panels, and clearer action feedback.
+- Dashboard is still a V0 single-page workspace, but it now includes project context, API Key, Database, Auth, Storage, AI panels, clearer action feedback, and an interim `LINGBASE_CONTROL_PLANE_TOKEN` guard for project and API key management routes when configured.
 
 ## 8. Next Engineering Tasks
 

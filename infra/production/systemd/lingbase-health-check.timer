@@ -1,0 +1,10 @@
+[Unit]
+Description=Run LingBase production health checks
+
+[Timer]
+OnCalendar=*:0/10
+Persistent=true
+Unit=lingbase-health-check.service
+
+[Install]
+WantedBy=timers.target

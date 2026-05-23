@@ -1,0 +1,10 @@
+[Unit]
+Description=Back up LingBase Postgres
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+Environment=LINGBASE_DEPLOY_ROOT=/opt/lingbase
+Environment=LINGBASE_BACKUP_RETENTION_DAYS=14
+ExecStart=/usr/local/bin/lingbase-backup-postgres

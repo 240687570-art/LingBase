@@ -37,8 +37,11 @@ Infrastructure:
 Configuration:
 
 - `DATABASE_URL`
+- `LINGBASE_ENV=private`
 - `API_KEY_PEPPER`
 - `JWT_SECRET`
+- `LINGBASE_CONTROL_PLANE_TOKEN`
+- `VITE_LINGBASE_CONTROL_PLANE_TOKEN`
 - `AUTH_RETURN_TEST_TOKENS=false`
 - `AUTH_DELIVERY_PROVIDER=webhook`
 - `AUTH_DELIVERY_WEBHOOK_URL`
@@ -125,6 +128,7 @@ Minimum pilot acceptance:
 - Dashboard can reach API.
 - Project creation works.
 - API key verification works.
+- Project, API key, and Auth user management routes reject requests without the configured control-plane token.
 - Auth signup and signin work.
 - Auth delivery webhook is received and signature can be verified.
 - App table create, insert, and list work.
@@ -139,7 +143,7 @@ Minimum pilot acceptance:
 - Docker E2E verification needs a Docker-capable environment.
 - Durable webhook outbox is not yet implemented; bounded in-process webhook retry is available.
 - Redis-backed distributed rate limiting is implemented when `REDIS_URL` is configured; in-memory Auth limits remain available for local development.
-- Role-based Dashboard access is not yet implemented.
+- Full role-based Dashboard access is not yet implemented; private deployments can now use `LINGBASE_CONTROL_PLANE_TOKEN` as an interim control-plane guard for project and API key management.
 - Backup and restore procedures need environment-specific validation.
 - Environment-executing backup and restore scripts are not yet shipped; non-secret backup manifest generation is available.
 - Production pricing and SLA require founder approval.

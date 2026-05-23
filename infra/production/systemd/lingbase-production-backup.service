@@ -1,0 +1,11 @@
+[Unit]
+Description=Back up LingBase production data and config
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+Environment=LINGBASE_DEPLOY_ROOT=/opt/lingbase
+Environment=LINGBASE_BACKUP_RETENTION_DAYS=14
+Environment=LINGBASE_CONFIG_BACKUP_RETENTION_DAYS=30
+ExecStart=/usr/local/bin/lingbase-backup-production

@@ -1,5 +1,407 @@
 # Verification Log
 
+## 2026-05-22 Pilot Lead Intake Loop
+
+Scope:
+
+- Added `lingbase_control.pilot_leads` for public paid-pilot applications.
+- Added public `POST /v0/public/pilot-leads` and protected `GET/PATCH /v0/pilot-leads`.
+- Added SDK lead create/list/update helpers.
+- Added a Dashboard `试点线索` page with status counts and lead status actions.
+- Replaced `/site/apply.html` mailto-only intake with a real form submission flow.
+- Updated production Nginx template to protect admin lead routes while leaving public lead submission open.
+
+Commands:
+
+```bash
+npm test --workspace @lingbase/sdk-js
+npm test --workspace @lingbase/api -- routes-control-plane
+npm run typecheck --workspace @lingbase/shared
+npm run typecheck --workspace @lingbase/api
+npm run typecheck --workspace @lingbase/sdk-js
+npm run typecheck --workspace @lingbase/dashboard
+npm run build --workspace @lingbase/dashboard
+curl https://basevora.tokenaicloud.com/site/apply.html
+curl https://basevora.tokenaicloud.com/api/v0/public/pilot-leads
+curl https://basevora.tokenaicloud.com/api/v0/pilot-leads
+```
+
+Results:
+
+- SDK tests passed.
+- API control-plane and related route tests passed.
+- Shared, API, SDK, and Dashboard typechecks passed.
+- Dashboard production build passed.
+- Production deploy rebuilt API, Dashboard, and Nginx successfully.
+- Production `/site/apply.html` returned 200 and contains the public lead submit endpoint.
+- Production public lead submission returned 201; the smoke lead was marked `lost` through the protected admin API.
+- Production `/api/v0/pilot-leads` rejects unauthenticated requests with 401.
+- Production Dashboard asset contains the `试点线索` navigation entry.
+
+## 2026-05-22 Dashboard Billing Launch Polish
+
+Scope:
+
+- Added a Dashboard `账单支付` navigation entry for commercial checkout.
+- Added billing package cards, Alipay checkout generation, latest checkout actions, order refresh, and recent order list.
+- Added runtime strip visibility for Alipay and WeChat Pay readiness.
+- Deployed the updated Dashboard/API containers to production.
+- Fixed production Dashboard Basic Auth file permissions after container restart.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/dashboard
+npm run build --workspace @lingbase/dashboard
+npm test --workspace @lingbase/sdk-js
+npm test --workspace @lingbase/api -- payment-provider routes-control-plane runtime-status
+curl https://basevora.tokenaicloud.com/api/health
+curl https://basevora.tokenaicloud.com/api/v0/runtime/status
+curl https://basevora.tokenaicloud.com/api/v0/billing/packages
+```
+
+Results:
+
+- Dashboard typecheck and production build passed.
+- SDK tests passed.
+- API payment, control-plane, and runtime-status related tests passed.
+- Production health, runtime status, and billing packages returned 200.
+- Production Dashboard remains Basic Auth protected and the deployed asset contains the `账单支付` entry.
+
+## 2026-05-22 Dashboard Guided Onboarding
+
+Scope:
+
+- Added a `使用教程` Dashboard entry as the default first screen.
+- Added a six-step guided setup path: create project, get API key, create tables, run auth/storage, check AI relay, generate payment link.
+- Added contextual completion states based on current project, API key, tables, auth users, storage buckets, AI relay, and Alipay readiness.
+- Added copy-ready SDK install, client initialization, data query, and AI relay snippets.
+
+Results:
+
+- New users can follow an in-product path instead of guessing the sidebar order.
+- The Dashboard now teaches the same first-project workflow a founder would explain manually.
+
+## 2026-05-22 Dashboard Information Architecture Cleanup
+
+Scope:
+
+- Added `项目概览`, `API 文档`, and `项目设置` as first-class Dashboard sections.
+- Changed the default screen to Project Overview instead of the old marketing-style landing hero.
+- Removed the always-visible hero/highlight/quickstart blocks from every page.
+- Project Overview now shows API status, API keys, table count, auth users, storage buckets, billing orders, completion checklist, next action, and production service posture.
+- API Docs now provides copy-ready SDK install, client initialization, database select/insert, auth sign-in, AI relay, and curl health snippets.
+- Settings now centralizes API Base URL, Project ID, environment variables, project key prefixes, and production cautions.
+
+Results:
+
+- The Dashboard now behaves more like a task-oriented developer console: Overview for status, API Docs for code, Settings for configuration, and modules for actions.
+
+## 2026-05-22 Public GEO Site Without Open Signup
+
+Scope:
+
+- Added a public static site under `infra/production/public-site`.
+- Added `/site/` public overview page.
+- Added `/site/basevora-vs-supabase.html` for comparison intent.
+- Added `/site/ai-backend-china.html` for domestic AI backend search intent.
+- Added `/site/faq.html` for AI/search answer extraction.
+- Added `/site/apply.html` for controlled paid-pilot applications.
+- Added `/llms.txt`, `/robots.txt`, and `/sitemap.xml`.
+- Updated production Nginx to serve public `/site/` and GEO files without Basic Auth while keeping the private Dashboard behind Basic Auth.
+- Added `docs/growth/geo-public-site-plan.md`.
+
+Results:
+
+- Basevora can be promoted publicly without opening anonymous self-serve registration.
+- Public positioning is GEO-ready: domestic AI product backend, Basevora vs Supabase, AI relay, private delivery, OSS/SMS/SMTP/Alipay, and founder-led paid pilot.
+
+## 2026-05-22 Prelaunch Warmup Materials
+
+Scope:
+
+- Added `docs/business/prelaunch-warmup-poster-copy.md` with poster headline, support copy, CTA, social copy, WeChat moments copy, customer DM copy, and visual direction.
+- Added `docs/business/prelaunch-claim-boundary.md` so warmup messaging stays inside the controlled paid-pilot boundary.
+- Added `docs/business/assets/basevora-prelaunch-poster.png`.
+- Added `docs/business/prelaunch-warmup-send-pack.md` with ready-to-send Moments, founder post, private DM, group message, follow-up questions, qualification rules, and send order.
+- Added `docs/business/first-pilot-lead-intake.md` and `docs/business/first-pilot-leads.csv` for first-pilot lead scoring.
+- Added `docs/business/first-paid-pilot-close-sop.md` for the first paid pilot close path, payment message, kickoff checklist, weekly review, and risk boundaries.
+
+Results:
+
+- Prelaunch messaging is ready for a first public warmup poster and founder-led outreach.
+- Public wording should say `首批付费试点`, not open self-serve launch.
+- Warm leads now have a documented path from reply to qualification, paid pilot payment, kickoff, weekly review, and renewal/expansion decision.
+
+## 2026-05-22 Payment Provider Checkout
+
+Scope:
+
+- Added billing packages for the 30-day standard pilot and founder-approved floor pilot.
+- Added `lingbase_control.billing_orders`.
+- Added platform-session protected billing checkout routes.
+- Added Alipay page-pay URL signing and Alipay async notification signature verification.
+- Added WeChat Pay API v3 Native order signing and `code_url` handling.
+- Added SDK helpers for billing packages, checkout, and order listing.
+- Added `application/x-www-form-urlencoded` parsing for payment notifications.
+- Added runtime status fields for payment provider configuration.
+- Added payment provider integration notes.
+
+Commands:
+
+```bash
+npm test --workspace @lingbase/api -- payment-provider routes-control-plane runtime-status config
+npm test --workspace @lingbase/sdk-js
+npm run typecheck --workspace @lingbase/shared
+npm run typecheck --workspace @lingbase/api
+npm run typecheck --workspace @lingbase/sdk-js
+npm run typecheck --workspace @lingbase/dashboard
+```
+
+Results:
+
+- API tests passed.
+- SDK tests passed.
+- Shared, API, SDK, and Dashboard typechecks passed.
+- Production rollout should enable Alipay first. WeChat checkout can create Native orders, but encrypted WeChat callback confirmation still needs a separate implementation before live automatic paid-state updates.
+- Production API image rebuilt and restarted.
+- Production smoke created a temporary platform account, generated one Alipay checkout order for `pilot_30d_standard`, confirmed a redirect payment URL was generated, listed the order, then deleted the temporary account.
+- Production runtime reports `billing.alipayConfigured=true` and `billing.wechatPayConfigured=false`.
+
+## 2026-05-22 Controlled Commercial Readiness Hardening
+
+Scope:
+
+- Disabled the unused BaoTa root cron certificate-renewal wrapper after backing up the root crontab.
+- Applied production server package upgrades.
+- Upgraded Docker, containerd, Docker Compose plugin, cloud-init, snapd, libpq, distro-info-data, and Intel microcode packages.
+- Removed no-longer-needed apt packages with `autoremove`.
+- Confirmed no pending apt upgrades remain.
+- Confirmed SSH remains key-only with password login disabled.
+- Confirmed public listening ports remain limited to `22`, `80`, and `443`.
+- Added `docs/operations/may-22-controlled-commercial-readiness.md` for the current sellable pilot boundary.
+
+Commands:
+
+```bash
+crontab -l
+apt-get update
+apt-get upgrade -y
+apt-get autoremove -y
+apt-get install --only-upgrade --allow-change-held-packages -y cloud-init snapd intel-microcode
+docker compose --env-file infra/production/.env.production -f infra/production/docker-compose.yml ps
+curl -fsS https://basevora.tokenaicloud.com/api/health
+```
+
+Results:
+
+- Server package upgrades completed.
+- No reboot required.
+- Public API health returned `ok=true`.
+- Production containers restarted cleanly after Docker upgrade.
+- Postgres, Redis, and MinIO reported healthy after restart.
+- Basevora remains ready for controlled paid pilots, not open self-serve public launch.
+
+## 2026-05-21 Hosted AI Relay Policy
+
+Scope:
+
+- Added hosted AI relay configuration for TokenAI-compatible routing.
+- Added project-scoped `POST /v0/projects/:projectId/ai/chat/completions` relay endpoint protected by project API keys.
+- Added SDK `createChatCompletion` helper so client apps call Basevora instead of upstream provider keys directly.
+- Documented the hosted free tier draft: first 2 projects free, Basevora-managed relay required, private deployments may bring customer-owned keys.
+
+Commands:
+
+```bash
+npm test --workspace @lingbase/api -- ai-relay config runtime-status
+npm test --workspace @lingbase/sdk-js
+npm run typecheck --workspace @lingbase/api
+npm run typecheck --workspace @lingbase/sdk-js
+```
+
+Results:
+
+- API relay/config/runtime tests passed.
+- SDK tests passed.
+- API and SDK typechecks passed.
+- Production API image rebuilt and restarted with the relay endpoint present but disabled.
+- Container health passed.
+- Runtime status reports `aiRelay.provider=none`, `aiRelay.configured=false`, `aiRelay.requiredForHosted=false`, and `aiRelay.freeProjectLimit=2`.
+
+## 2026-05-21 TokenAI Relay Production Smoke
+
+Scope:
+
+- Configured production AI relay against TokenAICloud.
+- Switched TokenAI upstream authentication to `x-api-key`.
+- Kept `AI_RELAY_REQUIRED_FOR_HOSTED=false` until platform-account quotas and public abuse limits are implemented.
+- Verified the project-scoped Basevora endpoint without exposing the upstream key to the caller.
+
+Commands:
+
+```bash
+npm test --workspace @lingbase/api -- ai-relay
+npm run typecheck --workspace @lingbase/api
+docker compose --env-file infra/production/.env.production -f infra/production/docker-compose.yml up -d --build api
+```
+
+Results:
+
+- Local API relay tests passed.
+- API typecheck passed.
+- Production API rebuilt and restarted.
+- Runtime status reports `aiRelay.provider=tokenai`, `aiRelay.configured=true`, `aiRelay.requiredForHosted=false`, and `aiRelay.freeProjectLimit=2`.
+- Production relay smoke through `POST /v0/projects/:projectId/ai/chat/completions` returned `OK`.
+- Temporary smoke-test project API key was revoked after the test.
+
+## 2026-05-21 AI Relay Abuse Guardrails
+
+Scope:
+
+- Added per-project and per-IP AI relay rate limiting.
+- Added chat completion request shape validation before upstream calls.
+- Added runtime status fields for AI relay rate-limit configuration.
+- Documented AI relay rate-limit environment variables.
+
+Commands:
+
+```bash
+npm test --workspace @lingbase/api -- ai-relay routes-control-plane runtime-status
+npm test --workspace @lingbase/sdk-js
+npm run typecheck --workspace @lingbase/api
+npm run typecheck --workspace @lingbase/shared
+npm run typecheck --workspace @lingbase/sdk-js
+npm run typecheck --workspace @lingbase/dashboard
+```
+
+Results:
+
+- API relay, route, runtime, and SDK tests passed.
+- API, shared, SDK, and dashboard typechecks passed.
+- Production API rebuilt and restarted.
+- Runtime status reports `aiRelay.rateLimitMax=20` and `aiRelay.rateLimitWindowMs=60000`.
+- Production invalid request smoke returned 400 before upstream.
+- Production relay smoke through `POST /v0/projects/:projectId/ai/chat/completions` returned `OK`.
+- Temporary smoke-test project API key was revoked after the test.
+
+## 2026-05-21 Platform Accounts And Free Project Cap
+
+Scope:
+
+- Added platform accounts and platform sessions.
+- Added project ownership via `projects.owner_account_id`.
+- Added protected account creation, platform sign-in, and current-account routes.
+- Added free plan project cap using `FREE_PROJECT_LIMIT`, default `2`.
+- Added SDK helpers and platform-token header support.
+
+Commands:
+
+```bash
+npm test --workspace @lingbase/api -- routes-control-plane
+npm test --workspace @lingbase/sdk-js
+npm run typecheck --workspace @lingbase/api
+npm run typecheck --workspace @lingbase/shared
+npm run typecheck --workspace @lingbase/sdk-js
+```
+
+Results:
+
+- API route tests passed.
+- SDK tests passed.
+- API, shared, SDK, and dashboard typechecks passed.
+- Production API rebuilt and restarted.
+- Production smoke created a temporary free platform account and signed in successfully.
+- Temporary free account created two active projects successfully.
+- Third project creation returned `402` with the free project limit message.
+- Temporary platform account and projects were deleted after the smoke.
+
+## 2026-05-21 Dashboard Platform Login
+
+Scope:
+
+- Added Dashboard platform-account sign-in bar.
+- Stores the platform session in browser local storage.
+- Uses platform tokens for project creation and project API key creation when signed in.
+- Shows current platform account, plan, and free project usage.
+- Preserves control-plane token fallback for internal operations.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/dashboard
+npm run build --workspace @lingbase/dashboard
+npm test --workspace @lingbase/api -- routes-control-plane
+npm test --workspace @lingbase/sdk-js
+npm run typecheck --workspace @lingbase/api
+docker compose --env-file infra/production/.env.production -f infra/production/docker-compose.yml up -d --build api dashboard
+```
+
+Results:
+
+- Dashboard typecheck passed.
+- Dashboard production build passed.
+- API route tests passed.
+- SDK tests passed.
+- API typecheck passed.
+- Production API and Dashboard images rebuilt and restarted.
+- Production platform flow smoke passed: temporary free account signed in, created a project, created an API key for the owned project, created the second project, and received `402` on the third project.
+- Temporary platform account and projects were deleted after the smoke.
+
+## 2026-05-22 Dashboard Admin Account Creation
+
+Scope:
+
+- Added a Dashboard admin account-creation form behind the existing control-plane token fallback.
+- Admin form creates platform accounts with email, temporary password, and plan.
+- Kept public signup closed.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/dashboard
+npm run build --workspace @lingbase/dashboard
+npm test --workspace @lingbase/sdk-js
+docker compose --env-file infra/production/.env.production -f infra/production/docker-compose.yml up -d --build dashboard
+```
+
+Results:
+
+- Dashboard typecheck passed.
+- Dashboard production build passed.
+- SDK tests passed.
+- Production Dashboard image rebuilt and restarted.
+- Public API health check passed after deploy.
+
+## 2026-05-21 Production Commercial Smoke
+
+Scope:
+
+- Ran a production commercial smoke against `https://basevora.tokenaicloud.com`.
+- Verified public API health, runtime status, SMTP posture, Redis-backed rate limiting, protected dashboard behavior, project API key creation and revocation, database row creation/readback, OSS upload/download/delete, and auth email verification request.
+- Fixed the SDK `DELETE` request header behavior found during the smoke.
+- Preserved 4xx Fastify errors in the API error handler instead of converting client errors into generic 500 responses.
+- Added `docs/operations/may-21-production-commercial-smoke.md` with passed checks and remaining founder inputs.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/api
+npm run typecheck --workspace @lingbase/sdk-js
+npm test -- --test-reporter=spec packages/sdk-js/src/index.test.ts apps/api/src/storage-provider.test.ts apps/api/src/routes-control-plane.test.ts
+docker compose --env-file infra/production/.env.production -f infra/production/docker-compose.yml up -d --build api
+```
+
+Results:
+
+- API typecheck passed.
+- SDK typecheck passed.
+- Focused API/SDK test run passed.
+- Production API container rebuilt and restarted.
+- Production commercial smoke passed.
+- Dashboard Basic Auth check returned 200 with saved credentials and 401 without credentials.
+- Runtime status returned `warnings=[]`, `deliveryProvider=smtp`, `smtpConfigured=true`, and Redis-backed rate limiting.
+
 ## 2026-05-20 Landing Page Polish
 
 Scope:
@@ -3058,6 +3460,64 @@ Results:
 - Tests passed.
 - Smoke skipped cleanly because the API is not running.
 - Build passed.
+
+## 2026-05-22 AI Relay Usage Ledger
+
+Scope:
+
+- Added `lingbase_control.ai_relay_requests` for TokenAI relay usage records.
+- Recorded project, owner account, provider, model, upstream status, latency, and token estimates without storing prompt text.
+- Added `GET /v0/projects/:projectId/ai/usage` and SDK `getAiRelayUsage`.
+- Added route and SDK tests for AI relay usage logging and retrieval.
+
+Commands:
+
+```bash
+npm test --workspace @lingbase/api -- routes-control-plane ai-relay runtime-status
+npm test --workspace @lingbase/sdk-js
+npm run typecheck --workspace @lingbase/shared
+npm run typecheck --workspace @lingbase/api
+npm run typecheck --workspace @lingbase/sdk-js
+npm run typecheck --workspace @lingbase/dashboard
+```
+
+Results:
+
+- API tests passed.
+- SDK tests passed.
+- Shared, API, SDK, and Dashboard typechecks passed.
+- Production API image rebuilt and restarted.
+- Production smoke with a temporary free account passed: first AI relay request returned 200, then seeded usage at the monthly limit and confirmed the next request returned 402 before upstream usage.
+- Temporary platform account, project, API key, and usage records were deleted after the smoke.
+- Production API image rebuilt and restarted.
+- Production smoke created a temporary project and project API key, called TokenAI through Basevora, read back one successful usage record, then deleted the temporary project.
+
+## 2026-05-22 AI Relay Free Quota Guard
+
+Scope:
+
+- Added `AI_RELAY_FREE_MONTHLY_TOKEN_LIMIT`, default `100000`.
+- Added free-account monthly token-estimate quota checks before upstream AI relay calls.
+- Free accounts now receive `402` before TokenAI is called when current monthly usage plus the request estimate exceeds quota.
+- Paid, private, enterprise, and ownerless internal projects are not blocked by this free-tier cap.
+- Exposed `aiRelay.freeMonthlyTokenLimit` in runtime status.
+
+Commands:
+
+```bash
+npm test --workspace @lingbase/api -- routes-control-plane ai-relay runtime-status config
+npm test --workspace @lingbase/sdk-js
+npm run typecheck --workspace @lingbase/shared
+npm run typecheck --workspace @lingbase/api
+npm run typecheck --workspace @lingbase/sdk-js
+npm run typecheck --workspace @lingbase/dashboard
+```
+
+Results:
+
+- API tests passed.
+- SDK tests passed.
+- Shared, API, SDK, and Dashboard typechecks passed.
 
 ## 2026-05-14 Auth Notification Provider
 
