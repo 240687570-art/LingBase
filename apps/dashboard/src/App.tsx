@@ -5,9 +5,16 @@ import type {
   AutomationStatusResponse,
   AuthUser,
   AppTable,
+  BillingCheckout,
+  BillingOrder,
+  BillingPackage,
+  BillingPaymentProvider,
   CreateAppTableInput,
   CreatedProjectApiKey,
   LingBaseProject,
+  PilotLead,
+  PilotLeadStatus,
+  PlatformSession,
   ProjectApiKey,
   ProjectAuthConfig,
   RuntimeStatusResponse,
@@ -16,16 +23,23 @@ import type {
 } from "@lingbase/shared";
 import {
   Activity,
+  ArrowRight,
+  BookOpen,
   Bot,
   Braces,
   CheckCircle2,
   Copy,
+  CreditCard,
   Database,
+  ExternalLink,
+  FileCode2,
   FolderPlus,
+  Inbox,
   KeyRound,
   Layers,
   ListChecks,
   PlayCircle,
+  Settings,
   Shield,
   TerminalSquare,
   UploadCloud
@@ -33,8 +47,23 @@ import {
 import { FormEvent, useEffect, useMemo, useState } from "react";
 
 const apiUrl = import.meta.env.VITE_LINGBASE_API_URL ?? "http://localhost:4300";
+const controlPlaneToken = import.meta.env.VITE_LINGBASE_CONTROL_PLANE_TOKEN;
+const platformSessionStorageKey = "basevora_platform_session";
 
-type Panel = "quickstart" | "keys" | "database" | "auth" | "storage" | "ai" | "control";
+type Panel =
+  | "overview"
+  | "guide"
+  | "apiDocs"
+  | "quickstart"
+  | "keys"
+  | "database"
+  | "auth"
+  | "storage"
+  | "ai"
+  | "billing"
+  | "leads"
+  | "control"
+  | "settings";
 type NoticeTone = "info" | "error" | "success";
 type SmokeFilter = "all" | "passed" | "skipped" | "failed" | "blocked";
 type DemoReadinessFilter = "all" | "blocked" | "warning" | "ready";
@@ -42,13 +71,19 @@ type DemoPrepFilter = "all" | "pending" | "recheck" | "ready";
 type DemoPrepOwnerFilter = "all" | string;
 
 const navItems: Array<{ label: string; value: Panel; icon: typeof ListChecks }> = [
+  { label: "项目概览", value: "overview", icon: Layers },
+  { label: "使用教程", value: "guide", icon: BookOpen },
+  { label: "API 文档", value: "apiDocs", icon: FileCode2 },
   { label: "开始接入", value: "quickstart", icon: ListChecks },
   { label: "API 密钥", value: "keys", icon: KeyRound },
   { label: "数据表", value: "database", icon: Database },
   { label: "用户认证", value: "auth", icon: Shield },
   { label: "文件存储", value: "storage", icon: UploadCloud },
   { label: "AI 建表", value: "ai", icon: Bot },
-  { label: "AI 总控台", value: "control", icon: Activity }
+  { label: "账单支付", value: "billing", icon: CreditCard },
+  { label: "试点线索", value: "leads", icon: Inbox },
+  { label: "AI 总控台", value: "control", icon: Activity },
+  { label: "项目设置", value: "settings", icon: Settings }
 ];
 
 const chinaAppTemplates = [
@@ -408,8 +443,32 @@ const aiDecisionGates = [
 ];
 
 export function App() {
-  const publicClient = useMemo(() => createClient({ baseUrl: apiUrl }), []);
-  const [activePanel, setActivePanel] = useState<Panel>("quickstart");
+  const [platformSession, setPlatformSession] = useState<PlatformSession | null>(() => {
+    const stored = localStorage.getItem(platformSessionStorageKey);
+    if (!stored) {
+      return null;
+    }
+
+    try {
+      return JSON.parse(stored) as PlatformSession;
+    } catch {
+      localStorage.removeItem(platformSessionStorageKey);
+      return null;
+    }
+  });
+  const [platformEmail, setPlatformEmail] = useState("");
+  const [platformPassword, setPlatformPassword] = useState("");
+  const [adminAccountEmail, setAdminAccountEmail] = useState("");
+  const [adminAccountPassword, setAdminAccountPassword] = useState("");
+  const [adminAccountPlan, setAdminAccountPlan] = useState<"free" | "paid" | "private" | "enterprise">("free");
+  const publicClient = useMemo(
+    () =>
+      platformSession?.accessToken
+        ? createClient({ baseUrl: apiUrl, platformToken: platformSession.accessToken })
+        : createClient({ baseUrl: apiUrl, controlPlaneToken }),
+    [platformSession?.accessToken]
+  );
+  const [activePanel, setActivePanel] = useState<Panel>("overview");
   const [projects, setProjects] = useState<LingBaseProject[]>([]);
   const [selectedProjectId, setSelectedProjectId] = useState("");
   const [projectName, setProjectName] = useState("小程序会员系统");
@@ -424,6 +483,8 @@ export function App() {
   const [authResetToken, setAuthResetToken] = useState("");
   const [authVerificationToken, setAuthVerificationToken] = useState("");
   const [authNewPassword, setAuthNewPassword] = useState("lingbase456");
+  const [authPhoneNumber, setAuthPhoneNumber] = useState("13800000000");
+  const [authPhoneCode, setAuthPhoneCode] = useState("");
   const [authSession, setAuthSession] = useState<AuthSession | null>(null);
   const [authConfig, setAuthConfig] = useState<ProjectAuthConfig | null>(null);
   const [authEmailPasswordEnabled, setAuthEmailPasswordEnabled] = useState(true);
@@ -444,9 +505,13 @@ export function App() {
   const [schemaPrompt, setSchemaPrompt] = useState("");
   const [selectedTemplateTitle, setSelectedTemplateTitle] = useState(chinaAppTemplates[0]?.title ?? "");
   const [guidedTableName, setGuidedTableName] = useState("");
-  const [status, setStatus] = useState("正在连接 LingBase 本地 API...");
+  const [status, setStatus] = useState("正在连接 Basevora API...");
   const [runtimeStatus, setRuntimeStatus] = useState<RuntimeStatusResponse | null>(null);
   const [automationStatus, setAutomationStatus] = useState<AutomationStatusResponse | null>(null);
+  const [billingPackages, setBillingPackages] = useState<BillingPackage[]>([]);
+  const [billingOrders, setBillingOrders] = useState<BillingOrder[]>([]);
+  const [latestBillingCheckout, setLatestBillingCheckout] = useState<BillingCheckout | null>(null);
+  const [pilotLeads, setPilotLeads] = useState<PilotLead[]>([]);
   const [notice, setNotice] = useState("");
   const [noticeTone, setNoticeTone] = useState<NoticeTone>("info");
   const [busy, setBusy] = useState("");
@@ -599,13 +664,42 @@ export function App() {
     }
   }
 
+  async function refreshBillingData() {
+    try {
+      setBillingPackages(await publicClient.listBillingPackages());
+    } catch {
+      setBillingPackages([]);
+    }
+
+    if (!platformSession && !controlPlaneToken) {
+      setBillingOrders([]);
+      return;
+    }
+
+    try {
+      setBillingOrders(await publicClient.listBillingOrders(20));
+    } catch {
+      setBillingOrders([]);
+    }
+  }
+
+  async function refreshPilotLeads() {
+    try {
+      setPilotLeads(await publicClient.listPilotLeads(50));
+    } catch {
+      setPilotLeads([]);
+    }
+  }
+
   useEffect(() => {
     publicClient
       .health()
       .then(async (health) => {
-        setStatus(`${health.service} ${health.version} is online`);
+        setStatus(`Basevora API ${health.version} is online`);
         setRuntimeStatus(await publicClient.runtimeStatus());
         setAutomationStatus(await publicClient.automationStatus());
+        await refreshBillingData();
+        await refreshPilotLeads();
         await refreshProjects();
       })
       .catch(() => {
@@ -636,6 +730,65 @@ export function App() {
     });
   }
 
+  async function handlePlatformSignIn(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    await runAction({
+      busyMessage: "Signing in to Basevora...",
+      successMessage: "Platform account signed in.",
+      errorMessage: "Platform sign in failed.",
+      action: async () => {
+        const session = await createClient({ baseUrl: apiUrl }).signInPlatformAccount({
+          email: platformEmail,
+          password: platformPassword
+        });
+        localStorage.setItem(platformSessionStorageKey, JSON.stringify(session));
+        setPlatformSession(session);
+        setPlatformPassword("");
+        const platformClient = createClient({ baseUrl: apiUrl, platformToken: session.accessToken });
+        const nextProjects = await platformClient.listProjects();
+        setProjects(nextProjects);
+        setSelectedProjectId(nextProjects[0]?.id ?? "");
+        setBillingOrders(await platformClient.listBillingOrders(20));
+      }
+    });
+  }
+
+  function handlePlatformSignOut() {
+    localStorage.removeItem(platformSessionStorageKey);
+    setPlatformSession(null);
+    setProjects([]);
+    setSelectedProjectId("");
+    setNewApiKey(null);
+    setApiKeyInput("");
+    setBillingOrders([]);
+    setLatestBillingCheckout(null);
+    showNotice("Platform account signed out.", "info");
+  }
+
+  async function handleCreatePlatformAccount(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!controlPlaneToken) {
+      showNotice("Control plane token is required to create platform accounts.", "error");
+      return;
+    }
+
+    await runAction({
+      busyMessage: "Creating platform account...",
+      successMessage: "Platform account created. The user can sign in now.",
+      errorMessage: "Platform account creation failed.",
+      action: async () => {
+        await createClient({ baseUrl: apiUrl, controlPlaneToken }).createPlatformAccount({
+          email: adminAccountEmail,
+          password: adminAccountPassword,
+          plan: adminAccountPlan
+        });
+        setAdminAccountEmail("");
+        setAdminAccountPassword("");
+        setAdminAccountPlan("free");
+      }
+    });
+  }
+
   async function handleCreateKey(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!selectedProjectId) {
@@ -652,6 +805,61 @@ export function App() {
         setNewApiKey(key);
         setApiKeyInput(key.rawKey);
         await refreshProjectData();
+      }
+    });
+  }
+
+  async function handleCreateBillingCheckout(packageId: string, provider: BillingPaymentProvider) {
+    if (!platformSession && !controlPlaneToken) {
+      showNotice("请先登录平台账号，再生成付款链接。", "info");
+      setActivePanel("billing");
+      return;
+    }
+
+    await runAction({
+      busyMessage: "正在生成付款链接...",
+      successMessage: "付款链接已生成，订单已进入待支付。",
+      errorMessage: "付款链接生成失败。",
+      action: async () => {
+        const checkout = await publicClient.createBillingCheckout({ packageId, provider });
+        setLatestBillingCheckout(checkout);
+        setBillingOrders(await publicClient.listBillingOrders(20));
+
+        if (checkout.payment.paymentUrl) {
+          window.open(checkout.payment.paymentUrl, "_blank", "noopener,noreferrer");
+        }
+      }
+    });
+  }
+
+  async function handleRefreshBillingOrders() {
+    await runAction({
+      busyMessage: "正在刷新账单订单...",
+      successMessage: "账单订单已刷新。",
+      errorMessage: "账单订单刷新失败。",
+      action: refreshBillingData
+    });
+  }
+
+  async function handleRefreshPilotLeads() {
+    await runAction({
+      busyMessage: "正在刷新试点线索...",
+      successMessage: "试点线索已刷新。",
+      errorMessage: "试点线索刷新失败。",
+      action: refreshPilotLeads
+    });
+  }
+
+  async function handleUpdatePilotLead(leadId: string, input: { status?: PilotLeadStatus; score?: number; notes?: string }) {
+    await runAction({
+      busyMessage: "正在更新线索...",
+      successMessage: "线索状态已更新。",
+      errorMessage: "线索更新失败。",
+      action: async () => {
+        const updated = await publicClient.updatePilotLead(leadId, input);
+        setPilotLeads((current) =>
+          current.map((lead) => (lead.id === updated.id ? updated : lead))
+        );
       }
     });
   }
@@ -721,6 +929,56 @@ export function App() {
           password: authPassword
         });
         setAuthSession(session);
+        await refreshAuthAuditLogs();
+      }
+    });
+  }
+
+  async function handleRequestPhoneCode() {
+    if (!selectedProjectId) {
+      showNotice("Create or select a project first.", "info");
+      return;
+    }
+
+    await runAction({
+      busyMessage: "Requesting phone code...",
+      successMessage: "Phone verification code sent.",
+      errorMessage: "Phone verification request failed.",
+      action: async () => {
+        const verification = await publicClient.requestPhoneVerification(selectedProjectId, {
+          phoneNumber: authPhoneNumber
+        });
+        setAuthPhoneCode(verification.verificationCode ?? "");
+        if (!verification.verificationCode) {
+          showNotice("Phone verification code requested. Check the configured SMS channel.", "info");
+        }
+        await refreshAuthAuditLogs();
+      }
+    });
+  }
+
+  async function handleConfirmPhoneCode() {
+    if (!selectedProjectId) {
+      showNotice("Create or select a project first.", "info");
+      return;
+    }
+    if (!authPhoneCode) {
+      showNotice("Request a phone verification code first.", "info");
+      return;
+    }
+
+    await runAction({
+      busyMessage: "Confirming phone code...",
+      successMessage: "Phone verified and signed in.",
+      errorMessage: "Phone verification confirm failed.",
+      action: async () => {
+        const session = await publicClient.confirmPhoneVerification(selectedProjectId, {
+          phoneNumber: authPhoneNumber,
+          code: authPhoneCode
+        });
+        setAuthSession(session);
+        setAuthPhoneCode("");
+        await refreshProjectData(selectedProjectId);
         await refreshAuthAuditLogs();
       }
     });
@@ -1139,60 +1397,21 @@ export function App() {
     { label: "认证", done: authUsers.length > 0, detail: `已创建 ${authUsers.length} 个测试用户。` },
     { label: "存储", done: buckets.length > 0, detail: `已加载 ${buckets.length} 个文件桶。` },
     { label: "AI 建表", done: Boolean(schemaPrompt), detail: "用中文业务描述生成建表提示。" },
+    {
+      label: "收款",
+      done: Boolean(runtimeStatus?.billing.alipayConfigured),
+      detail: runtimeStatus?.billing.alipayConfigured ? "支付宝付款链路已接入。" : "等待支付通道配置。"
+    },
     { label: "私有化", done: false, detail: "等待 Docker 环境跑完整验收。" }
   ];
-  const heroProofItems = [
-    {
-      label: "API 状态",
-      value: runtimeStatus ? "已连接" : "检查中",
-      detail: runtimeStatus ? `${runtimeStatus.warnings.length} 条上线提醒` : "等待本地 API 返回运行状态"
-    },
-    {
-      label: "最近完成",
-      value: automationStatus?.lastCompletedCommit.split(" ")[0] ?? "本地预览",
-      detail: automationStatus?.lastCompletedCommit ?? "尚未同步自动化运行记录"
-    },
-    {
-      label: "上线下一步",
-      value: automationStatus?.queue.find((item) => item.status === "running")?.label ?? "收集输入",
-      detail: automationStatus?.nextRecommendedAction ?? "等待创始人生产上线输入"
-    }
-  ];
-  const platformHighlights: Array<{ label: string; title: string; detail: string; icon: typeof ListChecks }> = [
-    {
-      label: "Build",
-      title: "后端能力一次接入",
-      detail: "项目、API 密钥、数据表、认证、文件存储和 SDK 放在同一个开发者工作台。",
-      icon: Database
-    },
-    {
-      label: "Automate",
-      title: "AI 员工持续推进",
-      detail: "队列、运行记录、审批门槛和交接日志让 AI 团队能接着干活。",
-      icon: Bot
-    },
-    {
-      label: "Deliver",
-      title: "从演示走到收款",
-      detail: "销售脚本、试点方案、合同收款清单和客户成功流程都能一键复制。",
-      icon: Layers
-    },
-    {
-      label: "Launch",
-      title: "上线阻塞清晰可见",
-      detail: "生产密钥、Docker、域名、支付、合同和服务商输入被拆成明确审批项。",
-      icon: Shield
-    }
-  ];
-
   return (
     <main className="shell">
       <aside className="sidebar">
         <div className="brand">
-          <div className="brand-mark">LB</div>
+          <div className="brand-mark">BV</div>
           <div>
-            <strong>LingBase</strong>
-            <span>中国团队的 AI 后端平台</span>
+            <strong>Basevora</strong>
+            <span>AI 产品团队的私有化后端平台</span>
           </div>
         </div>
 
@@ -1220,7 +1439,7 @@ export function App() {
         <header className="topbar">
           <div>
             <p>{status}</p>
-            <h1>LingBase 开发者平台</h1>
+            <h1>Basevora 开发者平台</h1>
           </div>
           <select value={selectedProjectId} onChange={(event) => setSelectedProjectId(event.target.value)}>
             <option value="">未选择项目</option>
@@ -1230,81 +1449,48 @@ export function App() {
           </select>
         </header>
 
-        <section className="platform-hero">
-          <div className="platform-hero-copy">
-            <span className="platform-eyebrow">AI-native backend cloud for China teams</span>
-            <h2>面向中国团队的 AI 应用后端与交付总控台</h2>
-            <p>
-              把数据、认证、文件、AI 自动化、客户试点、合同收款和上线交接放在同一个平台里，
-              让 AI 应用从 Demo 更快走到真实交付。
-            </p>
-            <div className="platform-hero-actions">
-              <button type="button" onClick={() => setActivePanel("quickstart")}>
-                <PlayCircle size={17} />
-                开始创建项目
-              </button>
-              <button type="button" className="secondary" onClick={() => setActivePanel("control")}>
-                <Activity size={17} />
-                查看 AI 总控台
-              </button>
-            </div>
-          </div>
-          <div className="platform-proof-panel">
-            <div className="platform-proof-header">
-              <span>Launch Readiness</span>
-              <strong>{automationStatus?.mode.toUpperCase() ?? "LOCAL"}</strong>
-            </div>
-            <div className="platform-proof-command">
-              <TerminalSquare size={16} />
-              <code>continue-lingbase-work</code>
-            </div>
-            <div className="platform-proof-grid">
-              {heroProofItems.map((item) => (
-                <article key={item.label}>
-                  <span>{item.label}</span>
-                  <strong>{item.value}</strong>
-                  <em>{item.detail}</em>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="platform-highlights" aria-label="LingBase platform capabilities">
-          {platformHighlights.map((item) => (
-            <article key={item.label}>
-              <div>
-                <item.icon size={18} />
-                <span>{item.label}</span>
-              </div>
-              <strong>{item.title}</strong>
-              <p>{item.detail}</p>
-            </article>
-          ))}
-        </section>
+        <PlatformAccountPanel
+          session={platformSession}
+          email={platformEmail}
+          password={platformPassword}
+          adminEmail={adminAccountEmail}
+          adminPassword={adminAccountPassword}
+          adminPlan={adminAccountPlan}
+          setEmail={setPlatformEmail}
+          setPassword={setPlatformPassword}
+          setAdminEmail={setAdminAccountEmail}
+          setAdminPassword={setAdminAccountPassword}
+          setAdminPlan={setAdminAccountPlan}
+          onSignIn={handlePlatformSignIn}
+          onSignOut={handlePlatformSignOut}
+          onCreateAccount={handleCreatePlatformAccount}
+          freeProjectLimit={runtimeStatus?.aiRelay.freeProjectLimit ?? 2}
+          projectCount={projects.length}
+          hasAdminFallback={Boolean(controlPlaneToken)}
+          disabled={Boolean(busy)}
+        />
 
         {notice ? <p className={`notice ${noticeTone}`}>{notice}</p> : null}
         {busy ? <p className="muted">{busy}</p> : null}
         {runtimeStatus ? <RuntimeStatusStrip runtimeStatus={runtimeStatus} /> : null}
 
-        <section className="quickstart">
-          <div className="quickstart-copy">
-            <p>Quickstart</p>
-            <h2>10 分钟搭好后端闭环</h2>
-            <span>面向小程序、企业微信、私有化客户项目：项目、密钥、认证、数据表、文件存储和 AI 建表放在一个控制台里。</span>
-          </div>
-          <div className="checklist">
-            {quickstartItems.map((item, index) => (
-              <article key={item.label} className={item.done ? "check-item done" : "check-item"}>
-                <CheckCircle2 size={18} />
-                <div>
-                  <strong>{index + 1}. {item.label}</strong>
-                  <span>{item.detail}</span>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
+        {activePanel === "overview" ? (
+          <ProjectOverviewPanel
+            selectedProject={selectedProject}
+            status={status}
+            runtimeStatus={runtimeStatus}
+            automationStatus={automationStatus}
+            quickstartItems={quickstartItems}
+            tables={tables}
+            authUsers={authUsers}
+            buckets={buckets}
+            apiKeys={apiKeys}
+            billingOrders={billingOrders}
+            setActivePanel={setActivePanel}
+            copyText={copyText}
+            disabled={Boolean(busy)}
+          />
+        ) : null}
 
         {activePanel === "quickstart" ? (
           <section className="grid">
@@ -1329,6 +1515,31 @@ export function App() {
               disabled={Boolean(busy)}
             />
           </section>
+        ) : null}
+
+        {activePanel === "guide" ? (
+          <OnboardingGuidePanel
+            selectedProject={selectedProject}
+            hasRuntimeKey={hasRuntimeKey}
+            tableCount={tables.length}
+            authUserCount={authUsers.length}
+            bucketCount={buckets.length}
+            alipayReady={Boolean(runtimeStatus?.billing.alipayConfigured)}
+            aiRelayReady={Boolean(runtimeStatus?.aiRelay.configured)}
+            setActivePanel={setActivePanel}
+            copyText={copyText}
+            disabled={Boolean(busy)}
+          />
+        ) : null}
+
+        {activePanel === "apiDocs" ? (
+          <ApiDocsPanel
+            selectedProject={selectedProject}
+            hasRuntimeKey={hasRuntimeKey}
+            setActivePanel={setActivePanel}
+            copyText={copyText}
+            disabled={Boolean(busy)}
+          />
         ) : null}
 
         {activePanel === "keys" ? (
@@ -1377,11 +1588,15 @@ export function App() {
             resetToken={authResetToken}
             verificationToken={authVerificationToken}
             newPassword={authNewPassword}
+            phoneNumber={authPhoneNumber}
+            phoneCode={authPhoneCode}
             setEmail={setAuthEmail}
             setPassword={setAuthPassword}
             setResetToken={setAuthResetToken}
             setVerificationToken={setAuthVerificationToken}
             setNewPassword={setAuthNewPassword}
+            setPhoneNumber={setAuthPhoneNumber}
+            setPhoneCode={setAuthPhoneCode}
             authConfig={authConfig}
             auditLogs={authAuditLogs}
             emailPasswordEnabled={authEmailPasswordEnabled}
@@ -1396,6 +1611,8 @@ export function App() {
             session={authSession}
             handleSignUp={handleSignUp}
             handleSignIn={handleSignIn}
+            handleRequestPhoneCode={handleRequestPhoneCode}
+            handleConfirmPhoneCode={handleConfirmPhoneCode}
             handleRefreshSession={handleRefreshSession}
             handleRequestPasswordReset={handleRequestPasswordReset}
             handleConfirmPasswordReset={handleConfirmPasswordReset}
@@ -1458,10 +1675,44 @@ export function App() {
           />
         ) : null}
 
+        {activePanel === "billing" ? (
+          <BillingPanel
+            packages={billingPackages}
+            orders={billingOrders}
+            latestCheckout={latestBillingCheckout}
+            runtimeStatus={runtimeStatus}
+            isSignedIn={Boolean(platformSession || controlPlaneToken)}
+            onCreateCheckout={handleCreateBillingCheckout}
+            onRefreshOrders={handleRefreshBillingOrders}
+            copyText={copyText}
+            disabled={Boolean(busy)}
+          />
+        ) : null}
+
+        {activePanel === "leads" ? (
+          <PilotLeadsPanel
+            leads={pilotLeads}
+            onRefresh={handleRefreshPilotLeads}
+            onUpdateLead={handleUpdatePilotLead}
+            disabled={Boolean(busy)}
+          />
+        ) : null}
+
         {activePanel === "control" ? (
           <AiControlPanel
             runtimeStatus={runtimeStatus}
             automationStatus={automationStatus}
+            copyText={copyText}
+            disabled={Boolean(busy)}
+          />
+        ) : null}
+
+        {activePanel === "settings" ? (
+          <ProjectSettingsPanel
+            apiUrl={apiUrl}
+            selectedProject={selectedProject}
+            apiKeys={apiKeys}
+            runtimeStatus={runtimeStatus}
             copyText={copyText}
             disabled={Boolean(busy)}
           />
@@ -1475,6 +1726,325 @@ export function App() {
         </section>
       </section>
     </main>
+  );
+}
+
+function ProjectOverviewPanel(props: {
+  selectedProject: LingBaseProject | undefined;
+  status: string;
+  runtimeStatus: RuntimeStatusResponse | null;
+  automationStatus: AutomationStatusResponse | null;
+  quickstartItems: Array<{ label: string; done: boolean; detail: string }>;
+  tables: AppTable[];
+  authUsers: AuthUser[];
+  buckets: StorageBucket[];
+  apiKeys: ProjectApiKey[];
+  billingOrders: BillingOrder[];
+  setActivePanel: (panel: Panel) => void;
+  copyText: (value: string) => Promise<void>;
+  disabled: boolean;
+}) {
+  const nextStep = props.quickstartItems.find((item) => !item.done);
+  const projectId = props.selectedProject?.id ?? "";
+  const paidOrders = props.billingOrders.filter((order) => order.status === "paid").length;
+  const nextActionPanel: Panel =
+    !props.selectedProject ? "quickstart" :
+    props.apiKeys.length === 0 ? "keys" :
+    props.tables.length === 0 ? "ai" :
+    props.authUsers.length === 0 ? "auth" :
+    props.buckets.length === 0 ? "storage" :
+    "apiDocs";
+
+  return (
+    <section className="project-overview">
+      <div className="overview-header panel">
+        <div>
+          <p>Project overview</p>
+          <h2>{props.selectedProject?.name ?? "先创建一个项目"}</h2>
+          <span>
+            {props.selectedProject
+              ? "从这里查看项目状态、复制配置、进入下一步。"
+              : "Basevora 的所有能力都挂在项目下：密钥、数据、认证、文件、AI 中转和支付。"}
+          </span>
+        </div>
+        <div className="overview-actions">
+          <button type="button" disabled={props.disabled} onClick={() => props.setActivePanel(nextActionPanel)}>
+            下一步
+            <ArrowRight size={17} />
+          </button>
+          <button type="button" className="secondary" disabled={props.disabled || !projectId} onClick={() => void props.copyText(projectId)}>
+            复制项目 ID
+          </button>
+        </div>
+      </div>
+
+      <div className="overview-metrics">
+        <MetricTile label="API" value={props.runtimeStatus ? "在线" : "检查中"} detail={props.status} />
+        <MetricTile label="API Keys" value={`${props.apiKeys.length}`} detail={props.apiKeys[0]?.prefix ?? "还没有项目密钥"} />
+        <MetricTile label="Database" value={`${props.tables.length}`} detail="业务数据表" />
+        <MetricTile label="Auth" value={`${props.authUsers.length}`} detail="测试用户" />
+        <MetricTile label="Storage" value={`${props.buckets.length}`} detail="文件桶" />
+        <MetricTile label="Billing" value={`${paidOrders}/${props.billingOrders.length}`} detail="已支付 / 总订单" />
+      </div>
+
+      <div className="overview-grid">
+        <section className="panel">
+          <div className="panel-heading">
+            <div>
+              <p>Setup path</p>
+              <h2>项目完成度</h2>
+            </div>
+            <button type="button" className="text-button" disabled={props.disabled} onClick={() => props.setActivePanel("guide")}>
+              打开教程
+            </button>
+          </div>
+          <div className="overview-checklist">
+            {props.quickstartItems.map((item, index) => (
+              <article key={item.label} className={item.done ? "overview-check done" : "overview-check"}>
+                <CheckCircle2 size={17} />
+                <div>
+                  <strong>{index + 1}. {item.label}</strong>
+                  <span>{item.detail}</span>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="panel">
+          <div className="panel-heading">
+            <div>
+              <p>Next action</p>
+              <h2>{nextStep ? `下一步：${nextStep.label}` : "项目基础流程已跑通"}</h2>
+            </div>
+            <ArrowRight size={20} />
+          </div>
+          <p className="overview-next-copy">
+            {nextStep?.detail ?? "现在可以进入 API 文档复制代码，或在账单支付里生成首批试点付款链接。"}
+          </p>
+          <div className="overview-action-list">
+            <button type="button" disabled={props.disabled} onClick={() => props.setActivePanel(nextActionPanel)}>继续下一步</button>
+            <button type="button" disabled={props.disabled} onClick={() => props.setActivePanel("apiDocs")}>查看 API 文档</button>
+            <button type="button" disabled={props.disabled} onClick={() => props.setActivePanel("settings")}>打开项目设置</button>
+          </div>
+        </section>
+      </div>
+
+      <div className="overview-system-grid">
+        {[
+          ["AI 中转", props.runtimeStatus?.aiRelay.configured ? "ready" : "pending", props.runtimeStatus?.aiRelay.provider ?? "none"],
+          ["短信", props.runtimeStatus?.sms.configured ? "ready" : "pending", props.runtimeStatus?.sms.provider ?? "none"],
+          ["邮件", props.runtimeStatus?.auth.smtpConfigured ? "ready" : "pending", props.runtimeStatus?.auth.deliveryProvider ?? "none"],
+          ["支付宝", props.runtimeStatus?.billing.alipayConfigured ? "ready" : "pending", "payment link"],
+          ["控制面", props.runtimeStatus?.controlPlane.tokenConfigured ? "protected" : "open", "admin"],
+          ["上线提醒", `${props.runtimeStatus?.warnings.length ?? 0}`, props.automationStatus?.mode ?? "local"]
+        ].map(([label, value, detail]) => (
+          <article key={label} className="overview-system-item">
+            <span>{label}</span>
+            <strong>{value}</strong>
+            <em>{detail}</em>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function ApiDocsPanel(props: {
+  selectedProject: LingBaseProject | undefined;
+  hasRuntimeKey: boolean;
+  setActivePanel: (panel: Panel) => void;
+  copyText: (value: string) => Promise<void>;
+  disabled: boolean;
+}) {
+  const projectId = props.selectedProject?.id ?? "your-project-id";
+  const snippets = [
+    {
+      label: "Install",
+      title: "安装 SDK",
+      body: "npm install @lingbase/sdk-js"
+    },
+    {
+      label: "Client",
+      title: "初始化客户端",
+      body: [
+        "import { createClient } from \"@lingbase/sdk-js\";",
+        "",
+        "const lingbase = createClient({",
+        "  baseUrl: \"https://basevora.tokenaicloud.com/api\",",
+        "  apiKey: process.env.LINGBASE_API_KEY",
+        "});"
+      ].join("\n")
+    },
+    {
+      label: "Database",
+      title: "查询数据",
+      body: `const rows = await lingbase.from("${projectId}", "app_todos").select({ limit: 20 });`
+    },
+    {
+      label: "Database",
+      title: "插入数据",
+      body: [
+        `const row = await lingbase.from("${projectId}", "app_todos").insert({`,
+        "  title: \"上线第一个客户项目\",",
+        "  completed: false",
+        "});"
+      ].join("\n")
+    },
+    {
+      label: "Auth",
+      title: "账号登录",
+      body: [
+        `const session = await lingbase.signIn("${projectId}", {`,
+        "  email: \"user@example.com\",",
+        "  password: \"password123\"",
+        "});"
+      ].join("\n")
+    },
+    {
+      label: "AI relay",
+      title: "调用 AI 中转",
+      body: [
+        `const completion = await lingbase.createChatCompletion("${projectId}", {`,
+        "  model: \"deepseek-chat\",",
+        "  messages: [{ role: \"user\", content: \"总结这个客户项目\" }]",
+        "});"
+      ].join("\n")
+    },
+    {
+      label: "curl",
+      title: "健康检查",
+      body: "curl https://basevora.tokenaicloud.com/api/health"
+    }
+  ];
+
+  return (
+    <section className="api-docs">
+      <div className="docs-header panel">
+        <div>
+          <p>API docs</p>
+          <h2>复制即用的接入代码</h2>
+          <span>{props.hasRuntimeKey ? "当前项目已具备调试密钥，可以开始接入。" : "先创建并验证项目 API Key，再把下面代码放进服务端。"}</span>
+        </div>
+        <div className="overview-actions">
+          <button type="button" disabled={props.disabled} onClick={() => props.setActivePanel("keys")}>管理 API Key</button>
+          <button type="button" className="secondary" disabled={props.disabled} onClick={() => props.setActivePanel("settings")}>项目设置</button>
+        </div>
+      </div>
+
+      <div className="docs-grid">
+        {snippets.map((snippet) => (
+          <article key={`${snippet.label}-${snippet.title}`} className="panel guide-copy-card">
+            <div className="panel-heading">
+              <div>
+                <p>{snippet.label}</p>
+                <h2>{snippet.title}</h2>
+              </div>
+              <button type="button" className="text-button" disabled={props.disabled} onClick={() => void props.copyText(snippet.body)}>
+                复制
+              </button>
+            </div>
+            <pre>{snippet.body}</pre>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function ProjectSettingsPanel(props: {
+  apiUrl: string;
+  selectedProject: LingBaseProject | undefined;
+  apiKeys: ProjectApiKey[];
+  runtimeStatus: RuntimeStatusResponse | null;
+  copyText: (value: string) => Promise<void>;
+  disabled: boolean;
+}) {
+  const projectId = props.selectedProject?.id ?? "";
+  const envSnippet = [
+    `LINGBASE_API_URL=${props.apiUrl}`,
+    `LINGBASE_PROJECT_ID=${projectId || "your-project-id"}`,
+    "LINGBASE_API_KEY=lb_live_xxx"
+  ].join("\n");
+
+  return (
+    <section className="settings-layout">
+      <div className="panel">
+        <div className="panel-heading">
+          <div>
+            <p>Settings</p>
+            <h2>项目配置</h2>
+          </div>
+          <Settings size={20} />
+        </div>
+        <div className="settings-list">
+          {([
+            ["API Base URL", props.apiUrl],
+            ["Project ID", projectId || "未选择项目"],
+            ["Project name", props.selectedProject?.name ?? "未选择项目"],
+            ["Region", props.selectedProject?.region ?? "local"],
+            ["Status", props.selectedProject?.status ?? "unknown"]
+          ] satisfies Array<[string, string]>).map(([label, value]) => (
+            <article key={label}>
+              <span>{label}</span>
+              <code>{value}</code>
+              <button type="button" disabled={props.disabled || !value || value === "未选择项目"} onClick={() => void props.copyText(value)}>
+                复制
+              </button>
+            </article>
+          ))}
+        </div>
+      </div>
+
+      <div className="panel guide-copy-card">
+        <div className="panel-heading">
+          <div>
+            <p>Environment</p>
+            <h2>服务端环境变量</h2>
+          </div>
+          <button type="button" className="text-button" disabled={props.disabled} onClick={() => void props.copyText(envSnippet)}>
+            复制
+          </button>
+        </div>
+        <pre>{envSnippet}</pre>
+      </div>
+
+      <div className="panel">
+        <div className="panel-heading">
+          <div>
+            <p>Keys</p>
+            <h2>项目密钥说明</h2>
+          </div>
+          <KeyRound size={20} />
+        </div>
+        <div className="settings-key-list">
+          {props.apiKeys.length === 0 ? <EmptyState text="当前项目还没有可管理的 API Key。" /> : null}
+          {props.apiKeys.map((key) => (
+            <article key={key.id}>
+              <strong>{key.name}</strong>
+              <span>{key.prefix}</span>
+              <em>{key.lastUsedAt ? `last used ${key.lastUsedAt}` : "not used yet"}</em>
+            </article>
+          ))}
+        </div>
+      </div>
+
+      <div className="panel">
+        <div className="panel-heading">
+          <div>
+            <p>Production</p>
+            <h2>生产注意事项</h2>
+          </div>
+          <Shield size={20} />
+        </div>
+        <div className="settings-note-list">
+          <article>API Key 只放服务端，不放进浏览器源码。</article>
+          <article>AI 调用走 Basevora 中转，不直接暴露上游 TokenAI 密钥。</article>
+          <article>支付宝可用于首批付费试点，微信支付自动回调完成前不做公开承诺。</article>
+          <article>当前控制面 {props.runtimeStatus?.controlPlane.tokenConfigured ? "已保护" : "需要保护"}。</article>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -4626,6 +5196,13 @@ function AiControlPanel(props: {
                   </div>
                   <em>runtime</em>
                 </article>
+                <article className="project-item">
+                  <div>
+                    <strong>SMS provider</strong>
+                    <span>{props.runtimeStatus.sms.provider}</span>
+                  </div>
+                  <em>{props.runtimeStatus.sms.configured ? "ready" : "off"}</em>
+                </article>
                 {activeWarnings.length === 0 ? <EmptyState text="No runtime warnings reported." /> : null}
                 {activeWarnings.map((warning) => (
                   <article key={warning} className="project-item">
@@ -4660,12 +5237,17 @@ function MetricTile(props: { label: string; value: string; detail: string }) {
 function RuntimeStatusStrip(props: { runtimeStatus: RuntimeStatusResponse }) {
   const authMode = props.runtimeStatus.auth.returnTestTokens ? "测试令牌开启" : "测试令牌关闭";
   const warningCount = props.runtimeStatus.warnings.length;
+  const controlPlaneMode = props.runtimeStatus.controlPlane.tokenConfigured ? "控制面已保护" : "控制面本地开放";
 
   return (
     <section className={warningCount > 0 ? "runtime-strip warning" : "runtime-strip"}>
       <Shield size={18} />
       <span>认证 {authMode}</span>
+      <span>{controlPlaneMode}</span>
       <span>通知通道 {props.runtimeStatus.auth.deliveryProvider}</span>
+      <span>SMS {props.runtimeStatus.sms.provider}</span>
+      <span>支付宝 {props.runtimeStatus.billing.alipayConfigured ? "ready" : "off"}</span>
+      <span>微信支付 {props.runtimeStatus.billing.wechatPayConfigured ? "ready" : "pending"}</span>
       {props.runtimeStatus.auth.deliveryProvider === "webhook" ? (
         <span>Webhook {props.runtimeStatus.auth.deliveryWebhookConfigured ? "已配置" : "未配置"}</span>
       ) : null}
@@ -4677,6 +5259,595 @@ function RuntimeStatusStrip(props: { runtimeStatus: RuntimeStatusResponse }) {
         {Math.round(props.runtimeStatus.rateLimit.authEmailWindowMs / 1000)}s
       </span>
       <strong>{warningCount > 0 ? `${warningCount} 条上线提醒` : "生产配置已收敛"}</strong>
+    </section>
+  );
+}
+
+function PlatformAccountPanel(props: {
+  session: PlatformSession | null;
+  email: string;
+  password: string;
+  adminEmail: string;
+  adminPassword: string;
+  adminPlan: "free" | "paid" | "private" | "enterprise";
+  setEmail: (value: string) => void;
+  setPassword: (value: string) => void;
+  setAdminEmail: (value: string) => void;
+  setAdminPassword: (value: string) => void;
+  setAdminPlan: (value: "free" | "paid" | "private" | "enterprise") => void;
+  onSignIn: (event: FormEvent<HTMLFormElement>) => void;
+  onSignOut: () => void;
+  onCreateAccount: (event: FormEvent<HTMLFormElement>) => void;
+  freeProjectLimit: number;
+  projectCount: number;
+  hasAdminFallback: boolean;
+  disabled: boolean;
+}) {
+  if (props.session) {
+    return (
+      <section className="account-bar">
+        <div>
+          <span>Platform account</span>
+          <strong>{props.session.account.email}</strong>
+        </div>
+        <div>
+          <span>Plan</span>
+          <strong>{props.session.account.plan}</strong>
+        </div>
+        <div>
+          <span>Free projects</span>
+          <strong>{Math.min(props.projectCount, props.freeProjectLimit)} / {props.freeProjectLimit}</strong>
+        </div>
+        <button type="button" onClick={props.onSignOut} disabled={props.disabled}>Sign out</button>
+      </section>
+    );
+  }
+
+  return (
+    <section className="account-panel">
+      <div className="account-login-copy">
+        <span>Platform login</span>
+        <strong>Sign in to use the free project quota</strong>
+        <p>{props.hasAdminFallback ? "Admin account creation is available below." : "Ask an admin to create your account first."}</p>
+      </div>
+      <form onSubmit={props.onSignIn} className="account-form">
+        <input
+          type="email"
+          value={props.email}
+          onChange={(event) => props.setEmail(event.target.value)}
+          placeholder="you@example.com"
+          autoComplete="email"
+        />
+        <input
+          type="password"
+          value={props.password}
+          onChange={(event) => props.setPassword(event.target.value)}
+          placeholder="Password"
+          autoComplete="current-password"
+        />
+        <button type="submit" disabled={props.disabled || !props.email || !props.password}>Sign in</button>
+      </form>
+      {props.hasAdminFallback ? (
+        <form onSubmit={props.onCreateAccount} className="account-admin-form">
+          <div>
+            <span>Admin</span>
+            <strong>Create account</strong>
+          </div>
+          <input
+            type="email"
+            value={props.adminEmail}
+            onChange={(event) => props.setAdminEmail(event.target.value)}
+            placeholder="new-user@example.com"
+            autoComplete="off"
+          />
+          <input
+            type="password"
+            value={props.adminPassword}
+            onChange={(event) => props.setAdminPassword(event.target.value)}
+            placeholder="At least 8 characters"
+            autoComplete="new-password"
+          />
+          <select
+            value={props.adminPlan}
+            onChange={(event) => props.setAdminPlan(event.target.value as typeof props.adminPlan)}
+          >
+            <option value="free">free</option>
+            <option value="paid">paid</option>
+            <option value="private">private</option>
+            <option value="enterprise">enterprise</option>
+          </select>
+          <button type="submit" disabled={props.disabled || !props.adminEmail || props.adminPassword.length < 8}>
+            Create
+          </button>
+        </form>
+      ) : null}
+    </section>
+  );
+}
+
+function formatCny(amountCents: number) {
+  return new Intl.NumberFormat("zh-CN", {
+    style: "currency",
+    currency: "CNY",
+    maximumFractionDigits: 0
+  }).format(amountCents / 100);
+}
+
+function PilotLeadsPanel(props: {
+  leads: PilotLead[];
+  onRefresh: () => void;
+  onUpdateLead: (leadId: string, input: { status?: PilotLeadStatus; score?: number; notes?: string }) => void;
+  disabled: boolean;
+}) {
+  const statusLabel: Record<PilotLeadStatus, string> = {
+    new: "新线索",
+    qualified: "已筛选",
+    contacted: "已联系",
+    won: "已成交",
+    lost: "暂不合适"
+  };
+  const statusCounts = props.leads.reduce<Record<PilotLeadStatus, number>>(
+    (counts, lead) => {
+      counts[lead.status] += 1;
+      return counts;
+    },
+    { new: 0, qualified: 0, contacted: 0, won: 0, lost: 0 }
+  );
+
+  return (
+    <section className="panel leads-panel">
+      <div className="panel-heading">
+        <div>
+          <p>Lead operations</p>
+          <h2>试点线索</h2>
+        </div>
+        <button type="button" className="text-button" disabled={props.disabled} onClick={props.onRefresh}>
+          刷新
+        </button>
+      </div>
+
+      <div className="leads-summary">
+        {(["new", "qualified", "contacted", "won", "lost"] as PilotLeadStatus[]).map((status) => (
+          <span key={status}>
+            <strong>{statusCounts[status]}</strong>
+            {statusLabel[status]}
+          </span>
+        ))}
+      </div>
+
+      {props.leads.length === 0 ? (
+        <EmptyState text="公开申请页提交后，线索会进入这里。先看联系渠道、项目阶段和主要痛点，再决定是否约启动沟通。" />
+      ) : null}
+
+      <div className="lead-list">
+        {props.leads.map((lead) => (
+          <article key={lead.id} className="lead-item">
+            <div className="lead-main">
+              <div>
+                <span className={`status-pill ${lead.status === "won" ? "ready" : lead.status === "lost" ? "pending" : ""}`}>
+                  {statusLabel[lead.status]}
+                </span>
+                <h3>{lead.company || lead.name || lead.contact}</h3>
+                <p>{lead.mainPain}</p>
+              </div>
+              <dl>
+                <div><dt>联系</dt><dd>{lead.contact}</dd></div>
+                <div><dt>类型</dt><dd>{lead.projectType}</dd></div>
+                <div><dt>阶段</dt><dd>{lead.currentStage}</dd></div>
+                <div><dt>来源</dt><dd>{lead.sourcePath ?? "public form"}</dd></div>
+                <div><dt>时间</dt><dd>{new Date(lead.createdAt).toLocaleString("zh-CN")}</dd></div>
+              </dl>
+            </div>
+            <div className="lead-actions">
+              <select
+                value={lead.status}
+                disabled={props.disabled}
+                onChange={(event) =>
+                  props.onUpdateLead(lead.id, { status: event.target.value as PilotLeadStatus })
+                }
+              >
+                {(["new", "qualified", "contacted", "won", "lost"] as PilotLeadStatus[]).map((status) => (
+                  <option key={status} value={status}>{statusLabel[status]}</option>
+                ))}
+              </select>
+              <button type="button" disabled={props.disabled} onClick={() => props.onUpdateLead(lead.id, { status: "contacted" })}>
+                标记已联系
+              </button>
+              <button type="button" className="secondary" disabled={props.disabled} onClick={() => props.onUpdateLead(lead.id, { status: "won", score: 100 })}>
+                标记成交
+              </button>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function BillingPanel(props: {
+  packages: BillingPackage[];
+  orders: BillingOrder[];
+  latestCheckout: BillingCheckout | null;
+  runtimeStatus: RuntimeStatusResponse | null;
+  isSignedIn: boolean;
+  onCreateCheckout: (packageId: string, provider: BillingPaymentProvider) => void;
+  onRefreshOrders: () => void;
+  copyText: (value: string) => Promise<void>;
+  disabled: boolean;
+}) {
+  const alipayReady = Boolean(props.runtimeStatus?.billing.alipayConfigured);
+  const wechatReady = Boolean(props.runtimeStatus?.billing.wechatPayConfigured);
+  const pilotScopeTemplate = [
+    "Basevora 30 天付费试点范围",
+    "",
+    "客户：",
+    "项目：",
+    "负责人：",
+    "试点周期：30 天",
+    "试点金额：",
+    "",
+    "一、试点目标",
+    "- ",
+    "",
+    "二、本轮范围",
+    "- ",
+    "",
+    "三、不包含范围",
+    "- ",
+    "",
+    "四、成功指标",
+    "- ",
+    "",
+    "五、双方负责人",
+    "- 客户侧：",
+    "- Basevora：",
+    "",
+    "六、付款和启动",
+    "- 付款方式：支付宝付款链接",
+    "- 启动条件：付款完成后安排启动会",
+    "- 启动会时间："
+  ].join("\n");
+  const paymentMessageTemplate = [
+    "我这边先按我们确认的 30 天试点范围生成付款链接。",
+    "",
+    "付款完成后，我们约一次 30 分钟启动会，把试点目标、账号、数据边界、交付节奏和第一周任务确认下来。",
+    "",
+    "付款链接："
+  ].join("\n");
+  const kickoffChecklistTemplate = [
+    "试点启动会清单",
+    "",
+    "1. 确认试点目标和成功指标",
+    "2. 确认第一周要接入的项目",
+    "3. 确认账号、域名、短信、邮件、OSS、AI 中转或支付的配置边界",
+    "4. 确认不包含的能力",
+    "5. 确认每周复盘时间",
+    "6. 确认客户侧负责人和 Basevora 负责人",
+    "7. 确认风险和回滚方式"
+  ].join("\n");
+  const weeklyReviewTemplate = [
+    "Basevora 付费试点周复盘",
+    "",
+    "本周目标：",
+    "已完成：",
+    "阻塞：",
+    "客户侧需要配合：",
+    "Basevora 下周动作：",
+    "是否影响试点成功指标："
+  ].join("\n");
+  const orderStatusLabel: Record<BillingOrder["status"], string> = {
+    pending: "待支付",
+    paid: "已支付",
+    closed: "已关闭",
+    failed: "失败"
+  };
+
+  return (
+    <section className="billing-layout">
+      <div className="panel billing-main">
+        <div className="panel-heading">
+          <div>
+            <p>Commercial checkout</p>
+            <h2>账单支付</h2>
+          </div>
+          <CreditCard size={20} />
+        </div>
+
+        <div className="billing-status-row">
+          <span className={alipayReady ? "status-pill ready" : "status-pill"}>支付宝 {alipayReady ? "可用" : "未配置"}</span>
+          <span className={wechatReady ? "status-pill ready" : "status-pill pending"}>微信支付 {wechatReady ? "可用" : "待启用"}</span>
+          <span className={props.isSignedIn ? "status-pill ready" : "status-pill pending"}>
+            平台账号 {props.isSignedIn ? "已登录" : "待登录"}
+          </span>
+        </div>
+
+        {!props.isSignedIn ? <EmptyState text="先登录平台账号，再为客户生成付款链接和订单记录。" /> : null}
+        {props.packages.length === 0 ? <EmptyState text="正在等待 API 返回可售套餐。" /> : null}
+
+        <div className="billing-packages">
+          {props.packages.map((billingPackage) => (
+            <article key={billingPackage.id} className="billing-package">
+              <div>
+                <span>{billingPackage.id.includes("founder") ? "Founder pilot" : "Paid pilot"}</span>
+                <strong>{billingPackage.name}</strong>
+                <p>{billingPackage.description}</p>
+              </div>
+              <div className="billing-price-row">
+                <strong>{formatCny(billingPackage.amountCents)}</strong>
+                <button
+                  type="button"
+                  disabled={props.disabled || !props.isSignedIn || !alipayReady}
+                  onClick={() => props.onCreateCheckout(billingPackage.id, "alipay")}
+                >
+                  生成支付宝链接
+                </button>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        {props.latestCheckout ? (
+          <article className="billing-checkout">
+            <div>
+              <span>最新付款链接</span>
+              <strong>{formatCny(props.latestCheckout.order.amountCents)} · {orderStatusLabel[props.latestCheckout.order.status]}</strong>
+              <code>{props.latestCheckout.order.outTradeNo}</code>
+            </div>
+            <div className="button-row">
+              {props.latestCheckout.payment.paymentUrl ? (
+                <button
+                  type="button"
+                  disabled={props.disabled}
+                  onClick={() => window.open(props.latestCheckout!.payment.paymentUrl, "_blank", "noopener,noreferrer")}
+                >
+                  <ExternalLink size={16} />
+                  打开支付页
+                </button>
+              ) : null}
+              <button
+                type="button"
+                className="secondary"
+                disabled={props.disabled}
+                onClick={() => void props.copyText(props.latestCheckout?.order.outTradeNo ?? "")}
+              >
+                复制订单号
+              </button>
+            </div>
+          </article>
+        ) : null}
+      </div>
+
+      <div className="panel billing-orders">
+        <div className="panel-heading">
+          <div>
+            <p>Orders</p>
+            <h2>最近订单</h2>
+          </div>
+          <button type="button" className="text-button" disabled={props.disabled || !props.isSignedIn} onClick={props.onRefreshOrders}>
+            刷新
+          </button>
+        </div>
+
+        {props.orders.length === 0 ? <EmptyState text="生成付款链接后，订单会出现在这里。" /> : null}
+        <div className="billing-order-list">
+          {props.orders.map((order) => (
+            <article key={order.id} className="billing-order">
+              <div>
+                <strong>{formatCny(order.amountCents)}</strong>
+                <span>{order.provider === "alipay" ? "支付宝" : "微信支付"} · {orderStatusLabel[order.status]}</span>
+                <code>{order.outTradeNo}</code>
+              </div>
+              <em>{new Date(order.createdAt).toLocaleString("zh-CN")}</em>
+            </article>
+          ))}
+        </div>
+      </div>
+
+      <div className="panel pilot-close-panel">
+        <div className="panel-heading">
+          <div>
+            <p>Founder-led pilot</p>
+            <h2>首批试点成交助手</h2>
+          </div>
+          <ListChecks size={20} />
+        </div>
+        <div className="pilot-close-flow">
+          {[
+            ["筛选", "确认真实项目、负责人、交付痛点和 30 天目标。"],
+            ["定范围", "只承诺本轮要跑通的后端、AI 中转、存储、短信或支付链路。"],
+            ["收款", "在本页生成支付宝付款链接，付款后再启动交付。"],
+            ["复盘", "每周记录完成项、阻塞和是否影响成功指标。"]
+          ].map(([label, detail]) => (
+            <article key={label}>
+              <strong>{label}</strong>
+              <span>{detail}</span>
+            </article>
+          ))}
+        </div>
+        <div className="pilot-close-actions">
+          <button type="button" disabled={props.disabled} onClick={() => void props.copyText(pilotScopeTemplate)}>
+            复制试点范围
+          </button>
+          <button type="button" disabled={props.disabled} onClick={() => void props.copyText(paymentMessageTemplate)}>
+            复制付款话术
+          </button>
+          <button type="button" disabled={props.disabled} onClick={() => void props.copyText(kickoffChecklistTemplate)}>
+            复制启动清单
+          </button>
+          <button type="button" disabled={props.disabled} onClick={() => void props.copyText(weeklyReviewTemplate)}>
+            复制周复盘
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function OnboardingGuidePanel(props: {
+  selectedProject: LingBaseProject | undefined;
+  hasRuntimeKey: boolean;
+  tableCount: number;
+  authUserCount: number;
+  bucketCount: number;
+  aiRelayReady: boolean;
+  alipayReady: boolean;
+  setActivePanel: (panel: Panel) => void;
+  copyText: (value: string) => Promise<void>;
+  disabled: boolean;
+}) {
+  const projectId = props.selectedProject?.id ?? "your-project-id";
+  const sdkInstallSnippet = "npm install @lingbase/sdk-js";
+  const apiKeySnippet = [
+    "import { createClient } from \"@lingbase/sdk-js\";",
+    "",
+    "const lingbase = createClient({",
+    "  baseUrl: \"https://basevora.tokenaicloud.com/api\",",
+    "  apiKey: process.env.LINGBASE_API_KEY",
+    "});"
+  ].join("\n");
+  const querySnippet = [
+    `const rows = await lingbase.from("${projectId}", "app_todos").select({ limit: 20 });`,
+    "console.log(rows);"
+  ].join("\n");
+  const aiRelaySnippet = [
+    `const completion = await lingbase.createChatCompletion("${projectId}", {`,
+    "  model: \"deepseek-chat\",",
+    "  messages: [{ role: \"user\", content: \"用一句话总结我的产品\" }]",
+    "});"
+  ].join("\n");
+  const steps = [
+    {
+      label: "1",
+      title: "创建项目",
+      done: Boolean(props.selectedProject),
+      detail: props.selectedProject ? `当前项目：${props.selectedProject.name}` : "先创建一个业务项目，后续所有密钥、表、认证和文件都挂在项目下面。",
+      panel: "quickstart" as Panel,
+      action: "去创建项目"
+    },
+    {
+      label: "2",
+      title: "拿到 API 密钥",
+      done: props.hasRuntimeKey,
+      detail: props.hasRuntimeKey ? "已经有可用于 SDK 调试的项目密钥。" : "创建或粘贴项目 API Key，再点验证，确认后端可以访问。",
+      panel: "keys" as Panel,
+      action: "管理密钥"
+    },
+    {
+      label: "3",
+      title: "生成业务数据表",
+      done: props.tableCount > 0,
+      detail: props.tableCount > 0 ? `已加载 ${props.tableCount} 张表。` : "用模板或 AI 建表，从门店会员、私域订单、工单或知识库场景开始。",
+      panel: "ai" as Panel,
+      action: "用模板建表"
+    },
+    {
+      label: "4",
+      title: "跑通认证和文件",
+      done: props.authUserCount > 0 || props.bucketCount > 0,
+      detail: `认证用户 ${props.authUserCount} 个，文件桶 ${props.bucketCount} 个。先跑一个验证码/账号登录，再测上传下载。`,
+      panel: props.authUserCount > 0 ? "storage" as Panel : "auth" as Panel,
+      action: props.authUserCount > 0 ? "测试文件" : "测试认证"
+    },
+    {
+      label: "5",
+      title: "接入 AI 中转",
+      done: props.aiRelayReady,
+      detail: props.aiRelayReady ? "TokenAI 中转已可用，用户侧不需要暴露上游模型密钥。" : "生产中转暂未就绪时，不要把上游密钥给前端。",
+      panel: "control" as Panel,
+      action: "查看状态"
+    },
+    {
+      label: "6",
+      title: "生成付款链接",
+      done: props.alipayReady,
+      detail: props.alipayReady ? "支付宝收款链路已配置，可为付费试点生成付款链接。" : "先完成支付配置，再开放付费试点付款。",
+      panel: "billing" as Panel,
+      action: "去账单支付"
+    }
+  ];
+  const nextStep = steps.find((step) => !step.done) ?? steps[steps.length - 1]!;
+
+  return (
+    <section className="onboarding-guide">
+      <div className="guide-hero panel">
+        <div>
+          <p>Guided setup</p>
+          <h2>照着这 6 步跑通第一个项目</h2>
+          <span>
+            不需要先理解所有概念。先建项目、拿密钥、建表、验证认证和文件，再接 AI 中转和付款链接。
+          </span>
+        </div>
+        <button type="button" disabled={props.disabled} onClick={() => props.setActivePanel(nextStep.panel)}>
+          下一步：{nextStep.action}
+          <ArrowRight size={17} />
+        </button>
+      </div>
+
+      <div className="guide-steps">
+        {steps.map((step) => (
+          <article key={step.title} className={step.done ? "guide-step done" : "guide-step"}>
+            <div className="guide-step-index">{step.done ? "✓" : step.label}</div>
+            <div>
+              <strong>{step.title}</strong>
+              <span>{step.detail}</span>
+            </div>
+            <button type="button" disabled={props.disabled} onClick={() => props.setActivePanel(step.panel)}>
+              {step.action}
+            </button>
+          </article>
+        ))}
+      </div>
+
+      <div className="guide-copy-grid">
+        <article className="panel guide-copy-card">
+          <div className="panel-heading">
+            <div>
+              <p>Install</p>
+              <h2>安装 SDK</h2>
+            </div>
+            <button type="button" className="text-button" disabled={props.disabled} onClick={() => void props.copyText(sdkInstallSnippet)}>
+              复制
+            </button>
+          </div>
+          <pre>{sdkInstallSnippet}</pre>
+        </article>
+        <article className="panel guide-copy-card">
+          <div className="panel-heading">
+            <div>
+              <p>Client</p>
+              <h2>初始化客户端</h2>
+            </div>
+            <button type="button" className="text-button" disabled={props.disabled} onClick={() => void props.copyText(apiKeySnippet)}>
+              复制
+            </button>
+          </div>
+          <pre>{apiKeySnippet}</pre>
+        </article>
+        <article className="panel guide-copy-card">
+          <div className="panel-heading">
+            <div>
+              <p>Database</p>
+              <h2>读取数据</h2>
+            </div>
+            <button type="button" className="text-button" disabled={props.disabled} onClick={() => void props.copyText(querySnippet)}>
+              复制
+            </button>
+          </div>
+          <pre>{querySnippet}</pre>
+        </article>
+        <article className="panel guide-copy-card">
+          <div className="panel-heading">
+            <div>
+              <p>AI relay</p>
+              <h2>调用 AI 中转</h2>
+            </div>
+            <button type="button" className="text-button" disabled={props.disabled} onClick={() => void props.copyText(aiRelaySnippet)}>
+              复制
+            </button>
+          </div>
+          <pre>{aiRelaySnippet}</pre>
+        </article>
+      </div>
     </section>
   );
 }
@@ -4787,11 +5958,15 @@ function AuthPanel(props: {
   resetToken: string;
   verificationToken: string;
   newPassword: string;
+  phoneNumber: string;
+  phoneCode: string;
   setEmail: (value: string) => void;
   setPassword: (value: string) => void;
   setResetToken: (value: string) => void;
   setVerificationToken: (value: string) => void;
   setNewPassword: (value: string) => void;
+  setPhoneNumber: (value: string) => void;
+  setPhoneCode: (value: string) => void;
   authConfig: ProjectAuthConfig | null;
   auditLogs: AuthAuditLog[];
   emailPasswordEnabled: boolean;
@@ -4806,6 +5981,8 @@ function AuthPanel(props: {
   session: AuthSession | null;
   handleSignUp: (event: FormEvent<HTMLFormElement>) => void;
   handleSignIn: () => void;
+  handleRequestPhoneCode: () => void;
+  handleConfirmPhoneCode: () => void;
   handleRefreshSession: () => void;
   handleRequestPasswordReset: () => void;
   handleConfirmPasswordReset: () => void;
@@ -4843,6 +6020,23 @@ function AuthPanel(props: {
         </form>
         {!props.hasProject ? <EmptyState text="Create or select a project to test Auth." /> : null}
         {props.session ? <code className="inline-code">{props.session.accessToken.slice(0, 48)}...</code> : null}
+      </div>
+      <div className="panel">
+        <div className="panel-heading">
+          <div>
+            <p>Phone OTP</p>
+            <h2>SMS Sign In</h2>
+          </div>
+        </div>
+        <div className="stack">
+          <input value={props.phoneNumber} onChange={(event) => props.setPhoneNumber(event.target.value)} placeholder="Phone number" />
+          <input value={props.phoneCode} onChange={(event) => props.setPhoneCode(event.target.value)} placeholder="SMS code" />
+          <div className="button-row">
+            <button type="button" disabled={authDisabled} onClick={props.handleRequestPhoneCode}>Send code</button>
+            <button type="button" disabled={authDisabled || !props.phoneCode} onClick={props.handleConfirmPhoneCode}>Confirm code</button>
+          </div>
+          <p className="muted">Production sends via Tencent Cloud SMS; local mode can return the code directly.</p>
+        </div>
       </div>
       <div className="panel">
         <div className="panel-heading">
@@ -4936,8 +6130,8 @@ function AuthPanel(props: {
           {props.users.map((user) => (
             <article key={user.id} className="project-item">
               <div>
-                <strong>{user.email}</strong>
-                <span>{user.emailVerifiedAt ? "verified" : "unverified"} · {user.id}</span>
+                <strong>{user.phoneNumber ?? user.email}</strong>
+                <span>{user.phoneVerifiedAt ? "phone verified" : user.emailVerifiedAt ? "email verified" : "unverified"} · {user.id}</span>
               </div>
               <div className="item-actions">
                 <em>{user.status}</em>
