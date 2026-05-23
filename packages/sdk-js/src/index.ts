@@ -1,5 +1,12 @@
 import type {
   AuthSession,
+  AiChatCompletionInput,
+  AiRelayUsageRecord,
+  AiRelayUsageSummary,
+  BillingCheckout,
+  BillingOrder,
+  BillingPackage,
+  CreateBillingCheckoutInput,
   AuthAuditLog,
   AutomationStatusResponse,
   AuthUser,
@@ -10,13 +17,20 @@ import type {
   CreateProjectInput,
   CreateStorageBucketInput,
   CreateStorageObjectInput,
+  CreatePlatformAccountInput,
+  CreatePilotLeadInput,
   CreateDownloadUrlInput,
   CreateUploadUrlInput,
   HealthResponse,
   LingBaseProject,
+  PilotLead,
+  PlatformAccount,
+  PlatformSession,
+  PlatformSignInInput,
   ProjectApiKey,
   ProjectAuthConfig,
   RequestedEmailVerification,
+  RequestedPhoneVerification,
   RequestedPasswordReset,
   RuntimeStatusResponse,
   StorageBucket,
@@ -24,12 +38,15 @@ import type {
   SignedDownloadUrl,
   SignedUploadUrl,
   UpdateAuthUserInput,
-  UpdateProjectAuthConfigInput
+  UpdateProjectAuthConfigInput,
+  UpdatePilotLeadInput
 } from "@lingbase/shared";
 
 export interface LingBaseClientOptions {
   baseUrl: string;
   apiKey?: string;
+  controlPlaneToken?: string;
+  platformToken?: string;
 }
 
 export interface TableSelectOptions {
@@ -99,10 +116,14 @@ export class TableQueryBuilder {
 export class LingBaseClient {
   private readonly baseUrl: string;
   private readonly apiKey?: string;
+  private readonly controlPlaneToken?: string;
+  private readonly platformToken?: string;
 
   constructor(options: LingBaseClientOptions) {
     this.baseUrl = options.baseUrl.replace(/\/$/, "");
     this.apiKey = options.apiKey;
+    this.controlPlaneToken = options.controlPlaneToken;
+    this.platformToken = options.platformToken;
   }
 
   async health(): Promise<HealthResponse> {
@@ -149,6 +170,70 @@ export class LingBaseClient {
   async createProject(input: CreateProjectInput): Promise<LingBaseProject> {
     const response = await this.request<{ data: LingBaseProject }>("/v0/projects", {
       method: "POST",
+      body: JSON.stringify(input)
+    });
+    return response.data;
+  }
+
+  async createPlatformAccount(input: CreatePlatformAccountInput): Promise<PlatformAccount> {
+    const response = await this.request<{ data: PlatformAccount }>("/v0/platform/accounts", {
+      method: "POST",
+      body: JSON.stringify(input)
+    });
+    return response.data;
+  }
+
+  async signInPlatformAccount(input: PlatformSignInInput): Promise<PlatformSession> {
+    const response = await this.request<{ data: PlatformSession }>("/v0/platform/signin", {
+      method: "POST",
+      body: JSON.stringify(input)
+    });
+    return response.data;
+  }
+
+  async getPlatformAccount(): Promise<PlatformAccount> {
+    const response = await this.request<{ data: PlatformAccount }>("/v0/platform/me");
+    return response.data;
+  }
+
+  async listBillingPackages(): Promise<BillingPackage[]> {
+    const response = await this.request<{ data: BillingPackage[] }>("/v0/billing/packages");
+    return response.data;
+  }
+
+  async createBillingCheckout(input: CreateBillingCheckoutInput): Promise<BillingCheckout> {
+    const response = await this.request<{ data: BillingCheckout }>("/v0/billing/checkout", {
+      method: "POST",
+      body: JSON.stringify(input)
+    });
+    return response.data;
+  }
+
+  async listBillingOrders(limit = 50): Promise<BillingOrder[]> {
+    const response = await this.request<{ data: BillingOrder[] }>(
+      `/v0/billing/orders?limit=${encodeURIComponent(String(limit))}`
+    );
+    return response.data;
+  }
+
+  async createPilotLead(input: CreatePilotLeadInput): Promise<PilotLead> {
+    const response = await this.request<{ data: PilotLead }>("/v0/public/pilot-leads", {
+      method: "POST",
+      body: JSON.stringify(input)
+    });
+    return response.data;
+  }
+
+  async listPilotLeads(limit = 50): Promise<PilotLead[]> {
+    const response = await this.request<{ data: PilotLead[] }>(
+      `/v0/pilot-leads?limit=${encodeURIComponent(String(limit))}`
+    );
+    return response.data;
+  }
+
+  async updatePilotLead(leadId: string, input: UpdatePilotLeadInput): Promise<PilotLead> {
+    const response = await this.request<{ data: PilotLead }>(`/v0/pilot-leads/${leadId}`, {
+      method: "PATCH",
       body: JSON.stringify(input)
     });
     return response.data;
@@ -255,6 +340,34 @@ export class LingBaseClient {
   ): Promise<AuthSession> {
     const response = await this.request<{ data: AuthSession }>(
       `/v0/projects/${projectId}/auth/signin`,
+      {
+        method: "POST",
+        body: JSON.stringify(input)
+      }
+    );
+    return response.data;
+  }
+
+  async requestPhoneVerification(
+    projectId: string,
+    input: { phoneNumber: string }
+  ): Promise<RequestedPhoneVerification> {
+    const response = await this.request<{ data: RequestedPhoneVerification }>(
+      `/v0/projects/${projectId}/auth/phone-code/request`,
+      {
+        method: "POST",
+        body: JSON.stringify(input)
+      }
+    );
+    return response.data;
+  }
+
+  async confirmPhoneVerification(
+    projectId: string,
+    input: { phoneNumber: string; code: string }
+  ): Promise<AuthSession> {
+    const response = await this.request<{ data: AuthSession }>(
+      `/v0/projects/${projectId}/auth/phone-code/confirm`,
       {
         method: "POST",
         body: JSON.stringify(input)
@@ -451,6 +564,23 @@ export class LingBaseClient {
     return response.data.prompt;
   }
 
+  async createChatCompletion(projectId: string, input: AiChatCompletionInput): Promise<unknown> {
+    return this.request<unknown>(`/v0/projects/${projectId}/ai/chat/completions`, {
+      method: "POST",
+      body: JSON.stringify(input)
+    });
+  }
+
+  async getAiRelayUsage(
+    projectId: string,
+    limit = 50
+  ): Promise<{ summary: AiRelayUsageSummary; requests: AiRelayUsageRecord[] }> {
+    const response = await this.request<{
+      data: { summary: AiRelayUsageSummary; requests: AiRelayUsageRecord[] };
+    }>(`/v0/projects/${projectId}/ai/usage?limit=${encodeURIComponent(String(limit))}`);
+    return response.data;
+  }
+
   async deleteObject(projectId: string, bucketName: string, path: string): Promise<void> {
     await this.request<void>(
       `/v0/projects/${projectId}/storage/buckets/${bucketName}/objects?path=${encodeURIComponent(path)}`,
@@ -461,13 +591,24 @@ export class LingBaseClient {
   }
 
   async request<T>(path: string, init: RequestInit = {}): Promise<T> {
+    const headers = new Headers(init.headers);
+
+    if (this.apiKey) {
+      headers.set("authorization", `Bearer ${this.apiKey}`);
+    }
+    if (this.controlPlaneToken) {
+      headers.set("x-lingbase-control-plane-token", this.controlPlaneToken);
+    }
+    if (this.platformToken) {
+      headers.set("x-basevora-platform-token", this.platformToken);
+    }
+    if (init.body !== undefined && !headers.has("content-type")) {
+      headers.set("content-type", "application/json");
+    }
+
     const response = await fetch(`${this.baseUrl}${path}`, {
       ...init,
-      headers: {
-        "content-type": "application/json",
-        ...(this.apiKey ? { authorization: `Bearer ${this.apiKey}` } : {}),
-        ...init.headers
-      }
+      headers
     });
 
     if (!response.ok) {

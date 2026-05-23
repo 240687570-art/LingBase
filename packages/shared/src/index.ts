@@ -5,6 +5,7 @@ export interface LingBaseProject {
   name: string;
   region: "local" | "cn-north" | "cn-east";
   status: ProjectStatus;
+  ownerAccountId?: string;
   createdAt: string;
 }
 
@@ -34,6 +35,111 @@ export interface CreateProjectInput {
   region?: LingBaseProject["region"];
 }
 
+export interface PlatformAccount {
+  id: string;
+  email: string;
+  role: "user" | "admin";
+  status: "active" | "disabled";
+  plan: "free" | "paid" | "private" | "enterprise";
+  createdAt: string;
+  lastSignInAt?: string;
+}
+
+export interface CreatePlatformAccountInput {
+  email: string;
+  password: string;
+  role?: PlatformAccount["role"];
+  plan?: PlatformAccount["plan"];
+}
+
+export interface PlatformSignInInput {
+  email: string;
+  password: string;
+}
+
+export interface PlatformSession {
+  account: PlatformAccount;
+  accessToken: string;
+  expiresAt: string;
+}
+
+export type BillingPaymentProvider = "wechat" | "alipay";
+export type BillingOrderStatus = "pending" | "paid" | "closed" | "failed";
+
+export interface BillingPackage {
+  id: string;
+  name: string;
+  amountCents: number;
+  currency: "CNY";
+  description: string;
+}
+
+export interface BillingOrder {
+  id: string;
+  accountId: string;
+  packageId: string;
+  provider: BillingPaymentProvider;
+  outTradeNo: string;
+  amountCents: number;
+  currency: "CNY";
+  status: BillingOrderStatus;
+  paymentUrl?: string;
+  codeUrl?: string;
+  providerTradeNo?: string;
+  paidAt?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateBillingCheckoutInput {
+  provider: BillingPaymentProvider;
+  packageId?: string;
+}
+
+export interface BillingCheckout {
+  order: BillingOrder;
+  payment: {
+    provider: BillingPaymentProvider;
+    mode: "redirect" | "native_qr";
+    paymentUrl?: string;
+    codeUrl?: string;
+  };
+}
+
+export type PilotLeadStatus = "new" | "qualified" | "contacted" | "won" | "lost";
+
+export interface PilotLead {
+  id: string;
+  name?: string;
+  company?: string;
+  contact: string;
+  projectType: string;
+  currentStage: string;
+  mainPain: string;
+  sourcePath?: string;
+  status: PilotLeadStatus;
+  score?: number;
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreatePilotLeadInput {
+  name?: string;
+  company?: string;
+  contact: string;
+  projectType: string;
+  currentStage: string;
+  mainPain: string;
+  sourcePath?: string;
+}
+
+export interface UpdatePilotLeadInput {
+  status?: PilotLeadStatus;
+  score?: number;
+  notes?: string;
+}
+
 export interface CreateApiKeyInput {
   name: string;
 }
@@ -50,10 +156,31 @@ export interface RuntimeStatusResponse {
   version: string;
   auth: {
     returnTestTokens: boolean;
-    deliveryProvider: "dev-log" | "none" | "webhook";
+    deliveryProvider: "dev-log" | "none" | "webhook" | "smtp";
     deliveryWebhookConfigured: boolean;
     deliveryWebhookMaxAttempts: number;
     deliveryWebhookRetryDelayMs: number;
+    smtpConfigured: boolean;
+  };
+  sms: {
+    provider: "none" | "tencent-cloud";
+    configured: boolean;
+    sdkAppIdConfigured: boolean;
+    signNameConfigured: boolean;
+    templateIdConfigured: boolean;
+  };
+  aiRelay: {
+    provider: "none" | "tokenai";
+    configured: boolean;
+    requiredForHosted: boolean;
+    rateLimitMax: number;
+    rateLimitWindowMs: number;
+    freeMonthlyTokenLimit: number;
+    freeProjectLimit: number;
+  };
+  billing: {
+    wechatPayConfigured: boolean;
+    alipayConfigured: boolean;
   };
   rateLimit: {
     provider: "memory" | "redis";
@@ -62,7 +189,53 @@ export interface RuntimeStatusResponse {
     authRefreshMax: number;
     authRefreshWindowMs: number;
   };
+  controlPlane: {
+    tokenConfigured: boolean;
+  };
   warnings: string[];
+}
+
+export interface AiChatMessage {
+  role: "system" | "user" | "assistant" | "tool";
+  content: string;
+  name?: string;
+}
+
+export interface AiChatCompletionInput {
+  model?: string;
+  messages: AiChatMessage[];
+  temperature?: number;
+  max_tokens?: number;
+  response_format?: Record<string, unknown>;
+  tools?: unknown[];
+  tool_choice?: unknown;
+  [key: string]: unknown;
+}
+
+export interface AiRelayUsageRecord {
+  id: string;
+  projectId: string;
+  accountId?: string;
+  provider: "tokenai";
+  model?: string;
+  status: "success" | "upstream_error";
+  upstreamStatus?: number;
+  promptTokensEstimate: number;
+  completionTokensEstimate: number;
+  totalTokensEstimate: number;
+  latencyMs: number;
+  errorCode?: string;
+  createdAt: string;
+}
+
+export interface AiRelayUsageSummary {
+  projectId: string;
+  requestCount: number;
+  successCount: number;
+  upstreamErrorCount: number;
+  promptTokensEstimate: number;
+  completionTokensEstimate: number;
+  totalTokensEstimate: number;
 }
 
 export interface AutomationStaffMember {
@@ -319,10 +492,12 @@ export interface AuthUser {
   id: string;
   projectId: string;
   email: string;
+  phoneNumber?: string;
   status: "active" | "disabled";
   createdAt: string;
   lastSignInAt?: string;
   emailVerifiedAt?: string;
+  phoneVerifiedAt?: string;
 }
 
 export interface UpdateAuthUserInput {
@@ -383,6 +558,21 @@ export interface ConfirmEmailVerificationInput {
   verificationToken: string;
 }
 
+export interface RequestPhoneVerificationInput {
+  phoneNumber: string;
+}
+
+export interface RequestedPhoneVerification {
+  ok: true;
+  verificationCode?: string;
+  expiresAt?: string;
+}
+
+export interface ConfirmPhoneVerificationInput {
+  phoneNumber: string;
+  code: string;
+}
+
 export interface ProjectAuthConfig {
   projectId: string;
   emailPasswordEnabled: boolean;
@@ -414,7 +604,10 @@ export type AuthAuditAction =
   | "auth.password_reset.failed"
   | "auth.email_verification.requested"
   | "auth.email_verification.confirmed"
-  | "auth.email_verification.failed";
+  | "auth.email_verification.failed"
+  | "auth.phone_verification.requested"
+  | "auth.phone_verification.confirmed"
+  | "auth.phone_verification.failed";
 
 export interface AuthAuditLog {
   id: string;

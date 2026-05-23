@@ -30,6 +30,28 @@ create table if not exists lingbase_control.ai_provider_configs (
   created_at timestamptz not null default now()
 );
 
+create table if not exists lingbase_control.pilot_leads (
+  id text primary key,
+  name text,
+  company text,
+  contact text not null,
+  project_type text not null,
+  current_stage text not null,
+  main_pain text not null,
+  source_path text,
+  status text not null default 'new',
+  score integer,
+  notes text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists pilot_leads_created_idx
+  on lingbase_control.pilot_leads (created_at desc);
+
+create index if not exists pilot_leads_status_created_idx
+  on lingbase_control.pilot_leads (status, created_at desc);
+
 create table if not exists lingbase_control.auth_users (
   id text primary key,
   project_id text not null references lingbase_control.projects(id) on delete cascade,

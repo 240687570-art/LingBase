@@ -1,4 +1,5 @@
 import { createHmac, randomUUID } from "node:crypto";
+import nodemailer, { type Transporter } from "nodemailer";
 import type { ApiConfig } from "./config.js";
 
 export interface AuthDeliveryMessage {
@@ -151,6 +152,104 @@ class WebhookAuthNotificationProvider implements AuthNotificationProvider {
   }
 }
 
+class SmtpAuthNotificationProvider implements AuthNotificationProvider {
+  private readonly transporter: Transporter;
+
+  constructor(
+    private readonly config: ApiConfig,
+    private readonly logger: AuthNotificationLogger
+  ) {
+    this.transporter = nodemailer.createTransport({
+      host: config.authSmtpHost,
+      port: config.authSmtpPort,
+      secure: config.authSmtpSecure,
+      auth:
+        config.authSmtpUser && config.authSmtpPassword
+          ? {
+              user: config.authSmtpUser,
+              pass: config.authSmtpPassword
+            }
+          : undefined
+    });
+  }
+
+  async sendPasswordReset(input: AuthDeliveryMessage): Promise<void> {
+    await this.sendMail(input, {
+      subject: "Basevora password reset",
+      title: "Reset your Basevora password",
+      body: [
+        "Use this code to reset your password:",
+        input.token,
+        input.expiresAt ? `This code expires at ${input.expiresAt}.` : undefined
+      ].filter(Boolean) as string[]
+    });
+  }
+
+  async sendEmailVerification(input: AuthDeliveryMessage): Promise<void> {
+    await this.sendMail(input, {
+      subject: "Verify your Basevora email",
+      title: "Verify your Basevora email",
+      body: [
+        "Use this code to verify your email address:",
+        input.token,
+        input.expiresAt ? `This code expires at ${input.expiresAt}.` : undefined
+      ].filter(Boolean) as string[]
+    });
+  }
+
+  private async sendMail(
+    input: AuthDeliveryMessage,
+    message: { subject: string; title: string; body: string[] }
+  ): Promise<void> {
+    if (!this.config.authSmtpHost || !this.config.authEmailFrom) {
+      this.logger.warn?.(
+        { projectId: input.projectId, email: input.email },
+        "Auth SMTP delivery is not configured."
+      );
+      return;
+    }
+
+    try {
+      await this.transporter.sendMail({
+        from: this.config.authEmailFrom,
+        replyTo: this.config.authEmailReplyTo,
+        to: input.email,
+        subject: message.subject,
+        text: [message.title, "", ...message.body].join("\n"),
+        html: renderAuthEmail(message.title, message.body)
+      });
+    } catch (error) {
+      this.logger.warn?.(
+        { projectId: input.projectId, email: input.email, error },
+        "Auth SMTP delivery failed."
+      );
+    }
+  }
+}
+
+function renderAuthEmail(title: string, body: string[]): string {
+  const escapeHtml = (value: string) =>
+    value
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;");
+
+  return [
+    "<!doctype html>",
+    "<html>",
+    "<body style=\"font-family: Arial, sans-serif; color: #102427; line-height: 1.6;\">",
+    `<h1 style=\"font-size: 22px;\">${escapeHtml(title)}</h1>`,
+    ...body.map((line) =>
+      line.startsWith("lb_")
+        ? `<p style=\"font-size: 24px; font-weight: 700; letter-spacing: 1px;\">${escapeHtml(line)}</p>`
+        : `<p>${escapeHtml(line)}</p>`
+    ),
+    "</body>",
+    "</html>"
+  ].join("");
+}
+
 function delay(ms: number): Promise<void> {
   if (ms <= 0) {
     return Promise.resolve();
@@ -175,6 +274,10 @@ export function createAuthNotificationProvider(
       config.authDeliveryWebhookRetryDelayMs,
       logger
     );
+  }
+
+  if (config.authDeliveryProvider === "smtp") {
+    return new SmtpAuthNotificationProvider(config, logger);
   }
 
   return new DevLogAuthNotificationProvider(logger);

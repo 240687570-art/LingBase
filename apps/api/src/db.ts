@@ -19,8 +19,90 @@ export async function ensureControlPlaneSchema(pool: Pool): Promise<void> {
       name text not null,
       region text not null default 'local',
       status text not null default 'active',
+      owner_account_id text,
       created_at timestamptz not null default now()
     );
+
+    create table if not exists lingbase_control.platform_accounts (
+      id text primary key,
+      email text not null,
+      password_hash text not null,
+      role text not null default 'user',
+      status text not null default 'active',
+      plan text not null default 'free',
+      created_at timestamptz not null default now(),
+      last_sign_in_at timestamptz
+    );
+
+    create unique index if not exists platform_accounts_email_idx
+      on lingbase_control.platform_accounts (lower(email));
+
+    create table if not exists lingbase_control.platform_sessions (
+      id text primary key,
+      account_id text not null references lingbase_control.platform_accounts(id) on delete cascade,
+      token_hash text not null,
+      created_at timestamptz not null default now(),
+      expires_at timestamptz not null,
+      revoked_at timestamptz
+    );
+
+    create unique index if not exists platform_sessions_token_hash_idx
+      on lingbase_control.platform_sessions (token_hash);
+
+    alter table lingbase_control.projects
+      add column if not exists owner_account_id text;
+
+    alter table lingbase_control.projects
+      drop constraint if exists projects_owner_account_id_fkey;
+
+    alter table lingbase_control.projects
+      add constraint projects_owner_account_id_fkey
+      foreign key (owner_account_id) references lingbase_control.platform_accounts(id) on delete set null;
+
+    create index if not exists projects_owner_account_idx
+      on lingbase_control.projects (owner_account_id, created_at desc);
+
+    create table if not exists lingbase_control.billing_orders (
+      id text primary key,
+      account_id text not null references lingbase_control.platform_accounts(id) on delete cascade,
+      package_id text not null,
+      provider text not null,
+      out_trade_no text not null unique,
+      amount_cents integer not null,
+      currency text not null default 'CNY',
+      status text not null default 'pending',
+      payment_url text,
+      code_url text,
+      provider_trade_no text,
+      paid_at timestamptz,
+      created_at timestamptz not null default now(),
+      updated_at timestamptz not null default now()
+    );
+
+    create index if not exists billing_orders_account_created_idx
+      on lingbase_control.billing_orders (account_id, created_at desc);
+
+    create table if not exists lingbase_control.pilot_leads (
+      id text primary key,
+      name text,
+      company text,
+      contact text not null,
+      project_type text not null,
+      current_stage text not null,
+      main_pain text not null,
+      source_path text,
+      status text not null default 'new',
+      score integer,
+      notes text,
+      created_at timestamptz not null default now(),
+      updated_at timestamptz not null default now()
+    );
+
+    create index if not exists pilot_leads_created_idx
+      on lingbase_control.pilot_leads (created_at desc);
+
+    create index if not exists pilot_leads_status_created_idx
+      on lingbase_control.pilot_leads (status, created_at desc);
 
     create table if not exists lingbase_control.project_api_keys (
       id text primary key,
@@ -45,6 +127,28 @@ export async function ensureControlPlaneSchema(pool: Pool): Promise<void> {
       created_at timestamptz not null default now()
     );
 
+    create table if not exists lingbase_control.ai_relay_requests (
+      id text primary key,
+      project_id text not null references lingbase_control.projects(id) on delete cascade,
+      account_id text references lingbase_control.platform_accounts(id) on delete set null,
+      provider text not null,
+      model text,
+      status text not null,
+      upstream_status integer,
+      prompt_tokens_estimate integer not null default 0,
+      completion_tokens_estimate integer not null default 0,
+      total_tokens_estimate integer not null default 0,
+      latency_ms integer not null default 0,
+      error_code text,
+      created_at timestamptz not null default now()
+    );
+
+    create index if not exists ai_relay_requests_project_created_idx
+      on lingbase_control.ai_relay_requests (project_id, created_at desc);
+
+    create index if not exists ai_relay_requests_account_created_idx
+      on lingbase_control.ai_relay_requests (account_id, created_at desc);
+
     create table if not exists lingbase_control.auth_users (
       id text primary key,
       project_id text not null references lingbase_control.projects(id) on delete cascade,
@@ -53,14 +157,26 @@ export async function ensureControlPlaneSchema(pool: Pool): Promise<void> {
       status text not null default 'active',
       created_at timestamptz not null default now(),
       last_sign_in_at timestamptz,
-      email_verified_at timestamptz
+      email_verified_at timestamptz,
+      phone_number text,
+      phone_verified_at timestamptz
     );
 
     alter table lingbase_control.auth_users
       add column if not exists email_verified_at timestamptz;
 
+    alter table lingbase_control.auth_users
+      add column if not exists phone_number text;
+
+    alter table lingbase_control.auth_users
+      add column if not exists phone_verified_at timestamptz;
+
     create unique index if not exists auth_users_project_email_idx
       on lingbase_control.auth_users (project_id, lower(email));
+
+    create unique index if not exists auth_users_project_phone_idx
+      on lingbase_control.auth_users (project_id, phone_number)
+      where phone_number is not null;
 
     create table if not exists lingbase_control.project_auth_configs (
       project_id text primary key references lingbase_control.projects(id) on delete cascade,
@@ -126,6 +242,22 @@ export async function ensureControlPlaneSchema(pool: Pool): Promise<void> {
 
     create unique index if not exists auth_email_verification_tokens_hash_idx
       on lingbase_control.auth_email_verification_tokens (token_hash);
+
+    create table if not exists lingbase_control.auth_phone_verification_codes (
+      id text primary key,
+      project_id text not null references lingbase_control.projects(id) on delete cascade,
+      phone_number text not null,
+      code_hash text not null,
+      created_at timestamptz not null default now(),
+      expires_at timestamptz not null,
+      used_at timestamptz
+    );
+
+    create unique index if not exists auth_phone_verification_codes_hash_idx
+      on lingbase_control.auth_phone_verification_codes (code_hash);
+
+    create index if not exists auth_phone_verification_codes_project_phone_idx
+      on lingbase_control.auth_phone_verification_codes (project_id, phone_number, created_at desc);
 
     create table if not exists lingbase_control.storage_buckets (
       id text primary key,

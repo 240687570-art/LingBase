@@ -45,7 +45,28 @@ test("runtime status reads operational warnings", async () => {
             deliveryProvider: "dev-log",
             deliveryWebhookConfigured: false,
             deliveryWebhookMaxAttempts: 3,
-            deliveryWebhookRetryDelayMs: 250
+            deliveryWebhookRetryDelayMs: 250,
+            smtpConfigured: false
+          },
+          sms: {
+            provider: "none",
+            configured: false,
+            sdkAppIdConfigured: false,
+            signNameConfigured: false,
+            templateIdConfigured: false
+          },
+          aiRelay: {
+            provider: "none",
+            configured: false,
+            requiredForHosted: false,
+            rateLimitMax: 20,
+            rateLimitWindowMs: 60000,
+            freeMonthlyTokenLimit: 100000,
+            freeProjectLimit: 2
+          },
+          billing: {
+            wechatPayConfigured: false,
+            alipayConfigured: false
           },
           rateLimit: {
             provider: "memory",
@@ -53,6 +74,9 @@ test("runtime status reads operational warnings", async () => {
             authEmailWindowMs: 60000,
             authRefreshMax: 30,
             authRefreshWindowMs: 60000
+          },
+          controlPlane: {
+            tokenConfigured: false
           },
           warnings: ["Auth is in local development mode."]
         }
@@ -68,7 +92,282 @@ test("runtime status reads operational warnings", async () => {
     const status = await client.runtimeStatus();
 
     assert.equal(status.auth.deliveryProvider, "dev-log");
+    assert.equal(status.controlPlane.tokenConfigured, false);
     assert.deepEqual(status.warnings, ["Auth is in local development mode."]);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("client sends chat completion through project AI relay endpoint", async () => {
+  const requests: Array<{ url: string; method?: string; body?: BodyInit | null; headers: Headers }> = [];
+  const originalFetch = globalThis.fetch;
+
+  globalThis.fetch = async (input, init) => {
+    requests.push({
+      url: String(input),
+      method: init?.method,
+      body: init?.body,
+      headers: new Headers(init?.headers)
+    });
+    return new Response(JSON.stringify({ id: "chatcmpl_test", choices: [] }), {
+      status: 200,
+      headers: { "content-type": "application/json" }
+    });
+  };
+
+  try {
+    const client = createClient({ baseUrl: "http://localhost:4300", apiKey: "lb_secret_test" });
+    const response = await client.createChatCompletion("proj_123", {
+      messages: [{ role: "user", content: "hello" }]
+    });
+
+    assert.match(requests[0]!.url, /\/v0\/projects\/proj_123\/ai\/chat\/completions$/);
+    assert.equal(requests[0]?.method, "POST");
+    assert.equal(requests[0]?.headers.get("authorization"), "Bearer lb_secret_test");
+    assert.deepEqual(response, { id: "chatcmpl_test", choices: [] });
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("client reads AI relay usage ledger", async () => {
+  const requested: string[] = [];
+  const originalFetch = globalThis.fetch;
+
+  globalThis.fetch = async (input) => {
+    requested.push(String(input));
+    return new Response(
+      JSON.stringify({
+        data: {
+          summary: {
+            projectId: "proj_123",
+            requestCount: 1,
+            successCount: 1,
+            upstreamErrorCount: 0,
+            promptTokensEstimate: 4,
+            completionTokensEstimate: 3,
+            totalTokensEstimate: 7
+          },
+          requests: [
+            {
+              id: "aireq_test",
+              projectId: "proj_123",
+              provider: "tokenai",
+              status: "success",
+              promptTokensEstimate: 4,
+              completionTokensEstimate: 3,
+              totalTokensEstimate: 7,
+              latencyMs: 25,
+              createdAt: "2026-05-21T00:00:00.000Z"
+            }
+          ]
+        }
+      }),
+      {
+        status: 200,
+        headers: { "content-type": "application/json" }
+      }
+    );
+  };
+
+  try {
+    const client = createClient({ baseUrl: "http://localhost:4300", apiKey: "lb_secret_test" });
+    const usage = await client.getAiRelayUsage("proj_123", 10);
+
+    assert.match(requested[0]!, /\/v0\/projects\/proj_123\/ai\/usage\?limit=10$/);
+    assert.equal(usage.summary.totalTokensEstimate, 7);
+    assert.equal(usage.requests[0]?.id, "aireq_test");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("client sends control plane token header when configured", async () => {
+  const headers: Headers[] = [];
+  const originalFetch = globalThis.fetch;
+
+  globalThis.fetch = async (_input, init) => {
+    headers.push(new Headers(init?.headers));
+    return new Response(JSON.stringify({ data: [] }), {
+      status: 200,
+      headers: { "content-type": "application/json" }
+    });
+  };
+
+  try {
+    const client = createClient({
+      baseUrl: "http://localhost:4300",
+      controlPlaneToken: "control-secret"
+    });
+    await client.listProjects();
+
+    assert.equal(headers[0]?.get("x-lingbase-control-plane-token"), "control-secret");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("client sends platform token header when configured", async () => {
+  const headers: Headers[] = [];
+  const originalFetch = globalThis.fetch;
+
+  globalThis.fetch = async (_input, init) => {
+    headers.push(new Headers(init?.headers));
+    return new Response(JSON.stringify({ data: { id: "acct_test", email: "founder@example.com" } }), {
+      status: 200,
+      headers: { "content-type": "application/json" }
+    });
+  };
+
+  try {
+    const client = createClient({
+      baseUrl: "http://localhost:4300",
+      platformToken: "platform-secret"
+    });
+    await client.getPlatformAccount();
+
+    assert.equal(headers[0]?.get("x-basevora-platform-token"), "platform-secret");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("client creates billing checkout with platform token", async () => {
+  const requests: Array<{ url: string; method?: string; headers: Headers; body?: BodyInit | null }> = [];
+  const originalFetch = globalThis.fetch;
+
+  globalThis.fetch = async (input, init) => {
+    requests.push({
+      url: String(input),
+      method: init?.method,
+      headers: new Headers(init?.headers),
+      body: init?.body
+    });
+    return new Response(
+      JSON.stringify({
+        data: {
+          order: {
+            id: "bill_test",
+            accountId: "acct_test",
+            packageId: "pilot_30d_standard",
+            provider: "alipay",
+            outTradeNo: "bv_test",
+            amountCents: 980000,
+            currency: "CNY",
+            status: "pending",
+            paymentUrl: "https://openapi.alipay.com/gateway.do?sign=test",
+            createdAt: "2026-05-22T00:00:00.000Z",
+            updatedAt: "2026-05-22T00:00:00.000Z"
+          },
+          payment: {
+            provider: "alipay",
+            mode: "redirect",
+            paymentUrl: "https://openapi.alipay.com/gateway.do?sign=test"
+          }
+        }
+      }),
+      {
+        status: 200,
+        headers: { "content-type": "application/json" }
+      }
+    );
+  };
+
+  try {
+    const client = createClient({
+      baseUrl: "http://localhost:4300",
+      platformToken: "platform-secret"
+    });
+    const checkout = await client.createBillingCheckout({
+      provider: "alipay",
+      packageId: "pilot_30d_standard"
+    });
+
+    assert.match(requests[0]!.url, /\/v0\/billing\/checkout$/);
+    assert.equal(requests[0]?.method, "POST");
+    assert.equal(requests[0]?.headers.get("x-basevora-platform-token"), "platform-secret");
+    assert.equal(checkout.order.amountCents, 980000);
+    assert.equal(checkout.payment.mode, "redirect");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("client submits public pilot leads and manages admin lead status", async () => {
+  const requests: Array<{ url: string; method?: string; headers: Headers; body?: BodyInit | null }> = [];
+  const originalFetch = globalThis.fetch;
+
+  globalThis.fetch = async (input, init) => {
+    requests.push({
+      url: String(input),
+      method: init?.method,
+      headers: new Headers(init?.headers),
+      body: init?.body
+    });
+
+    const lead = {
+      id: "lead_test",
+      contact: "founder@example.com",
+      projectType: "AI app",
+      currentStage: "Demo ready",
+      mainPain: "Need China-ready backend",
+      status: "new",
+      createdAt: "2026-05-22T00:00:00.000Z",
+      updatedAt: "2026-05-22T00:00:00.000Z"
+    };
+
+    return new Response(JSON.stringify({ data: String(input).includes("/v0/pilot-leads?") ? [lead] : lead }), {
+      status: init?.method === "POST" ? 201 : 200,
+      headers: { "content-type": "application/json" }
+    });
+  };
+
+  try {
+    const publicClient = createClient({ baseUrl: "http://localhost:4300" });
+    const adminClient = createClient({
+      baseUrl: "http://localhost:4300",
+      controlPlaneToken: "control-secret"
+    });
+
+    await publicClient.createPilotLead({
+      contact: "founder@example.com",
+      projectType: "AI app",
+      currentStage: "Demo ready",
+      mainPain: "Need China-ready backend"
+    });
+    const leads = await adminClient.listPilotLeads(20);
+    await adminClient.updatePilotLead("lead_test", { status: "contacted", score: 80 });
+
+    assert.match(requests[0]!.url, /\/v0\/public\/pilot-leads$/);
+    assert.equal(requests[0]?.method, "POST");
+    assert.equal(requests[0]?.headers.has("x-lingbase-control-plane-token"), false);
+    assert.match(requests[1]!.url, /\/v0\/pilot-leads\?limit=20$/);
+    assert.equal(requests[1]?.headers.get("x-lingbase-control-plane-token"), "control-secret");
+    assert.match(requests[2]!.url, /\/v0\/pilot-leads\/lead_test$/);
+    assert.equal(requests[2]?.method, "PATCH");
+    assert.equal(leads[0]?.id, "lead_test");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("client only sends JSON content type when a request has a body", async () => {
+  const requests: Array<{ method?: string; headers: Headers }> = [];
+  const originalFetch = globalThis.fetch;
+
+  globalThis.fetch = async (_input, init) => {
+    requests.push({ method: init?.method, headers: new Headers(init?.headers) });
+    return new Response(null, { status: 204 });
+  };
+
+  try {
+    const client = createClient({ baseUrl: "http://localhost:4300", apiKey: "lb_secret_test" });
+    await client.deleteObject("proj_123", "avatars", "users/u1/avatar.png");
+
+    assert.equal(requests[0]?.method, "DELETE");
+    assert.equal(requests[0]?.headers.has("content-type"), false);
+    assert.equal(requests[0]?.headers.get("authorization"), "Bearer lb_secret_test");
   } finally {
     globalThis.fetch = originalFetch;
   }

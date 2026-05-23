@@ -20,16 +20,39 @@ function makeConfig(
     authDeliveryWebhookSecret: undefined,
     authDeliveryWebhookMaxAttempts: 3,
     authDeliveryWebhookRetryDelayMs: 0,
+    authSmtpHost: undefined,
+    authSmtpPort: 465,
+    authSmtpSecure: true,
+    authSmtpUser: undefined,
+    authSmtpPassword: undefined,
+    authEmailFrom: undefined,
+    authEmailReplyTo: undefined,
+    pilotLeadNotifyEmail: undefined,
     authEmailRateLimitMax: 8,
     authEmailRateLimitWindowMs: 60_000,
     authRefreshRateLimitMax: 30,
     authRefreshRateLimitWindowMs: 60_000,
+    smsProvider: "none",
+    tencentCloudSecretId: undefined,
+    tencentCloudSecretKey: undefined,
+    tencentSmsRegion: "ap-guangzhou",
+    tencentSmsEndpoint: "sms.tencentcloudapi.com",
+    tencentSmsSdkAppId: undefined,
+    tencentSmsSignName: undefined,
+    tencentSmsTemplateId: undefined,
+    tencentSmsTimeoutSeconds: 30,
+    storageProvider: "minio",
     s3Endpoint: "http://localhost:9000",
+    s3SignedUrlEndpoint: undefined,
     s3Region: "local",
     s3AccessKey: "access",
     s3SecretKey: "secret",
     s3Bucket: "lingbase",
     s3ForcePathStyle: true,
+    s3EnsureBucket: true,
+    s3SignedUrlForcePathStyle: true,
+    s3RequestChecksumCalculation: "WHEN_REQUIRED",
+    s3ResponseChecksumValidation: "WHEN_REQUIRED",
     ...input
   };
 }
@@ -148,6 +171,26 @@ test("webhook auth notification provider warns when URL is missing", async () =>
   assert.equal(warnings.length, 1);
   assert.equal(warnings[0]?.bindings.type, "password_reset");
   assert.match(warnings[0]?.message ?? "", /webhook URL is not configured/i);
+});
+
+test("smtp auth notification provider warns when config is missing", async () => {
+  const warnings: Array<{ bindings: Record<string, unknown>; message: string }> = [];
+  const provider = createAuthNotificationProvider(makeConfig("smtp"), {
+    info() {},
+    warn(bindings, message) {
+      warnings.push({ bindings, message });
+    }
+  });
+
+  await provider.sendEmailVerification({
+    projectId: "proj_1",
+    email: "user@example.com",
+    token: "lb_verify_test",
+    expiresAt: "2026-05-14T00:00:00.000Z"
+  });
+
+  assert.equal(warnings.length, 1);
+  assert.match(warnings[0]?.message ?? "", /SMTP delivery is not configured/i);
 });
 
 test("webhook auth notification provider warns without throwing on request failure", async () => {

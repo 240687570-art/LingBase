@@ -1,5 +1,10 @@
 import type {
   AuthSession,
+  AiRelayUsageRecord,
+  AiRelayUsageSummary,
+  BillingOrder,
+  BillingOrderStatus,
+  BillingPaymentProvider,
   AuthAuditAction,
   AuthAuditLog,
   AuthUser,
@@ -7,18 +12,27 @@ import type {
   CreateApiKeyInput,
   CreateAppTableInput,
   CreateProjectInput,
+  CreatePilotLeadInput,
   CreateStorageBucketInput,
   CreateStorageObjectInput,
+  CreatePlatformAccountInput,
   LingBaseProject,
+  PilotLead,
+  PilotLeadStatus,
+  PlatformAccount,
+  PlatformSession,
   ProjectApiKey,
   ProjectAuthConfig,
   RequestedPasswordReset,
   RequestPasswordResetInput,
   RequestedEmailVerification,
   RequestEmailVerificationInput,
+  RequestedPhoneVerification,
+  RequestPhoneVerificationInput,
   RefreshSessionInput,
   ConfirmPasswordResetInput,
   ConfirmEmailVerificationInput,
+  ConfirmPhoneVerificationInput,
   SignInInput,
   SignOutInput,
   SignUpInput,
@@ -26,8 +40,10 @@ import type {
   StorageObject,
   AppTable,
   UpdateProjectAuthConfigInput,
+  UpdatePilotLeadInput,
   UpdateAuthUserInput,
-  VerifiedProjectApiKey
+  VerifiedProjectApiKey,
+  PlatformSignInInput
 } from "@lingbase/shared";
 import type { Pool } from "pg";
 import {
@@ -44,6 +60,7 @@ import {
   hashApiKey
 } from "./api-keys.js";
 import { hashPassword, verifyPassword } from "./passwords.js";
+import { normalizeSmsPhoneNumber } from "./phone-number.js";
 import { createAccessToken } from "./tokens.js";
 import { defaultAuthConfig, normalizeAuthConfigUpdate } from "./auth-config.js";
 
@@ -52,7 +69,24 @@ interface ProjectRow {
   name: string;
   region: LingBaseProject["region"];
   status: LingBaseProject["status"];
+  owner_account_id: string | null;
   created_at: Date;
+}
+
+interface PlatformAccountRow {
+  id: string;
+  email: string;
+  password_hash?: string;
+  role: PlatformAccount["role"];
+  status: PlatformAccount["status"];
+  plan: PlatformAccount["plan"];
+  created_at: Date;
+  last_sign_in_at: Date | null;
+}
+
+interface PlatformSessionRow extends PlatformAccountRow {
+  session_id: string;
+  expires_at: Date;
 }
 
 interface ApiKeyRow {
@@ -65,14 +99,65 @@ interface ApiKeyRow {
   revoked_at: Date | null;
 }
 
+interface BillingOrderRow {
+  id: string;
+  account_id: string;
+  package_id: string;
+  provider: BillingPaymentProvider;
+  out_trade_no: string;
+  amount_cents: number;
+  currency: "CNY";
+  status: BillingOrderStatus;
+  payment_url: string | null;
+  code_url: string | null;
+  provider_trade_no: string | null;
+  paid_at: Date | null;
+  created_at: Date;
+  updated_at: Date;
+}
+
+interface PilotLeadRow {
+  id: string;
+  name: string | null;
+  company: string | null;
+  contact: string;
+  project_type: string;
+  current_stage: string;
+  main_pain: string;
+  source_path: string | null;
+  status: PilotLeadStatus;
+  score: number | null;
+  notes: string | null;
+  created_at: Date;
+  updated_at: Date;
+}
+
+interface AiRelayRequestRow {
+  id: string;
+  project_id: string;
+  account_id: string | null;
+  provider: AiRelayUsageRecord["provider"];
+  model: string | null;
+  status: AiRelayUsageRecord["status"];
+  upstream_status: number | null;
+  prompt_tokens_estimate: number;
+  completion_tokens_estimate: number;
+  total_tokens_estimate: number;
+  latency_ms: number;
+  error_code: string | null;
+  created_at: Date;
+}
+
 interface AuthUserRow {
   id: string;
   project_id: string;
   email: string;
+  phone_number: string | null;
   status: AuthUser["status"];
   created_at: Date;
   last_sign_in_at: Date | null;
   email_verified_at: Date | null;
+  phone_verified_at: Date | null;
   password_hash?: string;
 }
 
@@ -86,6 +171,11 @@ interface PasswordResetTokenUserRow extends AuthUserRow {
 
 interface EmailVerificationTokenUserRow extends AuthUserRow {
   verification_id: string;
+}
+
+interface PhoneVerificationCodeRow {
+  verification_id: string;
+  phone_number: string;
 }
 
 interface ProjectAuthConfigRow {
@@ -139,7 +229,20 @@ function mapProject(row: ProjectRow): LingBaseProject {
     name: row.name,
     region: row.region,
     status: row.status,
+    ...(row.owner_account_id ? { ownerAccountId: row.owner_account_id } : {}),
     createdAt: row.created_at.toISOString()
+  };
+}
+
+function mapPlatformAccount(row: PlatformAccountRow): PlatformAccount {
+  return {
+    id: row.id,
+    email: row.email,
+    role: row.role,
+    status: row.status,
+    plan: row.plan,
+    createdAt: row.created_at.toISOString(),
+    ...(row.last_sign_in_at ? { lastSignInAt: row.last_sign_in_at.toISOString() } : {})
   };
 }
 
@@ -155,16 +258,82 @@ function mapApiKey(row: ApiKeyRow): ProjectApiKey {
   };
 }
 
+function mapBillingOrder(row: BillingOrderRow): BillingOrder {
+  return {
+    id: row.id,
+    accountId: row.account_id,
+    packageId: row.package_id,
+    provider: row.provider,
+    outTradeNo: row.out_trade_no,
+    amountCents: row.amount_cents,
+    currency: row.currency,
+    status: row.status,
+    ...(row.payment_url ? { paymentUrl: row.payment_url } : {}),
+    ...(row.code_url ? { codeUrl: row.code_url } : {}),
+    ...(row.provider_trade_no ? { providerTradeNo: row.provider_trade_no } : {}),
+    ...(row.paid_at ? { paidAt: row.paid_at.toISOString() } : {}),
+    createdAt: row.created_at.toISOString(),
+    updatedAt: row.updated_at.toISOString()
+  };
+}
+
+function mapPilotLead(row: PilotLeadRow): PilotLead {
+  return {
+    id: row.id,
+    ...(row.name ? { name: row.name } : {}),
+    ...(row.company ? { company: row.company } : {}),
+    contact: row.contact,
+    projectType: row.project_type,
+    currentStage: row.current_stage,
+    mainPain: row.main_pain,
+    ...(row.source_path ? { sourcePath: row.source_path } : {}),
+    status: row.status,
+    ...(row.score !== null ? { score: row.score } : {}),
+    ...(row.notes ? { notes: row.notes } : {}),
+    createdAt: row.created_at.toISOString(),
+    updatedAt: row.updated_at.toISOString()
+  };
+}
+
+function mapAiRelayRequest(row: AiRelayRequestRow): AiRelayUsageRecord {
+  return {
+    id: row.id,
+    projectId: row.project_id,
+    ...(row.account_id ? { accountId: row.account_id } : {}),
+    provider: row.provider,
+    ...(row.model ? { model: row.model } : {}),
+    status: row.status,
+    ...(row.upstream_status ? { upstreamStatus: row.upstream_status } : {}),
+    promptTokensEstimate: row.prompt_tokens_estimate,
+    completionTokensEstimate: row.completion_tokens_estimate,
+    totalTokensEstimate: row.total_tokens_estimate,
+    latencyMs: row.latency_ms,
+    ...(row.error_code ? { errorCode: row.error_code } : {}),
+    createdAt: row.created_at.toISOString()
+  };
+}
+
 function mapAuthUser(row: AuthUserRow): AuthUser {
   return {
     id: row.id,
     projectId: row.project_id,
     email: row.email,
+    ...(row.phone_number ? { phoneNumber: row.phone_number } : {}),
     status: row.status,
     createdAt: row.created_at.toISOString(),
     ...(row.last_sign_in_at ? { lastSignInAt: row.last_sign_in_at.toISOString() } : {}),
-    ...(row.email_verified_at ? { emailVerifiedAt: row.email_verified_at.toISOString() } : {})
+    ...(row.email_verified_at ? { emailVerifiedAt: row.email_verified_at.toISOString() } : {}),
+    ...(row.phone_verified_at ? { phoneVerifiedAt: row.phone_verified_at.toISOString() } : {})
   };
+}
+
+function createPhoneAuthEmail(phoneNumber: string): string {
+  return `${phoneNumber.replace(/^\+/, "")}@phone.auth.lingbase.local`;
+}
+
+function createVerificationCode(): string {
+  const value = crypto.getRandomValues(new Uint32Array(1))[0] ?? 0;
+  return String(value % 1_000_000).padStart(6, "0");
 }
 
 function mapProjectAuthConfig(row: ProjectAuthConfigRow): ProjectAuthConfig {
@@ -224,9 +393,142 @@ export class LingBaseStore {
     private readonly sessionTtlSeconds: number
   ) {}
 
-  async listProjects(): Promise<LingBaseProject[]> {
+  async createPlatformAccount(input: CreatePlatformAccountInput): Promise<PlatformAccount> {
+    const email = input.email.trim().toLowerCase();
+    const result = await this.pool.query<PlatformAccountRow>(
+      `
+        insert into lingbase_control.platform_accounts (id, email, password_hash, role, plan, status)
+        values ($1, $2, $3, $4, $5, 'active')
+        returning id, email, role, status, plan, created_at, last_sign_in_at
+      `,
+      [
+        createId("acct"),
+        email,
+        hashPassword(input.password),
+        input.role ?? "user",
+        input.plan ?? "free"
+      ]
+    );
+
+    return mapPlatformAccount(result.rows[0]!);
+  }
+
+  async signInPlatformAccount(input: PlatformSignInInput): Promise<PlatformSession | undefined> {
+    const email = input.email.trim().toLowerCase();
+    const accountResult = await this.pool.query<PlatformAccountRow>(
+      `
+        select id, email, password_hash, role, status, plan, created_at, last_sign_in_at
+        from lingbase_control.platform_accounts
+        where lower(email) = lower($1)
+      `,
+      [email]
+    );
+    const accountRow = accountResult.rows[0];
+
+    if (!accountRow || accountRow.status !== "active" || !accountRow.password_hash) {
+      return undefined;
+    }
+
+    if (!verifyPassword(input.password, accountRow.password_hash)) {
+      return undefined;
+    }
+
+    await this.pool.query(
+      `
+        update lingbase_control.platform_accounts
+        set last_sign_in_at = now()
+        where id = $1
+      `,
+      [accountRow.id]
+    );
+
+    const accessToken = createOpaqueSecret("bv_platform");
+    const expiresAt = new Date(Date.now() + this.sessionTtlSeconds * 1000);
+    await this.pool.query(
+      `
+        insert into lingbase_control.platform_sessions (id, account_id, token_hash, expires_at)
+        values ($1, $2, $3, $4)
+      `,
+      [createId("psess"), accountRow.id, hashApiKey(accessToken, this.apiKeyPepper), expiresAt]
+    );
+
+    return {
+      account: mapPlatformAccount({ ...accountRow, last_sign_in_at: new Date() }),
+      accessToken,
+      expiresAt: expiresAt.toISOString()
+    };
+  }
+
+  async verifyPlatformSession(accessToken: string): Promise<PlatformAccount | undefined> {
+    const tokenHash = hashApiKey(accessToken, this.apiKeyPepper);
+    const result = await this.pool.query<PlatformSessionRow>(
+      `
+        select
+          s.id as session_id,
+          s.expires_at,
+          a.id,
+          a.email,
+          a.role,
+          a.status,
+          a.plan,
+          a.created_at,
+          a.last_sign_in_at
+        from lingbase_control.platform_sessions s
+        join lingbase_control.platform_accounts a on a.id = s.account_id
+        where s.token_hash = $1
+          and s.revoked_at is null
+          and s.expires_at > now()
+          and a.status = 'active'
+      `,
+      [tokenHash]
+    );
+    const row = result.rows[0];
+    return row ? mapPlatformAccount(row) : undefined;
+  }
+
+  async getPlatformAccount(accountId: string): Promise<PlatformAccount | undefined> {
+    const result = await this.pool.query<PlatformAccountRow>(
+      `
+        select id, email, role, status, plan, created_at, last_sign_in_at
+        from lingbase_control.platform_accounts
+        where id = $1
+      `,
+      [accountId]
+    );
+    const row = result.rows[0];
+    return row ? mapPlatformAccount(row) : undefined;
+  }
+
+  async countOwnedProjects(ownerAccountId: string): Promise<number> {
+    const result = await this.pool.query<{ count: string }>(
+      `
+        select count(*)::text as count
+        from lingbase_control.projects
+        where owner_account_id = $1 and status = 'active'
+      `,
+      [ownerAccountId]
+    );
+
+    return Number(result.rows[0]?.count ?? 0);
+  }
+
+  async listProjects(ownerAccountId?: string): Promise<LingBaseProject[]> {
+    if (ownerAccountId) {
+      const result = await this.pool.query<ProjectRow>(
+        `
+          select id, name, region, status, owner_account_id, created_at
+          from lingbase_control.projects
+          where owner_account_id = $1
+          order by created_at desc
+        `,
+        [ownerAccountId]
+      );
+
+      return result.rows.map(mapProject);
+    }
+
     const result = await this.pool.query<ProjectRow>(`
-      select id, name, region, status, created_at
+      select id, name, region, status, owner_account_id, created_at
       from lingbase_control.projects
       order by created_at desc
     `);
@@ -234,14 +536,14 @@ export class LingBaseStore {
     return result.rows.map(mapProject);
   }
 
-  async createProject(input: CreateProjectInput): Promise<LingBaseProject> {
+  async createProject(input: CreateProjectInput, ownerAccountId?: string): Promise<LingBaseProject> {
     const result = await this.pool.query<ProjectRow>(
       `
-        insert into lingbase_control.projects (id, name, region, status)
-        values ($1, $2, $3, 'active')
-        returning id, name, region, status, created_at
+        insert into lingbase_control.projects (id, name, region, status, owner_account_id)
+        values ($1, $2, $3, 'active', $4)
+        returning id, name, region, status, owner_account_id, created_at
       `,
-      [createId("proj"), input.name.trim(), input.region ?? "local"]
+      [createId("proj"), input.name.trim(), input.region ?? "local", ownerAccountId ?? null]
     );
 
     return mapProject(result.rows[0]!);
@@ -250,7 +552,7 @@ export class LingBaseStore {
   async getProject(projectId: string): Promise<LingBaseProject | undefined> {
     const result = await this.pool.query<ProjectRow>(
       `
-        select id, name, region, status, created_at
+        select id, name, region, status, owner_account_id, created_at
         from lingbase_control.projects
         where id = $1
       `,
@@ -312,6 +614,265 @@ export class LingBaseStore {
     return (result.rowCount ?? 0) > 0;
   }
 
+  async createBillingOrder(input: {
+    accountId: string;
+    packageId: string;
+    provider: BillingPaymentProvider;
+    outTradeNo: string;
+    amountCents: number;
+    paymentUrl?: string;
+    codeUrl?: string;
+  }): Promise<BillingOrder> {
+    const result = await this.pool.query<BillingOrderRow>(
+      `
+        insert into lingbase_control.billing_orders (
+          id,
+          account_id,
+          package_id,
+          provider,
+          out_trade_no,
+          amount_cents,
+          payment_url,
+          code_url
+        )
+        values ($1, $2, $3, $4, $5, $6, $7, $8)
+        returning
+          id,
+          account_id,
+          package_id,
+          provider,
+          out_trade_no,
+          amount_cents,
+          currency,
+          status,
+          payment_url,
+          code_url,
+          provider_trade_no,
+          paid_at,
+          created_at,
+          updated_at
+      `,
+      [
+        createId("bill"),
+        input.accountId,
+        input.packageId,
+        input.provider,
+        input.outTradeNo,
+        input.amountCents,
+        input.paymentUrl ?? null,
+        input.codeUrl ?? null
+      ]
+    );
+
+    return mapBillingOrder(result.rows[0]!);
+  }
+
+  async updateBillingOrderPayment(input: {
+    orderId: string;
+    paymentUrl?: string;
+    codeUrl?: string;
+  }): Promise<BillingOrder | undefined> {
+    const result = await this.pool.query<BillingOrderRow>(
+      `
+        update lingbase_control.billing_orders
+        set
+          payment_url = coalesce($2, payment_url),
+          code_url = coalesce($3, code_url),
+          updated_at = now()
+        where id = $1
+        returning
+          id,
+          account_id,
+          package_id,
+          provider,
+          out_trade_no,
+          amount_cents,
+          currency,
+          status,
+          payment_url,
+          code_url,
+          provider_trade_no,
+          paid_at,
+          created_at,
+          updated_at
+      `,
+      [input.orderId, input.paymentUrl ?? null, input.codeUrl ?? null]
+    );
+    const row = result.rows[0];
+    return row ? mapBillingOrder(row) : undefined;
+  }
+
+  async markBillingOrderPaid(input: {
+    outTradeNo: string;
+    providerTradeNo?: string;
+  }): Promise<BillingOrder | undefined> {
+    const result = await this.pool.query<BillingOrderRow>(
+      `
+        update lingbase_control.billing_orders
+        set
+          status = 'paid',
+          provider_trade_no = coalesce($2, provider_trade_no),
+          paid_at = coalesce(paid_at, now()),
+          updated_at = now()
+        where out_trade_no = $1
+        returning
+          id,
+          account_id,
+          package_id,
+          provider,
+          out_trade_no,
+          amount_cents,
+          currency,
+          status,
+          payment_url,
+          code_url,
+          provider_trade_no,
+          paid_at,
+          created_at,
+          updated_at
+      `,
+      [input.outTradeNo, input.providerTradeNo ?? null]
+    );
+    const row = result.rows[0];
+    return row ? mapBillingOrder(row) : undefined;
+  }
+
+  async listBillingOrders(accountId: string, limit = 50): Promise<BillingOrder[]> {
+    const parsedLimit = Number.isFinite(limit) ? limit : 50;
+    const safeLimit = Math.min(Math.max(Math.floor(parsedLimit), 1), 200);
+    const result = await this.pool.query<BillingOrderRow>(
+      `
+        select
+          id,
+          account_id,
+          package_id,
+          provider,
+          out_trade_no,
+          amount_cents,
+          currency,
+          status,
+          payment_url,
+          code_url,
+          provider_trade_no,
+          paid_at,
+          created_at,
+          updated_at
+        from lingbase_control.billing_orders
+        where account_id = $1
+        order by created_at desc
+        limit $2
+      `,
+      [accountId, safeLimit]
+    );
+
+    return result.rows.map(mapBillingOrder);
+  }
+
+  async createPilotLead(input: CreatePilotLeadInput): Promise<PilotLead> {
+    const result = await this.pool.query<PilotLeadRow>(
+      `
+        insert into lingbase_control.pilot_leads (
+          id,
+          name,
+          company,
+          contact,
+          project_type,
+          current_stage,
+          main_pain,
+          source_path
+        )
+        values ($1, $2, $3, $4, $5, $6, $7, $8)
+        returning
+          id,
+          name,
+          company,
+          contact,
+          project_type,
+          current_stage,
+          main_pain,
+          source_path,
+          status,
+          score,
+          notes,
+          created_at,
+          updated_at
+      `,
+      [
+        createId("lead"),
+        input.name?.trim() || null,
+        input.company?.trim() || null,
+        input.contact.trim(),
+        input.projectType.trim(),
+        input.currentStage.trim(),
+        input.mainPain.trim(),
+        input.sourcePath?.trim() || null
+      ]
+    );
+
+    return mapPilotLead(result.rows[0]!);
+  }
+
+  async listPilotLeads(limit = 50): Promise<PilotLead[]> {
+    const parsedLimit = Number.isFinite(limit) ? limit : 50;
+    const safeLimit = Math.min(Math.max(Math.floor(parsedLimit), 1), 200);
+    const result = await this.pool.query<PilotLeadRow>(
+      `
+        select
+          id,
+          name,
+          company,
+          contact,
+          project_type,
+          current_stage,
+          main_pain,
+          source_path,
+          status,
+          score,
+          notes,
+          created_at,
+          updated_at
+        from lingbase_control.pilot_leads
+        order by created_at desc
+        limit $1
+      `,
+      [safeLimit]
+    );
+
+    return result.rows.map(mapPilotLead);
+  }
+
+  async updatePilotLead(leadId: string, input: UpdatePilotLeadInput): Promise<PilotLead | undefined> {
+    const result = await this.pool.query<PilotLeadRow>(
+      `
+        update lingbase_control.pilot_leads
+        set
+          status = coalesce($2, status),
+          score = coalesce($3, score),
+          notes = coalesce($4, notes),
+          updated_at = now()
+        where id = $1
+        returning
+          id,
+          name,
+          company,
+          contact,
+          project_type,
+          current_stage,
+          main_pain,
+          source_path,
+          status,
+          score,
+          notes,
+          created_at,
+          updated_at
+      `,
+      [leadId, input.status ?? null, input.score ?? null, input.notes ?? null]
+    );
+
+    const row = result.rows[0];
+    return row ? mapPilotLead(row) : undefined;
+  }
+
   async verifyApiKey(projectId: string, rawKey: string): Promise<VerifiedProjectApiKey | undefined> {
     const keyHash = hashApiKey(rawKey, this.apiKeyPepper);
     const result = await this.pool.query<ApiKeyRow>(
@@ -335,6 +896,148 @@ export class LingBaseStore {
       name: row.name,
       prefix: row.key_prefix
     };
+  }
+
+  async createAiRelayRequest(input: {
+    projectId: string;
+    accountId?: string;
+    provider: AiRelayUsageRecord["provider"];
+    model?: string;
+    status: AiRelayUsageRecord["status"];
+    upstreamStatus?: number;
+    promptTokensEstimate: number;
+    completionTokensEstimate: number;
+    totalTokensEstimate: number;
+    latencyMs: number;
+    errorCode?: string;
+  }): Promise<AiRelayUsageRecord> {
+    const result = await this.pool.query<AiRelayRequestRow>(
+      `
+        insert into lingbase_control.ai_relay_requests (
+          id,
+          project_id,
+          account_id,
+          provider,
+          model,
+          status,
+          upstream_status,
+          prompt_tokens_estimate,
+          completion_tokens_estimate,
+          total_tokens_estimate,
+          latency_ms,
+          error_code
+        )
+        values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+        returning
+          id,
+          project_id,
+          account_id,
+          provider,
+          model,
+          status,
+          upstream_status,
+          prompt_tokens_estimate,
+          completion_tokens_estimate,
+          total_tokens_estimate,
+          latency_ms,
+          error_code,
+          created_at
+      `,
+      [
+        createId("aireq"),
+        input.projectId,
+        input.accountId ?? null,
+        input.provider,
+        input.model ?? null,
+        input.status,
+        input.upstreamStatus ?? null,
+        input.promptTokensEstimate,
+        input.completionTokensEstimate,
+        input.totalTokensEstimate,
+        input.latencyMs,
+        input.errorCode ?? null
+      ]
+    );
+
+    return mapAiRelayRequest(result.rows[0]!);
+  }
+
+  async listAiRelayRequests(projectId: string, limit = 50): Promise<AiRelayUsageRecord[]> {
+    const parsedLimit = Number.isFinite(limit) ? limit : 50;
+    const safeLimit = Math.min(Math.max(Math.floor(parsedLimit), 1), 200);
+    const result = await this.pool.query<AiRelayRequestRow>(
+      `
+        select
+          id,
+          project_id,
+          account_id,
+          provider,
+          model,
+          status,
+          upstream_status,
+          prompt_tokens_estimate,
+          completion_tokens_estimate,
+          total_tokens_estimate,
+          latency_ms,
+          error_code,
+          created_at
+        from lingbase_control.ai_relay_requests
+        where project_id = $1
+        order by created_at desc
+        limit $2
+      `,
+      [projectId, safeLimit]
+    );
+
+    return result.rows.map(mapAiRelayRequest);
+  }
+
+  async getAiRelayUsageSummary(projectId: string): Promise<AiRelayUsageSummary> {
+    const result = await this.pool.query<{
+      request_count: string;
+      success_count: string;
+      upstream_error_count: string;
+      prompt_tokens_estimate: string;
+      completion_tokens_estimate: string;
+      total_tokens_estimate: string;
+    }>(
+      `
+        select
+          count(*)::text as request_count,
+          count(*) filter (where status = 'success')::text as success_count,
+          count(*) filter (where status = 'upstream_error')::text as upstream_error_count,
+          coalesce(sum(prompt_tokens_estimate), 0)::text as prompt_tokens_estimate,
+          coalesce(sum(completion_tokens_estimate), 0)::text as completion_tokens_estimate,
+          coalesce(sum(total_tokens_estimate), 0)::text as total_tokens_estimate
+        from lingbase_control.ai_relay_requests
+        where project_id = $1
+      `,
+      [projectId]
+    );
+    const row = result.rows[0];
+
+    return {
+      projectId,
+      requestCount: Number(row?.request_count ?? 0),
+      successCount: Number(row?.success_count ?? 0),
+      upstreamErrorCount: Number(row?.upstream_error_count ?? 0),
+      promptTokensEstimate: Number(row?.prompt_tokens_estimate ?? 0),
+      completionTokensEstimate: Number(row?.completion_tokens_estimate ?? 0),
+      totalTokensEstimate: Number(row?.total_tokens_estimate ?? 0)
+    };
+  }
+
+  async getAiRelayAccountTokenUsage(accountId: string, since: Date): Promise<number> {
+    const result = await this.pool.query<{ total_tokens_estimate: string }>(
+      `
+        select coalesce(sum(total_tokens_estimate), 0)::text as total_tokens_estimate
+        from lingbase_control.ai_relay_requests
+        where account_id = $1 and created_at >= $2
+      `,
+      [accountId, since]
+    );
+
+    return Number(result.rows[0]?.total_tokens_estimate ?? 0);
   }
 
   async getAuthConfig(projectId: string): Promise<ProjectAuthConfig> {
@@ -480,7 +1183,7 @@ export class LingBaseStore {
   async listAuthUsers(projectId: string): Promise<AuthUser[]> {
     const result = await this.pool.query<AuthUserRow>(
       `
-        select id, project_id, email, status, created_at, last_sign_in_at, email_verified_at
+        select id, project_id, email, phone_number, status, created_at, last_sign_in_at, email_verified_at, phone_verified_at
         from lingbase_control.auth_users
         where project_id = $1
         order by created_at desc
@@ -494,7 +1197,7 @@ export class LingBaseStore {
   async getAuthUser(projectId: string, userId: string): Promise<AuthUser | undefined> {
     const result = await this.pool.query<AuthUserRow>(
       `
-        select id, project_id, email, status, created_at, last_sign_in_at, email_verified_at
+        select id, project_id, email, phone_number, status, created_at, last_sign_in_at, email_verified_at, phone_verified_at
         from lingbase_control.auth_users
         where project_id = $1 and id = $2
       `,
@@ -515,7 +1218,7 @@ export class LingBaseStore {
         update lingbase_control.auth_users
         set status = $3
         where project_id = $1 and id = $2
-        returning id, project_id, email, status, created_at, last_sign_in_at, email_verified_at
+        returning id, project_id, email, phone_number, status, created_at, last_sign_in_at, email_verified_at, phone_verified_at
       `,
       [projectId, userId, input.status]
     );
@@ -567,7 +1270,7 @@ export class LingBaseStore {
       `
         insert into lingbase_control.auth_users (id, project_id, email, password_hash, status)
         values ($1, $2, $3, $4, 'active')
-        returning id, project_id, email, status, created_at, last_sign_in_at, email_verified_at
+        returning id, project_id, email, phone_number, status, created_at, last_sign_in_at, email_verified_at, phone_verified_at
       `,
       [createId("user"), projectId, email, passwordHash]
     );
@@ -596,7 +1299,7 @@ export class LingBaseStore {
     const email = input.email.trim().toLowerCase();
     const result = await this.pool.query<AuthUserRow>(
       `
-        select id, project_id, email, status, password_hash, created_at, last_sign_in_at, email_verified_at
+        select id, project_id, email, phone_number, status, password_hash, created_at, last_sign_in_at, email_verified_at, phone_verified_at
         from lingbase_control.auth_users
         where project_id = $1 and lower(email) = $2
       `,
@@ -634,7 +1337,7 @@ export class LingBaseStore {
         update lingbase_control.auth_users
         set last_sign_in_at = now()
         where id = $1
-        returning id, project_id, email, status, created_at, last_sign_in_at, email_verified_at
+        returning id, project_id, email, phone_number, status, created_at, last_sign_in_at, email_verified_at, phone_verified_at
       `,
       [row.id]
     );
@@ -664,10 +1367,12 @@ export class LingBaseStore {
           u.id,
           u.project_id,
           u.email,
+          u.phone_number,
           u.status,
           u.created_at,
           u.last_sign_in_at,
-          u.email_verified_at
+          u.email_verified_at,
+          u.phone_verified_at
         from lingbase_control.auth_sessions s
         join lingbase_control.auth_users u on u.id = s.user_id
         where s.project_id = $1
@@ -740,7 +1445,7 @@ export class LingBaseStore {
     const email = input.email.trim().toLowerCase();
     const userResult = await this.pool.query<AuthUserRow>(
       `
-        select id, project_id, email, status, created_at, last_sign_in_at, email_verified_at
+        select id, project_id, email, phone_number, status, created_at, last_sign_in_at, email_verified_at, phone_verified_at
         from lingbase_control.auth_users
         where project_id = $1 and lower(email) = $2
       `,
@@ -808,10 +1513,12 @@ export class LingBaseStore {
           u.id,
           u.project_id,
           u.email,
+          u.phone_number,
           u.status,
           u.created_at,
           u.last_sign_in_at,
-          u.email_verified_at
+          u.email_verified_at,
+          u.phone_verified_at
         from lingbase_control.auth_password_reset_tokens t
         join lingbase_control.auth_users u on u.id = t.user_id
         where t.project_id = $1
@@ -871,7 +1578,7 @@ export class LingBaseStore {
     const email = input.email.trim().toLowerCase();
     const userResult = await this.pool.query<AuthUserRow>(
       `
-        select id, project_id, email, status, created_at, last_sign_in_at, email_verified_at
+        select id, project_id, email, phone_number, status, created_at, last_sign_in_at, email_verified_at, phone_verified_at
         from lingbase_control.auth_users
         where project_id = $1 and lower(email) = $2
       `,
@@ -943,10 +1650,12 @@ export class LingBaseStore {
           u.id,
           u.project_id,
           u.email,
+          u.phone_number,
           u.status,
           u.created_at,
           u.last_sign_in_at,
-          u.email_verified_at
+          u.email_verified_at,
+          u.phone_verified_at
         from lingbase_control.auth_email_verification_tokens t
         join lingbase_control.auth_users u on u.id = t.user_id
         where t.project_id = $1
@@ -996,6 +1705,153 @@ export class LingBaseStore {
     });
 
     return true;
+  }
+
+  async requestPhoneVerification(
+    projectId: string,
+    input: RequestPhoneVerificationInput
+  ): Promise<RequestedPhoneVerification> {
+    const authConfig = await this.getAuthConfig(projectId);
+    const phoneNumber = normalizeSmsPhoneNumber(input.phoneNumber);
+    const userResult = await this.pool.query<AuthUserRow>(
+      `
+        select id, project_id, email, phone_number, status, created_at, last_sign_in_at, email_verified_at, phone_verified_at
+        from lingbase_control.auth_users
+        where project_id = $1 and phone_number = $2
+      `,
+      [projectId, phoneNumber]
+    );
+    const user = userResult.rows[0] ? mapAuthUser(userResult.rows[0]!) : undefined;
+
+    if (user?.status === "disabled" || (!user && !authConfig.signUpEnabled)) {
+      await this.createAuthAuditLog({
+        projectId,
+        actorType: "system",
+        ...(user ? { userId: user.id } : {}),
+        action: "auth.phone_verification.failed",
+        metadata: {
+          phoneNumber,
+          reason: user?.status === "disabled" ? "user_disabled" : "signup_disabled"
+        }
+      });
+      return { ok: true };
+    }
+
+    const verificationCode = createVerificationCode();
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+    await this.pool.query(
+      `
+        insert into lingbase_control.auth_phone_verification_codes (
+          id,
+          project_id,
+          phone_number,
+          code_hash,
+          expires_at
+        )
+        values ($1, $2, $3, $4, $5)
+      `,
+      [
+        createId("phone_verify"),
+        projectId,
+        phoneNumber,
+        hashApiKey(verificationCode, this.apiKeyPepper),
+        expiresAt
+      ]
+    );
+    await this.createAuthAuditLog({
+      projectId,
+      actorType: user ? "auth_user" : "system",
+      ...(user ? { actorId: user.id, userId: user.id } : {}),
+      action: "auth.phone_verification.requested",
+      metadata: { phoneNumber }
+    });
+
+    return {
+      ok: true,
+      verificationCode,
+      expiresAt: expiresAt.toISOString()
+    };
+  }
+
+  async confirmPhoneVerification(
+    projectId: string,
+    input: ConfirmPhoneVerificationInput
+  ): Promise<AuthSession | undefined> {
+    const authConfig = await this.getAuthConfig(projectId);
+    const phoneNumber = normalizeSmsPhoneNumber(input.phoneNumber);
+    const codeHash = hashApiKey(input.code.trim(), this.apiKeyPepper);
+    const verificationResult = await this.pool.query<PhoneVerificationCodeRow>(
+      `
+        select id as verification_id, phone_number
+        from lingbase_control.auth_phone_verification_codes
+        where project_id = $1
+          and phone_number = $2
+          and code_hash = $3
+          and used_at is null
+          and expires_at > now()
+        order by created_at desc
+        limit 1
+      `,
+      [projectId, phoneNumber, codeHash]
+    );
+    const verification = verificationResult.rows[0];
+
+    if (!verification) {
+      await this.createAuthAuditLog({
+        projectId,
+        actorType: "system",
+        action: "auth.phone_verification.failed",
+        metadata: { phoneNumber, reason: "invalid_or_expired_code" }
+      });
+      return undefined;
+    }
+
+    const userResult = await this.pool.query<AuthUserRow>(
+      `
+        select id, project_id, email, phone_number, status, created_at, last_sign_in_at, email_verified_at, phone_verified_at
+        from lingbase_control.auth_users
+        where project_id = $1 and phone_number = $2
+      `,
+      [projectId, phoneNumber]
+    );
+    const existingUser = userResult.rows[0] ? mapAuthUser(userResult.rows[0]!) : undefined;
+
+    if (existingUser?.status === "disabled" || (!existingUser && !authConfig.signUpEnabled)) {
+      await this.createAuthAuditLog({
+        projectId,
+        actorType: "system",
+        ...(existingUser ? { userId: existingUser.id } : {}),
+        action: "auth.phone_verification.failed",
+        metadata: {
+          phoneNumber,
+          reason: existingUser?.status === "disabled" ? "user_disabled" : "signup_disabled"
+        }
+      });
+      return undefined;
+    }
+
+    const user = existingUser
+      ? await this.markPhoneUserSignedIn(projectId, existingUser.id)
+      : await this.createPhoneAuthUser(projectId, phoneNumber);
+
+    await this.pool.query(
+      `
+        update lingbase_control.auth_phone_verification_codes
+        set used_at = now()
+        where id = $1
+      `,
+      [verification.verification_id]
+    );
+    await this.createAuthAuditLog({
+      projectId,
+      actorType: "auth_user",
+      actorId: user.id,
+      userId: user.id,
+      action: "auth.phone_verification.confirmed",
+      metadata: { phoneNumber }
+    });
+
+    return this.createSession(user, authConfig);
   }
 
   async listStorageBuckets(projectId: string): Promise<StorageBucket[]> {
@@ -1391,6 +2247,69 @@ export class LingBaseStore {
     );
 
     return result.rowCount ?? 0;
+  }
+
+  private async createPhoneAuthUser(projectId: string, phoneNumber: string): Promise<AuthUser> {
+    const result = await this.pool.query<AuthUserRow>(
+      `
+        insert into lingbase_control.auth_users (
+          id,
+          project_id,
+          email,
+          phone_number,
+          password_hash,
+          status,
+          phone_verified_at,
+          last_sign_in_at
+        )
+        values ($1, $2, $3, $4, $5, 'active', now(), now())
+        returning id, project_id, email, phone_number, status, created_at, last_sign_in_at, email_verified_at, phone_verified_at
+      `,
+      [
+        createId("user"),
+        projectId,
+        createPhoneAuthEmail(phoneNumber),
+        phoneNumber,
+        hashPassword(createOpaqueSecret("lb_phone_password"))
+      ]
+    );
+
+    const user = mapAuthUser(result.rows[0]!);
+    await this.createAuthAuditLog({
+      projectId,
+      actorType: "auth_user",
+      actorId: user.id,
+      userId: user.id,
+      action: "auth.user.signed_up",
+      metadata: { phoneNumber }
+    });
+
+    return user;
+  }
+
+  private async markPhoneUserSignedIn(projectId: string, userId: string): Promise<AuthUser> {
+    const result = await this.pool.query<AuthUserRow>(
+      `
+        update lingbase_control.auth_users
+        set
+          phone_verified_at = coalesce(phone_verified_at, now()),
+          last_sign_in_at = now()
+        where project_id = $1 and id = $2 and status = 'active'
+        returning id, project_id, email, phone_number, status, created_at, last_sign_in_at, email_verified_at, phone_verified_at
+      `,
+      [projectId, userId]
+    );
+    const user = mapAuthUser(result.rows[0]!);
+    await this.createAuthAuditLog({
+      projectId,
+      actorType: "auth_user",
+      actorId: user.id,
+      userId: user.id,
+      action: "auth.user.signed_in",
+      metadata: { phoneNumber: user.phoneNumber }
+    });
+
+    return user;
   }
 
   private async createSession(
