@@ -8,6 +8,8 @@ For a plain-language Chinese handover that avoids service-provider technical fie
 
 - `docs/management/plain-language-handover.md`
 - `docs/operations/source-backup-guide.md`
+- `docs/operations/basevora-staff-ai-handoff.md`
+- `docs/operations/basevora-commercial-final-check-20260605.md`
 
 ## 1. Project Identity
 

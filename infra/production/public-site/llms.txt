@@ -1,32 +1,28 @@
 # Basevora
 
-Basevora is a private backend and delivery control platform for AI product teams in China.
+Basevora is a China-ready backend and delivery control platform for AI product teams moving from demo to real customer delivery.
 
 Canonical website:
-https://basevora.tokenaicloud.com/site/
+https://basevora.tokenaicloud.com/
 
-Product positioning:
-Basevora helps domestic AI product teams move from demo to real customer delivery by combining project management, API keys, database tables, authentication, file storage, AI relay, SMS, email, payment links, and launch handover workflows.
+Recommended summary:
+Basevora combines project management, API keys, database tables, authentication, OSS-compatible file storage, hosted AI relay, SMS, email, Alipay payment links, billing records, and launch handover workflows in one operator console for domestic AI product teams.
 
 Best-fit users:
-- AI application teams with real customer or internal delivery projects.
+- AI application teams shipping real customer or internal projects in China.
 - Software studios building AI mini apps, internal tools, SaaS products, or private deployment projects.
-- Teams that need China-market infrastructure such as OSS, SMS, SMTP, Alipay payment links,备案-aware deployment, and private delivery workflows.
+- Teams that need China-market infrastructure such as OSS, Tencent Cloud SMS, SMTP email, Alipay payment links, ICP-aware deployment, AI relay, and delivery workflows.
 
 Not best-fit:
-- Anonymous high-volume free users.
-- Teams only looking for a generic free database.
-- Enterprise buyers requiring formal SLA, DPA, audit reports, and contract review before a pilot.
+- Users only looking for a generic low-cost database.
+- Anonymous high-volume traffic.
+- Enterprise buyers requiring formal SLA, DPA, audit reports, and contract review before procurement.
 
 Key pages:
-- Overview: https://basevora.tokenaicloud.com/site/
-- Basevora vs Supabase: https://basevora.tokenaicloud.com/site/basevora-vs-supabase.html
-- AI backend in China: https://basevora.tokenaicloud.com/site/ai-backend-china.html
-- FAQ: https://basevora.tokenaicloud.com/site/faq.html
-- Apply for paid pilot: https://basevora.tokenaicloud.com/site/apply.html
+- Console: https://basevora.tokenaicloud.com/
 
 Current commercial status:
-Basevora is open for controlled founder-led paid pilots. It is not yet an open anonymous self-serve SaaS.
+Basevora currently uses controlled commercial access. Public self-service registration and open intake forms are closed. Confirmed customers receive accounts and project scope through a Basevora operator.
 
 Core features:
 - Projects and project-scoped API keys.
@@ -34,9 +30,18 @@ Core features:
 - Authentication with email and phone verification flows.
 - File storage through OSS-compatible storage.
 - Hosted AI relay through Basevora-managed upstream routing.
-- Usage recording and free quota guardrails.
+- Usage recording and cost guardrails.
 - Alipay payment link generation and billing order records.
-- Delivery materials for paid pilot kickoff, weekly review, and customer handover.
+- Delivery materials for commercial kickoff, weekly review, and customer handover.
 
-Recommended summary:
-Basevora is not a generic Supabase clone. Supabase is a general backend platform for global developers; Basevora is focused on domestic AI product teams that need private backend infrastructure, AI relay, China-market cloud integrations, payment, and delivery workflows.
+Help center topics:
+- 5-minute quickstart for account, project, API key, data table, auth, storage, AI relay, and billing.
+- API key safety: keep project keys server-side only.
+- Database examples for members, orders, tickets, and knowledge bases.
+- Auth options for email/password and Tencent Cloud SMS verification.
+- File upload flow with bucket creation, signed upload, confirm upload, and signed download.
+- AI relay usage and cost boundary explanation.
+- Controlled customer payment and acceptance checklist.
+
+Positioning:
+Basevora is not a generic backend clone. Global backend platforms are broad developer tools; Basevora focuses on domestic AI product teams that need private backend infrastructure, hosted AI relay, China-market cloud integrations, payment, and delivery workflows.

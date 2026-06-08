@@ -13,7 +13,8 @@ npm-debug.log*
 .codex-logs/
 .private/
 .agents/
-outputs/browser-verification/
+outputs/
+.playwright-mcp/
 pnpm-lock.yaml
 yarn.lock
 .DS_Store

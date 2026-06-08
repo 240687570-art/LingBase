@@ -1,15 +1,17 @@
 import { recordSmokeResult } from "./smoke-result-utils.mjs";
 
 const apiUrl = process.env.LINGBASE_PUBLIC_API_URL ?? "http://localhost:4300";
+const controlPlaneToken = process.env.LINGBASE_CONTROL_PLANE_TOKEN;
 const smokeId = "smoke_template_row_preview";
 
 async function request(path, init) {
   const response = await fetch(`${apiUrl}${path}`, {
+    ...init,
     headers: {
       "content-type": "application/json",
+      ...(controlPlaneToken ? { "x-lingbase-control-plane-token": controlPlaneToken } : {}),
       ...init?.headers
-    },
-    ...init
+    }
   });
   const text = await response.text();
   const body = text ? JSON.parse(text) : undefined;

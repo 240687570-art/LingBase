@@ -40,6 +40,9 @@ test("runtime status reads operational warnings", async () => {
           ok: true,
           service: "lingbase-api",
           version: "0.1.0",
+          platform: {
+            publicSignupEnabled: false
+          },
           auth: {
             returnTestTokens: true,
             deliveryProvider: "dev-log",
@@ -53,7 +56,10 @@ test("runtime status reads operational warnings", async () => {
             configured: false,
             sdkAppIdConfigured: false,
             signNameConfigured: false,
-            templateIdConfigured: false
+            templateIdConfigured: false,
+            webhookConfigured: false,
+            webhookMaxAttempts: 3,
+            webhookRetryDelayMs: 250
           },
           aiRelay: {
             provider: "none",
@@ -78,6 +84,33 @@ test("runtime status reads operational warnings", async () => {
           controlPlane: {
             tokenConfigured: false
           },
+          forgeRunner: {
+            enabled: true,
+            workspaceRootConfigured: false,
+            maxCommandTimeoutSeconds: 180,
+            writebackPolicy: {
+              allowedPathPrefixes: ["apps/", "packages/", "src/", "docs/", "scripts/"],
+              requiredCommands: ["npm run typecheck", "npm run build"]
+            },
+            capabilityBenchmark: {
+              target: "codex-class-ai-coding-loop",
+              publicLabel: "Forge AI 编码闭环",
+              level: "sandboxed",
+              score: 79,
+              summary: "当前已进入隔离运行阶段，写回仍需补齐策略和审批。",
+              nextMilestone: "补齐写回分支策略和审批边界。",
+              items: [
+                {
+                  id: "model-patch-generation",
+                  label: "AI 补丁生成",
+                  status: "blocked",
+                  current: "AI 中转未配置，暂不能承诺真实模型写代码。",
+                  target: "根据代码库上下文生成可应用 patch，并保留人工审查口径。",
+                  nextAction: "先配置 AI Relay，再接入 Forge patch 生成。"
+                }
+              ]
+            }
+          },
           warnings: ["Auth is in local development mode."]
         }
       }),
@@ -94,6 +127,310 @@ test("runtime status reads operational warnings", async () => {
     assert.equal(status.auth.deliveryProvider, "dev-log");
     assert.equal(status.controlPlane.tokenConfigured, false);
     assert.deepEqual(status.warnings, ["Auth is in local development mode."]);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("client creates Forge runs", async () => {
+  const requests: Array<{ url: string; method?: string; body?: BodyInit | null; headers: Headers }> = [];
+  const originalFetch = globalThis.fetch;
+
+  globalThis.fetch = async (input, init) => {
+    requests.push({
+      url: String(input),
+      method: init?.method,
+      body: init?.body,
+      headers: new Headers(init?.headers)
+    });
+    return new Response(
+      JSON.stringify({
+        data: {
+          id: "forge_run_test",
+          objective: "做一个运营台",
+          repositoryKind: "react-vite",
+          projectId: "proj_test",
+          tableName: "app_orders",
+          capabilities: ["database"],
+          phases: [],
+          files: [],
+          verification: [],
+          patches: [
+            {
+              path: "src/pages/OperationsConsole.tsx",
+              summary: "新增运营台页面",
+              risk: "low",
+              unifiedDiff: "diff --git a/src/pages/OperationsConsole.tsx b/src/pages/OperationsConsole.tsx"
+            }
+          ],
+          sandbox: {
+            id: "sandbox_test",
+            mode: "local-sandbox",
+            workspaceStrategy: "Use temporary worktree",
+            safetyChecks: ["Check git status"],
+            commands: [],
+            reportTemplate: "Forge Sandbox Report"
+          },
+          recovery: [],
+          taskPack: "# Basevora Forge Run",
+          createdAt: "2026-05-29T00:00:00.000Z"
+        }
+      }),
+      {
+        status: 200,
+        headers: { "content-type": "application/json" }
+      }
+    );
+  };
+
+  try {
+    const client = createClient({ baseUrl: "http://localhost:4300" });
+    const run = await client.createForgeRun({
+      objective: "做一个运营台",
+      repositoryKind: "react-vite",
+      tableName: "app_orders",
+      capabilities: ["database"]
+    });
+
+    assert.equal(requests[0]?.url, "http://localhost:4300/v0/forge/runs");
+    assert.equal(requests[0]?.method, "POST");
+    assert.equal(requests[0]?.headers.get("content-type"), "application/json");
+    assert.deepEqual(JSON.parse(String(requests[0]?.body)), {
+      objective: "做一个运营台",
+      repositoryKind: "react-vite",
+      tableName: "app_orders",
+      capabilities: ["database"]
+    });
+    assert.equal(run.id, "forge_run_test");
+    assert.equal(run.taskPack, "# Basevora Forge Run");
+    assert.match(run.patches[0]?.unifiedDiff ?? "", /diff --git/);
+    assert.equal(run.sandbox.mode, "local-sandbox");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("client lists Forge run history", async () => {
+  const requests: string[] = [];
+  const originalFetch = globalThis.fetch;
+
+  globalThis.fetch = async (input) => {
+    requests.push(String(input));
+    return new Response(
+      JSON.stringify({
+        data: [
+          {
+            id: "forge_run_test",
+            objective: "做一个运营台",
+            repositoryKind: "react-vite",
+            projectId: "proj_test",
+            tableName: "app_orders",
+            capabilities: ["database"],
+            patchCount: 2,
+            verificationCount: 3,
+            repairStatus: "manual",
+            createdAt: "2026-05-29T00:00:00.000Z"
+          }
+        ]
+      }),
+      {
+        status: 200,
+        headers: { "content-type": "application/json" }
+      }
+    );
+  };
+
+  try {
+    const client = createClient({ baseUrl: "http://localhost:4300" });
+    const runs = await client.listForgeRuns(5);
+
+    assert.equal(requests[0], "http://localhost:4300/v0/forge/runs?limit=5");
+    assert.equal(runs[0]?.id, "forge_run_test");
+    assert.equal(runs[0]?.patchCount, 2);
+    assert.equal(runs[0]?.repairStatus, "manual");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("client reads one Forge run", async () => {
+  const requests: string[] = [];
+  const originalFetch = globalThis.fetch;
+
+  globalThis.fetch = async (input) => {
+    requests.push(String(input));
+    return new Response(
+      JSON.stringify({
+        data: {
+          id: "forge_run_test",
+          objective: "Build an operations console",
+          repositoryKind: "react-vite",
+          projectId: "proj_test",
+          tableName: "app_orders",
+          capabilities: ["database"],
+          phases: [],
+          files: [],
+          verification: [],
+          patches: [],
+          sandbox: {
+            id: "sandbox_test",
+            mode: "local-sandbox",
+            workspaceStrategy: "Use temporary worktree",
+            safetyChecks: [],
+            commands: [],
+            reportTemplate: "Forge Sandbox Report"
+          },
+          recovery: [],
+          taskPack: "# Basevora Forge Run",
+          createdAt: "2026-05-29T00:00:00.000Z"
+        }
+      }),
+      {
+        status: 200,
+        headers: { "content-type": "application/json" }
+      }
+    );
+  };
+
+  try {
+    const client = createClient({ baseUrl: "http://localhost:4300" });
+    const run = await client.getForgeRun("forge_run_test");
+
+    assert.equal(requests[0], "http://localhost:4300/v0/forge/runs/forge_run_test");
+    assert.equal(run.id, "forge_run_test");
+    assert.equal(run.taskPack, "# Basevora Forge Run");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("client creates and lists Forge sandbox runs", async () => {
+  const requests: Array<{ url: string; method?: string }> = [];
+  const originalFetch = globalThis.fetch;
+  const sandboxRun = {
+    id: "forge_sandbox_test",
+    forgeRunId: "forge_run_test",
+    codexRunId: "forge_run_test",
+    mode: "virtual-patch",
+    status: "passed",
+    patchStatus: "passed",
+    commandStatus: "queued",
+    summary: "Virtual patch apply passed.",
+    workspaceStrategy: "Use virtual workspace",
+    patchResults: [],
+    commandResults: [],
+    changeSet: [
+      {
+        path: "src/pages/OperationsConsole.tsx",
+        changeType: "create",
+        status: "ready",
+        risk: "low",
+        summary: "新增运营台页面",
+        detail: "Patch is ready for a human writeback decision after sandbox verification.",
+        appliedLines: 12,
+        diffPreview: "diff --git a/src/pages/OperationsConsole.tsx b/src/pages/OperationsConsole.tsx"
+      }
+    ],
+    report: "# Forge Sandbox Run",
+    createdAt: "2026-05-29T00:01:00.000Z"
+  };
+  const applyResult = {
+    id: "forge_apply_test",
+    forgeRunId: "forge_run_test",
+    codexRunId: "forge_run_test",
+    sandboxRunId: "forge_sandbox_test",
+    status: "applied",
+    summary: "Applied 1 file change(s) to the target repository.",
+    repositoryRoot: "/repo",
+    actor: {
+      type: "platform-account",
+      id: "acct_admin",
+      email: "admin@example.com"
+    },
+    changeSet: sandboxRun.changeSet,
+    checks: [
+      {
+        id: "apply",
+        label: "写入仓库",
+        status: "passed",
+        detail: "Patch bundle was applied to the target repository."
+      }
+    ],
+    patchBundlePath: "/tmp/patch-bundle.diff",
+    rollbackCommand: "git apply --reverse /tmp/patch-bundle.diff",
+    releasePackage: {
+      title: "发布前变更包",
+      commitMessage: "feat: 新增运营台页面",
+      pullRequestTitle: "Forge: 新增运营台页面",
+      pullRequestBody: "## 摘要\n- 新增运营台页面\n\n## 验证\n- [ ] npm test",
+      riskSummary: ["低风险：src/pages/OperationsConsole.tsx，新增，新增运营台页面"],
+      verificationCommands: ["npm test"],
+      gitCommands: [
+        {
+          label: "重新验证",
+          command: "npm test",
+          purpose: "在真实仓库重新运行隔离执行器已通过的验证命令。"
+        },
+        {
+          label: "提交变更",
+          command: "git commit -m \"feat: 新增运营台页面\"",
+          purpose: "使用发布包建议的提交信息创建 Git 提交。"
+        }
+      ],
+      releaseChecklist: [
+        {
+          label: "验证命令通过",
+          detail: "已重新运行 npm test。"
+        }
+      ],
+      rollbackCommand: "git apply --reverse /tmp/patch-bundle.diff",
+      rollbackPlan: ["若尚未提交，先运行发布包里的回滚命令撤销写回 patch。"],
+      changedFiles: sandboxRun.changeSet,
+      nextSteps: ["复核 git diff，确认写回内容符合产品意图。"],
+      userNextSteps: ["点击复制发布包，把内容发给负责合并代码的人。"],
+      generatedAt: "2026-05-29T00:02:00.000Z"
+    },
+    appliedAt: "2026-05-29T00:02:00.000Z",
+    createdAt: "2026-05-29T00:02:00.000Z"
+  };
+
+  globalThis.fetch = async (input, init) => {
+    requests.push({ url: String(input), method: init?.method });
+    const isList = String(input).includes("?limit=");
+    const isApply = String(input).endsWith("/apply");
+    const isApplyList = String(input).includes("/apply-runs?");
+    return new Response(JSON.stringify({ data: isApply ? applyResult : isApplyList ? [applyResult] : isList ? [sandboxRun] : sandboxRun }), {
+      status: 200,
+      headers: { "content-type": "application/json" }
+    });
+  };
+
+  try {
+    const client = createClient({ baseUrl: "http://localhost:4300" });
+    const created = await client.createForgeSandboxRun("forge_run_test");
+    const runner = await client.createForgeSandboxRunnerRun("forge_run_test");
+    const applied = await client.applyForgeSandboxRun("forge_run_test", "forge_sandbox_test");
+    const applyHistory = await client.listForgeSandboxApplyRuns("forge_run_test", "forge_sandbox_test", 5);
+    const listed = await client.listForgeSandboxRuns("forge_run_test", 5);
+
+    assert.equal(requests[0]?.url, "http://localhost:4300/v0/forge/runs/forge_run_test/sandbox-runs");
+    assert.equal(requests[0]?.method, "POST");
+    assert.equal(requests[1]?.url, "http://localhost:4300/v0/forge/runs/forge_run_test/sandbox-runs/runner");
+    assert.equal(requests[1]?.method, "POST");
+    assert.equal(requests[2]?.url, "http://localhost:4300/v0/forge/runs/forge_run_test/sandbox-runs/forge_sandbox_test/apply");
+    assert.equal(requests[2]?.method, "POST");
+    assert.equal(requests[3]?.url, "http://localhost:4300/v0/forge/runs/forge_run_test/sandbox-runs/forge_sandbox_test/apply-runs?limit=5");
+    assert.equal(requests[4]?.url, "http://localhost:4300/v0/forge/runs/forge_run_test/sandbox-runs?limit=5");
+    assert.equal(created.id, "forge_sandbox_test");
+    assert.equal(runner.id, "forge_sandbox_test");
+    assert.equal(applied.status, "applied");
+    assert.equal(applied.releasePackage?.commitMessage, "feat: 新增运营台页面");
+    assert.equal(applied.releasePackage?.gitCommands?.[0]?.command, "npm test");
+    assert.equal(applyHistory[0]?.actor?.email, "admin@example.com");
+    assert.equal(applyHistory[0]?.releasePackage?.verificationCommands[0], "npm test");
+    assert.equal(applyHistory[0]?.releasePackage?.releaseChecklist?.[0]?.label, "验证命令通过");
+    assert.equal(listed[0]?.commandStatus, "queued");
+    assert.equal(created.changeSet[0]?.status, "ready");
   } finally {
     globalThis.fetch = originalFetch;
   }
@@ -233,6 +570,52 @@ test("client sends platform token header when configured", async () => {
   }
 });
 
+test("client submits public platform signup without admin headers", async () => {
+  const requests: Array<{ url: string; method?: string; headers: Headers; body?: BodyInit | null }> = [];
+  const originalFetch = globalThis.fetch;
+
+  globalThis.fetch = async (input, init) => {
+    requests.push({
+      url: String(input),
+      method: init?.method,
+      headers: new Headers(init?.headers),
+      body: init?.body
+    });
+    return new Response(
+      JSON.stringify({
+        data: {
+          id: "acct_public",
+          email: "public@example.com",
+          role: "user",
+          status: "active",
+          plan: "free",
+          createdAt: "2026-05-24T00:00:00.000Z"
+        }
+      }),
+      {
+        status: 201,
+        headers: { "content-type": "application/json" }
+      }
+    );
+  };
+
+  try {
+    const client = createClient({ baseUrl: "http://localhost:4300" });
+    const account = await client.signUpPlatformAccount({
+      email: "public@example.com",
+      password: "password123"
+    });
+
+    assert.match(requests[0]!.url, /\/v0\/platform\/signup$/);
+    assert.equal(requests[0]?.method, "POST");
+    assert.equal(requests[0]?.headers.get("x-lingbase-control-plane-token"), null);
+    assert.equal(requests[0]?.headers.get("x-basevora-platform-token"), null);
+    assert.equal(account.plan, "free");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("client creates billing checkout with platform token", async () => {
   const requests: Array<{ url: string; method?: string; headers: Headers; body?: BodyInit | null }> = [];
   const originalFetch = globalThis.fetch;
@@ -250,10 +633,10 @@ test("client creates billing checkout with platform token", async () => {
           order: {
             id: "bill_test",
             accountId: "acct_test",
-            packageId: "pilot_30d_standard",
+            packageId: "team_trial_30d",
             provider: "alipay",
             outTradeNo: "bv_test",
-            amountCents: 980000,
+            amountCents: 29900,
             currency: "CNY",
             status: "pending",
             paymentUrl: "https://openapi.alipay.com/gateway.do?sign=test",
@@ -281,13 +664,13 @@ test("client creates billing checkout with platform token", async () => {
     });
     const checkout = await client.createBillingCheckout({
       provider: "alipay",
-      packageId: "pilot_30d_standard"
+      packageId: "team_trial_30d"
     });
 
     assert.match(requests[0]!.url, /\/v0\/billing\/checkout$/);
     assert.equal(requests[0]?.method, "POST");
     assert.equal(requests[0]?.headers.get("x-basevora-platform-token"), "platform-secret");
-    assert.equal(checkout.order.amountCents, 980000);
+    assert.equal(checkout.order.amountCents, 29900);
     assert.equal(checkout.payment.mode, "redirect");
   } finally {
     globalThis.fetch = originalFetch;
@@ -389,7 +772,7 @@ test("automation status reads AI control console state", async () => {
           staff: [
             {
               role: "Engineering Lead",
-              owner: "Codex",
+              owner: "Forge",
               status: "active",
               focus: "Implementation"
             }

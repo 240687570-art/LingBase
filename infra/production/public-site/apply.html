@@ -3,105 +3,12 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>申请 Basevora 首批付费试点</title>
-    <meta name="description" content="申请 Basevora 首批 30 天付费试点。适合有真实 AI 应用、小程序、私有化交付或内部工具项目的国内团队。" />
-    <link rel="canonical" href="https://basevora.tokenaicloud.com/site/apply.html" />
-    <link rel="stylesheet" href="/site/styles.css" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta http-equiv="refresh" content="0; url=/" />
+    <title>Basevora Console</title>
+    <link rel="canonical" href="https://basevora.tokenaicloud.com/" />
   </head>
   <body>
-    <nav class="site-nav">
-      <a class="brand" href="/site/"><span class="brand-mark">BV</span><span><strong>Basevora</strong><span>AI 后端与交付平台</span></span></a>
-      <div class="nav-links">
-        <a href="/site/basevora-vs-supabase.html">对比 Supabase</a>
-        <a href="/site/faq.html">FAQ</a>
-      </div>
-    </nav>
-    <main>
-      <header class="page-header">
-        <span class="eyebrow">Apply</span>
-        <h1>申请首批 30 天付费试点</h1>
-        <p>为了控制短信、AI 中转、存储和交付质量，Basevora 当前先筛选真实项目进入试点。提交后，我们会按项目阶段和接入难度安排沟通。</p>
-      </header>
-      <section class="section">
-        <form class="form-card" id="pilot-lead-form">
-          <div class="form-grid">
-            <div class="field">
-              <label for="projectType">项目类型</label>
-              <select id="projectType" name="projectType" required>
-                <option>AI 应用</option>
-                <option>小程序</option>
-                <option>SaaS</option>
-                <option>内部工具</option>
-                <option>客户私有化项目</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="currentStage">当前阶段</label>
-              <select id="currentStage" name="currentStage" required>
-                <option>已有 Demo</option>
-                <option>内部测试</option>
-                <option>客户等待上线</option>
-                <option>已在生产使用</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="company">公司或团队</label>
-              <input id="company" name="company" placeholder="可选" autocomplete="organization" />
-            </div>
-            <div class="field">
-              <label for="name">联系人</label>
-              <input id="name" name="name" placeholder="可选" autocomplete="name" />
-            </div>
-            <div class="field">
-              <label for="contact">联系方式</label>
-              <input id="contact" name="contact" placeholder="微信 / 手机 / 邮箱" autocomplete="email" required />
-            </div>
-            <div class="field">
-              <label for="mainPain">最卡的地方</label>
-              <textarea id="mainPain" name="mainPain" placeholder="例如：认证、数据表、OSS 文件、AI Key 管理、短信、支付、上线交接" required></textarea>
-            </div>
-            <p id="form-status" role="status">提交后会进入 Basevora 试点线索池，我们会人工筛选并联系你。</p>
-            <div class="button-row">
-              <button class="button primary" type="submit">提交试点申请</button>
-              <a class="button" href="/site/faq.html">先看 FAQ</a>
-            </div>
-          </div>
-        </form>
-      </section>
-    </main>
-    <footer class="footer">申请通过后，将通过邀请方式开通控制台账号。</footer>
-    <script>
-      const form = document.querySelector("#pilot-lead-form");
-      const statusNode = document.querySelector("#form-status");
-      const submitButton = form.querySelector("button[type='submit']");
-
-      form.addEventListener("submit", async (event) => {
-        event.preventDefault();
-        const formData = new FormData(form);
-        const payload = Object.fromEntries(formData.entries());
-        payload.sourcePath = window.location.pathname;
-        statusNode.textContent = "正在提交，请稍等...";
-        submitButton.disabled = true;
-
-        try {
-          const response = await fetch("/api/v0/public/pilot-leads", {
-            method: "POST",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify(payload)
-          });
-
-          if (!response.ok) {
-            throw new Error("submit failed");
-          }
-
-          form.reset();
-          statusNode.textContent = "已提交。我们会按项目阶段和接入难度尽快联系你。";
-        } catch {
-          statusNode.textContent = "提交失败。你也可以先发邮件到 2785992617@qq.com。";
-        } finally {
-          submitButton.disabled = false;
-        }
-      });
-    </script>
+    <p><a href="/">Open Basevora Console</a></p>
   </body>
 </html>

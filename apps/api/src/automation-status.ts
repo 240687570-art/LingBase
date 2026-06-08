@@ -2264,14 +2264,14 @@ export function buildAutomationStatus(): AutomationStatusResponse {
   return {
     ok: true,
     mode: "heartbeat",
-    cadence: "Every 30 minutes when the Codex heartbeat automation is active.",
+    cadence: "Every 30 minutes when the Forge heartbeat automation is active.",
     manualCommand: "continue-lingbase-work",
     lastCompletedCommit: "3a4a5a2 feat: redesign landing page polish",
     nextRecommendedAction: "Collect founder production launch inputs so production host, domain, payment path, contract/order form, provider credentials, pricing, public wording, and support owner are ready.",
     staff: [
       {
         role: "Engineering Lead",
-        owner: "Codex",
+        owner: "Forge",
         status: "active",
         focus: "Backend, SDK, Dashboard, verification, and commits"
       },

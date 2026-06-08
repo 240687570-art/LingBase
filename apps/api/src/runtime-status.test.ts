@@ -11,6 +11,7 @@ function makeConfig(input: Partial<ApiConfig> = {}): ApiConfig {
     databaseUrl: "postgres://example",
     redisUrl: undefined,
     controlPlaneToken: undefined,
+    publicSignupEnabled: false,
     apiKeyPepper: "pepper",
     jwtSecret: "secret",
     sessionTtlSeconds: 3600,
@@ -41,6 +42,10 @@ function makeConfig(input: Partial<ApiConfig> = {}): ApiConfig {
     tencentSmsSignName: undefined,
     tencentSmsTemplateId: undefined,
     tencentSmsTimeoutSeconds: 30,
+    smsWebhookUrl: undefined,
+    smsWebhookSecret: undefined,
+    smsWebhookMaxAttempts: 3,
+    smsWebhookRetryDelayMs: 250,
     aiRelayProvider: "none",
     aiRelayBaseUrl: undefined,
     aiRelayApiKey: undefined,
@@ -76,6 +81,10 @@ function makeConfig(input: Partial<ApiConfig> = {}): ApiConfig {
     s3SignedUrlForcePathStyle: true,
     s3RequestChecksumCalculation: "WHEN_REQUIRED",
     s3ResponseChecksumValidation: "WHEN_REQUIRED",
+    forgeRunnerEnabled: true,
+    forgeRunnerRepositoryRoot: process.cwd(),
+    forgeRunnerWorkspaceRoot: undefined,
+    forgeRunnerMaxCommandTimeoutSeconds: 180,
     ...input
   };
 }
@@ -84,6 +93,7 @@ test("runtime status reports local auth safety warnings", () => {
   const status = buildRuntimeStatus(makeConfig());
 
   assert.equal(status.auth.returnTestTokens, true);
+  assert.equal(status.platform.publicSignupEnabled, false);
   assert.equal(status.auth.deliveryProvider, "dev-log");
   assert.equal(status.auth.deliveryWebhookConfigured, false);
   assert.equal(status.auth.deliveryWebhookMaxAttempts, 3);
@@ -99,6 +109,28 @@ test("runtime status reports local auth safety warnings", () => {
   assert.equal(status.aiRelay.freeProjectLimit, 2);
   assert.equal(status.rateLimit.provider, "memory");
   assert.equal(status.controlPlane.tokenConfigured, false);
+  assert.equal(status.forgeRunner.enabled, true);
+  assert.equal(status.forgeRunner.maxCommandTimeoutSeconds, 180);
+  assert.deepEqual(status.forgeRunner.writebackPolicy.allowedPathPrefixes, [
+    "apps/",
+    "packages/",
+    "src/",
+    "docs/",
+    "scripts/"
+  ]);
+  assert.deepEqual(status.forgeRunner.writebackPolicy.requiredCommands, ["npm run typecheck", "npm run build"]);
+  assert.equal(status.forgeRunner.capabilityBenchmark.target, "codex-class-ai-coding-loop");
+  assert.equal(status.forgeRunner.capabilityBenchmark.publicLabel, "Forge AI 编码闭环");
+  assert.equal(status.forgeRunner.capabilityBenchmark.level, "sandboxed");
+  assert.equal(status.forgeRunner.capabilityBenchmark.score, 79);
+  assert.equal(
+    status.forgeRunner.capabilityBenchmark.items.find((item) => item.id === "model-patch-generation")?.status,
+    "blocked"
+  );
+  assert.equal(
+    status.forgeRunner.capabilityBenchmark.items.find((item) => item.id === "verified-writeback")?.status,
+    "partial"
+  );
   assert.equal(status.rateLimit.authEmailMax, 8);
   assert.equal(status.rateLimit.authRefreshMax, 30);
   assert.equal(status.warnings.length, 4);
@@ -195,6 +227,30 @@ test("runtime status reports Tencent Cloud SMS posture", () => {
   ]);
 });
 
+test("runtime status reports SMS webhook posture", () => {
+  const status = buildRuntimeStatus(
+    makeConfig({
+      authReturnTestTokens: false,
+      authDeliveryProvider: "none",
+      smsProvider: "webhook",
+      smsWebhookUrl: "https://sms.example.com/events",
+      smsWebhookSecret: "sms-secret",
+      smsWebhookMaxAttempts: 4,
+      smsWebhookRetryDelayMs: 100
+    })
+  );
+
+  assert.equal(status.sms.provider, "webhook");
+  assert.equal(status.sms.configured, true);
+  assert.equal(status.sms.webhookConfigured, true);
+  assert.equal(status.sms.webhookMaxAttempts, 4);
+  assert.equal(status.sms.webhookRetryDelayMs, 100);
+  assert.deepEqual(status.warnings, [
+    "Auth rate limiting is in-memory and should use REDIS_URL before multi-node deployment.",
+    "Control plane token is not configured; project and API key management routes are open in local mode."
+  ]);
+});
+
 test("runtime status reports hosted TokenAI relay posture", () => {
   const status = buildRuntimeStatus(
     makeConfig({
@@ -224,7 +280,36 @@ test("runtime status reports hosted TokenAI relay posture", () => {
   assert.equal(status.aiRelay.rateLimitWindowMs, 30_000);
   assert.equal(status.aiRelay.freeMonthlyTokenLimit, 50_000);
   assert.equal(status.aiRelay.freeProjectLimit, 2);
+  assert.equal(status.platform.publicSignupEnabled, false);
   assert.equal(status.billing.alipayConfigured, true);
+  assert.equal(
+    status.forgeRunner.capabilityBenchmark.items.find((item) => item.id === "model-patch-generation")?.status,
+    "partial"
+  );
+});
+
+test("runtime status marks Forge benchmark as preflight when isolated runner is disabled", () => {
+  const status = buildRuntimeStatus(
+    makeConfig({
+      authReturnTestTokens: false,
+      authDeliveryProvider: "none",
+      aiRelayProvider: "tokenai",
+      aiRelayBaseUrl: "https://api.example.com/v1",
+      aiRelayApiKey: "relay-secret",
+      forgeRunnerEnabled: false
+    })
+  );
+
+  assert.equal(status.forgeRunner.capabilityBenchmark.level, "preflight");
+  assert.equal(
+    status.forgeRunner.capabilityBenchmark.items.find((item) => item.id === "isolated-runner")?.status,
+    "blocked"
+  );
+  assert.equal(status.forgeRunner.capabilityBenchmark.nextMilestone, "启用隔离执行器，进入可运行 patch 阶段。");
+  assert.equal(
+    status.warnings.includes("Forge isolated runner is disabled; patch execution is limited to preflight sandbox reports."),
+    true
+  );
 });
 
 test("runtime status warns when Tencent Cloud SMS config is incomplete", () => {
@@ -241,6 +326,23 @@ test("runtime status warns when Tencent Cloud SMS config is incomplete", () => {
     status.warnings.includes(
       "SMS provider is tencent-cloud, but Tencent Cloud SMS credentials or template settings are incomplete."
     ),
+    true
+  );
+});
+
+test("runtime status warns when SMS webhook has no URL", () => {
+  const status = buildRuntimeStatus(
+    makeConfig({
+      authReturnTestTokens: false,
+      authDeliveryProvider: "none",
+      smsProvider: "webhook"
+    })
+  );
+
+  assert.equal(status.sms.configured, false);
+  assert.equal(status.sms.webhookConfigured, false);
+  assert.equal(
+    status.warnings.includes("SMS provider is webhook, but SMS_WEBHOOK_URL is not configured."),
     true
   );
 });

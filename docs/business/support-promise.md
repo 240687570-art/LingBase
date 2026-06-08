@@ -1,37 +1,47 @@
-# Support Promise Draft
+# Basevora 商用支持承诺
 
-Status: founder approval required before public use.
+状态：客户发送版。此文档用于首批商用交付，不等同于正式 SLA、法律合规承诺或长期运维合同。
 
-## Pilot Support
+## 支持范围
 
-For the first paid pilot, Basevora provides business-hours support through the agreed support channel.
+在 30 天商用交付期内，Basevora 通过双方约定的支持渠道提供工作时间内支持，帮助客户完成商用范围内的部署、配置、验证、问题定位和验收交接。
 
-Recommended promise:
+支持内容包括：
 
-- Normal questions: response within 1 business day.
-- Production-blocking issue during business hours: best effort same-day response.
-- Planned changes: scheduled with at least 1 working day notice when possible.
-- Backups: daily Postgres/config backups, with restore runbook available.
-- Health checks: every 10 minutes on the production host.
+- 控制台账号、项目、API 密钥和基础配置问题。
+- 数据表、认证短信/邮件、OSS 文件、AI 中转 API 的商用验证链路问题。
+- 备份、健康检查、上线检查和验收记录说明。
+- 商用范围内的基础故障排查和操作指导。
 
-## Not Promised In The Basic Pilot
+## 响应目标
 
-- 24/7 support.
-- Guaranteed uptime SLA.
-- Financial compensation for downtime.
-- Legal/compliance certification.
-- Full disaster recovery across regions.
-- Customer-side cloud account operations unless explicitly scoped.
+- 普通问题：1 个工作日内响应。
+- 影响商用验证验收的问题：工作时间内尽力当天处理。
+- 生产链路阻塞问题：优先排查，必要时给出临时绕行方案。
+- 计划内变更：尽量提前 1 个工作日沟通。
 
-## Escalation
+## 不包含内容
 
-Escalate to founder when:
+基础商用验证不包含：
 
-- Customer production is blocked.
-- Customer asks for public SLA, compliance, legal, or data security claims.
-- Customer asks to connect real payment, identity, or regulated data.
-- Customer requests access to production secrets or server credentials.
+- 24/7 支持。
+- 明确可赔付的正式 SLA。
+- 停机赔偿、业务损失赔偿或收入承诺。
+- 跨地域容灾和高可用架构改造。
+- 法律、合规、等保、审计认证。
+- 客户侧云账号、域名、备案、支付商户号的长期代运维。
+- 超出商用范围的新功能开发或第三方系统深度定制。
 
-## Customer-Facing Wording
+## 升级处理
 
-试点期我们提供工作时间内支持：普通问题 1 个工作日内响应，影响试点验收或生产路径的问题尽力当天处理。基础试点包含每日备份、健康检查和恢复手册，但不包含 24/7 SLA、跨地域容灾、法律合规认证或停机赔偿承诺。
+以下情况需要升级给创始人确认：
+
+- 客户生产链路被阻塞。
+- 客户要求公开 SLA、赔偿、法律合规或数据安全承诺。
+- 客户要求接入真实支付、身份实名、金融、医疗、教育等敏感或强监管数据。
+- 客户要求访问生产密钥、服务器密码或其他高权限凭证。
+- 客户要求改变已确认的商用范围、价格或验收标准。
+
+## 客户可见表述
+
+商用期我们提供工作时间内支持：普通问题 1 个工作日内响应，影响商用验证验收或生产链路的问题尽力当天处理。基础商用验证包含每日备份、健康检查和恢复手册，但不包含 24/7 SLA、跨地域容灾、法律合规认证或停机赔偿承诺。如需正式 SLA 或专项运维，可在商用验证验收后单独确认服务范围和报价。

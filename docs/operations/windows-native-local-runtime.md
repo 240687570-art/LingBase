@@ -21,6 +21,7 @@ Local development defaults:
 | API | `http://localhost:4300` | none for local control-plane routes unless `LINGBASE_CONTROL_PLANE_TOKEN` is set |
 | Dashboard | `http://localhost:4301` | none |
 | Postgres | `localhost:5432` | database `lingbase`, user `lingbase`, password `lingbase` |
+| Redis | `localhost:6379` | none |
 | MinIO API | `http://localhost:9000` | user `lingbase`, password `lingbase-secret` |
 | MinIO Console | `http://localhost:9001` | user `lingbase`, password `lingbase-secret` |
 
@@ -55,12 +56,25 @@ Install MinIO:
 winget install -e --id MinIO.Server --accept-source-agreements --accept-package-agreements --silent
 ```
 
+Install Redis for local distributed rate-limit checks:
+
+```powershell
+winget install -e --id Redis.Redis --accept-source-agreements --accept-package-agreements --silent
+```
+
 ## Start Services
 
 Start Postgres if it is not already running:
 
 ```powershell
 Start-Service postgresql-x64-16
+```
+
+Start Redis if it is not already running:
+
+```powershell
+Start-Service Redis
+& "C:\Program Files\Redis\redis-cli.exe" ping
 ```
 
 Start MinIO from the project root:
@@ -75,6 +89,7 @@ minio server .private\minio-data --address ":9000" --console-address ":9001"
 In separate terminals, start the API and Dashboard:
 
 ```powershell
+$env:REDIS_URL = "redis://localhost:6379"
 npm run dev:api
 npm run dev:dashboard
 ```
@@ -89,6 +104,7 @@ Health checks:
 Invoke-WebRequest -UseBasicParsing http://localhost:4300/health
 Invoke-WebRequest -UseBasicParsing http://localhost:4300/v0/projects
 Invoke-WebRequest -UseBasicParsing http://localhost:9000/minio/health/live
+& "C:\Program Files\Redis\redis-cli.exe" ping
 ```
 
 Smoke tests:
@@ -97,6 +113,7 @@ Smoke tests:
 npm run test:smoke
 $env:LINGBASE_SMOKE_STORAGE_UPLOAD = "1"
 npm run test:smoke
+npm run test:redis-rate-limit
 ```
 
 Full local quality gate:
@@ -120,8 +137,15 @@ Stop Postgres only if you do not want it to keep running locally:
 Stop-Service postgresql-x64-16
 ```
 
+Stop Redis only if you do not want it to keep running locally:
+
+```powershell
+Stop-Service Redis
+```
+
 ## Notes
 
-- Redis is optional for this local smoke path. Without `REDIS_URL`, the API uses in-memory rate limiters.
+- Redis is optional for quick local smoke. Without `REDIS_URL`, the API uses in-memory rate limiters and launch health reports a warning.
+- Use `REDIS_URL=redis://localhost:6379` plus `npm run test:redis-rate-limit` for a local commercial-readiness check that matches production rate-limit behavior.
 - MinIO data lives under `.private/minio-data`, which is ignored by Git.
 - Do not put real production credentials in this local setup.

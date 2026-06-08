@@ -11,6 +11,7 @@ export function createSmokeRunner(options = {}) {
   const apiUrl = options.apiUrl ?? process.env.LINGBASE_PUBLIC_API_URL ?? "http://localhost:4300";
   const shouldUploadStorageObject =
     options.shouldUploadStorageObject ?? process.env.LINGBASE_SMOKE_STORAGE_UPLOAD === "1";
+  const controlPlaneToken = options.controlPlaneToken ?? process.env.LINGBASE_CONTROL_PLANE_TOKEN;
   const fetchImpl = options.fetchImpl ?? fetch;
   const log = options.log ?? console.log;
   const now = options.now ?? Date.now;
@@ -20,6 +21,7 @@ export function createSmokeRunner(options = {}) {
       ...init,
       headers: {
         "content-type": "application/json",
+        ...(controlPlaneToken ? { "x-lingbase-control-plane-token": controlPlaneToken } : {}),
         ...init?.headers
       }
     });
@@ -111,16 +113,16 @@ export function createSmokeRunner(options = {}) {
     });
     assertOk(emailVerification, "Auth email verification request");
 
-    const verificationToken = emailVerification.body.data.verificationToken;
-    if (!verificationToken) {
-      throw new Error("Auth email verification did not return a V0 verification token.");
+    const verificationToken = emailVerification.body.data?.verificationToken;
+    if (verificationToken) {
+      const emailVerified = await request(`/v0/projects/${project.id}/auth/email-verification/confirm`, {
+        method: "POST",
+        body: JSON.stringify({ verificationToken })
+      });
+      assertOk(emailVerified, "Auth email verification confirm");
+    } else {
+      log("Smoke note: email verification token is hidden by the auth delivery configuration; confirm step skipped.");
     }
-
-    const emailVerified = await request(`/v0/projects/${project.id}/auth/email-verification/confirm`, {
-      method: "POST",
-      body: JSON.stringify({ verificationToken })
-    });
-    assertOk(emailVerified, "Auth email verification confirm");
 
     const disabledUser = await request(`/v0/projects/${project.id}/auth/users/${session.body.data.user.id}`, {
       method: "PATCH",
@@ -142,28 +144,36 @@ export function createSmokeRunner(options = {}) {
     });
     assertOk(passwordReset, "Auth password reset request");
 
-    const resetToken = passwordReset.body.data.resetToken;
-    if (!resetToken) {
-      throw new Error("Auth password reset did not return a V0 reset token.");
+    const resetToken = passwordReset.body.data?.resetToken;
+    if (resetToken) {
+      const resetConfirmed = await request(`/v0/projects/${project.id}/auth/password-reset/confirm`, {
+        method: "POST",
+        body: JSON.stringify({
+          resetToken,
+          password: "lingbase456"
+        })
+      });
+      assertOk(resetConfirmed, "Auth password reset confirm");
+
+      const resetSignIn = await request(`/v0/projects/${project.id}/auth/signin`, {
+        method: "POST",
+        body: JSON.stringify({
+          email,
+          password: "lingbase456"
+        })
+      });
+      assertOk(resetSignIn, "Auth signin after password reset");
+    } else {
+      log("Smoke note: password reset token is hidden by the auth delivery configuration; reset confirm step skipped.");
+      const unchangedPasswordSignIn = await request(`/v0/projects/${project.id}/auth/signin`, {
+        method: "POST",
+        body: JSON.stringify({
+          email,
+          password: "lingbase123"
+        })
+      });
+      assertOk(unchangedPasswordSignIn, "Auth signin after hidden password reset token request");
     }
-
-    const resetConfirmed = await request(`/v0/projects/${project.id}/auth/password-reset/confirm`, {
-      method: "POST",
-      body: JSON.stringify({
-        resetToken,
-        password: "lingbase456"
-      })
-    });
-    assertOk(resetConfirmed, "Auth password reset confirm");
-
-    const resetSignIn = await request(`/v0/projects/${project.id}/auth/signin`, {
-      method: "POST",
-      body: JSON.stringify({
-        email,
-        password: "lingbase456"
-      })
-    });
-    assertOk(resetSignIn, "Auth signin after password reset");
 
     const auditLogs = await request(`/v0/projects/${project.id}/auth/audit-logs?limit=10`, {
       headers: authHeaders

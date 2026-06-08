@@ -9,7 +9,8 @@ function jsonResponse(data, status = 200) {
   });
 }
 
-function createSmokeFetch() {
+function createSmokeFetch(options = {}) {
+  const returnTestTokens = options.returnTestTokens ?? true;
   const requests = [];
 
   const fetchImpl = async (url, init = {}) => {
@@ -57,7 +58,7 @@ function createSmokeFetch() {
       return jsonResponse({ data: { id: "user_test" } });
     }
     if (path === "/v0/projects/proj_test/auth/email-verification/request") {
-      return jsonResponse({ data: { verificationToken: "verify_test" } });
+      return jsonResponse({ data: returnTestTokens ? { verificationToken: "verify_test" } : {} });
     }
     if (path === "/v0/projects/proj_test/auth/email-verification/confirm") {
       return jsonResponse({ data: {} });
@@ -66,7 +67,7 @@ function createSmokeFetch() {
       return jsonResponse({ data: { id: "user_test" } });
     }
     if (path === "/v0/projects/proj_test/auth/password-reset/request") {
-      return jsonResponse({ data: { resetToken: "reset_test" } });
+      return jsonResponse({ data: returnTestTokens ? { resetToken: "reset_test" } : {} });
     }
     if (path === "/v0/projects/proj_test/auth/password-reset/confirm") {
       return jsonResponse({ data: {} });
@@ -164,4 +165,42 @@ test("storage upload smoke confirms upload before requesting a download URL", as
   assert.equal(uploadIndex > -1, true);
   assert.equal(confirmIndex > uploadIndex, true);
   assert.equal(downloadIndex > confirmIndex, true);
+});
+
+test("smoke tolerates hidden auth reset and verification tokens", async () => {
+  const { fetchImpl, requests } = createSmokeFetch({ returnTestTokens: false });
+  const logs = [];
+  let tick = 1000;
+
+  await createSmokeRunner({
+    fetchImpl,
+    log: (message) => logs.push(message),
+    now: () => tick++,
+    shouldUploadStorageObject: false
+  }).run();
+
+  assert.equal(
+    requests.some((request) => request.path === "/v0/projects/proj_test/auth/email-verification/confirm"),
+    false
+  );
+  assert.equal(
+    requests.some((request) => request.path === "/v0/projects/proj_test/auth/password-reset/confirm"),
+    false
+  );
+  assert.equal(
+    requests.some(
+      (request) =>
+        request.path === "/v0/projects/proj_test/auth/signin" &&
+        JSON.parse(request.body).password === "lingbase123"
+    ),
+    true
+  );
+  assert.equal(
+    logs.some((message) => message.includes("email verification token is hidden")),
+    true
+  );
+  assert.equal(
+    logs.some((message) => message.includes("password reset token is hidden")),
+    true
+  );
 });

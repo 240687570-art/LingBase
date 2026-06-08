@@ -1,5 +1,349 @@
 # Verification Log
 
+## 2026-05-24 Customer-Safe API Error Copy
+
+Scope:
+
+- Replaced the misleading `Postgres` create-project error copy with a customer-facing Basevora API connection message.
+- Translated browser `Failed to fetch` and `Load failed` errors into actionable Chinese copy.
+- Replaced the logged-out topbar local development API message with production-safe wording.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/dashboard
+npm run build --workspace @lingbase/dashboard
+rg "Postgres|Failed to fetch|API 未启动|dev:api" apps/dashboard/src/App.tsx
+docker compose --env-file infra/production/.env.production -f infra/production/docker-compose.yml build dashboard
+docker compose --env-file infra/production/.env.production -f infra/production/docker-compose.yml up -d dashboard nginx
+docker exec lingbase-nginx nginx -t
+```
+
+Results:
+
+- Dashboard typecheck passed.
+- Dashboard production build passed.
+- No customer-facing Postgres or API-startup wording remains in the Dashboard.
+- The remaining `dev:api` string is only in the internal-operator developer command strip.
+- Production Dashboard image was rebuilt and restarted.
+- Production Nginx config test passed and Nginx was reloaded.
+- Production API health returned 200, protected Dashboard root still returns 401 without Basic Auth, and Postgres is healthy.
+
+## 2026-05-24 Customer-Facing Console Gate Cleanup
+
+Scope:
+
+- Removed the browser-exposed `VITE_LINGBASE_CONTROL_PLANE_TOKEN` path from the Dashboard and env examples.
+- Kept control-plane token usage server-side through Nginx injection for protected production routes.
+- Hid internal navigation items from non-admin users: pilot leads and AI control console.
+- Hid the launch queue, runtime strip, developer command strip, and control-plane status from customer-facing views.
+- Replaced the disabled public signup form with an invite-only notice when `PUBLIC_SIGNUP_ENABLED=false`.
+- Limited admin account creation to platform accounts with role `admin`.
+- Updated the onboarding guide so AI relay setup points to API docs instead of the internal AI control console.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/dashboard
+npm run build --workspace @lingbase/dashboard
+rg "VITE_LINGBASE_CONTROL_PLANE_TOKEN|controlPlaneToken|Public signup is closed|自助注册当前关闭，需要管理员|hasAdminFallback" apps/dashboard/src docs .env.example
+docker compose --env-file infra/production/.env.production -f infra/production/docker-compose.yml build dashboard
+docker compose --env-file infra/production/.env.production -f infra/production/docker-compose.yml up -d dashboard nginx
+docker exec lingbase-nginx nginx -t
+```
+
+Results:
+
+- Dashboard typecheck passed.
+- Dashboard production build passed.
+- No stale frontend control-plane token or disabled-public-signup wording remains.
+- Local browser preview confirmed the logged-out customer-facing page no longer shows pilot leads, AI control console, launch queue, developer commands, control-plane status, or the disabled public signup form.
+- Local preview still shows expected API connection errors because the local API was not running.
+- Production Dashboard image was rebuilt and restarted.
+- Production Nginx config test passed and Nginx was reloaded.
+- Production API health returned 200 and protected Dashboard root still returns 401 without Basic Auth.
+
+## 2026-05-24 Dashboard Lead Operations View
+
+Scope:
+
+- Upgraded the Dashboard pilot leads panel into a commercial lead operations view.
+- Added active pipeline summary, qualified rate, conversion rate, status filters, and search.
+- Added fit scoring, next-action guidance, notes visibility, and quick actions for qualified, contacted, and won states.
+- Added copyable first-reply script, 20-minute call brief, and daily follow-up list.
+- Kept the implementation frontend-only, using existing pilot lead APIs and `notes` for next-action context.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/dashboard
+npm run build --workspace @lingbase/dashboard
+docker compose --env-file infra/production/.env.production -f infra/production/docker-compose.yml build dashboard
+docker compose --env-file infra/production/.env.production -f infra/production/docker-compose.yml up -d dashboard nginx
+docker exec lingbase-nginx nginx -t
+```
+
+Results:
+
+- Dashboard typecheck passed.
+- Dashboard production build passed.
+- Local browser preview opened the lead operations page and confirmed the empty state, pipeline summary, filters, search input, and copy action controls render.
+- Local preview showed expected API connection errors because the local API was not running during this UI smoke.
+- Production Dashboard image was rebuilt and restarted.
+- Production Nginx config test passed and Nginx was reloaded.
+- Production API health returned 200 and protected Dashboard root still returns 401 without Basic Auth.
+
+## 2026-05-24 Lead Close Kit
+
+Scope:
+
+- Added a per-lead close kit inside the Dashboard pilot leads panel.
+- Added copyable pilot scope, payment message, and kickoff checklist generated from each lead's project type, stage, contact, and main pain.
+- Added a `mark scope sent` action that moves the lead to contacted, raises the fit score, and writes the next commercial action into notes.
+- Kept the change frontend-only and reused the existing pilot lead update API.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/dashboard
+npm run build --workspace @lingbase/dashboard
+docker compose --env-file infra/production/.env.production -f infra/production/docker-compose.yml build dashboard
+docker compose --env-file infra/production/.env.production -f infra/production/docker-compose.yml up -d dashboard nginx
+docker exec lingbase-nginx nginx -t
+```
+
+Results:
+
+- Dashboard typecheck passed.
+- Dashboard production build passed.
+- Local browser preview opened the pilot leads page and confirmed the commercial lead operations empty state still renders.
+- Local preview could not show a populated lead close kit because the local API was not running.
+- Production Dashboard image was rebuilt and restarted.
+- Production Nginx config test passed and Nginx was reloaded.
+- Production API health returned 200 and protected Dashboard root still returns 401 without Basic Auth.
+
+## 2026-05-24 Lead-To-Customer Onboarding Wizard
+
+Scope:
+
+- Added a lead onboarding wizard inside the expanded pilot lead card.
+- Added a `prefill onboarding forms` action that derives customer email from the lead contact, fills the admin account form, generates a temporary password, sets the plan to `paid`, prepares a project name, and opens the quickstart panel.
+- Added a copyable customer onboarding handoff pack covering account creation, project/API key handoff, capability checks, payment, kickoff inputs, and non-custody boundaries.
+- Added a direct action to open the billing panel from the lead onboarding kit.
+- Kept the change frontend-only and did not store third-party customer credentials or provider secrets.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/dashboard
+npm run build --workspace @lingbase/dashboard
+docker compose --env-file infra/production/.env.production -f infra/production/docker-compose.yml build dashboard
+docker compose --env-file infra/production/.env.production -f infra/production/docker-compose.yml up -d dashboard nginx
+docker exec lingbase-nginx nginx -t
+```
+
+Results:
+
+- Dashboard typecheck passed after wrapping the expanded lead close kit in a JSX fragment.
+- Dashboard production build passed.
+- Local browser preview opened the pilot leads page and confirmed the empty-state lead operations view still renders.
+- Local preview could not exercise a populated onboarding wizard because the local API was not running.
+- Production Dashboard image was rebuilt and restarted.
+- Production Nginx config test passed and Nginx was reloaded.
+- Production API health returned 200 and protected Dashboard root still returns 401 without Basic Auth.
+
+## 2026-05-24 Seed User Invite And Lead Follow-Up Materials
+
+Scope:
+
+- Added first 30 seed user outreach board template: `docs/business/first-30-seed-user-list-template.csv`.
+- Added first-user invite message pack for founders, software studios, AI builders, enterprise owners, and integrators.
+- Added lead follow-up SOP covering 10-minute first reply, qualification scoring, 20-minute call agenda, payment path, objections, and weekly review.
+- Updated commercial customer materials index to include the new seed invite and lead follow-up workflow.
+
+Results:
+
+- Docs-only change; no code build required.
+- The launch workflow now has a clear path from seed contact list to invite, qualification, scope, payment, kickoff, and weekly review.
+
+## 2026-05-24 Public Help Center And FAQ
+
+Scope:
+
+- Added a public help center at `/site/help.html` covering quickstart, API key safety, database usage, auth, file upload, AI relay quota, and paid pilot payment.
+- Expanded `/site/faq.html` into a fuller customer FAQ for product fit, signup, free quota, security, domestic delivery, payment, and pilot boundaries.
+- Linked the help center from the public homepage navigation and hero action.
+- Added the help center to `sitemap.xml` and `llms.txt`.
+- Added public-site CSS for step cards, help layouts, and code examples.
+
+Commands:
+
+```bash
+rg "帮助中心|Basevora 快速开始|API Key 放哪里|AI 中转和免费额度|help.html" infra/production/public-site
+npm run build --workspace @lingbase/dashboard
+```
+
+Results:
+
+- Static help content and links are present.
+- Dashboard build passed as a broad frontend sanity check.
+- Local static preview was skipped because the Windows `python` command is a Store placeholder on this host; production URL checks are used after deploy.
+- Public site files were synced to production and Nginx was reloaded.
+- Production returned 200 for `/site/help.html`, `/site/faq.html`, `/site/`, `/sitemap.xml`, and `/llms.txt`.
+- UTF-8 content checks confirmed the help page contains `Basevora 快速开始` and `API Key 放哪里`, and the FAQ contains `Basevora 常见问题`.
+
+## 2026-05-24 Public Signup Guardrails And Quota Visibility
+
+Scope:
+
+- Added `PUBLIC_SIGNUP_ENABLED`, default `false`, so public platform signup can be enabled intentionally without exposing the control-plane account creation route.
+- Added `POST /v0/platform/signup` for public free-account creation only when the flag is enabled.
+- Kept protected admin account creation at `POST /v0/platform/accounts`.
+- Exposed public signup state through runtime status.
+- Added SDK support for public platform signup.
+- Updated Dashboard login/account panel to show whether public signup is open, free project quota, and AI relay monthly token quota.
+- Updated env examples and production notes so production remains closed by default.
+
+Commands:
+
+```bash
+npm run typecheck
+npm test
+npm run build
+```
+
+Results:
+
+- Full workspace typecheck passed.
+- Full test suite passed: API, AI engine, SDK, and script tests.
+- Full workspace build passed.
+- Public signup tests cover both closed and enabled modes.
+- Production API and Dashboard images were rebuilt and restarted.
+- Production Nginx config test passed and Nginx was reloaded.
+- Production API health returned 200.
+- Production runtime status reports `publicSignupEnabled: false`, `freeProjectLimit: 2`, and `freeMonthlyTokenLimit: 100000`.
+- Production public signup returned 403, confirming self-serve registration remains closed by default.
+
+## 2026-05-24 Production User Full-Flow Smoke
+
+Scope:
+
+- Ran a production smoke from a new user perspective through public lead intake, lead admin handling, platform account creation, sign-in, project creation, API key creation, runtime verification, database, email auth, storage, AI relay, billing package, checkout, and order listing.
+- Used production API container environment for server-side control-plane authorization so no production secret was printed.
+- Marked smoke pilot leads as `lost` after verification to keep the real lead queue clean.
+
+Commands:
+
+```bash
+docker exec -i lingbase-api node --input-type=module
+```
+
+Results:
+
+- 21/21 production checks passed.
+- Public lead submission worked after using the current required fields: `projectType`, `currentStage`, and `mainPain`.
+- Lead admin list and status update worked.
+- New platform account sign-in worked.
+- New project creation worked.
+- Project API key creation and runtime verification worked.
+- Database table creation, row insert, and row select worked.
+- Email/password auth signup and signin worked.
+- Storage bucket creation, signed upload PUT, upload confirmation, and signed download URL worked.
+- AI relay completion worked.
+- Billing package list, Alipay checkout creation, and billing order list worked.
+- During the smoke, two useful QA findings were identified and corrected in the script assumptions: lead intake requires the new public form field names, and project API keys are sent as `Authorization: Bearer ...`.
+
+## 2026-05-24 Customer Self-Service Onboarding UI
+
+Scope:
+
+- Added a first-run guide on the project overview so new users know to create a project before exploring every menu.
+- Improved the onboarding guide with plain-language concepts for project, API key, data table, and delivery checks.
+- Kept the 6-step setup path focused on project, key, data, auth/storage, AI relay, and billing.
+- Reworked empty states in Auth, Database, and Storage so they teach the next action instead of only saying nothing is loaded.
+- Updated the launch checklist item so readiness can complete when production warnings are clear.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/dashboard
+npm run build --workspace @lingbase/dashboard
+```
+
+Results:
+
+- Dashboard typecheck passed.
+- Dashboard production build passed.
+- Local browser smoke opened `http://127.0.0.1:4301`, captured overview and guide screenshots, and confirmed the new Chinese onboarding copy renders.
+- Local Dashboard reported expected API connection errors because the local API was not running during the UI-only smoke.
+- Production Dashboard image was rebuilt and restarted.
+- Production Nginx config test passed and Nginx was reloaded.
+- Production root remains protected with HTTP 401 without Basic Auth; production API health returned 200.
+
+## 2026-05-24 Customer Commercial Materials Pack
+
+Scope:
+
+- Rebuilt the first customer order confirmation as a customer-sendable 30-day paid pilot document.
+- Rebuilt the pilot support promise with clear response goals, support scope, escalation rules, and non-SLA boundaries.
+- Rebuilt the first customer send pack with current Basevora positioning, apply URL, PPT, video, and customer material references.
+- Added a customer onboarding SOP covering kickoff, environment setup, third-party integrations, weekly review, acceptance, and conversion.
+- Added a commercial customer materials index so sales, delivery, support, and founder workflows use the same source of truth.
+
+Commands:
+
+```bash
+Get-ChildItem docs/business
+rg "试点|报价|付款|交付|售后|条款|SOP|客户" docs/business docs/operations
+```
+
+Results:
+
+- Customer-facing materials are now ready for first paid pilot conversations after founder fills price, contracting entity, payment path, support channel, and dates.
+- Internal onboarding workflow is documented without exposing provider secrets, server credentials, or production keys.
+- The material pack keeps WeChat Pay outside the committed scope until it is configured and verified.
+
+## 2026-05-24 Commercial Launch Readiness Sweep
+
+Scope:
+
+- Ran the pre-commercial launch sweep across local verification, dependency audit, production deployment, public site, protected Dashboard, and runtime posture.
+- Fixed the Tencent Cloud SMS SDK dependency audit finding by pinning `tencentcloud-sdk-nodejs` to `4.0.821`.
+- Fixed the production API Docker image so workspace-local API dependencies are copied into the runner image.
+- Rebuilt and redeployed the production API image.
+- Verified public lead intake and protected lead admin update after deploy.
+
+Commands:
+
+```bash
+npm run typecheck
+npm test
+npm run build
+npm audit --audit-level=moderate
+npm test --workspace @lingbase/api -- sms-provider routes-control-plane
+curl https://basevora.tokenaicloud.com/api/health
+curl https://basevora.tokenaicloud.com/api/v0/runtime/status
+curl https://basevora.tokenaicloud.com/api/v0/billing/packages
+curl https://basevora.tokenaicloud.com/site/apply.html
+curl https://basevora.tokenaicloud.com/api/v0/public/pilot-leads
+curl https://basevora.tokenaicloud.com/api/v0/pilot-leads
+```
+
+Results:
+
+- Full typecheck passed.
+- Full test suite passed: API, AI engine, SDK, and script tests.
+- Full build passed.
+- Dependency audit now reports 0 vulnerabilities.
+- Production Docker build reports 0 vulnerabilities during `npm ci`.
+- Production API returned 200 for health, runtime status, and billing packages.
+- Public site, apply page, FAQ, `llms.txt`, `robots.txt`, and `sitemap.xml` returned 200.
+- Private Dashboard root returned 401 without Basic Auth.
+- Protected pilot lead admin endpoint returned 401 without Basic Auth.
+- Public pilot lead submission returned 201; the smoke lead was then marked `lost` via the protected internal admin API.
+- Runtime status reports SMTP, Tencent Cloud SMS, TokenAI relay, Redis rate limiting, Alipay, and control-plane token configured with no warnings.
+- WeChat Pay remains intentionally not configured for production checkout completion.
+
 ## 2026-05-23 Local Runtime Reproducibility
 
 Scope:
@@ -231,7 +575,7 @@ Results:
 - Shared, API, SDK, and Dashboard typechecks passed.
 - Production rollout should enable Alipay first. WeChat checkout can create Native orders, but encrypted WeChat callback confirmation still needs a separate implementation before live automatic paid-state updates.
 - Production API image rebuilt and restarted.
-- Production smoke created a temporary platform account, generated one Alipay checkout order for `pilot_30d_standard`, confirmed a redirect payment URL was generated, listed the order, then deleted the temporary account.
+- Production smoke created a temporary platform account, generated one Alipay checkout order for the active paid package, confirmed a redirect payment URL was generated, listed the order, then deleted the temporary account.
 - Production runtime reports `billing.alipayConfigured=true` and `billing.wechatPayConfigured=false`.
 
 ## 2026-05-22 Controlled Commercial Readiness Hardening
@@ -3527,6 +3871,174 @@ Results:
 - Smoke skipped cleanly because the API is not running.
 - Build passed.
 
+## 2026-05-24 Connection Diagnostics Button
+
+Scope:
+
+- Added a read-only `诊断连接` panel to the dashboard.
+- The diagnostic run checks API gateway reachability, runtime config, project service access, and platform login state.
+- Replaced raw browser fetch failure wording with customer-readable Chinese guidance.
+- The diagnostic action does not create, update, or delete any customer data.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/dashboard
+npm run build --workspace @lingbase/dashboard
+npx vite --host 127.0.0.1 --port 4315
+```
+
+Results:
+
+- Dashboard typecheck passed.
+- Dashboard production build passed.
+- Local browser preview verified the API-down state shows Chinese diagnostic cards for API gateway, runtime config, project service, and login state.
+- Production deploy completed for dashboard and Nginx.
+- Production API health returned `{"ok":true,"service":"lingbase-api","version":"0.1.0"}`.
+- Production dashboard root still returns `401` without Basic Auth.
+- Production containers checked: dashboard, API, Nginx, and Postgres are running; Postgres is healthy.
+
+## 2026-05-24 Public Competitor Wording Cleanup
+
+Scope:
+
+- Replaced public navigation text `对比 Supabase` with customer-safe `产品对比`.
+- Changed the public comparison page title, description, heading, FAQ wording, sitemap, and `llms.txt` from direct competitor naming to `海外通用后端平台`.
+- Moved the public comparison URL to `/site/product-comparison.html`.
+- Kept the old comparison URL as a `noindex` redirect page so historical links do not break.
+
+Results:
+
+- Production public site files were synced and Nginx was reloaded.
+- Production returned 200 for `/site/`, `/site/product-comparison.html`, `/site/faq.html`, `/sitemap.xml`, and `/llms.txt`.
+- Production public pages no longer contain the direct competitor name or the old comparison link.
+
+## 2026-05-25 First User Launch Smoke
+
+Scope:
+
+- Ran a production first-user path before outreach.
+- Confirmed public site, console, help center, `llms.txt`, runtime status, billing packages, public signup, project creation, API Key creation, database tables, project Auth, OSS upload, AI relay, billing checkout, and public pilot lead intake.
+- Created the day-one first-user launch plan at `docs/business/2026-05-25-first-user-launch-plan.md`.
+
+Verification:
+
+- Production `GET /api/health` returned OK.
+- Production runtime status reported `publicSignupEnabled=true` and `warnings=0`.
+- Production billing packages returned `team_trial_30d` at `29900`, `dev_monthly` at `1900`, and `delivery_support_30d` at `99900`.
+- A new platform account signed up and signed in.
+- A free user created a project and project API Key.
+- A database table `app_smoke_tasks` was created successfully.
+- Project Auth email/password signup and signin returned a session token.
+- OSS bucket creation, signed upload URL, actual PUT upload, upload confirmation, and signed download URL succeeded.
+- AI relay returned a successful chat completion response through the Basevora project endpoint.
+- Alipay checkout created a payment URL for the team pilot package.
+- Public pilot lead submission created a new lead.
+
+## 2026-05-24 GEO Promotion Layer Updated
+
+Scope:
+
+- Updated public `llms.txt` for AI search and generative engine discovery.
+- Corrected the public launch status to public self-service registration plus early paid pilots.
+- Added pricing, best-fit users, not-best-fit users, core features, help topics, and positioning to `llms.txt`.
+- Added `SoftwareApplication` JSON-LD structured data to the public home page with plan prices and feature list.
+
+Verification:
+
+- Production `GET /llms.txt` returned 200.
+- Production `llms.txt` includes the China-ready backend positioning, public self-service registration wording, and RMB 299 pricing.
+- Production `/site/` includes `application/ld+json` structured data.
+- Production `robots.txt` allows `/site/`, `/llms.txt`, and `/sitemap.xml`.
+- Production `sitemap.xml` returned 200.
+
+## 2026-05-24 Commercial Pricing Published
+
+Scope:
+
+- Published the early commercial pricing model across API, public site, application page, and business/operations docs.
+- Default paid package is now `team_trial_30d` at RMB 299 / 30 days.
+- Additional hosted packages are `dev_monthly` at RMB 19 / month and `delivery_support_30d` at RMB 999 / 30 days.
+- Removed stale RMB 9,800 / 4,980 / 2,980-6,980 wording from current docs and sales materials.
+
+Verification:
+
+- `npm test --workspace @lingbase/api -- routes-control-plane payment-provider`
+- `npm test --workspace @lingbase/sdk-js`
+- `npm run typecheck`
+- `npm run build`
+- Production `GET /api/v0/billing/packages` returns `team_trial_30d` first with `amountCents: 29900`, followed by `dev_monthly` and `delivery_support_30d`.
+- Production `GET /api/health` returns OK.
+- Production runtime status reports `publicSignupEnabled=true` and `warnings=0`.
+- Public site and application page include RMB 19 / 299 / 999 pricing and no old RMB 9,800 anchor.
+- Browser verification confirmed `/site/` and `/site/apply.html` render the `前期商用套餐` section without broken text.
+
+## 2026-05-24 Public Self-Service Signup Opened
+
+Scope:
+
+- Set production `PUBLIC_SIGNUP_ENABLED=true`.
+- Removed Basic Auth from the public Dashboard shell so users can reach the registration form.
+- Removed Nginx control-plane token injection from project, API key, and auth-user routes so those flows use platform-account authorization.
+- Kept internal pilot lead admin routes protected by Basic Auth plus the server-side control-plane token.
+- Updated public Help and FAQ copy from invite-only registration to open self-service registration.
+- Localized the Dashboard login/signup panel labels and removed the misleading unauthenticated project-service error.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/dashboard
+npm run build --workspace @lingbase/dashboard
+docker compose --env-file infra/production/.env.production -f infra/production/docker-compose.yml build dashboard
+docker compose --env-file infra/production/.env.production -f infra/production/docker-compose.yml up -d --force-recreate api dashboard nginx
+docker exec lingbase-nginx nginx -t
+```
+
+Results:
+
+- Dashboard typecheck passed.
+- Dashboard production build passed.
+- Production Dashboard root returns 200 without Basic Auth.
+- Production runtime status reports `publicSignupEnabled: true`, `freeProjectLimit: 2`, and zero warnings.
+- Empty public signup request now returns 400, confirming the endpoint is open and validating input instead of returning 403.
+- Unauthenticated `/api/v0/projects` still returns 401, confirming project data is not public.
+- Browser check confirmed the Dashboard shows `公开注册`, `创建免费账号`, and `注册`.
+- A real production smoke account was created, signed in, and created one smoke project successfully.
+- Production API, Dashboard, Nginx, and Postgres containers are running; Postgres is healthy.
+
+## 2026-05-24 Full UI Launch Pass
+
+Scope:
+
+- Audited and polished the public site, public Help/FAQ/comparison/apply pages, and all customer-facing Dashboard primary panels.
+- Fixed public-site mobile overflow on the Help page by hardening grid children, code blocks, tables, and mobile CSS.
+- Increased public-site navigation touch targets and versioned the public CSS URL so deployed polish is not hidden by browser cache.
+- Hardened Dashboard code snippets so SDK examples and AI template code do not force layout overflow.
+- Localized the Dashboard login/signup panel and added accessible labels to login/register email and password inputs.
+- Enlarged Dashboard checkbox/radio targets for the Auth panel.
+- Removed remaining customer-visible old competitor, invite-only, local-dev, and Postgres error wording.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/dashboard
+npm run build --workspace @lingbase/dashboard
+docker compose --env-file infra/production/.env.production -f infra/production/docker-compose.yml build dashboard
+docker compose --env-file infra/production/.env.production -f infra/production/docker-compose.yml up -d dashboard nginx
+docker exec lingbase-nginx nginx -t
+```
+
+Results:
+
+- Dashboard typecheck passed.
+- Dashboard production build passed.
+- Production public pages checked on desktop and mobile: `/site/`, `/site/product-comparison.html`, `/site/ai-backend-china.html`, `/site/help.html`, `/site/faq.html`, and `/site/apply.html`.
+- Production Dashboard primary panels checked on desktop and mobile: project overview, guide, API docs, quickstart, API keys, database, auth, storage, AI table builder, billing, and settings.
+- Final automated UI scan found no page-level horizontal overflow, no stale competitor/invite/local-dev/Postgres wording, and no interactive targets below the scan threshold.
+- Production API health returned `{"ok":true,"service":"lingbase-api","version":"0.1.0"}`.
+- Production runtime status reports public signup enabled and zero warnings.
+- Production Dashboard, Nginx, API, and Postgres containers are running; Postgres is healthy.
+
 ## 2026-05-22 AI Relay Usage Ledger
 
 Scope:
@@ -4839,3 +5351,34 @@ Results:
 - Tests passed.
 - Smoke skipped cleanly because the API is not running.
 - Build passed.
+
+## 2026-05-25 Self Summary And Perfect Upgrade Pass
+
+Scope:
+
+- Added `docs/product/2026-05-25-basevora-perfect-upgrade-brief.md` with the current self-summary, honest weak points, definition of "best", upgrade pillars, and 30/60/90 roadmap.
+- Updated public and console copy from founder-led pilot wording to public self-serve plus team commercial launch wording.
+- Updated competitive gap and AI relay/free-tier docs to match the implemented platform-account, project-ownership, AI relay, usage ledger, and free-quota state.
+- Cleaned first-user invite and lead follow-up wording so it no longer says public signup is unavailable.
+- Deployed the Dashboard and public-site copy to production.
+
+Commands:
+
+```bash
+npm run typecheck --workspace @lingbase/dashboard
+npm run build --workspace @lingbase/dashboard
+docker compose --env-file infra/production/.env.production -f infra/production/docker-compose.yml build dashboard
+docker compose --env-file infra/production/.env.production -f infra/production/docker-compose.yml up -d dashboard nginx
+docker exec lingbase-nginx nginx -t
+docker exec lingbase-nginx nginx -s reload
+```
+
+Results:
+
+- Dashboard typecheck passed.
+- Dashboard build passed.
+- Production Dashboard image rebuilt and restarted.
+- Nginx configuration test passed and Nginx reloaded.
+- `https://basevora.tokenaicloud.com/api/health` returned 200.
+- `https://basevora.tokenaicloud.com/site/` returned 200 and no longer contains `Founder-led pilot`.
+- `https://basevora.tokenaicloud.com/` returned 200 and shows public registration copy.

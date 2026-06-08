@@ -1,0 +1,18 @@
+{
+  "recommendations": [
+    "dbaeumer.vscode-eslint",
+    "esbenp.prettier-vscode",
+    "bradlc.vscode-tailwindcss",
+    "usernamehw.errorlens",
+    "eamodio.gitlens",
+    "dsznajder.es7-react-js-snippets",
+    "ms-vscode.vscode-typescript-next",
+    "christian-kohler.path-intellisense",
+    "formulahendry.auto-rename-tag",
+    "importcost.vscode-import-cost",
+    "wayou.vscode-todo-highlight",
+    "ckolkman.vscode-postgres",
+    "ms-azuretools.vscode-docker",
+    "humao.rest-client"
+  ]
+}

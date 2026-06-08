@@ -45,6 +45,9 @@ services:
       LINGBASE_API_HOST: 0.0.0.0
       DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
       REDIS_URL: redis://redis:6379
+      FORGE_RUNNER_REPOSITORY_ROOT: /workspace/lingbase
+    volumes:
+      - ../..:/workspace/lingbase:ro
     depends_on:
       postgres:
         condition: service_healthy

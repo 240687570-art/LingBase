@@ -11,6 +11,7 @@
     "dev": "npm run dev --workspace @lingbase/api",
     "dev:api": "npm run dev --workspace @lingbase/api",
     "dev:dashboard": "npm run dev --workspace @lingbase/dashboard",
+    "dev:ai-relay-mock": "node scripts/ai-relay-smoke.mjs --serve",
     "build": "npm run build --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present && npm run test:scripts",
@@ -18,7 +19,17 @@
     "test:smoke-script": "node --test scripts/smoke.test.mjs",
     "test:scripts": "node --test scripts/*.test.mjs",
     "test:runtime-status": "node scripts/runtime-status-smoke.mjs",
+    "test:redis-rate-limit": "node scripts/redis-rate-limit-smoke.mjs",
+    "test:commercial-readiness": "node scripts/commercial-readiness-smoke.mjs",
+    "check:commercial-approvals": "node scripts/commercial-approval-gates.mjs",
+    "check:commercial-go-live": "node scripts/commercial-go-live-check.mjs",
+    "test:auth-webhook": "node scripts/auth-delivery-webhook-smoke.mjs",
+    "test:sms-webhook": "node scripts/sms-webhook-smoke.mjs",
+    "test:ai-relay": "node scripts/ai-relay-smoke.mjs",
+    "test:billing-checkout": "node scripts/billing-checkout-smoke.mjs",
     "test:template-preview": "node scripts/template-row-preview-smoke.mjs",
+    "test:onboarding-browser": "node scripts/dashboard-onboarding-browser-smoke.mjs",
+    "test:storage-browser": "node scripts/dashboard-storage-browser-smoke.mjs",
     "test:deployment-check": "node --test scripts/deployment-check.test.mjs",
     "test:ai-workorders": "node --test scripts/ai-team-workorders.test.mjs",
     "check:deployment": "node scripts/deployment-check.mjs",
@@ -30,12 +41,22 @@
     "write:deployment-package-manifest": "node scripts/deployment-check.mjs --write-package-manifest=deployment-package.json",
     "write:backup-manifest": "node scripts/deployment-check.mjs --write-backup-manifest=backup-manifest.json",
     "write:deployment-package": "node scripts/deployment-check.mjs --write-package-dir=deployment-package",
+    "write:commercial-readiness-report": "node scripts/commercial-readiness-report.mjs",
+    "write:commercial-approval-template": "node scripts/commercial-approval-gates.mjs --write-env-example=outputs/commercial-approval.env.example",
+    "write:commercial-approval-intake": "node scripts/commercial-approval-gates.mjs --write-intake=outputs/commercial-approval-intake.md",
+    "write:commercial-approval-env-from-intake": "node scripts/commercial-approval-gates.mjs --intake-file=outputs/commercial-approval-intake.md --write-env-from-intake=outputs/commercial-approval.from-intake.env",
+    "write:commercial-approval-checklist": "node scripts/commercial-approval-gates.mjs --write-checklist=outputs/commercial-approval-checklist.md",
+    "write:commercial-go-live-report": "node scripts/commercial-go-live-check.mjs --write-report=outputs/commercial-go-live-report.md",
+    "write:commercial-launch-workorders": "node scripts/commercial-go-live-check.mjs --write-workorders=outputs/commercial-launch-workorders.md",
+    "write:production-env-handoff": "node scripts/production-env-handoff.mjs",
+    "write:commercial-launch-package": "node scripts/commercial-launch-package.mjs",
     "lint": "npm run lint --workspaces --if-present"
   },
   "engines": {
     "node": ">=20.11.0"
   },
   "devDependencies": {
-    "@types/pg": "^8.20.0"
+    "@types/pg": "^8.20.0",
+    "playwright": "^1.60.0"
   }
 }

@@ -13,6 +13,9 @@ The API now supports:
 - Platform session lookup.
 - Project ownership through `projects.owner_account_id`.
 - Free-account project cap through `FREE_PROJECT_LIMIT`, default `2`.
+- Public signup guard through `PUBLIC_SIGNUP_ENABLED`, default `false`.
+- Runtime status exposure for public signup state, free project limit, and AI relay monthly token limit.
+- Dashboard copy that explains free project quota and AI relay quota before users create projects.
 
 ## API Shape
 
@@ -31,6 +34,22 @@ Content-Type: application/json
   "plan": "free"
 }
 ```
+
+Create a public free account only when `PUBLIC_SIGNUP_ENABLED=true`:
+
+```http
+POST /v0/platform/signup
+Content-Type: application/json
+```
+
+```json
+{
+  "email": "user@example.com",
+  "password": "password123"
+}
+```
+
+If `PUBLIC_SIGNUP_ENABLED=false`, the endpoint returns `403`.
 
 Sign in:
 
@@ -54,21 +73,21 @@ X-Basevora-Platform-Token: bv_platform_...
 
 Free accounts can create active projects until the configured free limit is reached. After that the API returns `402` with an upgrade-required message.
 
-## Why Public Signup Is Not Open Yet
+## Public Signup Opening Gate
 
-Public signup should wait until these exist:
+Public signup should remain off until these are ready:
 
 - CAPTCHA or abuse gate.
-- Email verification for platform accounts.
 - Password reset for platform accounts.
-- Usage ledger for AI relay/SMS/storage.
-- Upgrade/payment path.
 - Admin console for disabling abusive accounts.
+- Daily review habit for new accounts, projects, API keys, AI usage, and payment link creation.
+
+It can be opened for a small invite-only batch before CAPTCHA if traffic is controlled and logs are reviewed daily.
 
 ## Next Steps
 
-1. Add Dashboard login UI for platform accounts.
-2. Add platform account email verification and password reset.
-3. Add usage ledger for AI relay requests.
-4. Add admin account controls and account disable.
-5. Enable hosted relay requirement once free-tier enforcement and metering are both live.
+1. Add CAPTCHA or invitation-code gate.
+2. Add platform account password reset.
+3. Add admin account controls and account disable.
+4. Add visible account usage ledger for AI relay/SMS/storage.
+5. Enable public signup for a small batch, then review abuse, cost, and support load.

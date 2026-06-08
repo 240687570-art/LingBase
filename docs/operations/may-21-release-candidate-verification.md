@@ -34,7 +34,6 @@ Status: conditionally ready for a founder-approved paid pilot, blocked for full 
 - `API_KEY_PEPPER`
 - `JWT_SECRET`
 - `LINGBASE_CONTROL_PLANE_TOKEN`
-- `VITE_LINGBASE_CONTROL_PLANE_TOKEN`
 - `AUTH_RETURN_TEST_TOKENS=false`
 - `AUTH_DELIVERY_PROVIDER`
 - `AUTH_DELIVERY_WEBHOOK_URL`

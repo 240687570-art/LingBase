@@ -149,6 +149,57 @@ export async function ensureControlPlaneSchema(pool: Pool): Promise<void> {
     create index if not exists ai_relay_requests_account_created_idx
       on lingbase_control.ai_relay_requests (account_id, created_at desc);
 
+    create table if not exists lingbase_control.codex_runs (
+      id text primary key,
+      project_id text,
+      objective text not null,
+      repository_kind text not null,
+      table_name text not null,
+      capabilities text[] not null default array[]::text[],
+      patch_count integer not null default 0,
+      verification_count integer not null default 0,
+      repair_status text not null default 'manual',
+      run_payload jsonb not null,
+      created_at timestamptz not null default now()
+    );
+
+    create index if not exists codex_runs_created_idx
+      on lingbase_control.codex_runs (created_at desc);
+
+    create index if not exists codex_runs_project_created_idx
+      on lingbase_control.codex_runs (project_id, created_at desc);
+
+    create table if not exists lingbase_control.codex_sandbox_runs (
+      id text primary key,
+      codex_run_id text not null references lingbase_control.codex_runs(id) on delete cascade,
+      status text not null,
+      patch_status text not null,
+      command_status text not null,
+      run_payload jsonb not null,
+      created_at timestamptz not null default now()
+    );
+
+    create index if not exists codex_sandbox_runs_codex_run_created_idx
+      on lingbase_control.codex_sandbox_runs (codex_run_id, created_at desc);
+
+    create table if not exists lingbase_control.codex_sandbox_apply_runs (
+      id text primary key,
+      codex_run_id text not null references lingbase_control.codex_runs(id) on delete cascade,
+      sandbox_run_id text not null references lingbase_control.codex_sandbox_runs(id) on delete cascade,
+      status text not null,
+      actor_type text,
+      actor_id text,
+      actor_email text,
+      run_payload jsonb not null,
+      created_at timestamptz not null default now()
+    );
+
+    create index if not exists codex_sandbox_apply_runs_sandbox_created_idx
+      on lingbase_control.codex_sandbox_apply_runs (codex_run_id, sandbox_run_id, created_at desc);
+
+    create index if not exists codex_sandbox_apply_runs_status_created_idx
+      on lingbase_control.codex_sandbox_apply_runs (status, created_at desc);
+
     create table if not exists lingbase_control.auth_users (
       id text primary key,
       project_id text not null references lingbase_control.projects(id) on delete cascade,

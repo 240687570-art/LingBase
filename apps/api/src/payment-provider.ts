@@ -5,23 +5,30 @@ import type { ApiConfig } from "./config.js";
 
 export const billingPackages: BillingPackage[] = [
   {
-    id: "pilot_30d_standard",
-    name: "Basevora 30-day paid pilot",
-    amountCents: 980_000,
+    id: "team_trial_30d",
+    name: "团队商用版",
+    amountCents: 29_900,
     currency: "CNY",
-    description: "30-day controlled paid pilot with one production-like Basevora environment."
+    description: "299 元/30 天，10 个项目，AI 中转每月 3,000,000 tokens，含一次 30 分钟接入指导。"
   },
   {
-    id: "pilot_30d_founder_floor",
-    name: "Basevora 30-day founder-approved pilot",
-    amountCents: 498_000,
+    id: "dev_monthly",
+    name: "个人开发版",
+    amountCents: 1_900,
     currency: "CNY",
-    description: "Founder-approved first-customer pilot floor price."
+    description: "19 元/月，5 个项目，AI 中转每月 500,000 tokens，邮件支持，不含人工部署。"
+  },
+  {
+    id: "delivery_support_30d",
+    name: "交付支持版",
+    amountCents: 99_900,
+    currency: "CNY",
+    description: "999 元/30 天，20 个项目，AI 中转每月 10,000,000 tokens，含 2 次远程协助和上线链路检查。"
   }
 ];
 
 export function getBillingPackage(packageId: string | undefined): BillingPackage | undefined {
-  return billingPackages.find((item) => item.id === (packageId ?? "pilot_30d_standard"));
+  return billingPackages.find((item) => item.id === (packageId ?? "team_trial_30d"));
 }
 
 export function isWechatPayConfigured(config: ApiConfig): boolean {

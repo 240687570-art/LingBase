@@ -36,62 +36,20 @@ server {
     root /var/www/basevora-public;
   }
 
+  location = /site {
+    return 302 /;
+  }
+
   location /site/ {
-    alias /var/www/basevora-public/;
-    try_files $uri $uri/ /site/index.html;
+    return 302 /;
   }
 
   location / {
-    auth_basic "Basevora private console";
-    auth_basic_user_file /etc/nginx/.htpasswd;
-
     proxy_pass http://dashboard:80;
     proxy_set_header Host $host;
     proxy_set_header X-Real-IP $remote_addr;
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     proxy_set_header X-Forwarded-Proto $scheme;
-  }
-
-  location ~ ^/api/v0/projects/?$ {
-    auth_basic "Basevora private console";
-    auth_basic_user_file /etc/nginx/.htpasswd;
-
-    rewrite ^/api/(.*)$ /$1 break;
-    proxy_pass http://api:4300;
-    proxy_http_version 1.1;
-    proxy_set_header Host $host;
-    proxy_set_header X-Real-IP $remote_addr;
-    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-    proxy_set_header X-Forwarded-Proto $scheme;
-    proxy_set_header x-lingbase-control-plane-token "${LINGBASE_CONTROL_PLANE_TOKEN}";
-  }
-
-  location ~ ^/api/v0/projects/[^/]+/api-keys(?:/[^/]+)?$ {
-    auth_basic "Basevora private console";
-    auth_basic_user_file /etc/nginx/.htpasswd;
-
-    rewrite ^/api/(.*)$ /$1 break;
-    proxy_pass http://api:4300;
-    proxy_http_version 1.1;
-    proxy_set_header Host $host;
-    proxy_set_header X-Real-IP $remote_addr;
-    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-    proxy_set_header X-Forwarded-Proto $scheme;
-    proxy_set_header x-lingbase-control-plane-token "${LINGBASE_CONTROL_PLANE_TOKEN}";
-  }
-
-  location ~ ^/api/v0/projects/[^/]+/auth/users(?:/[^/]+)?$ {
-    auth_basic "Basevora private console";
-    auth_basic_user_file /etc/nginx/.htpasswd;
-
-    rewrite ^/api/(.*)$ /$1 break;
-    proxy_pass http://api:4300;
-    proxy_http_version 1.1;
-    proxy_set_header Host $host;
-    proxy_set_header X-Real-IP $remote_addr;
-    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-    proxy_set_header X-Forwarded-Proto $scheme;
-    proxy_set_header x-lingbase-control-plane-token "${LINGBASE_CONTROL_PLANE_TOKEN}";
   }
 
   location ~ ^/api/v0/pilot-leads(?:/[^/]+)?$ {

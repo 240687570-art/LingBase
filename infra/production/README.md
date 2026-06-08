@@ -71,3 +71,5 @@ Health checks write to `/opt/lingbase/backups/health/health.log` and fail if con
 - Replace MinIO with Alibaba Cloud OSS after the first smoke deployment if the product flow is stable. See [OSS.md](./OSS.md).
 - Configure SMTP Auth delivery before opening signup or password reset to customers. See [AUTH-DELIVERY.md](./AUTH-DELIVERY.md).
 - Configure Tencent Cloud SMS only after the SMS sign and template are approved. See [SMS.md](./SMS.md).
+- Keep `PUBLIC_SIGNUP_ENABLED=false` for the current controlled commercial mode. Only set it to `true` after founder approval, signup abuse controls, customer support, notifications, and payment conversion handling are ready.
+- Keep `PUBLIC_PILOT_LEADS_ENABLED=false` while the public intake path is closed. Only set it to `true` if an external application form is intentionally reopened.

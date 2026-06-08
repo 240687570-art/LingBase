@@ -28,13 +28,13 @@ Payment provider credentials have been captured locally for internal setup:
 
 Do not copy provider private keys, API v3 keys, public/private key material, merchant serials, or reconcile secrets into docs, Git commits, chat, screenshots, or customer-facing materials.
 
-For the first paid pilot, prefer manual collection unless the founder explicitly approves direct WeChat Pay / Alipay integration in Basevora.
+For the first controlled commercial customer, prefer manual collection unless the founder explicitly approves direct WeChat Pay / Alipay integration in Basevora.
 
 Payment checkout implementation notes: `docs/operations/payment-provider-integration.md`
 
 ## Default Payment Rules
 
-- First paid pilot: prefer 100% upfront.
+- First 30-day commercial package: prefer 100% upfront.
 - If customer procurement requires staged payment: 50% before setup, 50% after acceptance.
 - Work starts after payment proof or signed order form, unless founder approves otherwise.
 - Out-of-scope work is quoted separately before implementation.
@@ -44,12 +44,12 @@ Payment checkout implementation notes: `docs/operations/payment-provider-integra
 - Signed order form or customer written confirmation.
 - Payment screenshot or bank receipt.
 - Invoice request information.
-- Agreed pilot scope.
+- Agreed commercial scope.
 - Acceptance checklist.
 
 ## Internal No-Go
 
-Do not start a paid customer pilot if:
+Do not start a paid customer engagement if:
 
 - No contracting/payment path is confirmed.
 - The customer expects 24/7 SLA without a separate support agreement.

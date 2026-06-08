@@ -23,6 +23,33 @@ Expected results:
 
 This smoke check is intentionally lighter than `npm run test:template-preview`. It should work before a demo even when Postgres is unavailable.
 
+## Redis Rate-Limit Check
+
+Run this after the API is started with a real `REDIS_URL`:
+
+```bash
+npm run test:redis-rate-limit
+```
+
+Expected results:
+
+- `/v0/runtime/status` reports `rateLimit.provider=redis`.
+- The command creates a temporary project and repeatedly calls password reset with the same email.
+- Attempts up to `authEmailMax` pass, and attempt `authEmailMax + 1` returns `429`.
+- The latest result is recorded as `redis_rate_limit_smoke` in `docs/operations/smoke-check-results.json`.
+
+If the API is reachable but still reports `memory`, the command fails intentionally. That means `REDIS_URL` is not active for the running API process.
+
+## Full Commercial Gate
+
+Run the full commercial readiness gate when API, Dashboard, Redis, storage, delivery webhooks, AI relay, and billing are all configured:
+
+```bash
+npm run test:commercial-readiness
+```
+
+See `docs/operations/commercial-readiness-smoke.md` for the complete checklist and result files.
+
 ## Manual Dashboard Path
 
 1. Open `http://localhost:4301/`.
@@ -37,6 +64,7 @@ This smoke check is intentionally lighter than `npm run test:template-preview`. 
 - Runtime status endpoint returns auth delivery and rate-limit posture.
 - Automation status endpoint returns queue, next action, recent runs, and smoke check payload.
 - AI Control shows the recorded latest result.
+- For production approval, Redis rate-limit smoke passes with `rateLimit.provider=redis`.
 
 ## Remediation
 

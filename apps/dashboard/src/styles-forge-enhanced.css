@@ -1,0 +1,685 @@
+/**
+ * Forge AI 编程界面 UI 增强
+ * 优化聊天区域、代码编辑器、状态卡片等核心组件
+ */
+
+/* ==================== Forge Panel 主容器增强 ==================== */
+
+.forge-panel {
+  display: grid;
+  gap: 24px;
+  animation: fadeInUp 0.5s ease-out;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ==================== Capability Status 能力状态卡片增强 ==================== */
+
+.capability-status-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.capability-status-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  background: var(--surface-raised);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+}
+
+.capability-status-item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), oklch(from var(--accent) l c calc(h + 15)));
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.capability-status-item.ready {
+  background: linear-gradient(135deg, var(--success-soft), var(--surface-raised));
+  border-color: oklch(from var(--success) l c h / 0.4);
+}
+
+.capability-status-item.ready::before {
+  background: linear-gradient(90deg, var(--success), oklch(from var(--success) l c calc(h + 15)));
+  opacity: 1;
+}
+
+.capability-status-item:not(.ready) {
+  background: linear-gradient(135deg, var(--warning-soft), var(--surface-raised));
+  border-color: oklch(from var(--warning) l c h / 0.3);
+}
+
+.capability-status-item:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    var(--shadow-md),
+    0 8px 20px oklch(from var(--accent) l c h / 0.1);
+}
+
+.capability-status-item:hover::before {
+  opacity: 1;
+}
+
+.capability-status-item span:first-child {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.capability-status-item strong {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink-strong);
+  line-height: 1.4;
+}
+
+.capability-status-item button {
+  margin-top: 8px;
+  padding: 6px 12px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  border: none;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.capability-status-item button:hover {
+  background: var(--accent);
+  color: white;
+  transform: translateX(3px);
+}
+
+/* ==================== Chat Interface 聊天界面增强 ==================== */
+
+.forge-chat-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+  min-height: 400px;
+  max-height: 600px;
+  overflow-y: auto;
+}
+
+.forge-chat-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1;
+}
+
+.forge-chat-message {
+  display: flex;
+  gap: 12px;
+  padding: 16px;
+  background: var(--surface-raised);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  animation: messageSlideIn 0.3s ease-out;
+  transition: all 0.2s ease;
+}
+
+@keyframes messageSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.forge-chat-message.user {
+  background: linear-gradient(135deg, var(--accent-soft), var(--surface-raised));
+  border-color: oklch(from var(--accent) l c h / 0.3);
+  margin-left: 40px;
+}
+
+.forge-chat-message.assistant {
+  background: var(--surface-raised);
+  margin-right: 40px;
+}
+
+.forge-chat-message:hover {
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-1px);
+}
+
+.forge-chat-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--gradient-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 700;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.forge-chat-message-content {
+  flex: 1;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--ink-strong);
+}
+
+.forge-chat-message-content pre {
+  margin: 12px 0;
+  padding: 16px;
+  background: var(--code-bg);
+  color: var(--code-ink);
+  border-radius: 8px;
+  overflow-x: auto;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.forge-chat-input-container {
+  display: flex;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 2px solid var(--line);
+}
+
+.forge-chat-input {
+  flex: 1;
+  padding: 12px 16px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 14px;
+  color: var(--ink-strong);
+  resize: vertical;
+  min-height: 48px;
+  max-height: 120px;
+  transition: all 0.2s ease;
+}
+
+.forge-chat-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px oklch(from var(--accent) l c h / 0.1);
+}
+
+.forge-chat-send-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 24px;
+  background: var(--gradient-primary);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 12px oklch(from var(--accent) l c h / 0.3);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.forge-chat-send-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px oklch(from var(--accent) l c h / 0.4);
+}
+
+.forge-chat-send-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ==================== Code Editor 代码编辑器增强 ==================== */
+
+.forge-code-editor {
+  position: relative;
+  background: var(--code-bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.forge-code-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background: oklch(from var(--code-bg) calc(l + 0.05) c h);
+  border-bottom: 1px solid oklch(from var(--line) calc(l - 0.05) c h);
+}
+
+.forge-code-path {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--code-ink);
+  font-family: 'Fira Code', 'Consolas', monospace;
+}
+
+.forge-code-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.forge-code-action-button {
+  padding: 6px 12px;
+  background: var(--surface);
+  color: var(--ink-strong);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.forge-code-action-button:hover {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.forge-code-textarea {
+  width: 100%;
+  min-height: 300px;
+  padding: 16px;
+  background: var(--code-bg);
+  color: var(--code-ink);
+  border: none;
+  font-family: 'Fira Code', 'Consolas', monospace;
+  font-size: 13px;
+  line-height: 1.7;
+  resize: vertical;
+  tab-size: 2;
+}
+
+.forge-code-textarea:focus {
+  outline: none;
+}
+
+/* ==================== Run History 运行历史增强 ==================== */
+
+.forge-run-history {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.forge-run-entry {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px;
+  background: var(--surface-raised);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.forge-run-entry:hover {
+  background: var(--surface-tint);
+  border-color: oklch(from var(--accent) l c h / 0.3);
+  transform: translateX(4px);
+  box-shadow: var(--shadow-sm);
+}
+
+.forge-run-entry.selected {
+  background: linear-gradient(135deg, var(--accent-soft), var(--surface-raised));
+  border-color: var(--accent);
+  box-shadow: 0 4px 12px oklch(from var(--accent) l c h / 0.15);
+}
+
+.forge-run-status-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.forge-run-status-icon.success {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.forge-run-status-icon.error {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.forge-run-status-icon.pending {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.forge-run-info {
+  flex: 1;
+}
+
+.forge-run-info strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-strong);
+  margin-bottom: 4px;
+}
+
+.forge-run-info span {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* ==================== Sandbox Result 沙盒结果增强 ==================== */
+
+.forge-sandbox-result {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.forge-sandbox-result-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--line);
+}
+
+.forge-sandbox-result-header h3 {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink-strong);
+  margin: 0;
+}
+
+.forge-diff-viewer {
+  background: var(--code-bg);
+  border-radius: 8px;
+  padding: 16px;
+  overflow-x: auto;
+  font-family: 'Fira Code', 'Consolas', monospace;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.forge-diff-addition {
+  background: oklch(from var(--success) l c h / 0.15);
+  color: var(--success);
+  padding: 2px 4px;
+  border-radius: 3px;
+}
+
+.forge-diff-deletion {
+  background: oklch(from var(--danger) l c h / 0.15);
+  color: var(--danger);
+  padding: 2px 4px;
+  border-radius: 3px;
+  text-decoration: line-through;
+}
+
+/* ==================== Action Buttons 操作按钮组增强 ==================== */
+
+.forge-action-buttons {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+.forge-action-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  background: var(--surface-raised);
+  color: var(--ink-strong);
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.forge-action-button:hover:not(:disabled) {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  border-color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px oklch(from var(--accent) l c h / 0.2);
+}
+
+.forge-action-button.primary {
+  background: var(--gradient-primary);
+  color: white;
+  border-color: transparent;
+  box-shadow: 0 4px 12px oklch(from var(--accent) l c h / 0.3);
+}
+
+.forge-action-button.primary:hover:not(:disabled) {
+  box-shadow: 0 6px 20px oklch(from var(--accent) l c h / 0.4);
+}
+
+.forge-action-button.danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.forge-action-button.danger:hover:not(:disabled) {
+  background: var(--danger);
+  color: white;
+}
+
+.forge-action-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  filter: grayscale(0.4);
+}
+
+/* ==================== Repository Browser 仓库浏览器增强 ==================== */
+
+.forge-repo-browser {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.forge-repo-tree-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.forge-repo-tree-item:last-child {
+  border-bottom: none;
+}
+
+.forge-repo-tree-item:hover {
+  background: var(--surface-tint);
+  padding-left: 20px;
+}
+
+.forge-repo-tree-item svg {
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+}
+
+.forge-repo-tree-item span {
+  font-size: 14px;
+  color: var(--ink-strong);
+  font-family: 'Fira Code', 'Consolas', monospace;
+}
+
+/* ==================== Loading States 加载状态增强 ==================== */
+
+.forge-loading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.forge-loading-spinner {
+  width: 24px;
+  height: 24px;
+  border: 3px solid var(--line);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ==================== Empty States 空状态增强 ==================== */
+
+.forge-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 48px 24px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.forge-empty-state svg {
+  width: 64px;
+  height: 64px;
+  color: var(--subtle);
+  opacity: 0.5;
+}
+
+.forge-empty-state h3 {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink-strong);
+  margin: 0;
+}
+
+.forge-empty-state p {
+  font-size: 14px;
+  line-height: 1.6;
+  max-width: 400px;
+}
+
+/* ==================== Responsive Design 响应式设计 ==================== */
+
+@media (max-width: 1024px) {
+  .capability-status-grid {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  }
+
+  .forge-chat-message.user,
+  .forge-chat-message.assistant {
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .forge-panel {
+    gap: 16px;
+  }
+
+  .capability-status-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .forge-chat-container {
+    padding: 16px;
+    max-height: 400px;
+  }
+
+  .forge-action-buttons {
+    flex-direction: column;
+  }
+
+  .forge-action-button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .forge-code-textarea {
+    min-height: 200px;
+  }
+}
+
+/* ==================== Reduced Motion 减少动画偏好 ==================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .forge-panel,
+  .capability-status-item,
+  .forge-chat-message,
+  .forge-run-entry,
+  .forge-repo-tree-item,
+  .forge-action-button {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .forge-loading-spinner {
+    animation-duration: 2s !important;
+  }
+}

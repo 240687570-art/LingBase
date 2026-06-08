@@ -11,6 +11,7 @@ function makeConfig(input: Partial<ApiConfig> = {}): ApiConfig {
     databaseUrl: "postgres://example",
     redisUrl: undefined,
     controlPlaneToken: undefined,
+    publicSignupEnabled: false,
     apiKeyPepper: "dev_change_me",
     jwtSecret: "dev_change_me",
     sessionTtlSeconds: 3600,
@@ -41,6 +42,10 @@ function makeConfig(input: Partial<ApiConfig> = {}): ApiConfig {
     tencentSmsSignName: undefined,
     tencentSmsTemplateId: undefined,
     tencentSmsTimeoutSeconds: 30,
+    smsWebhookUrl: undefined,
+    smsWebhookSecret: undefined,
+    smsWebhookMaxAttempts: 3,
+    smsWebhookRetryDelayMs: 250,
     aiRelayProvider: "none",
     aiRelayBaseUrl: undefined,
     aiRelayApiKey: undefined,
@@ -76,6 +81,10 @@ function makeConfig(input: Partial<ApiConfig> = {}): ApiConfig {
     s3SignedUrlForcePathStyle: true,
     s3RequestChecksumCalculation: "WHEN_REQUIRED",
     s3ResponseChecksumValidation: "WHEN_REQUIRED",
+    forgeRunnerEnabled: true,
+    forgeRunnerRepositoryRoot: process.cwd(),
+    forgeRunnerWorkspaceRoot: undefined,
+    forgeRunnerMaxCommandTimeoutSeconds: 180,
     ...input
   };
 }
@@ -92,6 +101,24 @@ test("production config validation rejects unsafe defaults", () => {
   assert.equal(errors.some((error) => error.includes("JWT_SECRET")), true);
   assert.equal(errors.some((error) => error.includes("AUTH_RETURN_TEST_TOKENS")), true);
   assert.equal(errors.some((error) => error.includes("AUTH_DELIVERY_PROVIDER")), true);
+});
+
+test("production config validation rejects empty Forge writeback policies", () => {
+  const errors = validateProductionConfig(
+    makeConfig({
+      environment: "production",
+      controlPlaneToken: "control-secret",
+      apiKeyPepper: "pepper-secret",
+      jwtSecret: "jwt-secret",
+      authReturnTestTokens: false,
+      authDeliveryProvider: "none",
+      forgeWritebackAllowedPathPrefixes: [],
+      forgeWritebackRequiredCommands: []
+    })
+  );
+
+  assert.equal(errors.some((error) => error.includes("FORGE_WRITEBACK_ALLOWED_PATH_PREFIXES")), true);
+  assert.equal(errors.some((error) => error.includes("FORGE_WRITEBACK_REQUIRED_COMMANDS")), true);
 });
 
 test("production config validation accepts locked down webhook config", () => {
@@ -183,6 +210,41 @@ test("production config validation accepts Tencent Cloud SMS config", () => {
       tencentSmsSdkAppId: "1400006666",
       tencentSmsSignName: "Basevora",
       tencentSmsTemplateId: "123456"
+    })
+  );
+
+  assert.deepEqual(errors, []);
+});
+
+test("production config validation rejects incomplete SMS webhook config", () => {
+  const errors = validateProductionConfig(
+    makeConfig({
+      environment: "production",
+      controlPlaneToken: "control-secret",
+      apiKeyPepper: "pepper-secret",
+      jwtSecret: "jwt-secret",
+      authReturnTestTokens: false,
+      authDeliveryProvider: "none",
+      smsProvider: "webhook"
+    })
+  );
+
+  assert.equal(errors.some((error) => error.includes("SMS_WEBHOOK_URL")), true);
+  assert.equal(errors.some((error) => error.includes("SMS_WEBHOOK_SECRET")), true);
+});
+
+test("production config validation accepts SMS webhook config", () => {
+  const errors = validateProductionConfig(
+    makeConfig({
+      environment: "production",
+      controlPlaneToken: "control-secret",
+      apiKeyPepper: "pepper-secret",
+      jwtSecret: "jwt-secret",
+      authReturnTestTokens: false,
+      authDeliveryProvider: "none",
+      smsProvider: "webhook",
+      smsWebhookUrl: "https://sms.example.com/events",
+      smsWebhookSecret: "sms-secret"
     })
   );
 

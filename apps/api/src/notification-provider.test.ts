@@ -41,6 +41,10 @@ function makeConfig(
     tencentSmsSignName: undefined,
     tencentSmsTemplateId: undefined,
     tencentSmsTimeoutSeconds: 30,
+    smsWebhookUrl: undefined,
+    smsWebhookSecret: undefined,
+    smsWebhookMaxAttempts: 3,
+    smsWebhookRetryDelayMs: 250,
     storageProvider: "minio",
     s3Endpoint: "http://localhost:9000",
     s3SignedUrlEndpoint: undefined,
@@ -53,6 +57,10 @@ function makeConfig(
     s3SignedUrlForcePathStyle: true,
     s3RequestChecksumCalculation: "WHEN_REQUIRED",
     s3ResponseChecksumValidation: "WHEN_REQUIRED",
+    forgeRunnerEnabled: true,
+    forgeRunnerRepositoryRoot: process.cwd(),
+    forgeRunnerWorkspaceRoot: undefined,
+    forgeRunnerMaxCommandTimeoutSeconds: 180,
     ...input
   };
 }

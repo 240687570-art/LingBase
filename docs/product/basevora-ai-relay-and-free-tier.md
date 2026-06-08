@@ -37,18 +37,18 @@ For private deployment:
 - Customer-owned provider credentials are allowed when the customer owns compliance and billing.
 - Basevora-managed relay can be priced as an add-on because it creates ongoing operating cost and support responsibility.
 
-## Technical Enforcement Needed
+## Technical Enforcement Status
 
-The current platform has project records, API keys, Auth, Storage, SMS, and production operations. It does not yet have a true platform account and tenant ownership model for Dashboard users.
+The platform now has platform accounts, Dashboard sessions, project ownership, project API keys, Auth, Storage, SMS/email integrations, AI relay, usage ledger, and production operations. The "2 free projects per ordinary user" rule can be enforced around account-owned projects.
 
-Before enforcing "2 free projects per ordinary user", add:
+Current enforcement map:
 
 - `platform_accounts`: Basevora console users. Implemented.
 - `platform_sessions`: login sessions for the Basevora console. Implemented.
 - `projects.owner_account_id`: project ownership. Implemented.
-- `project_plan_entitlements`: free, paid, private, enterprise limits.
+- `project_plan_entitlements`: free, paid, private, enterprise limits. Partially implemented; still needs full order-to-entitlement activation.
 - `ai_relay_requests`: usage ledger with project, account, provider, token estimate, status, and latency. Implemented.
-- `project_usage_rollups`: daily/monthly usage summaries for billing and abuse checks.
+- `project_usage_rollups`: daily/monthly usage summaries for billing and abuse checks. Needed next for customer-visible usage.
 
 ## Environment Boundary
 
@@ -109,7 +109,7 @@ The usage ledger stores status, upstream HTTP status, latency, model, and token 
 4. Add AI relay endpoint with TokenAI-compatible upstream routing. Done.
 5. Add usage ledger. Done.
 6. Add monthly free quota. Done.
-7. Add paid entitlements.
+7. Add paid entitlements. In progress.
 8. Enable `AI_RELAY_REQUIRED_FOR_HOSTED=true` only after paid entitlements and public abuse limits pass.
 9. Publicly describe the free plan as "2 projects free, managed AI relay included within fair-use quota".
 

@@ -1,9 +1,15 @@
 import { buildSchemaPrompt } from "@lingbase/ai-engine";
 import { randomUUID } from "node:crypto";
-import type { FastifyBaseLogger, FastifyInstance } from "fastify";
+import type { FastifyBaseLogger, FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import nodemailer from "nodemailer";
 import type {
   AiRelayUsageRecord,
+  CreateForgeRunInput,
+  ForgeRun,
+  ForgeRunHistoryItem,
+  ForgeSandboxApplyActor,
+  ForgeSandboxApplyResult,
+  ForgeSandboxRun,
   CreatePilotLeadInput,
   PilotLead,
   PilotLeadStatus,
@@ -13,6 +19,13 @@ import type {
 import { buildAutomationStatus } from "./automation-status.js";
 import { isAiRelayConfigured, relayChatCompletion } from "./ai-relay.js";
 import { requireAuthUser } from "./auth-tokens.js";
+import { createForgeAgentRun, createForgeAgentRunWithAi } from "./forge-agent.js";
+import {
+  collectForgeRepositoryContext,
+  listForgeRepositoryTree,
+  readForgeRepositoryFile
+} from "./forge-repository-context.js";
+import { applyForgeSandboxRunToRepository, createForgeSandboxRun, createForgeSandboxRunnerRun } from "./forge-sandbox.js";
 import {
   hasControlPlaneToken,
   readPlatformAccount,
@@ -36,6 +49,15 @@ import {
   verifyAlipayNotification
 } from "./payment-provider.js";
 
+function isUniqueConstraintError(error: unknown) {
+  return Boolean(
+    error &&
+      typeof error === "object" &&
+      "code" in error &&
+      (error as { code?: unknown }).code === "23505"
+  );
+}
+
 export async function registerRoutes(
   app: FastifyInstance,
   store: LingBaseStore,
@@ -45,11 +67,23 @@ export async function registerRoutes(
   redisClient?: ConstructorParameters<typeof RedisSlidingWindowRateLimiter>[0],
   smsProvider?: SmsProvider
 ): Promise<void> {
+  const forgeRunHistory: ForgeRun[] = [];
+  const forgeSandboxHistory: ForgeSandboxRun[] = [];
+  const forgeSandboxApplyHistory: ForgeSandboxApplyResult[] = [];
   const authEmailLimiter =
     redisClient && config.redisUrl
       ? new RedisSlidingWindowRateLimiter(
           redisClient,
           "lingbase:rate-limit:auth-email",
+          config.authEmailRateLimitMax,
+          config.authEmailRateLimitWindowMs
+      )
+      : new SlidingWindowRateLimiter(config.authEmailRateLimitMax, config.authEmailRateLimitWindowMs);
+  const platformSignupLimiter =
+    redisClient && config.redisUrl
+      ? new RedisSlidingWindowRateLimiter(
+          redisClient,
+          "lingbase:rate-limit:platform-signup",
           config.authEmailRateLimitMax,
           config.authEmailRateLimitWindowMs
         )
@@ -109,6 +143,568 @@ export async function registerRoutes(
   app.get("/v0/automation/status", async () => ({
     data: buildAutomationStatus()
   }));
+
+  function summarizeForgeRun(run: ForgeRun): ForgeRunHistoryItem {
+    return {
+      id: run.id,
+      objective: run.objective,
+      repositoryKind: run.repositoryKind,
+      projectId: run.projectId,
+      tableName: run.tableName,
+      capabilities: run.capabilities,
+      patchCount: run.patches.length,
+      verificationCount: run.verification.length,
+      repairStatus: run.phases.find((phase) => phase.id === "repair")?.status ?? "manual",
+      createdAt: run.createdAt
+    };
+  }
+
+  async function listPersistedForgeRunHistory(limit: number): Promise<ForgeRunHistoryItem[] | undefined> {
+    try {
+      return await store.listForgeRunHistory(limit);
+    } catch (error) {
+      app.log.warn({ err: error }, "Failed to read persisted Forge run history.");
+      return undefined;
+    }
+  }
+
+  async function getPersistedForgeRun(runId: string): Promise<ForgeRun | undefined> {
+    try {
+      return await store.getForgeRun(runId);
+    } catch (error) {
+      app.log.warn({ err: error, runId }, "Failed to read persisted Forge run.");
+      return undefined;
+    }
+  }
+
+  async function persistForgeRun(run: ForgeRun): Promise<void> {
+    try {
+      await store.createForgeRun(run);
+    } catch (error) {
+      app.log.warn({ err: error, runId: run.id }, "Failed to persist Forge run.");
+    }
+  }
+
+  async function createForgeRun(input: CreateForgeRunInput): Promise<ForgeRun> {
+    const repositoryContext = await collectForgeRepositoryContext({
+      repositoryRoot: config.forgeRunnerRepositoryRoot,
+      allowedPathPrefixes: config.forgeWritebackAllowedPathPrefixes,
+      input
+    });
+    const enrichedInput = repositoryContext ? { ...input, repositoryContext } : input;
+
+    if (enrichedInput.directPatch || !isAiRelayConfigured(config)) {
+      return createForgeAgentRun(enrichedInput);
+    }
+
+    try {
+      return await createForgeAgentRunWithAi(enrichedInput, {
+        generateSuggestion: async (prompt) => {
+          const upstream = await relayChatCompletion(config, {
+            model: config.aiRelayModel,
+            messages: [
+              {
+                role: "system",
+                content: "You improve Basevora Forge coding task plans. Return strict JSON only."
+              },
+              { role: "user", content: prompt }
+            ],
+            temperature: 0.2,
+            response_format: { type: "json_object" }
+          });
+
+          if (!upstream.ok) {
+            app.log.warn(
+              { status: upstream.status, bodyPreview: upstream.body.slice(0, 240) },
+              "Forge AI suggestion upstream failed; using deterministic task pack."
+            );
+            return undefined;
+          }
+
+          return extractChatCompletionText(upstream.body);
+        }
+      });
+    } catch (error) {
+      app.log.warn({ err: error }, "Forge AI suggestion failed; using deterministic task pack.");
+      return createForgeAgentRun(enrichedInput);
+    }
+  }
+
+  async function findForgeRun(runId: string): Promise<ForgeRun | undefined> {
+    const persistedRun = await getPersistedForgeRun(runId);
+    if (persistedRun) {
+      return persistedRun;
+    }
+
+    return forgeRunHistory.find((run) => run.id === runId);
+  }
+
+  async function persistForgeSandboxRun(sandboxRun: ForgeSandboxRun): Promise<void> {
+    try {
+      await store.createForgeSandboxRun(sandboxRun);
+    } catch (error) {
+      app.log.warn(
+        { err: error, sandboxRunId: sandboxRun.id, runId: sandboxRun.forgeRunId },
+        "Failed to persist Forge sandbox run."
+      );
+    }
+  }
+
+  async function listPersistedForgeSandboxRuns(runId: string, limit: number): Promise<ForgeSandboxRun[] | undefined> {
+    try {
+      return await store.listForgeSandboxRuns(runId, limit);
+    } catch (error) {
+      app.log.warn({ err: error, runId }, "Failed to read persisted Forge sandbox runs.");
+      return undefined;
+    }
+  }
+
+  async function findForgeSandboxRun(runId: string, sandboxRunId: string): Promise<ForgeSandboxRun | undefined> {
+    const persistedRuns = await listPersistedForgeSandboxRuns(runId, 20);
+    const persistedRun = persistedRuns?.find((sandboxRun) => sandboxRun.id === sandboxRunId);
+    if (persistedRun) {
+      return persistedRun;
+    }
+
+    return forgeSandboxHistory.find(
+      (sandboxRun) => sandboxRun.forgeRunId === runId && sandboxRun.id === sandboxRunId
+    );
+  }
+
+  async function persistForgeSandboxApplyRun(applyResult: ForgeSandboxApplyResult): Promise<void> {
+    try {
+      await store.createForgeSandboxApplyRun(applyResult);
+    } catch (error) {
+      app.log.warn(
+        { err: error, applyRunId: applyResult.id, sandboxRunId: applyResult.sandboxRunId, runId: applyResult.forgeRunId },
+        "Failed to persist Forge sandbox apply run."
+      );
+    }
+  }
+
+  async function listPersistedForgeSandboxApplyRuns(
+    runId: string,
+    sandboxRunId: string,
+    limit: number
+  ): Promise<ForgeSandboxApplyResult[] | undefined> {
+    try {
+      return await store.listForgeSandboxApplyRuns(runId, sandboxRunId, limit);
+    } catch (error) {
+      app.log.warn({ err: error, runId, sandboxRunId }, "Failed to read persisted Forge sandbox apply runs.");
+      return undefined;
+    }
+  }
+
+  function rememberForgeSandboxApplyRun(applyResult: ForgeSandboxApplyResult): void {
+    forgeSandboxApplyHistory.unshift(applyResult);
+    forgeSandboxApplyHistory.splice(50);
+  }
+
+  function listMemoryForgeSandboxApplyRuns(
+    runId: string,
+    sandboxRunId: string,
+    limit: number
+  ): ForgeSandboxApplyResult[] {
+    return forgeSandboxApplyHistory
+      .filter((applyRun) => applyRun.forgeRunId === runId && applyRun.sandboxRunId === sandboxRunId)
+      .slice(0, limit);
+  }
+
+  function safeLimit(value: string | undefined, fallback: number, max: number): number {
+    const requestedLimit = Number(value ?? fallback);
+    return Number.isFinite(requestedLimit) ? Math.min(Math.max(Math.floor(requestedLimit), 1), max) : fallback;
+  }
+
+  async function readForgeOperator(
+    request: FastifyRequest,
+    reply: FastifyReply,
+    action: string
+  ): Promise<ForgeSandboxApplyActor | undefined> {
+    if (hasControlPlaneToken(request, config.controlPlaneToken)) {
+      return {
+        type: "control-plane",
+        id: "control-plane"
+      };
+    }
+
+    const account = await readPlatformAccount(request, store);
+    if (account?.role === "admin") {
+      return {
+        type: "platform-account",
+        id: account.id,
+        email: account.email
+      };
+    }
+
+    reply.code(401).send({ error: `Admin access is required to ${action}.` });
+    return undefined;
+  }
+
+  async function canRunForgeIsolatedRunner(request: FastifyRequest, reply: FastifyReply) {
+    return Boolean(await readForgeOperator(request, reply, "run the Forge isolated runner"));
+  }
+
+  app.get<{ Querystring: { limit?: string } }>("/v0/codex/runs", async (request) => {
+    const requestedLimit = Number(request.query.limit ?? 20);
+    const limit = Number.isFinite(requestedLimit) ? Math.min(Math.max(requestedLimit, 1), 50) : 20;
+    const persistedHistory = await listPersistedForgeRunHistory(limit);
+    if (persistedHistory) {
+      return { data: persistedHistory };
+    }
+
+    return { data: forgeRunHistory.slice(0, limit).map(summarizeForgeRun) };
+  });
+
+  app.get<{ Params: { runId: string } }>("/v0/codex/runs/:runId", async (request, reply) => {
+    const run = await findForgeRun(request.params.runId);
+    if (run) {
+      return { data: run };
+    }
+
+    return reply.code(404).send({ error: "Forge run not found." });
+  });
+
+  app.get<{
+    Params: { runId: string };
+    Querystring: { limit?: string };
+  }>("/v0/codex/runs/:runId/sandbox-runs", async (request, reply) => {
+    const run = await findForgeRun(request.params.runId);
+    if (!run) {
+      return reply.code(404).send({ error: "Forge run not found." });
+    }
+
+    const requestedLimit = Number(request.query.limit ?? 10);
+    const limit = Number.isFinite(requestedLimit) ? Math.min(Math.max(requestedLimit, 1), 20) : 10;
+    const persistedRuns = await listPersistedForgeSandboxRuns(request.params.runId, limit);
+    if (persistedRuns) {
+      return { data: persistedRuns };
+    }
+
+    return {
+      data: forgeSandboxHistory
+        .filter((sandboxRun) => sandboxRun.forgeRunId === request.params.runId)
+        .slice(0, limit)
+    };
+  });
+
+  app.post<{ Params: { runId: string } }>("/v0/codex/runs/:runId/sandbox-runs", async (request, reply) => {
+    const run = await findForgeRun(request.params.runId);
+    if (!run) {
+      return reply.code(404).send({ error: "Forge run not found." });
+    }
+
+    const sandboxRun = createForgeSandboxRun(run);
+    forgeSandboxHistory.unshift(sandboxRun);
+    forgeSandboxHistory.splice(50);
+    await persistForgeSandboxRun(sandboxRun);
+    return { data: sandboxRun };
+  });
+
+  app.post<{ Params: { runId: string } }>("/v0/codex/runs/:runId/sandbox-runs/runner", async (request, reply) => {
+    if (!(await canRunForgeIsolatedRunner(request, reply))) {
+      return;
+    }
+
+    if (!config.forgeRunnerEnabled) {
+      return reply.code(503).send({ error: "Forge isolated runner is disabled." });
+    }
+
+    const run = await findForgeRun(request.params.runId);
+    if (!run) {
+      return reply.code(404).send({ error: "Forge run not found." });
+    }
+
+    const sandboxRun = await createForgeSandboxRunnerRun(run, {
+      repositoryRoot: config.forgeRunnerRepositoryRoot,
+      workspaceRoot: config.forgeRunnerWorkspaceRoot,
+      maxCommandTimeoutSeconds: config.forgeRunnerMaxCommandTimeoutSeconds
+    });
+    forgeSandboxHistory.unshift(sandboxRun);
+    forgeSandboxHistory.splice(50);
+    await persistForgeSandboxRun(sandboxRun);
+    return { data: sandboxRun };
+  });
+
+  app.get<{
+    Params: { runId: string; sandboxRunId: string };
+    Querystring: { limit?: string };
+  }>("/v0/codex/runs/:runId/sandbox-runs/:sandboxRunId/apply-runs", async (request, reply) => {
+    if (!(await readForgeOperator(request, reply, "read Forge repository writeback audit history"))) {
+      return;
+    }
+
+    const run = await findForgeRun(request.params.runId);
+    if (!run) {
+      return reply.code(404).send({ error: "Forge run not found." });
+    }
+
+    const sandboxRun = await findForgeSandboxRun(request.params.runId, request.params.sandboxRunId);
+    if (!sandboxRun) {
+      return reply.code(404).send({ error: "Forge sandbox run not found." });
+    }
+
+    const limit = safeLimit(request.query.limit, 10, 20);
+    const persistedRuns = await listPersistedForgeSandboxApplyRuns(request.params.runId, request.params.sandboxRunId, limit);
+    if (persistedRuns) {
+      return { data: persistedRuns };
+    }
+
+    return { data: listMemoryForgeSandboxApplyRuns(request.params.runId, request.params.sandboxRunId, limit) };
+  });
+
+  app.post<{ Params: { runId: string; sandboxRunId: string } }>(
+    "/v0/codex/runs/:runId/sandbox-runs/:sandboxRunId/apply",
+    async (request, reply) => {
+      const actor = await readForgeOperator(request, reply, "write to the Forge target repository");
+      if (!actor) {
+        return;
+      }
+
+      if (!config.forgeRunnerEnabled) {
+        return reply.code(503).send({ error: "Forge repository writeback is disabled." });
+      }
+
+      const run = await findForgeRun(request.params.runId);
+      if (!run) {
+        return reply.code(404).send({ error: "Forge run not found." });
+      }
+
+      const sandboxRun = await findForgeSandboxRun(request.params.runId, request.params.sandboxRunId);
+      if (!sandboxRun) {
+        return reply.code(404).send({ error: "Forge sandbox run not found." });
+      }
+
+      const result = await applyForgeSandboxRunToRepository(run, sandboxRun, {
+        repositoryRoot: config.forgeRunnerRepositoryRoot,
+        workspaceRoot: config.forgeRunnerWorkspaceRoot,
+        allowedPathPrefixes: config.forgeWritebackAllowedPathPrefixes,
+        requiredCommands: config.forgeWritebackRequiredCommands,
+        requiredBranch: config.forgeWritebackRequiredBranch,
+        actor
+      });
+      rememberForgeSandboxApplyRun(result);
+      await persistForgeSandboxApplyRun(result);
+      return { data: result };
+    }
+  );
+
+  app.post<{ Body: CreateForgeRunInput }>("/v0/codex/runs", async (request, reply) => {
+    try {
+      const run = await createForgeRun(request.body ?? { objective: "" });
+      forgeRunHistory.unshift(run);
+      forgeRunHistory.splice(50);
+      await persistForgeRun(run);
+      return { data: run };
+    } catch (error) {
+      return reply.code(400).send({
+        error: error instanceof Error ? error.message : "Forge run could not be created."
+      });
+    }
+  });
+
+  app.get<{ Querystring: { limit?: string } }>("/v0/forge/runs", async (request) => {
+    const requestedLimit = Number(request.query.limit ?? 20);
+    const limit = Number.isFinite(requestedLimit) ? Math.min(Math.max(requestedLimit, 1), 50) : 20;
+    const persistedHistory = await listPersistedForgeRunHistory(limit);
+    if (persistedHistory) {
+      return { data: persistedHistory };
+    }
+
+    return { data: forgeRunHistory.slice(0, limit).map(summarizeForgeRun) };
+  });
+
+  app.get<{ Params: { runId: string } }>("/v0/forge/runs/:runId", async (request, reply) => {
+    const run = await findForgeRun(request.params.runId);
+    if (run) {
+      return { data: run };
+    }
+
+    return reply.code(404).send({ error: "Forge run not found." });
+  });
+
+  app.get<{
+    Params: { runId: string };
+    Querystring: { limit?: string };
+  }>("/v0/forge/runs/:runId/sandbox-runs", async (request, reply) => {
+    const run = await findForgeRun(request.params.runId);
+    if (!run) {
+      return reply.code(404).send({ error: "Forge run not found." });
+    }
+
+    const requestedLimit = Number(request.query.limit ?? 10);
+    const limit = Number.isFinite(requestedLimit) ? Math.min(Math.max(requestedLimit, 1), 20) : 10;
+    const persistedRuns = await listPersistedForgeSandboxRuns(request.params.runId, limit);
+    if (persistedRuns) {
+      return { data: persistedRuns };
+    }
+
+    return {
+      data: forgeSandboxHistory
+        .filter((sandboxRun) => sandboxRun.forgeRunId === request.params.runId)
+        .slice(0, limit)
+    };
+  });
+
+  app.post<{ Params: { runId: string } }>("/v0/forge/runs/:runId/sandbox-runs", async (request, reply) => {
+    const run = await findForgeRun(request.params.runId);
+    if (!run) {
+      return reply.code(404).send({ error: "Forge run not found." });
+    }
+
+    const sandboxRun = createForgeSandboxRun(run);
+    forgeSandboxHistory.unshift(sandboxRun);
+    forgeSandboxHistory.splice(50);
+    await persistForgeSandboxRun(sandboxRun);
+    return { data: sandboxRun };
+  });
+
+  app.post<{ Params: { runId: string } }>("/v0/forge/runs/:runId/sandbox-runs/runner", async (request, reply) => {
+    if (!(await canRunForgeIsolatedRunner(request, reply))) {
+      return;
+    }
+
+    if (!config.forgeRunnerEnabled) {
+      return reply.code(503).send({ error: "Forge isolated runner is disabled." });
+    }
+
+    const run = await findForgeRun(request.params.runId);
+    if (!run) {
+      return reply.code(404).send({ error: "Forge run not found." });
+    }
+
+    const sandboxRun = await createForgeSandboxRunnerRun(run, {
+      repositoryRoot: config.forgeRunnerRepositoryRoot,
+      workspaceRoot: config.forgeRunnerWorkspaceRoot,
+      maxCommandTimeoutSeconds: config.forgeRunnerMaxCommandTimeoutSeconds
+    });
+    forgeSandboxHistory.unshift(sandboxRun);
+    forgeSandboxHistory.splice(50);
+    await persistForgeSandboxRun(sandboxRun);
+    return { data: sandboxRun };
+  });
+
+  app.get<{
+    Params: { runId: string; sandboxRunId: string };
+    Querystring: { limit?: string };
+  }>("/v0/forge/runs/:runId/sandbox-runs/:sandboxRunId/apply-runs", async (request, reply) => {
+    if (!(await readForgeOperator(request, reply, "read Forge repository writeback audit history"))) {
+      return;
+    }
+
+    const run = await findForgeRun(request.params.runId);
+    if (!run) {
+      return reply.code(404).send({ error: "Forge run not found." });
+    }
+
+    const sandboxRun = await findForgeSandboxRun(request.params.runId, request.params.sandboxRunId);
+    if (!sandboxRun) {
+      return reply.code(404).send({ error: "Forge sandbox run not found." });
+    }
+
+    const limit = safeLimit(request.query.limit, 10, 20);
+    const persistedRuns = await listPersistedForgeSandboxApplyRuns(request.params.runId, request.params.sandboxRunId, limit);
+    if (persistedRuns) {
+      return { data: persistedRuns };
+    }
+
+    return { data: listMemoryForgeSandboxApplyRuns(request.params.runId, request.params.sandboxRunId, limit) };
+  });
+
+  app.post<{ Params: { runId: string; sandboxRunId: string } }>(
+    "/v0/forge/runs/:runId/sandbox-runs/:sandboxRunId/apply",
+    async (request, reply) => {
+      const actor = await readForgeOperator(request, reply, "write to the Forge target repository");
+      if (!actor) {
+        return;
+      }
+
+      if (!config.forgeRunnerEnabled) {
+        return reply.code(503).send({ error: "Forge repository writeback is disabled." });
+      }
+
+      const run = await findForgeRun(request.params.runId);
+      if (!run) {
+        return reply.code(404).send({ error: "Forge run not found." });
+      }
+
+      const sandboxRun = await findForgeSandboxRun(request.params.runId, request.params.sandboxRunId);
+      if (!sandboxRun) {
+        return reply.code(404).send({ error: "Forge sandbox run not found." });
+      }
+
+      const result = await applyForgeSandboxRunToRepository(run, sandboxRun, {
+        repositoryRoot: config.forgeRunnerRepositoryRoot,
+        workspaceRoot: config.forgeRunnerWorkspaceRoot,
+        allowedPathPrefixes: config.forgeWritebackAllowedPathPrefixes,
+        requiredCommands: config.forgeWritebackRequiredCommands,
+        requiredBranch: config.forgeWritebackRequiredBranch,
+        actor
+      });
+      rememberForgeSandboxApplyRun(result);
+      await persistForgeSandboxApplyRun(result);
+      return { data: result };
+    }
+  );
+
+  app.post<{ Body: CreateForgeRunInput }>("/v0/forge/runs", async (request, reply) => {
+    try {
+      const run = await createForgeRun(request.body ?? { objective: "" });
+      forgeRunHistory.unshift(run);
+      forgeRunHistory.splice(50);
+      await persistForgeRun(run);
+      return { data: run };
+    } catch (error) {
+      return reply.code(400).send({
+        error: error instanceof Error ? error.message : "Forge run could not be created."
+      });
+    }
+  });
+
+  app.get<{ Querystring: { path?: string } }>("/v0/forge/repository/tree", async (request, reply) => {
+    const account = await readPlatformAccount(request, store);
+    if (!account) {
+      return reply.code(401).send({ error: "Platform account sign-in is required to browse repository files." });
+    }
+
+    try {
+      return {
+        data: await listForgeRepositoryTree({
+          repositoryRoot: config.forgeRunnerRepositoryRoot,
+          allowedPathPrefixes: config.forgeWritebackAllowedPathPrefixes,
+          path: request.query.path
+        })
+      };
+    } catch (error) {
+      return reply.code(400).send({
+        error: error instanceof Error ? error.message : "Repository tree could not be read."
+      });
+    }
+  });
+
+  app.get<{ Querystring: { path?: string } }>("/v0/forge/repository/file", async (request, reply) => {
+    const account = await readPlatformAccount(request, store);
+    if (!account) {
+      return reply.code(401).send({ error: "Platform account sign-in is required to read repository files." });
+    }
+
+    if (!request.query.path?.trim()) {
+      return reply.code(400).send({ error: "Repository file path is required." });
+    }
+
+    try {
+      return {
+        data: await readForgeRepositoryFile({
+          repositoryRoot: config.forgeRunnerRepositoryRoot,
+          allowedPathPrefixes: config.forgeWritebackAllowedPathPrefixes,
+          path: request.query.path
+        })
+      };
+    } catch (error) {
+      return reply.code(400).send({
+        error: error instanceof Error ? error.message : "Repository file could not be read."
+      });
+    }
+  });
 
   app.post<{
     Body: { phoneNumber?: string; templateParams?: string[]; sessionContext?: string };
@@ -176,6 +772,44 @@ export async function registerRoutes(
 
   app.post<{
     Body: { email?: string; password?: string };
+  }>("/v0/platform/signup", async (request, reply) => {
+    if (!config.publicSignupEnabled) {
+      return reply.code(403).send({ error: "Public signup is not enabled." });
+    }
+
+    const email = request.body.email?.trim();
+    const password = request.body.password;
+    if (!email || !email.includes("@") || !password || password.length < 8) {
+      return reply.code(400).send({ error: "Email and password with at least 8 characters are required." });
+    }
+
+    const signupLimit = await platformSignupLimiter.check(rateLimitKey("platform-signup", request.ip, email));
+    if (!signupLimit.allowed) {
+      return reply
+        .code(429)
+        .header("retry-after", Math.ceil((signupLimit.resetAt.getTime() - Date.now()) / 1000))
+        .send({ error: "注册请求过于频繁，请稍后再试。" });
+    }
+
+    try {
+      const account = await store.createPlatformAccount({
+        email,
+        password,
+        role: "user",
+        plan: "free"
+      });
+      return reply.code(201).send({ data: account });
+    } catch (error) {
+      if (isUniqueConstraintError(error)) {
+        return reply.code(409).send({ error: "该邮箱已注册，请直接登录。" });
+      }
+
+      throw error;
+    }
+  });
+
+  app.post<{
+    Body: { email?: string; password?: string };
   }>("/v0/platform/signin", async (request, reply) => {
     const email = request.body.email?.trim();
     const password = request.body.password;
@@ -207,6 +841,10 @@ export async function registerRoutes(
   app.post<{
     Body: Partial<CreatePilotLeadInput>;
   }>("/v0/public/pilot-leads", async (request, reply) => {
+    if (!config.publicPilotLeadsEnabled) {
+      return reply.code(404).send({ error: "Public lead intake is closed." });
+    }
+
     const input = normalizePilotLeadInput(request.body);
     if (!input.ok) {
       return reply.code(400).send({ error: input.error });
@@ -1551,6 +2189,10 @@ export async function registerRoutes(
       }
     };
   });
+
+  // Register Teams routes
+  const { registerTeamsRoutes } = await import("./teams.js");
+  await registerTeamsRoutes(app, store);
 }
 
 function normalizePilotLeadInput(
@@ -1831,6 +2473,12 @@ function extractCompletionText(parsed: unknown): string {
       return stringifyContent(candidate.message?.content ?? candidate.text);
     })
     .join("\n");
+}
+
+function extractChatCompletionText(body: string): string | undefined {
+  const parsed = tryParseJson(body);
+  const text = extractCompletionText(parsed).trim();
+  return text ? text : undefined;
 }
 
 function stringifyContent(value: unknown): string {

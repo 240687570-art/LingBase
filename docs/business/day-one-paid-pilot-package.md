@@ -1,21 +1,21 @@
-# Basevora Day-One Paid Pilot Package
+# Basevora Day-One Commercial Package
 
-Status: internal sales draft. Founder must confirm final price, contracting entity, payment account, and public wording before sending.
+Status: internal sales draft. Founder must confirm final price, contracting entity, payment account, and customer wording before sending.
 
 ## Offer
 
-Basevora helps AI product teams in China move from demo backend to production-like delivery faster. The paid pilot provides one working environment with project management, API keys, database tables, Auth email/SMS, OSS file storage, backup/health checks, and handover material.
+Basevora helps AI product teams in China move from demo backend to production-like delivery faster. The 30-day commercial package provides one working environment with project management, API keys, database tables, Auth email/SMS, OSS file storage, backup/health checks, and handover material.
 
 ## Recommended Price
 
-- Standard pilot: RMB 9,800 / 30 days.
-- First-customer discount floor: RMB 4,980 / 30 days, only with founder approval.
-- Continuation after pilot: RMB 2,980 to 6,980 / month depending on usage and support.
+- Standard package: RMB 299 / 30 days.
+- First-customer discount floor: RMB 299 / 30 days, only with founder approval.
+- Continuation after the first 30 days: RMB 999 / 30 days for assisted delivery support, or RMB 19/month for developer self-service after that path is intentionally opened.
 - Private deployment annual support/license: RMB 30,000+ / year.
 
 ## Included Scope
 
-- One Basevora environment on the agreed cloud host or Basevora-managed pilot host.
+- One Basevora environment on the agreed cloud host or Basevora-managed commercial host.
 - One project and one production API key set.
 - Database table setup for up to 2 app scenarios.
 - Auth email or Tencent Cloud SMS verification path.
@@ -23,7 +23,7 @@ Basevora helps AI product teams in China move from demo backend to production-li
 - Basic dashboard access protected by operator login.
 - Daily Postgres backup, config backup, 10-minute health check, and restore runbook.
 - One setup walkthrough and one acceptance walkthrough.
-- Up to 3 rounds of lightweight setup adjustment during the pilot.
+- Up to 3 rounds of lightweight setup adjustment during the first 30 days.
 
 ## Not Included By Default
 
@@ -39,14 +39,14 @@ Basevora helps AI product teams in China move from demo backend to production-li
 ## Customer Inputs Needed
 
 - Business scenario and first app flow.
-- Whether customer data can be used in the pilot or only test data.
-- Domain/ICP boundary if public customer access is required.
+- Whether customer data can be used or only test data.
+- Domain/ICP boundary if customer-facing access is required.
 - SMS/email sender ownership if using customer-owned providers.
 - Payment/contact person and invoice requirements.
 
 ## Acceptance Criteria
 
-The pilot is accepted when:
+The package is accepted when:
 
 - The production URL opens.
 - Dashboard login works.
@@ -56,6 +56,6 @@ The pilot is accepted when:
 
 ## Suggested Customer Message
 
-我们建议先做一个 30 天付费试点，把“项目、API 密钥、数据表、用户认证、短信/邮件、文件存储、备份和上线交接”跑通。试点不是泛泛做 demo，而是用一个真实交付路径验证你们的 AI 应用后端能不能从演示进入可交付状态。
+我们建议先做一个 30 天商用交付，把“项目、API 密钥、数据表、用户认证、短信/邮件、文件存储、备份和上线交接”跑通。商用验证不是泛泛做 demo，而是用一个真实交付路径验证你们的 AI 应用后端能不能从演示进入可交付状态。
 
-试点价格建议为 RMB 9,800，包含一个环境、最多 2 个业务场景、一次上线检查和一次验收交接。支付、微信小程序提交、备案、定制模型适配和大规模数据迁移不包含在基础试点内，可以按后续范围单独报价。
+商用价格建议为 RMB 299 / 30 天，包含一个环境、最多 2 个业务场景、一次上线检查和一次验收交接。支付、微信小程序提交、备案、定制模型适配和大规模数据迁移不包含在基础商用验证内，可以按后续范围单独报价。

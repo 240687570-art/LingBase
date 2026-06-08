@@ -49,7 +49,7 @@ Verification:
 
 - Confirm final domain plan for `basevora.com` and decide when to move off the already备案二级域名.
 - Confirm ICP/备案 path for the final domain.
-- Confirm or edit recommended pricing: RMB 9,800 / 30-day paid pilot, RMB 4,980 discount floor, RMB 2,980 to 6,980 monthly continuation, RMB 30,000+ annual private deployment.
+- Confirm current pricing: free plan, RMB 19/month developer plan, RMB 299/30-day team pilot, RMB 999/30-day delivery support, private deployment quoted separately.
 - Fill payment or bank collection fields in `docs/business/payment-and-invoice-checklist.md`.
 - Confirm lightweight order form wording in `docs/business/order-form-template.md`.
 - Confirm public launch wording in `docs/business/public-launch-wording.md`.

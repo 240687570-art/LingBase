@@ -18,9 +18,9 @@ Recommended commercial motion:
 
 Recommended price anchor:
 
-- Standard pilot: RMB 9,800 / 30 days.
-- Founder-approved first-customer floor: RMB 4,980 / 30 days.
-- Continuation: RMB 2,980 to 6,980 / month depending on usage and support.
+- Standard pilot: RMB 299 / 30 days.
+- Founder-approved first-customer floor: keep RMB 299 / 30 days; reduce scope instead of discounting below cost.
+- Continuation: RMB 19/month developer plan, RMB 299/30-day team pilot renewal, or RMB 999/30-day delivery support depending on usage and service level.
 - Private deployment annual support/license: RMB 30,000+ / year.
 
 ## What Should Not Be Promised Yet

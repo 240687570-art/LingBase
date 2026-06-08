@@ -18,6 +18,7 @@ function makeConfig(input: Partial<ApiConfig> = {}): ApiConfig {
     databaseUrl: "postgres://example",
     redisUrl: undefined,
     controlPlaneToken: "control-secret",
+    publicSignupEnabled: false,
     apiKeyPepper: "pepper",
     jwtSecret: "secret",
     sessionTtlSeconds: 3600,
@@ -48,6 +49,10 @@ function makeConfig(input: Partial<ApiConfig> = {}): ApiConfig {
     tencentSmsSignName: undefined,
     tencentSmsTemplateId: undefined,
     tencentSmsTimeoutSeconds: 30,
+    smsWebhookUrl: undefined,
+    smsWebhookSecret: undefined,
+    smsWebhookMaxAttempts: 3,
+    smsWebhookRetryDelayMs: 250,
     aiRelayProvider: "none",
     aiRelayBaseUrl: undefined,
     aiRelayApiKey: undefined,
@@ -83,6 +88,10 @@ function makeConfig(input: Partial<ApiConfig> = {}): ApiConfig {
     s3SignedUrlForcePathStyle: true,
     s3RequestChecksumCalculation: "WHEN_REQUIRED",
     s3ResponseChecksumValidation: "WHEN_REQUIRED",
+    forgeRunnerEnabled: true,
+    forgeRunnerRepositoryRoot: process.cwd(),
+    forgeRunnerWorkspaceRoot: undefined,
+    forgeRunnerMaxCommandTimeoutSeconds: 180,
     ...input
   };
 }

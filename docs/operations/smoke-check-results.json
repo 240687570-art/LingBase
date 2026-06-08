@@ -1,59 +1,229 @@
 {
   "smoke_runtime_status": {
-    "status": "passed",
-    "checkedAt": "2026-05-19T11:32:54.410Z",
-    "summary": "Runtime smoke passed with 3 warning(s)",
-    "detail": "API health ok; automation status ok; next action: Collect founder production launch inputs so production host, domain, payment path, contract/order form, provider credentials, pricing, public wording, and support owner are ready.",
+    "status": "skipped",
+    "checkedAt": "2026-06-06T03:19:39.286Z",
+    "summary": "API is not running",
+    "detail": "fetch failed",
     "history": [
       {
+        "status": "skipped",
+        "checkedAt": "2026-06-06T03:19:39.286Z",
+        "summary": "API is not running",
+        "detail": "fetch failed"
+      },
+      {
         "status": "passed",
-        "checkedAt": "2026-05-19T11:32:54.410Z",
+        "checkedAt": "2026-06-04T00:57:28.958Z",
+        "summary": "Runtime smoke passed without warnings",
+        "detail": "API health ok; automation status ok; next action: Collect founder production launch inputs so production host, domain, payment path, contract/order form, provider credentials, pricing, public wording, and support owner are ready."
+      },
+      {
+        "status": "passed",
+        "checkedAt": "2026-06-04T00:51:33.466Z",
         "summary": "Runtime smoke passed with 3 warning(s)",
         "detail": "API health ok; automation status ok; next action: Collect founder production launch inputs so production host, domain, payment path, contract/order form, provider credentials, pricing, public wording, and support owner are ready."
       },
       {
         "status": "passed",
-        "checkedAt": "2026-05-19T11:28:32.668Z",
-        "summary": "Runtime smoke passed with 3 warning(s)",
-        "detail": "API health ok; automation status ok; next action: Run May 21 release candidate verification so local build, API health, Dashboard health, status endpoint, handover docs, and known launch blockers are clear."
+        "checkedAt": "2026-06-04T00:41:42.255Z",
+        "summary": "Runtime smoke passed with 4 warning(s)",
+        "detail": "API health ok; automation status ok; next action: Collect founder production launch inputs so production host, domain, payment path, contract/order form, provider credentials, pricing, public wording, and support owner are ready."
       },
       {
         "status": "passed",
-        "checkedAt": "2026-05-17T01:25:40.257Z",
-        "summary": "Runtime smoke passed with 3 warning(s)",
-        "detail": "API health ok; automation status ok; next action: Add smoke check result history so operators can compare recent local verification outcomes over time."
-      },
-      {
-        "status": "passed",
-        "checkedAt": "2026-05-17T01:24:46.095Z",
-        "summary": "Runtime smoke passed with 3 warning(s)",
-        "detail": "API health ok; automation status ok; next action: Add smoke check result history so operators can compare recent local verification outcomes over time."
+        "checkedAt": "2026-06-03T06:36:27.020Z",
+        "summary": "Runtime smoke passed with 4 warning(s)",
+        "detail": "API health ok; automation status ok; next action: Collect founder production launch inputs so production host, domain, payment path, contract/order form, provider credentials, pricing, public wording, and support owner are ready."
       }
     ]
   },
   "smoke_template_row_preview": {
-    "status": "skipped",
-    "checkedAt": "2026-05-19T11:28:32.610Z",
-    "summary": "Postgres is unavailable",
-    "detail": "Template row preview smoke skipped: API is running but Postgres is unavailable.",
+    "status": "passed",
+    "checkedAt": "2026-05-26T03:54:49.474Z",
+    "summary": "Template preview rows are available",
+    "detail": "Template row preview smoke passed.",
     "history": [
       {
-        "status": "skipped",
-        "checkedAt": "2026-05-19T11:28:32.610Z",
-        "summary": "Postgres is unavailable",
-        "detail": "Template row preview smoke skipped: API is running but Postgres is unavailable."
+        "status": "passed",
+        "checkedAt": "2026-05-26T03:54:49.474Z",
+        "summary": "Template preview rows are available",
+        "detail": "Template row preview smoke passed."
       },
       {
-        "status": "skipped",
-        "checkedAt": "2026-05-17T01:25:40.231Z",
-        "summary": "Postgres is unavailable",
-        "detail": "Template row preview smoke skipped: API is running but Postgres is unavailable."
+        "status": "passed",
+        "checkedAt": "2026-05-26T03:38:58.744Z",
+        "summary": "Template preview rows are available",
+        "detail": "Template row preview smoke passed."
       },
       {
-        "status": "skipped",
-        "checkedAt": "2026-05-17T01:24:46.367Z",
-        "summary": "Postgres is unavailable",
-        "detail": "Template row preview smoke skipped: API is running but Postgres is unavailable."
+        "status": "passed",
+        "checkedAt": "2026-05-26T03:13:47.526Z",
+        "summary": "Template preview rows are available",
+        "detail": "Template row preview smoke passed."
+      },
+      {
+        "status": "passed",
+        "checkedAt": "2026-05-26T03:04:10.760Z",
+        "summary": "Template preview rows are available",
+        "detail": "Template row preview smoke passed."
+      },
+      {
+        "status": "passed",
+        "checkedAt": "2026-05-26T02:32:02.389Z",
+        "summary": "Template preview rows are available",
+        "detail": "Template row preview smoke passed."
+      }
+    ]
+  },
+  "dashboard_onboarding_browser_smoke": {
+    "status": "passed",
+    "checkedAt": "2026-06-04T00:58:13.965Z",
+    "summary": "Dashboard onboarding browser smoke passed",
+    "detail": "Created Basevora Onboarding Smoke 1780534689556, verified API key, generated app_members template data, and copied the SDK query snippet.",
+    "history": [
+      {
+        "status": "passed",
+        "checkedAt": "2026-06-04T00:58:13.965Z",
+        "summary": "Dashboard onboarding browser smoke passed",
+        "detail": "Created Basevora Onboarding Smoke 1780534689556, verified API key, generated app_members template data, and copied the SDK query snippet."
+      },
+      {
+        "status": "passed",
+        "checkedAt": "2026-06-04T00:52:25.583Z",
+        "summary": "Dashboard onboarding browser smoke passed",
+        "detail": "Created Basevora Onboarding Smoke 1780534340597, verified API key, generated app_members template data, and copied the SDK query snippet."
+      },
+      {
+        "status": "passed",
+        "checkedAt": "2026-06-04T00:42:30.407Z",
+        "summary": "Dashboard onboarding browser smoke passed",
+        "detail": "Created Basevora Onboarding Smoke 1780533740946, verified API key, generated app_members template data, and copied the SDK query snippet."
+      },
+      {
+        "status": "passed",
+        "checkedAt": "2026-06-04T00:37:31.246Z",
+        "summary": "Dashboard onboarding browser smoke passed",
+        "detail": "Created Basevora Onboarding Smoke 1780533445492, verified API key, generated app_members template data, and copied the SDK query snippet."
+      },
+      {
+        "status": "failed",
+        "checkedAt": "2026-06-04T00:36:42.067Z",
+        "summary": "Dashboard onboarding browser smoke failed",
+        "detail": "locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByText('项目已创建，默认 API 密钥可以复制。') to be visible\u001b[22m\n"
+      }
+    ]
+  },
+  "dashboard_storage_browser_smoke": {
+    "status": "passed",
+    "checkedAt": "2026-06-04T00:58:27.702Z",
+    "summary": "Dashboard storage browser smoke passed",
+    "detail": "Created ui-smoke-1780534706474, uploaded and confirmed avatars/u-1780534706474.png, generated a download URL, and copied it from the Storage UI.",
+    "history": [
+      {
+        "status": "passed",
+        "checkedAt": "2026-06-04T00:58:27.702Z",
+        "summary": "Dashboard storage browser smoke passed",
+        "detail": "Created ui-smoke-1780534706474, uploaded and confirmed avatars/u-1780534706474.png, generated a download URL, and copied it from the Storage UI."
+      },
+      {
+        "status": "passed",
+        "checkedAt": "2026-06-04T00:52:44.980Z",
+        "summary": "Dashboard storage browser smoke passed",
+        "detail": "Created ui-smoke-1780534361112, uploaded and confirmed avatars/u-1780534361112.png, generated a download URL, and copied it from the Storage UI."
+      },
+      {
+        "status": "passed",
+        "checkedAt": "2026-06-04T00:42:43.881Z",
+        "summary": "Dashboard storage browser smoke passed",
+        "detail": "Created ui-smoke-1780533762054, uploaded and confirmed avatars/u-1780533762054.png, generated a download URL, and copied it from the Storage UI."
+      },
+      {
+        "status": "passed",
+        "checkedAt": "2026-06-04T00:40:38.477Z",
+        "summary": "Dashboard storage browser smoke passed",
+        "detail": "Created ui-smoke-1780533636697, uploaded and confirmed avatars/u-1780533636697.png, generated a download URL, and copied it from the Storage UI."
+      },
+      {
+        "status": "failed",
+        "checkedAt": "2026-06-04T00:38:25.779Z",
+        "summary": "Dashboard storage browser smoke failed",
+        "detail": "locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByText('ui-smoke-1780533475178') to be visible\u001b[22m\n"
+      }
+    ]
+  },
+  "redis_rate_limit_smoke": {
+    "status": "passed",
+    "checkedAt": "2026-06-04T00:57:35.620Z",
+    "summary": "Redis-backed rate limiting passed",
+    "detail": "Attempt 9 returned 429 with provider=redis.",
+    "history": [
+      {
+        "status": "passed",
+        "checkedAt": "2026-06-04T00:57:35.620Z",
+        "summary": "Redis-backed rate limiting passed",
+        "detail": "Attempt 9 returned 429 with provider=redis."
+      },
+      {
+        "status": "passed",
+        "checkedAt": "2026-06-04T00:51:40.617Z",
+        "summary": "Redis-backed rate limiting passed",
+        "detail": "Attempt 9 returned 429 with provider=redis."
+      },
+      {
+        "status": "passed",
+        "checkedAt": "2026-06-04T00:51:06.889Z",
+        "summary": "Redis-backed rate limiting passed",
+        "detail": "Attempt 9 returned 429 with provider=redis."
+      },
+      {
+        "status": "failed",
+        "checkedAt": "2026-06-04T00:41:48.565Z",
+        "summary": "Redis rate-limit smoke failed",
+        "detail": "Expected runtime rateLimit.provider=redis, got memory. Restart the API with REDIS_URL before running this smoke."
+      },
+      {
+        "status": "failed",
+        "checkedAt": "2026-05-30T05:03:01.443Z",
+        "summary": "Redis rate-limit smoke failed",
+        "detail": "Expected runtime rateLimit.provider=redis, got memory. Restart the API with REDIS_URL before running this smoke."
+      }
+    ]
+  },
+  "commercial_readiness_smoke": {
+    "status": "passed",
+    "checkedAt": "2026-06-04T00:58:27.967Z",
+    "summary": "Commercial readiness smoke passed",
+    "detail": "8/8 checks passed; 0 failed; 0 skipped.",
+    "history": [
+      {
+        "status": "passed",
+        "checkedAt": "2026-06-04T00:58:27.967Z",
+        "summary": "Commercial readiness smoke passed",
+        "detail": "8/8 checks passed; 0 failed; 0 skipped."
+      },
+      {
+        "status": "failed",
+        "checkedAt": "2026-06-04T00:52:46.961Z",
+        "summary": "Commercial readiness smoke failed",
+        "detail": "4/8 checks passed; 4 failed; 0 skipped."
+      },
+      {
+        "status": "failed",
+        "checkedAt": "2026-06-04T00:42:44.509Z",
+        "summary": "Commercial readiness smoke failed",
+        "detail": "3/8 checks passed; 5 failed; 0 skipped."
+      },
+      {
+        "status": "failed",
+        "checkedAt": "2026-05-30T05:04:49.063Z",
+        "summary": "Commercial readiness smoke failed",
+        "detail": "1/8 checks passed; 7 failed; 0 skipped."
+      },
+      {
+        "status": "failed",
+        "checkedAt": "2026-05-30T05:00:53.165Z",
+        "summary": "Commercial readiness smoke failed",
+        "detail": "0/8 checks passed; 4 failed; 4 skipped."
       }
     ]
   }

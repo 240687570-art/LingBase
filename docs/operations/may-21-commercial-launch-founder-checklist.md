@@ -6,7 +6,7 @@ This checklist is for the founder to complete on May 20 before the planned May 2
 
 - Launch type: recommended default is controlled private paid pilot.
 - Public positioning: recommended default is "China-ready backend and delivery control platform for AI product teams".
-- Pricing: recommended default is RMB 9,800 / 30-day paid pilot, discount floor RMB 4,980 with founder approval, renewal RMB 2,980 to 6,980 / month, private deployment RMB 30,000+ / year.
+- Pricing: free plan, RMB 19/month developer plan, RMB 299/30-day team pilot as default, RMB 999/30-day delivery support, private deployment quoted separately.
 - First customer target: named customer, segment, or invited pilot list.
 - Public claims: what we can say about China availability, private deployment, data security, and AI employee automation.
 - Support promise: recommended default is business-hours support, normal response within 1 business day, best effort same-day response for production-blocking pilot issues.

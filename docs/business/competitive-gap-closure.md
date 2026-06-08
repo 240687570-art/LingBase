@@ -1,20 +1,26 @@
 # Competitive Gap Closure
 
-## Current Weak Points
+## Current Position
 
-Basevora is now usable for a founder-led production pilot, but it is not yet a broad self-serve Supabase replacement.
+Basevora is ready for controlled commercial testing with confirmed customers. It supports platform accounts, project ownership, project API keys, Auth, database tables, OSS-backed storage, hosted AI relay, usage guardrails, SMS/email integrations, and payment-link based commercial entry.
 
-The main gaps are:
+It should not be described as a full Supabase replacement or an open self-serve SaaS.
 
-- No Basevora console account system yet, so projects are not owned by platform users.
-- No free/paid plan enforcement.
-- No usage metering for AI calls, SMS, storage, database rows, or bandwidth.
-- No billing, invoice, refund, and failed-payment workflow.
-- No realtime subscriptions.
-- No row-level permission policy UI.
-- No serverless functions or webhook job runner.
-- No public docs site with full SDK examples.
-- No template marketplace or one-click AI app starter flow.
+Sharper category:
+
+> A China-ready backend and AI delivery console for teams building AI products.
+
+## Remaining Weak Points
+
+- Order-to-plan activation after payment still needs a stronger automated lifecycle.
+- Usage metering is strong for AI relay, but SMS, storage, database rows, file bandwidth, and project activity still need customer-visible rollups.
+- Billing still needs invoice, refund, failed-payment, manual adjustment, and customer-visible order history workflows.
+- Realtime subscriptions are not shipped.
+- Row-level permission policy UI is not shipped.
+- Serverless functions, scheduled jobs, and webhook job runner are not shipped.
+- Public docs need fuller SDK examples, cURL recipes, mini-program examples, and copy-ready troubleshooting.
+- Template marketplace and one-click AI app starter flow are not shipped.
+- Team collaboration needs member invites, RBAC, scoped API keys, and audit logs.
 
 ## Stronger Positioning
 
@@ -26,15 +32,13 @@ Position Basevora as:
 
 This makes the product easier to sell because buyers feel the pain around China SMS, email, OSS, deployment, AI provider routing, launch handoff, and operations more sharply than they feel generic database feature differences.
 
-## Paid Wedge
+## Commercial Wedge
 
-The first commercial wedge should remain paid pilot and private delivery:
+The current wedge is controlled commercial delivery for real customer projects:
 
-- Founder or small team building an AI product.
-- Needs Auth, SMS, file upload, database, API keys, and an AI app backend quickly.
-- Wants someone to help ship the backend and deployment, not only rent infrastructure.
-
-The hosted SaaS wedge can come after platform accounts, project limits, metering, and AI relay are enforced.
+- Confirmed customers receive owner-opened accounts.
+- One real project validates Auth, SMS/email, file upload, database tables, API keys, AI relay, payment links, and launch handover.
+- Private deployment remains a higher-ticket option when the customer needs their own cloud account, provider keys, data boundary, or delivery support.
 
 ## AI Relay Business Rule
 
@@ -43,7 +47,7 @@ Hosted users should use Basevora's AI relay by default.
 Reasons:
 
 - Reduces setup work for non-technical users.
-- Lets Basevora meter usage and prevent free-tier abuse.
+- Lets Basevora meter usage and prevent abuse.
 - Keeps upstream keys out of the browser.
 - Creates margin if TokenAI procurement is cheaper than retail usage.
 - Makes support easier because Basevora sees request status and provider failures.
@@ -52,44 +56,20 @@ Exception:
 
 - Enterprise and private deployment customers can bring their own keys when they own provider billing and compliance.
 
-## Free Tier Draft
+## Later Hosted Plan Draft
 
-Free hosted plan:
+Do not advertise this externally yet.
 
-- 2 active projects.
-- Basevora-managed AI relay required.
-- Fair-use AI quota to be finalized before public signup.
-- Email/SMS quotas to be limited and abuse-checked.
-- Community/self-serve support only.
-
-Paid hosted plan:
-
-- More projects.
-- Higher AI/SMS/storage limits.
-- Team collaboration.
-- Priority support.
-- Optional BYOK if it does not weaken billing and support.
-
-Private deployment:
-
-- Annual or pilot pricing.
-- Customer cloud account.
-- Customer-owned keys by default, Basevora relay optional.
+- Individual hosted plan: limited projects, Basevora-managed AI relay, fair-use quota, community/self-serve support.
+- Team hosted plan: more projects, higher AI/SMS/storage limits, team collaboration, priority support.
+- Private deployment: annual or project-based pricing, customer cloud account, customer-owned keys by default.
 
 ## Next Build Order
 
-1. Platform accounts and Dashboard login.
-2. Project ownership and plan entitlement table.
-3. AI relay endpoint with TokenAI-compatible upstream.
-4. Usage ledger and monthly rollups.
-5. Free plan enforcement: 2 active projects per account.
-6. Billing and upgrade path.
-7. Realtime, RLS policy UI, functions, and public docs.
-
-## Founder Inputs Needed Later
-
-- TokenAI API base URL and key.
-- Free quota amount.
-- Paid hosted price.
-- Whether BYOK is allowed for paid hosted users.
-- Legal terms for AI relay data handling.
+1. Complete order-to-entitlement activation after payment.
+2. Add customer-visible usage rollups for AI, SMS, storage, database rows, file bandwidth, and project activity.
+3. Upgrade first-run onboarding: guided checklist, sample project, copy-ready code, and no blank screens.
+4. Add team members, RBAC, scoped API keys, and audit logs.
+5. Add public docs with SDK examples, cURL recipes, mini-program examples, and troubleshooting.
+6. Add template starters for knowledge base, customer service, order assistant, internal report, and mini-program backend.
+7. Add realtime, RLS policy UI, functions, scheduled jobs, and webhook runner.

@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createHmac } from "node:crypto";
 import type { ApiConfig } from "./config.js";
-import { TencentCloudSmsProvider, normalizeSmsPhoneNumber } from "./sms-provider.js";
+import { TencentCloudSmsProvider, WebhookSmsProvider, normalizeSmsPhoneNumber } from "./sms-provider.js";
 
 function makeConfig(input: Partial<ApiConfig> = {}): ApiConfig {
   return {
@@ -11,6 +12,7 @@ function makeConfig(input: Partial<ApiConfig> = {}): ApiConfig {
     databaseUrl: "postgres://example",
     redisUrl: undefined,
     controlPlaneToken: undefined,
+    publicSignupEnabled: false,
     apiKeyPepper: "pepper",
     jwtSecret: "secret",
     sessionTtlSeconds: 3600,
@@ -41,6 +43,10 @@ function makeConfig(input: Partial<ApiConfig> = {}): ApiConfig {
     tencentSmsSignName: undefined,
     tencentSmsTemplateId: undefined,
     tencentSmsTimeoutSeconds: 30,
+    smsWebhookUrl: undefined,
+    smsWebhookSecret: undefined,
+    smsWebhookMaxAttempts: 3,
+    smsWebhookRetryDelayMs: 250,
     storageProvider: "minio",
     s3Endpoint: "http://localhost:9000",
     s3SignedUrlEndpoint: undefined,
@@ -53,6 +59,10 @@ function makeConfig(input: Partial<ApiConfig> = {}): ApiConfig {
     s3SignedUrlForcePathStyle: true,
     s3RequestChecksumCalculation: "WHEN_REQUIRED",
     s3ResponseChecksumValidation: "WHEN_REQUIRED",
+    forgeRunnerEnabled: true,
+    forgeRunnerRepositoryRoot: process.cwd(),
+    forgeRunnerWorkspaceRoot: undefined,
+    forgeRunnerMaxCommandTimeoutSeconds: 180,
     ...input
   };
 }
@@ -153,4 +163,53 @@ test("Tencent Cloud SMS provider returns non-success delivery statuses", async (
   assert.equal(result.ok, false);
   assert.equal(result.statuses[0]?.code, "FailedOperation.TemplateIncorrect");
   assert.equal(warnings.length, 1);
+});
+
+test("Webhook SMS provider posts signed template payload", async () => {
+  const originalFetch = globalThis.fetch;
+  let receivedUrl: string | undefined;
+  let receivedBody = "";
+  let receivedSignature: string | undefined;
+  globalThis.fetch = (async (input, init) => {
+    receivedUrl = String(input);
+    receivedBody = String(init?.body);
+    receivedSignature = (init?.headers as Record<string, string>)["x-lingbase-signature"];
+    return new Response(undefined, { status: 204 });
+  }) as typeof fetch;
+
+  try {
+    const provider = new WebhookSmsProvider(
+      makeConfig({
+        smsProvider: "webhook",
+        smsWebhookUrl: "https://sms.example.com/events",
+        smsWebhookSecret: "sms-secret",
+        smsWebhookRetryDelayMs: 0
+      }),
+      {}
+    );
+
+    const result = await provider.sendTemplate({
+      phoneNumber: "13812345678",
+      templateParams: ["123456"],
+      sessionContext: "auth-phone:project-test"
+    });
+
+    assert.equal(provider.isConfigured(), true);
+    assert.equal(result.ok, true);
+    assert.equal(result.statuses[0]?.code, "Ok");
+    assert.equal(receivedUrl, "https://sms.example.com/events");
+    assert.equal(
+      receivedSignature,
+      `sha256=${createHmac("sha256", "sms-secret").update(receivedBody).digest("hex")}`
+    );
+
+    const event = JSON.parse(receivedBody);
+    assert.equal(event.type, "sms_template");
+    assert.equal(event.phoneNumber, "+8613812345678");
+    assert.deepEqual(event.templateParams, ["123456"]);
+    assert.equal(event.sessionContext, "auth-phone:project-test");
+    assert.equal(Boolean(event.eventId), true);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });

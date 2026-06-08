@@ -5,6 +5,14 @@ import type {
   BillingOrder,
   BillingOrderStatus,
   BillingPaymentProvider,
+  CodexRun,
+  CodexRunCapability,
+  CodexRunHistoryItem,
+  CodexRunPhaseStatus,
+  CodexRunRepositoryKind,
+  CodexSandboxApplyResult,
+  CodexSandboxRun,
+  CodexSandboxRunStatus,
   AuthAuditAction,
   AuthAuditLog,
   AuthUser,
@@ -43,8 +51,13 @@ import type {
   UpdatePilotLeadInput,
   UpdateAuthUserInput,
   VerifiedProjectApiKey,
-  PlatformSignInInput
+  PlatformSignInInput,
+  TeamMember,
+  TeamInvitation,
+  TeamRole,
+  TeamMemberStatus
 } from "@lingbase/shared";
+import { randomUUID } from "node:crypto";
 import type { Pool } from "pg";
 import {
   assertAppTableName,
@@ -148,6 +161,42 @@ interface AiRelayRequestRow {
   created_at: Date;
 }
 
+interface CodexRunRow {
+  id: string;
+  project_id: string | null;
+  objective: string;
+  repository_kind: CodexRunRepositoryKind;
+  table_name: string;
+  capabilities: CodexRunCapability[];
+  patch_count: number;
+  verification_count: number;
+  repair_status: CodexRunPhaseStatus;
+  run_payload?: CodexRun | string;
+  created_at: Date;
+}
+
+interface CodexSandboxRunRow {
+  id: string;
+  codex_run_id: string;
+  status: CodexSandboxRunStatus;
+  patch_status: CodexSandboxRunStatus;
+  command_status: CodexSandboxRunStatus;
+  run_payload?: CodexSandboxRun | string;
+  created_at: Date;
+}
+
+interface CodexSandboxApplyRunRow {
+  id: string;
+  codex_run_id: string;
+  sandbox_run_id: string;
+  status: CodexSandboxApplyResult["status"];
+  actor_type: string | null;
+  actor_id: string | null;
+  actor_email: string | null;
+  run_payload?: CodexSandboxApplyResult | string;
+  created_at: Date;
+}
+
 interface AuthUserRow {
   id: string;
   project_id: string;
@@ -163,6 +212,62 @@ interface AuthUserRow {
 
 interface AuthSessionUserRow extends AuthUserRow {
   session_id: string;
+}
+
+interface TeamMemberRow {
+  id: string;
+  project_id: string;
+  account_id: string;
+  email: string;
+  role: TeamRole;
+  status: TeamMemberStatus;
+  invited_by: string | null;
+  joined_at: Date | null;
+  invited_at: Date;
+  last_active_at: Date | null;
+}
+
+interface TeamInvitationRow {
+  id: string;
+  project_id: string;
+  email: string;
+  role: TeamRole;
+  status: 'pending' | 'accepted' | 'expired' | 'cancelled';
+  invited_by: string;
+  invited_at: Date;
+  expires_at: Date;
+  accepted_at: Date | null;
+  token: string;
+}
+
+function mapTeamMember(row: TeamMemberRow): TeamMember {
+  return {
+    id: row.id,
+    projectId: row.project_id,
+    accountId: row.account_id,
+    email: row.email,
+    role: row.role,
+    status: row.status,
+    invitedBy: row.invited_by || undefined,
+    joinedAt: row.joined_at?.toISOString(),
+    invitedAt: row.invited_at.toISOString(),
+    lastActiveAt: row.last_active_at?.toISOString()
+  };
+}
+
+function mapTeamInvitation(row: TeamInvitationRow): TeamInvitation {
+  return {
+    id: row.id,
+    projectId: row.project_id,
+    email: row.email,
+    role: row.role,
+    status: row.status,
+    invitedBy: row.invited_by,
+    invitedAt: row.invited_at.toISOString(),
+    expiresAt: row.expires_at.toISOString(),
+    acceptedAt: row.accepted_at?.toISOString(),
+    token: row.token
+  };
 }
 
 interface PasswordResetTokenUserRow extends AuthUserRow {
@@ -310,6 +415,75 @@ function mapAiRelayRequest(row: AiRelayRequestRow): AiRelayUsageRecord {
     latencyMs: row.latency_ms,
     ...(row.error_code ? { errorCode: row.error_code } : {}),
     createdAt: row.created_at.toISOString()
+  };
+}
+
+function mapCodexRunHistory(row: CodexRunRow): CodexRunHistoryItem {
+  return {
+    id: row.id,
+    objective: row.objective,
+    repositoryKind: row.repository_kind,
+    ...(row.project_id ? { projectId: row.project_id } : {}),
+    tableName: row.table_name,
+    capabilities: row.capabilities,
+    patchCount: row.patch_count,
+    verificationCount: row.verification_count,
+    repairStatus: row.repair_status,
+    createdAt: row.created_at.toISOString()
+  };
+}
+
+function mapCodexRun(row: Pick<CodexRunRow, "run_payload" | "created_at">): CodexRun {
+  const payload = typeof row.run_payload === "string"
+    ? JSON.parse(row.run_payload) as CodexRun
+    : row.run_payload;
+
+  if (!payload) {
+    throw new Error("Forge run payload is missing.");
+  }
+
+  return {
+    ...payload,
+    createdAt: payload.createdAt ?? row.created_at.toISOString()
+  };
+}
+
+function mapCodexSandboxRun(row: Pick<CodexSandboxRunRow, "run_payload" | "created_at">): CodexSandboxRun {
+  const payload = typeof row.run_payload === "string"
+    ? JSON.parse(row.run_payload) as CodexSandboxRun
+    : row.run_payload;
+
+  if (!payload) {
+    throw new Error("Forge sandbox run payload is missing.");
+  }
+
+  return {
+    ...payload,
+    forgeRunId: payload.forgeRunId ?? payload.codexRunId,
+    codexRunId: payload.codexRunId ?? payload.forgeRunId,
+    changeSet: payload.changeSet ?? [],
+    createdAt: payload.createdAt ?? row.created_at.toISOString()
+  };
+}
+
+function mapCodexSandboxApplyRun(
+  row: Pick<CodexSandboxApplyRunRow, "run_payload" | "created_at">
+): CodexSandboxApplyResult {
+  const payload = typeof row.run_payload === "string"
+    ? JSON.parse(row.run_payload) as CodexSandboxApplyResult
+    : row.run_payload;
+
+  if (!payload) {
+    throw new Error("Forge sandbox apply run payload is missing.");
+  }
+
+  return {
+    ...payload,
+    forgeRunId: payload.forgeRunId ?? payload.codexRunId,
+    codexRunId: payload.codexRunId ?? payload.forgeRunId,
+    changeSet: payload.changeSet ?? [],
+    checks: payload.checks ?? [],
+    createdAt: payload.createdAt ?? row.created_at.toISOString()
   };
 }
 
@@ -1038,6 +1212,226 @@ export class LingBaseStore {
     );
 
     return Number(result.rows[0]?.total_tokens_estimate ?? 0);
+  }
+
+  async createCodexRun(run: CodexRun): Promise<CodexRun> {
+    const repairStatus = run.phases.find((phase) => phase.id === "repair")?.status ?? "manual";
+    const result = await this.pool.query<Pick<CodexRunRow, "run_payload" | "created_at">>(
+      `
+        insert into lingbase_control.codex_runs (
+          id,
+          project_id,
+          objective,
+          repository_kind,
+          table_name,
+          capabilities,
+          patch_count,
+          verification_count,
+          repair_status,
+          run_payload,
+          created_at
+        )
+        values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+        on conflict (id) do update
+        set
+          project_id = excluded.project_id,
+          objective = excluded.objective,
+          repository_kind = excluded.repository_kind,
+          table_name = excluded.table_name,
+          capabilities = excluded.capabilities,
+          patch_count = excluded.patch_count,
+          verification_count = excluded.verification_count,
+          repair_status = excluded.repair_status,
+          run_payload = excluded.run_payload
+        returning run_payload, created_at
+      `,
+      [
+        run.id,
+        run.projectId ?? null,
+        run.objective,
+        run.repositoryKind,
+        run.tableName,
+        run.capabilities,
+        run.patches.length,
+        run.verification.length,
+        repairStatus,
+        run,
+        run.createdAt
+      ]
+    );
+
+    return mapCodexRun(result.rows[0]!);
+  }
+
+  async createForgeRun(run: CodexRun): Promise<CodexRun> {
+    return this.createCodexRun(run);
+  }
+
+  async listCodexRunHistory(limit = 20): Promise<CodexRunHistoryItem[]> {
+    const parsedLimit = Number.isFinite(limit) ? limit : 20;
+    const safeLimit = Math.min(Math.max(Math.floor(parsedLimit), 1), 50);
+    const result = await this.pool.query<CodexRunRow>(
+      `
+        select
+          id,
+          project_id,
+          objective,
+          repository_kind,
+          table_name,
+          capabilities,
+          patch_count,
+          verification_count,
+          repair_status,
+          created_at
+        from lingbase_control.codex_runs
+        order by created_at desc
+        limit $1
+      `,
+      [safeLimit]
+    );
+
+    return result.rows.map(mapCodexRunHistory);
+  }
+
+  async listForgeRunHistory(limit = 20): Promise<CodexRunHistoryItem[]> {
+    return this.listCodexRunHistory(limit);
+  }
+
+  async getCodexRun(runId: string): Promise<CodexRun | undefined> {
+    const result = await this.pool.query<Pick<CodexRunRow, "run_payload" | "created_at">>(
+      `
+        select run_payload, created_at
+        from lingbase_control.codex_runs
+        where id = $1
+      `,
+      [runId]
+    );
+    const row = result.rows[0];
+    return row ? mapCodexRun(row) : undefined;
+  }
+
+  async getForgeRun(runId: string): Promise<CodexRun | undefined> {
+    return this.getCodexRun(runId);
+  }
+
+  async createCodexSandboxRun(sandboxRun: CodexSandboxRun): Promise<CodexSandboxRun> {
+    const result = await this.pool.query<Pick<CodexSandboxRunRow, "run_payload" | "created_at">>(
+      `
+        insert into lingbase_control.codex_sandbox_runs (
+          id,
+          codex_run_id,
+          status,
+          patch_status,
+          command_status,
+          run_payload,
+          created_at
+        )
+        values ($1, $2, $3, $4, $5, $6, $7)
+        returning run_payload, created_at
+      `,
+      [
+        sandboxRun.id,
+        sandboxRun.forgeRunId ?? sandboxRun.codexRunId,
+        sandboxRun.status,
+        sandboxRun.patchStatus,
+        sandboxRun.commandStatus,
+        sandboxRun,
+        sandboxRun.createdAt
+      ]
+    );
+
+    return mapCodexSandboxRun(result.rows[0]!);
+  }
+
+  async createForgeSandboxRun(sandboxRun: CodexSandboxRun): Promise<CodexSandboxRun> {
+    return this.createCodexSandboxRun(sandboxRun);
+  }
+
+  async listCodexSandboxRuns(codexRunId: string, limit = 10): Promise<CodexSandboxRun[]> {
+    const parsedLimit = Number.isFinite(limit) ? limit : 10;
+    const safeLimit = Math.min(Math.max(Math.floor(parsedLimit), 1), 20);
+    const result = await this.pool.query<Pick<CodexSandboxRunRow, "run_payload" | "created_at">>(
+      `
+        select run_payload, created_at
+        from lingbase_control.codex_sandbox_runs
+        where codex_run_id = $1
+        order by created_at desc
+        limit $2
+      `,
+      [codexRunId, safeLimit]
+    );
+
+    return result.rows.map(mapCodexSandboxRun);
+  }
+
+  async listForgeSandboxRuns(forgeRunId: string, limit = 10): Promise<CodexSandboxRun[]> {
+    return this.listCodexSandboxRuns(forgeRunId, limit);
+  }
+
+  async createCodexSandboxApplyRun(applyResult: CodexSandboxApplyResult): Promise<CodexSandboxApplyResult> {
+    const result = await this.pool.query<Pick<CodexSandboxApplyRunRow, "run_payload" | "created_at">>(
+      `
+        insert into lingbase_control.codex_sandbox_apply_runs (
+          id,
+          codex_run_id,
+          sandbox_run_id,
+          status,
+          actor_type,
+          actor_id,
+          actor_email,
+          run_payload,
+          created_at
+        )
+        values ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+        returning run_payload, created_at
+      `,
+      [
+        applyResult.id,
+        applyResult.forgeRunId ?? applyResult.codexRunId,
+        applyResult.sandboxRunId,
+        applyResult.status,
+        applyResult.actor?.type ?? null,
+        applyResult.actor?.id ?? null,
+        applyResult.actor?.email ?? null,
+        applyResult,
+        applyResult.createdAt
+      ]
+    );
+
+    return mapCodexSandboxApplyRun(result.rows[0]!);
+  }
+
+  async createForgeSandboxApplyRun(applyResult: CodexSandboxApplyResult): Promise<CodexSandboxApplyResult> {
+    return this.createCodexSandboxApplyRun(applyResult);
+  }
+
+  async listCodexSandboxApplyRuns(
+    codexRunId: string,
+    sandboxRunId: string,
+    limit = 10
+  ): Promise<CodexSandboxApplyResult[]> {
+    const parsedLimit = Number.isFinite(limit) ? limit : 10;
+    const safeLimit = Math.min(Math.max(Math.floor(parsedLimit), 1), 20);
+    const result = await this.pool.query<Pick<CodexSandboxApplyRunRow, "run_payload" | "created_at">>(
+      `
+        select run_payload, created_at
+        from lingbase_control.codex_sandbox_apply_runs
+        where codex_run_id = $1 and sandbox_run_id = $2
+        order by created_at desc
+        limit $3
+      `,
+      [codexRunId, sandboxRunId, safeLimit]
+    );
+
+    return result.rows.map(mapCodexSandboxApplyRun);
+  }
+
+  async listForgeSandboxApplyRuns(
+    forgeRunId: string,
+    sandboxRunId: string,
+    limit = 10
+  ): Promise<CodexSandboxApplyResult[]> {
+    return this.listCodexSandboxApplyRuns(forgeRunId, sandboxRunId, limit);
   }
 
   async getAuthConfig(projectId: string): Promise<ProjectAuthConfig> {
@@ -2363,5 +2757,197 @@ export class LingBaseStore {
       refreshToken,
       expiresAt: expiresAt.toISOString()
     };
+  }
+
+  // ==================== Team Management ====================
+
+  async getProjectTeamMembers(projectId: string): Promise<TeamMember[]> {
+    const result = await this.pool.query<TeamMemberRow>(
+      `
+        select 
+          tm.id,
+          tm.project_id,
+          tm.account_id,
+          tm.email,
+          tm.role,
+          tm.status,
+          tm.invited_by,
+          tm.joined_at,
+          tm.invited_at,
+          tm.last_active_at
+        from lingbase_control.team_members tm
+        where tm.project_id = $1
+        order by tm.joined_at desc nulls last, tm.invited_at desc
+      `,
+      [projectId]
+    );
+    return result.rows.map(mapTeamMember);
+  }
+
+  async getProjectTeamMember(projectId: string, accountId: string): Promise<TeamMember | null> {
+    const result = await this.pool.query<TeamMemberRow>(
+      `
+        select 
+          tm.id,
+          tm.project_id,
+          tm.account_id,
+          tm.email,
+          tm.role,
+          tm.status,
+          tm.invited_by,
+          tm.joined_at,
+          tm.invited_at,
+          tm.last_active_at
+        from lingbase_control.team_members tm
+        where tm.project_id = $1 and tm.account_id = $2
+      `,
+      [projectId, accountId]
+    );
+    return result.rows[0] ? mapTeamMember(result.rows[0]) : null;
+  }
+
+  async getAccountProjectTeamMember(accountId: string, projectId: string): Promise<TeamMember | null> {
+    return this.getProjectTeamMember(projectId, accountId);
+  }
+
+  async getTeamMember(memberId: string): Promise<TeamMember | null> {
+    const result = await this.pool.query<TeamMemberRow>(
+      `
+        select 
+          tm.id,
+          tm.project_id,
+          tm.account_id,
+          tm.email,
+          tm.role,
+          tm.status,
+          tm.invited_by,
+          tm.joined_at,
+          tm.invited_at,
+          tm.last_active_at
+        from lingbase_control.team_members tm
+        where tm.id = $1
+      `,
+      [memberId]
+    );
+    return result.rows[0] ? mapTeamMember(result.rows[0]) : null;
+  }
+
+  async createTeamMember(member: Omit<TeamMember, 'id'>): Promise<TeamMember> {
+    const id = randomUUID();
+    await this.pool.query(
+      `
+        insert into lingbase_control.team_members (
+          id, project_id, account_id, email, role, status, invited_by, joined_at, invited_at
+        ) values ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+      `,
+      [
+        id,
+        member.projectId,
+        member.accountId,
+        member.email,
+        member.role,
+        member.status,
+        member.invitedBy || null,
+        member.joinedAt || null,
+        member.invitedAt
+      ]
+    );
+    return { ...member, id };
+  }
+
+  async updateTeamMember(memberId: string, updates: { role?: TeamRole; status?: TeamMemberStatus }): Promise<void> {
+    const setClauses: string[] = [];
+    const values: any[] = [];
+    let paramIndex = 1;
+
+    if (updates.role) {
+      setClauses.push(`role = $${paramIndex++}`);
+      values.push(updates.role);
+    }
+    if (updates.status) {
+      setClauses.push(`status = $${paramIndex++}`);
+      values.push(updates.status);
+    }
+
+    if (setClauses.length > 0) {
+      values.push(memberId);
+      await this.pool.query(
+        `update lingbase_control.team_members set ${setClauses.join(', ')} where id = $${paramIndex}`,
+        values
+      );
+    }
+  }
+
+  async removeTeamMember(memberId: string): Promise<void> {
+    await this.pool.query(
+      'delete from lingbase_control.team_members where id = $1',
+      [memberId]
+    );
+  }
+
+  async createTeamInvitation(invitation: TeamInvitation): Promise<void> {
+    await this.pool.query(
+      `
+        insert into lingbase_control.team_invitations (
+          id, project_id, email, role, status, invited_by, invited_at, expires_at, token
+        ) values ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+      `,
+      [
+        invitation.id,
+        invitation.projectId,
+        invitation.email,
+        invitation.role,
+        invitation.status,
+        invitation.invitedBy,
+        invitation.invitedAt,
+        invitation.expiresAt,
+        invitation.token
+      ]
+    );
+  }
+
+  async getProjectTeamInvitations(projectId: string): Promise<TeamInvitation[]> {
+    const result = await this.pool.query<TeamInvitationRow>(
+      `
+        select * from lingbase_control.team_invitations
+        where project_id = $1
+        order by invited_at desc
+      `,
+      [projectId]
+    );
+    return result.rows.map(mapTeamInvitation);
+  }
+
+  async getTeamInvitationByToken(token: string): Promise<TeamInvitation | null> {
+    const result = await this.pool.query<TeamInvitationRow>(
+      'select * from lingbase_control.team_invitations where token = $1',
+      [token]
+    );
+    return result.rows[0] ? mapTeamInvitation(result.rows[0]) : null;
+  }
+
+  async acceptTeamInvitation(invitationId: string): Promise<void> {
+    await this.pool.query(
+      `
+        update lingbase_control.team_invitations
+        set status = 'accepted', accepted_at = now()
+        where id = $1
+      `,
+      [invitationId]
+    );
+  }
+
+  async cancelTeamInvitation(invitationId: string): Promise<void> {
+    await this.pool.query(
+      "update lingbase_control.team_invitations set status = 'cancelled' where id = $1",
+      [invitationId]
+    );
+  }
+
+  async expireTeamInvitation(invitationId: string): Promise<void> {
+    await this.pool.query(
+      "update lingbase_control.team_invitations set status = 'expired' where id = $1",
+      [invitationId]
+    );
   }
 }

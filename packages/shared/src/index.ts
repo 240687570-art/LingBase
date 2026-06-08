@@ -52,6 +52,11 @@ export interface CreatePlatformAccountInput {
   plan?: PlatformAccount["plan"];
 }
 
+export interface PublicPlatformSignupInput {
+  email: string;
+  password: string;
+}
+
 export interface PlatformSignInInput {
   email: string;
   password: string;
@@ -106,6 +111,325 @@ export interface BillingCheckout {
   };
 }
 
+export type ForgeRunRepositoryKind = "react-vite" | "nextjs" | "node-api" | "fullstack";
+export type ForgeRunCapability = "auth" | "database" | "storage" | "ai" | "billing";
+export type ForgeRunPhaseStatus = "ready" | "manual" | "blocked";
+export type ForgeFileChangeType = "create" | "update";
+
+export interface CreateForgeRunInput {
+  objective: string;
+  repositoryKind?: ForgeRunRepositoryKind;
+  projectId?: string;
+  tableName?: string;
+  capabilities?: ForgeRunCapability[];
+  files?: string[];
+  verificationCommands?: string[];
+  failureLog?: string;
+  conversation?: CreateForgeConversationMessage[];
+  repositoryContext?: ForgeRepositoryContext;
+  directPatch?: CreateForgeDirectPatchInput;
+}
+
+export interface CreateForgeDirectPatchInput {
+  path: string;
+  unifiedDiff: string;
+  summary?: string;
+  risk?: ForgePatchRisk;
+}
+
+export type ForgeConversationRole = "user" | "assistant" | "system";
+
+export interface CreateForgeConversationMessage {
+  role: ForgeConversationRole;
+  content: string;
+}
+
+export interface ForgeRepositoryContextFile {
+  path: string;
+  purpose: string;
+  contentPreview: string;
+  truncated: boolean;
+}
+
+export interface ForgeRepositoryContext {
+  rootLabel: string;
+  packageScripts: Record<string, string>;
+  files: ForgeRepositoryContextFile[];
+  skipped: string[];
+}
+
+export interface ForgeRepositoryTreeEntry {
+  name: string;
+  path: string;
+  type: "file" | "directory";
+  size?: number;
+  childrenHint?: boolean;
+}
+
+export interface ForgeRepositoryTreeResponse {
+  rootLabel: string;
+  path: string;
+  allowedPathPrefixes: string[];
+  entries: ForgeRepositoryTreeEntry[];
+  skipped: string[];
+}
+
+export interface ForgeRepositoryFileResponse {
+  rootLabel: string;
+  path: string;
+  size: number;
+  content: string;
+  truncated: boolean;
+}
+
+export interface ForgeConversationMessage extends CreateForgeConversationMessage {
+  id: string;
+  createdAt: string;
+}
+
+export interface ForgeConversationContext {
+  messages: ForgeConversationMessage[];
+  summary: string;
+  clarificationQuestions: string[];
+  assumptions: string[];
+}
+
+export interface ForgeRunPhase {
+  id: string;
+  title: string;
+  detail: string;
+  status: ForgeRunPhaseStatus;
+  expectedOutput: string;
+}
+
+export interface ForgeFilePlan {
+  path: string;
+  purpose: string;
+  changeType: ForgeFileChangeType;
+  patchDraft: string;
+}
+
+export interface ForgeVerificationStep {
+  command: string;
+  purpose: string;
+  expected: string;
+}
+
+export type ForgePatchRisk = "low" | "medium" | "high";
+
+export interface ForgePatchDraft {
+  path: string;
+  summary: string;
+  risk: ForgePatchRisk;
+  unifiedDiff: string;
+}
+
+export interface ForgeSandboxCommand {
+  command: string;
+  purpose: string;
+  timeoutSeconds: number;
+  successSignal: string;
+}
+
+export interface ForgeSandboxPlan {
+  id: string;
+  mode: "local-sandbox";
+  workspaceStrategy: string;
+  safetyChecks: string[];
+  commands: ForgeSandboxCommand[];
+  reportTemplate: string;
+}
+
+export interface ForgeRun {
+  id: string;
+  objective: string;
+  repositoryKind: ForgeRunRepositoryKind;
+  projectId?: string;
+  tableName: string;
+  capabilities: ForgeRunCapability[];
+  conversation?: ForgeConversationContext;
+  repositoryContext?: ForgeRepositoryContext;
+  phases: ForgeRunPhase[];
+  files: ForgeFilePlan[];
+  verification: ForgeVerificationStep[];
+  patches: ForgePatchDraft[];
+  sandbox: ForgeSandboxPlan;
+  recovery: string[];
+  taskPack: string;
+  createdAt: string;
+}
+
+export interface ForgeRunHistoryItem {
+  id: string;
+  objective: string;
+  repositoryKind: ForgeRunRepositoryKind;
+  projectId?: string;
+  tableName: string;
+  capabilities: ForgeRunCapability[];
+  patchCount: number;
+  verificationCount: number;
+  repairStatus: ForgeRunPhaseStatus;
+  createdAt: string;
+}
+
+export type ForgeSandboxRunMode = "virtual-patch" | "isolated-runner";
+export type ForgeSandboxRunStatus = "passed" | "failed" | "blocked" | "queued";
+export type ForgeSandboxPatchStatus = "applied" | "rejected";
+export type ForgeSandboxCommandStatus = "queued" | "blocked" | "passed" | "failed";
+export type ForgeSandboxChangeType = "create" | "update" | "delete" | "unknown";
+export type ForgeSandboxChangeStatus = "ready" | "blocked";
+export type ForgeSandboxApplyStatus = "applied" | "blocked" | "failed";
+export type ForgeSandboxApplyCheckStatus = "passed" | "blocked" | "failed";
+export type ForgeSandboxApplyActorType = "control-plane" | "platform-account";
+
+export interface ForgeSandboxPatchResult {
+  path: string;
+  status: ForgeSandboxPatchStatus;
+  detail: string;
+  appliedLines: number;
+  durationMs?: number;
+  logPath?: string;
+}
+
+export interface ForgeSandboxCommandResult {
+  command: string;
+  purpose: string;
+  timeoutSeconds: number;
+  status: ForgeSandboxCommandStatus;
+  detail: string;
+  exitCode?: number;
+  durationMs?: number;
+  outputPreview?: string;
+  logPath?: string;
+}
+
+export interface ForgeSandboxChange {
+  path: string;
+  changeType: ForgeSandboxChangeType;
+  status: ForgeSandboxChangeStatus;
+  risk: ForgePatchRisk;
+  summary: string;
+  detail: string;
+  appliedLines: number;
+  diffPreview?: string;
+  logPath?: string;
+}
+
+export interface ForgeSandboxRun {
+  id: string;
+  forgeRunId: string;
+  /** @deprecated Use forgeRunId. Kept for persisted data and older SDK clients. */
+  codexRunId: string;
+  mode: ForgeSandboxRunMode;
+  status: ForgeSandboxRunStatus;
+  patchStatus: ForgeSandboxRunStatus;
+  commandStatus: ForgeSandboxRunStatus;
+  summary: string;
+  workspaceStrategy: string;
+  workspacePath?: string;
+  artifactPaths?: string[];
+  durationMs?: number;
+  patchResults: ForgeSandboxPatchResult[];
+  commandResults: ForgeSandboxCommandResult[];
+  changeSet: ForgeSandboxChange[];
+  report: string;
+  createdAt: string;
+}
+
+export interface ForgeSandboxApplyCheck {
+  id: string;
+  label: string;
+  status: ForgeSandboxApplyCheckStatus;
+  detail: string;
+}
+
+export interface ForgeSandboxApplyActor {
+  type: ForgeSandboxApplyActorType;
+  id?: string;
+  email?: string;
+}
+
+export interface ForgeSandboxReleaseCommand {
+  label: string;
+  command: string;
+  purpose: string;
+}
+
+export interface ForgeSandboxReleaseChecklistItem {
+  label: string;
+  detail: string;
+}
+
+export interface ForgeSandboxReleasePackage {
+  title: string;
+  commitMessage: string;
+  pullRequestTitle: string;
+  pullRequestBody: string;
+  riskSummary: string[];
+  verificationCommands: string[];
+  gitCommands?: ForgeSandboxReleaseCommand[];
+  releaseChecklist?: ForgeSandboxReleaseChecklistItem[];
+  rollbackCommand?: string;
+  rollbackPlan?: string[];
+  changedFiles: ForgeSandboxChange[];
+  nextSteps: string[];
+  userNextSteps?: string[];
+  generatedAt: string;
+}
+
+export interface ForgeSandboxApplyResult {
+  id: string;
+  forgeRunId: string;
+  /** @deprecated Use forgeRunId. Kept for older SDK clients. */
+  codexRunId: string;
+  sandboxRunId: string;
+  status: ForgeSandboxApplyStatus;
+  summary: string;
+  repositoryRoot: string;
+  actor?: ForgeSandboxApplyActor;
+  changeSet: ForgeSandboxChange[];
+  checks: ForgeSandboxApplyCheck[];
+  patchBundlePath?: string;
+  rollbackCommand?: string;
+  releasePackage?: ForgeSandboxReleasePackage;
+  appliedAt?: string;
+  createdAt: string;
+}
+
+export type CodexRunRepositoryKind = ForgeRunRepositoryKind;
+export type CodexRunCapability = ForgeRunCapability;
+export type CodexRunPhaseStatus = ForgeRunPhaseStatus;
+export type CodexFileChangeType = ForgeFileChangeType;
+export type CreateCodexRunInput = CreateForgeRunInput;
+export type CodexRunPhase = ForgeRunPhase;
+export type CodexFilePlan = ForgeFilePlan;
+export type CodexVerificationStep = ForgeVerificationStep;
+export type CodexPatchRisk = ForgePatchRisk;
+export type CodexPatchDraft = ForgePatchDraft;
+export type CodexSandboxCommand = ForgeSandboxCommand;
+export type CodexSandboxPlan = ForgeSandboxPlan;
+export type CodexRun = ForgeRun;
+export type CodexRunHistoryItem = ForgeRunHistoryItem;
+export type CodexSandboxRunMode = ForgeSandboxRunMode;
+export type CodexSandboxRunStatus = ForgeSandboxRunStatus;
+export type CodexSandboxPatchStatus = ForgeSandboxPatchStatus;
+export type CodexSandboxCommandStatus = ForgeSandboxCommandStatus;
+export type CodexSandboxChangeType = ForgeSandboxChangeType;
+export type CodexSandboxChangeStatus = ForgeSandboxChangeStatus;
+export type CodexSandboxApplyStatus = ForgeSandboxApplyStatus;
+export type CodexSandboxApplyCheckStatus = ForgeSandboxApplyCheckStatus;
+export type CodexSandboxApplyActorType = ForgeSandboxApplyActorType;
+export type CodexSandboxPatchResult = ForgeSandboxPatchResult;
+export type CodexSandboxCommandResult = ForgeSandboxCommandResult;
+export type CodexSandboxChange = ForgeSandboxChange;
+export type CodexSandboxRun = ForgeSandboxRun;
+export type CodexSandboxApplyCheck = ForgeSandboxApplyCheck;
+export type CodexSandboxApplyActor = ForgeSandboxApplyActor;
+export type CodexSandboxReleaseCommand = ForgeSandboxReleaseCommand;
+export type CodexSandboxReleaseChecklistItem = ForgeSandboxReleaseChecklistItem;
+export type CodexSandboxReleasePackage = ForgeSandboxReleasePackage;
+export type CodexSandboxApplyResult = ForgeSandboxApplyResult;
+
 export type PilotLeadStatus = "new" | "qualified" | "contacted" | "won" | "lost";
 
 export interface PilotLead {
@@ -150,10 +474,34 @@ export interface HealthResponse {
   version: string;
 }
 
+export type ForgeCapabilityBenchmarkStatus = "ready" | "partial" | "blocked" | "planned";
+
+export interface ForgeCapabilityBenchmarkItem {
+  id: string;
+  label: string;
+  status: ForgeCapabilityBenchmarkStatus;
+  current: string;
+  target: string;
+  nextAction: string;
+}
+
+export interface ForgeCapabilityBenchmark {
+  target: "codex-class-ai-coding-loop";
+  publicLabel: string;
+  level: "preflight" | "sandboxed" | "writeback-ready";
+  score: number;
+  summary: string;
+  nextMilestone: string;
+  items: ForgeCapabilityBenchmarkItem[];
+}
+
 export interface RuntimeStatusResponse {
   ok: true;
   service: string;
   version: string;
+  platform: {
+    publicSignupEnabled: boolean;
+  };
   auth: {
     returnTestTokens: boolean;
     deliveryProvider: "dev-log" | "none" | "webhook" | "smtp";
@@ -163,11 +511,14 @@ export interface RuntimeStatusResponse {
     smtpConfigured: boolean;
   };
   sms: {
-    provider: "none" | "tencent-cloud";
+    provider: "none" | "tencent-cloud" | "webhook";
     configured: boolean;
     sdkAppIdConfigured: boolean;
     signNameConfigured: boolean;
     templateIdConfigured: boolean;
+    webhookConfigured: boolean;
+    webhookMaxAttempts: number;
+    webhookRetryDelayMs: number;
   };
   aiRelay: {
     provider: "none" | "tokenai";
@@ -191,6 +542,17 @@ export interface RuntimeStatusResponse {
   };
   controlPlane: {
     tokenConfigured: boolean;
+  };
+  forgeRunner: {
+    enabled: boolean;
+    workspaceRootConfigured: boolean;
+    maxCommandTimeoutSeconds: number;
+    writebackPolicy: {
+      allowedPathPrefixes: string[];
+      requiredCommands: string[];
+      requiredBranch?: string;
+    };
+    capabilityBenchmark: ForgeCapabilityBenchmark;
   };
   warnings: string[];
 }
@@ -704,3 +1066,85 @@ export interface AppTable {
   tableName: string;
   columns: AppTableColumn[];
 }
+
+// ==================== Team Management Types ====================
+
+export type TeamRole = "owner" | "admin" | "developer" | "viewer";
+export type TeamMemberStatus = "active" | "inactive" | "invited";
+export type InvitationStatus = "pending" | "accepted" | "expired" | "cancelled";
+
+export interface TeamMember {
+  id: string;
+  projectId: string;
+  accountId: string;
+  email: string;
+  role: TeamRole;
+  status: TeamMemberStatus;
+  invitedBy?: string;
+  joinedAt?: string;
+  invitedAt: string;
+  lastActiveAt?: string;
+}
+
+export interface TeamInvitation {
+  id: string;
+  projectId: string;
+  email: string;
+  role: TeamRole;
+  status: InvitationStatus;
+  invitedBy: string;
+  invitedAt: string;
+  expiresAt: string;
+  acceptedAt?: string;
+  token: string;
+}
+
+export interface CreateTeamInvitationInput {
+  email: string;
+  role: TeamRole;
+}
+
+export interface UpdateTeamMemberInput {
+  memberId: string;
+  role?: TeamRole;
+  status?: TeamMemberStatus;
+}
+
+export interface TeamPermissions {
+  database: "read" | "write" | "admin";
+  auth: "read" | "write" | "admin";
+  storage: "read" | "write" | "admin";
+  billing: "read" | "write" | "admin";
+  settings: "read" | "admin";
+}
+
+export const ROLE_PERMISSIONS: Record<TeamRole, TeamPermissions> = {
+  owner: {
+    database: "admin",
+    auth: "admin",
+    storage: "admin",
+    billing: "admin",
+    settings: "admin",
+  },
+  admin: {
+    database: "admin",
+    auth: "admin",
+    storage: "admin",
+    billing: "write",
+    settings: "admin",
+  },
+  developer: {
+    database: "write",
+    auth: "write",
+    storage: "write",
+    billing: "read",
+    settings: "read",
+  },
+  viewer: {
+    database: "read",
+    auth: "read",
+    storage: "read",
+    billing: "read",
+    settings: "read",
+  },
+};

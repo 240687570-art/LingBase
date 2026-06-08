@@ -1,51 +1,58 @@
-# First Customer Send Pack
+# Basevora 首批客户发送包
 
-Use this when preparing the first paid pilot message.
+用途：当客户已经表达兴趣、准备进入 30 天商用交付时，直接使用本发送包。发送前替换价格、主体、收款方式、支持渠道和日期。
 
-## Internal Defaults
+## 内部默认值
 
-- Offer: Basevora 30-day paid pilot.
-- Standard price: RMB 9,800.
-- Discount floor: RMB 4,980 with founder approval.
-- Payment: 100% upfront preferred.
-- Support: business-hours support, normal response within 1 business day.
-- Acceptance: production URL, dashboard login, API key, database, Auth email/SMS, OSS, backup, health check.
+- 产品：Basevora AI 产品团队后端与交付总控台。
+- Offer：30 天商用交付。
+- 标准价格：RMB 299 / 30 天。
+- 折扣底线：RMB 299，需创始人确认。
+- 付款：优先 100% 预付。
+- 支持：工作时间内支持，普通问题 1 个工作日内响应。
+- 验收：生产 URL、控制台登录、API 密钥、数据表、认证邮件/短信、OSS、AI 中转、备份、健康检查、交接说明。
 
-## Customer Message
+## 客户消息
 
-你好，我们建议先从一个 30 天 Basevora 付费试点开始。
+你好，我们建议先从一个 30 天 Basevora 商用交付开始。
 
-试点目标不是做一个静态 Demo，而是把你们第一个 AI 应用后端的真实交付链路跑通：项目 API、数据表、用户认证、短信/邮件、文件上传、备份、健康检查和上线交接。
+Basevora 是面向 AI 产品团队的后端与交付总控台，目标不是再做一个静态 Demo，而是把你们第一个 AI 应用后端的真实交付链路跑通：项目 API、数据表、用户认证、短信/邮件、OSS 文件上传、AI 中转、备份、健康检查和上线交接。
 
-基础试点价格为 RMB 9,800，包含：
+基础商用价格为 RMB 299 / 30 天，包含：
 
-- 一个试点环境
-- 最多 2 个业务场景的数据表/接口配置
-- 认证短信或邮件链路
-- OSS 文件上传下载链路
-- 一次上线检查
-- 一次验收交接
-- 试点期工作时间内支持
+- 一个商用环境。
+- 最多 2 个业务场景的数据表和接口配置。
+- 认证短信或邮件链路。
+- OSS 文件上传下载链路。
+- AI 中转 API 接入验证。
+- 一次上线检查。
+- 一次验收交接。
+- 商用期工作时间内支持。
 
-基础试点不包含支付、微信小程序提交、ICP备案、定制模型适配、大规模数据迁移或 24/7 SLA。如果这些是本期必须范围，我们可以单独拆分报价。
+基础商用验证不包含支付深度定制、微信小程序提交、ICP备案代办、定制模型训练、大规模数据迁移或 24/7 SLA。如果这些是本期必须范围，我们可以单独拆分报价和排期。
 
-如果你们确认试点，我们下一步会发一页式订单确认，明确范围、价格、付款方式、验收标准和支持边界。
+如果你们确认商用验证，我们下一步会发一页式订单确认，里面写清范围、价格、付款方式、验收标准和支持边界。付款或书面确认后，我们安排一次 30 分钟启动会，把业务场景、账号、数据边界和第一周任务确认下来。
 
-## Attachments To Send
+账号开通：由 Basevora 负责人确认订单后，定向创建商用账号并发送登录方式。当前不提供外部申请入口。
 
-- One-page order: `docs/business/first-customer-one-page-order.md`
-- Quote message: `docs/business/first-customer-quote-message.md`
-- Paid pilot package: `docs/business/day-one-paid-pilot-package.md`
-- Order form draft: `docs/business/order-form-template.md`
-- Support promise: `docs/business/support-promise.md`
+## 需要附上的材料
 
-## Founder Fill Before Sending
+- 商用订单确认：`docs/business/first-customer-one-page-order.md`
+- 客户开通 SOP：`docs/business/customer-onboarding-sop.md`
+- 支持承诺：`docs/business/support-promise.md`
+- 付款与开票检查：`docs/business/payment-and-invoice-checklist.md`
+- 官网说明：`infra/production/public-site/index.html`
+- 帮助中心：`infra/production/public-site/help.html`
 
-- Final price:
-- Discount:
-- Contracting entity:
-- Collection account:
-- Invoice path:
-- Support channel:
-- Customer name:
-- Pilot start date:
+## 创始人发送前填写
+
+- 最终价格：
+- 折扣：
+- 签约主体：
+- 收款方式：
+- 发票路径：
+- 支持渠道：
+- 客户名称：
+- 商用验证开始日期：
+- 客户负责人：
+- 验收联系人：

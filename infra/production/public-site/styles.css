@@ -77,6 +77,9 @@ a {
 }
 
 .nav-links a {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
   text-decoration: none;
   color: var(--muted);
   font-size: 14px;
@@ -233,7 +236,67 @@ h1 {
   gap: 14px;
 }
 
+.grid > *,
+.steps > *,
+.help-layout > *,
+.hero > *,
+.overview > * {
+  min-width: 0;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.steps.compact {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.steps article {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  padding: 18px;
+  border-radius: 8px;
+  box-shadow: 0 10px 24px rgba(18, 40, 42, 0.06);
+}
+
+.steps span {
+  display: inline-flex;
+  min-height: 28px;
+  align-items: center;
+  border: 1px solid rgba(25, 117, 95, 0.24);
+  background: rgba(128, 222, 143, 0.16);
+  color: var(--accent-strong);
+  padding: 0 9px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.steps strong {
+  display: block;
+  margin-top: 12px;
+  color: var(--ink);
+  font-size: 18px;
+  line-height: 1.35;
+}
+
+.steps p {
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+.help-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 14px;
+  align-items: stretch;
+}
+
 .card,
+.code-card,
 .table-card,
 .form-card {
   border: 1px solid var(--line);
@@ -262,10 +325,42 @@ h1 {
   padding-left: 18px;
 }
 
+.code-card {
+  background: var(--nav);
+  color: #ecfbf4;
+}
+
+.code-card.wide {
+  margin-top: 14px;
+}
+
+.code-card span {
+  display: block;
+  margin-bottom: 10px;
+  color: #a8bab8;
+  font-size: 12px;
+  font-weight: 850;
+}
+
+.code-card pre {
+  max-width: 100%;
+  margin: 0;
+  overflow: auto;
+  color: #cff7d9;
+  font-size: 13px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .comparison {
   width: 100%;
   border-collapse: collapse;
-  overflow: hidden;
+}
+
+.table-card {
+  max-width: 100%;
+  overflow-x: auto;
 }
 
 .comparison th,
@@ -326,16 +421,40 @@ h1 {
 }
 
 @media (max-width: 840px) {
+  body {
+    overflow-x: hidden;
+  }
+
   .site-nav,
   .hero,
   .overview,
-  .grid {
+  .grid,
+  .steps,
+  .steps.compact,
+  .help-layout {
     grid-template-columns: 1fr;
   }
 
   .site-nav {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .nav-links {
+    width: 100%;
+    gap: 8px;
+  }
+
+  .nav-links a {
+    min-height: 42px;
+    border: 1px solid rgba(25, 117, 95, 0.12);
+    background: rgba(251, 254, 253, 0.72);
+    padding: 0 12px;
+    border-radius: 7px;
+  }
+
+  .nav-links .primary {
+    min-height: 42px;
   }
 
   h1 {

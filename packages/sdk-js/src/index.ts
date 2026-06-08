@@ -6,6 +6,11 @@ import type {
   BillingCheckout,
   BillingOrder,
   BillingPackage,
+  ForgeRun,
+  ForgeRunHistoryItem,
+  ForgeSandboxApplyResult,
+  ForgeSandboxRun,
+  CreateForgeRunInput,
   CreateBillingCheckoutInput,
   AuthAuditLog,
   AutomationStatusResponse,
@@ -18,6 +23,7 @@ import type {
   CreateStorageBucketInput,
   CreateStorageObjectInput,
   CreatePlatformAccountInput,
+  PublicPlatformSignupInput,
   CreatePilotLeadInput,
   CreateDownloadUrlInput,
   CreateUploadUrlInput,
@@ -140,6 +146,146 @@ export class LingBaseClient {
     return response.data;
   }
 
+  /** @deprecated Use createForgeRun. Kept for older integrations. */
+  async createCodexRun(input: CreateForgeRunInput): Promise<ForgeRun> {
+    const response = await this.request<{ data: ForgeRun }>("/v0/codex/runs", {
+      method: "POST",
+      body: JSON.stringify(input)
+    });
+    return response.data;
+  }
+
+  async createForgeRun(input: CreateForgeRunInput): Promise<ForgeRun> {
+    const response = await this.request<{ data: ForgeRun }>("/v0/forge/runs", {
+      method: "POST",
+      body: JSON.stringify(input)
+    });
+    return response.data;
+  }
+
+  /** @deprecated Use listForgeRuns. Kept for older integrations. */
+  async listCodexRuns(limit = 20): Promise<ForgeRunHistoryItem[]> {
+    const response = await this.request<{ data: ForgeRunHistoryItem[] }>(
+      `/v0/codex/runs?limit=${encodeURIComponent(String(limit))}`
+    );
+    return response.data;
+  }
+
+  async listForgeRuns(limit = 20): Promise<ForgeRunHistoryItem[]> {
+    const response = await this.request<{ data: ForgeRunHistoryItem[] }>(
+      `/v0/forge/runs?limit=${encodeURIComponent(String(limit))}`
+    );
+    return response.data;
+  }
+
+  /** @deprecated Use getForgeRun. Kept for older integrations. */
+  async getCodexRun(runId: string): Promise<ForgeRun> {
+    const response = await this.request<{ data: ForgeRun }>(
+      `/v0/codex/runs/${encodeURIComponent(runId)}`
+    );
+    return response.data;
+  }
+
+  async getForgeRun(runId: string): Promise<ForgeRun> {
+    const response = await this.request<{ data: ForgeRun }>(
+      `/v0/forge/runs/${encodeURIComponent(runId)}`
+    );
+    return response.data;
+  }
+
+  /** @deprecated Use createForgeSandboxRun. Kept for older integrations. */
+  async createCodexSandboxRun(runId: string): Promise<ForgeSandboxRun> {
+    const response = await this.request<{ data: ForgeSandboxRun }>(
+      `/v0/codex/runs/${encodeURIComponent(runId)}/sandbox-runs`,
+      {
+        method: "POST"
+      }
+    );
+    return response.data;
+  }
+
+  async createForgeSandboxRun(runId: string): Promise<ForgeSandboxRun> {
+    const response = await this.request<{ data: ForgeSandboxRun }>(
+      `/v0/forge/runs/${encodeURIComponent(runId)}/sandbox-runs`,
+      {
+        method: "POST"
+      }
+    );
+    return response.data;
+  }
+
+  /** @deprecated Use createForgeSandboxRunnerRun. Kept for older integrations. */
+  async createCodexSandboxRunnerRun(runId: string): Promise<ForgeSandboxRun> {
+    const response = await this.request<{ data: ForgeSandboxRun }>(
+      `/v0/codex/runs/${encodeURIComponent(runId)}/sandbox-runs/runner`,
+      {
+        method: "POST"
+      }
+    );
+    return response.data;
+  }
+
+  async createForgeSandboxRunnerRun(runId: string): Promise<ForgeSandboxRun> {
+    const response = await this.request<{ data: ForgeSandboxRun }>(
+      `/v0/forge/runs/${encodeURIComponent(runId)}/sandbox-runs/runner`,
+      {
+        method: "POST"
+      }
+    );
+    return response.data;
+  }
+
+  /** @deprecated Use applyForgeSandboxRun. Kept for older integrations. */
+  async applyCodexSandboxRun(runId: string, sandboxRunId: string): Promise<ForgeSandboxApplyResult> {
+    const response = await this.request<{ data: ForgeSandboxApplyResult }>(
+      `/v0/codex/runs/${encodeURIComponent(runId)}/sandbox-runs/${encodeURIComponent(sandboxRunId)}/apply`,
+      {
+        method: "POST"
+      }
+    );
+    return response.data;
+  }
+
+  async applyForgeSandboxRun(runId: string, sandboxRunId: string): Promise<ForgeSandboxApplyResult> {
+    const response = await this.request<{ data: ForgeSandboxApplyResult }>(
+      `/v0/forge/runs/${encodeURIComponent(runId)}/sandbox-runs/${encodeURIComponent(sandboxRunId)}/apply`,
+      {
+        method: "POST"
+      }
+    );
+    return response.data;
+  }
+
+  /** @deprecated Use listForgeSandboxApplyRuns. Kept for older integrations. */
+  async listCodexSandboxApplyRuns(runId: string, sandboxRunId: string, limit = 10): Promise<ForgeSandboxApplyResult[]> {
+    const response = await this.request<{ data: ForgeSandboxApplyResult[] }>(
+      `/v0/codex/runs/${encodeURIComponent(runId)}/sandbox-runs/${encodeURIComponent(sandboxRunId)}/apply-runs?limit=${encodeURIComponent(String(limit))}`
+    );
+    return response.data;
+  }
+
+  async listForgeSandboxApplyRuns(runId: string, sandboxRunId: string, limit = 10): Promise<ForgeSandboxApplyResult[]> {
+    const response = await this.request<{ data: ForgeSandboxApplyResult[] }>(
+      `/v0/forge/runs/${encodeURIComponent(runId)}/sandbox-runs/${encodeURIComponent(sandboxRunId)}/apply-runs?limit=${encodeURIComponent(String(limit))}`
+    );
+    return response.data;
+  }
+
+  /** @deprecated Use listForgeSandboxRuns. Kept for older integrations. */
+  async listCodexSandboxRuns(runId: string, limit = 10): Promise<ForgeSandboxRun[]> {
+    const response = await this.request<{ data: ForgeSandboxRun[] }>(
+      `/v0/codex/runs/${encodeURIComponent(runId)}/sandbox-runs?limit=${encodeURIComponent(String(limit))}`
+    );
+    return response.data;
+  }
+
+  async listForgeSandboxRuns(runId: string, limit = 10): Promise<ForgeSandboxRun[]> {
+    const response = await this.request<{ data: ForgeSandboxRun[] }>(
+      `/v0/forge/runs/${encodeURIComponent(runId)}/sandbox-runs?limit=${encodeURIComponent(String(limit))}`
+    );
+    return response.data;
+  }
+
   from(projectId: string, tableName: string): TableQueryBuilder {
     return new TableQueryBuilder(this, projectId, tableName);
   }
@@ -177,6 +323,14 @@ export class LingBaseClient {
 
   async createPlatformAccount(input: CreatePlatformAccountInput): Promise<PlatformAccount> {
     const response = await this.request<{ data: PlatformAccount }>("/v0/platform/accounts", {
+      method: "POST",
+      body: JSON.stringify(input)
+    });
+    return response.data;
+  }
+
+  async signUpPlatformAccount(input: PublicPlatformSignupInput): Promise<PlatformAccount> {
+    const response = await this.request<{ data: PlatformAccount }>("/v0/platform/signup", {
       method: "POST",
       body: JSON.stringify(input)
     });

@@ -17,8 +17,8 @@ Checkout requires a platform account session. Payment credentials stay server-si
 
 Current pilot packages:
 
-- `pilot_30d_standard`: RMB 9,800 / 30 days.
-- `pilot_30d_founder_floor`: RMB 4,980 / 30 days, founder approval required.
+- `team_trial_30d`: RMB 299 / 30 days.
+- `delivery_support_30d`: RMB 999 / 30 days, for assisted launch support.
 
 ## Alipay
 

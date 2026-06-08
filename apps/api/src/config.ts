@@ -1,6 +1,6 @@
 export type AuthDeliveryProvider = "dev-log" | "none" | "webhook" | "smtp";
 export type LingBaseEnvironment = "local" | "production" | "private";
-export type SmsProviderKind = "none" | "tencent-cloud";
+export type SmsProviderKind = "none" | "tencent-cloud" | "webhook";
 export type StorageProviderKind = "minio" | "oss" | "s3";
 export type AiRelayProviderKind = "none" | "tokenai";
 export type ChecksumMode = "WHEN_SUPPORTED" | "WHEN_REQUIRED";
@@ -12,6 +12,8 @@ export interface ApiConfig {
   databaseUrl: string;
   redisUrl?: string;
   controlPlaneToken?: string;
+  publicSignupEnabled: boolean;
+  publicPilotLeadsEnabled?: boolean;
   apiKeyPepper: string;
   jwtSecret: string;
   sessionTtlSeconds: number;
@@ -42,6 +44,10 @@ export interface ApiConfig {
   tencentSmsSignName?: string;
   tencentSmsTemplateId?: string;
   tencentSmsTimeoutSeconds: number;
+  smsWebhookUrl?: string;
+  smsWebhookSecret?: string;
+  smsWebhookMaxAttempts: number;
+  smsWebhookRetryDelayMs: number;
   aiRelayProvider: AiRelayProviderKind;
   aiRelayBaseUrl?: string;
   aiRelayApiKey?: string;
@@ -66,6 +72,7 @@ export interface ApiConfig {
   alipayReconcileSecret?: string;
   freeProjectLimit: number;
   storageProvider: StorageProviderKind;
+  // S3/MinIO Configuration
   s3Endpoint: string;
   s3SignedUrlEndpoint?: string;
   s3Region: string;
@@ -77,7 +84,17 @@ export interface ApiConfig {
   s3SignedUrlForcePathStyle: boolean;
   s3RequestChecksumCalculation: ChecksumMode;
   s3ResponseChecksumValidation: ChecksumMode;
+  forgeRunnerEnabled: boolean;
+  forgeRunnerRepositoryRoot: string;
+  forgeRunnerWorkspaceRoot?: string;
+  forgeRunnerMaxCommandTimeoutSeconds: number;
+  forgeWritebackAllowedPathPrefixes?: string[];
+  forgeWritebackRequiredCommands?: string[];
+  forgeWritebackRequiredBranch?: string;
 }
+
+export const defaultForgeWritebackAllowedPathPrefixes = ["apps/", "packages/", "src/", "docs/", "scripts/"];
+export const defaultForgeWritebackRequiredCommands = ["npm run typecheck", "npm run build"];
 
 function parseEnvironment(value: string | undefined): LingBaseEnvironment {
   if (value === "production" || value === "private") {
@@ -96,7 +113,7 @@ function parseAuthDeliveryProvider(value: string | undefined): AuthDeliveryProvi
 }
 
 function parseSmsProvider(value: string | undefined): SmsProviderKind {
-  if (value === "tencent-cloud") {
+  if (value === "tencent-cloud" || value === "webhook") {
     return value;
   }
 
@@ -136,6 +153,17 @@ function parsePositiveNumber(value: string | undefined, fallback: number, min: n
   return Math.max(min, parsed);
 }
 
+function parseCsvList(value: string | undefined, fallback: string[]): string[] {
+  if (value === undefined) {
+    return fallback;
+  }
+
+  return value
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
 export function loadConfig(): ApiConfig {
   const s3ForcePathStyle = (process.env.S3_FORCE_PATH_STYLE ?? "true") === "true";
   const storageProvider = parseStorageProvider(process.env.STORAGE_PROVIDER);
@@ -150,6 +178,8 @@ export function loadConfig(): ApiConfig {
       "postgres://lingbase:lingbase@localhost:5432/lingbase",
     redisUrl: process.env.REDIS_URL,
     controlPlaneToken: process.env.LINGBASE_CONTROL_PLANE_TOKEN,
+    publicSignupEnabled: (process.env.PUBLIC_SIGNUP_ENABLED ?? "false") === "true",
+    publicPilotLeadsEnabled: (process.env.PUBLIC_PILOT_LEADS_ENABLED ?? "false") === "true",
     apiKeyPepper: process.env.API_KEY_PEPPER ?? "dev_change_me",
     jwtSecret: process.env.JWT_SECRET ?? "dev_change_me",
     sessionTtlSeconds: Number(process.env.SESSION_TTL_SECONDS ?? 60 * 60 * 24 * 7),
@@ -196,6 +226,10 @@ export function loadConfig(): ApiConfig {
     tencentSmsSignName: process.env.TENCENT_SMS_SIGN_NAME,
     tencentSmsTemplateId: process.env.TENCENT_SMS_TEMPLATE_ID,
     tencentSmsTimeoutSeconds: parsePositiveNumber(process.env.TENCENT_SMS_TIMEOUT_SECONDS, 30, 1),
+    smsWebhookUrl: process.env.SMS_WEBHOOK_URL,
+    smsWebhookSecret: process.env.SMS_WEBHOOK_SECRET,
+    smsWebhookMaxAttempts: parsePositiveNumber(process.env.SMS_WEBHOOK_MAX_ATTEMPTS, 3, 1),
+    smsWebhookRetryDelayMs: parsePositiveNumber(process.env.SMS_WEBHOOK_RETRY_DELAY_MS, 250, 0),
     aiRelayProvider: parseAiRelayProvider(process.env.AI_RELAY_PROVIDER),
     aiRelayBaseUrl: process.env.AI_RELAY_BASE_URL,
     aiRelayApiKey: process.env.AI_RELAY_API_KEY,
@@ -256,7 +290,32 @@ export function loadConfig(): ApiConfig {
     s3ResponseChecksumValidation: parseChecksumMode(
       process.env.S3_RESPONSE_CHECKSUM_VALIDATION,
       "WHEN_REQUIRED"
-    )
+    ),
+    forgeRunnerEnabled:
+      (process.env.FORGE_RUNNER_ENABLED ?? process.env.CODEX_RUNNER_ENABLED) !== undefined
+        ? (process.env.FORGE_RUNNER_ENABLED ?? process.env.CODEX_RUNNER_ENABLED) === "true"
+        : environment === "local",
+    forgeRunnerRepositoryRoot:
+      process.env.FORGE_RUNNER_REPOSITORY_ROOT ??
+      process.env.CODEX_RUNNER_REPOSITORY_ROOT ??
+      process.cwd(),
+    forgeRunnerWorkspaceRoot: process.env.FORGE_RUNNER_WORKSPACE_ROOT ?? process.env.CODEX_RUNNER_WORKSPACE_ROOT,
+    forgeRunnerMaxCommandTimeoutSeconds: parsePositiveNumber(
+      process.env.FORGE_RUNNER_MAX_COMMAND_TIMEOUT_SECONDS ?? process.env.CODEX_RUNNER_MAX_COMMAND_TIMEOUT_SECONDS,
+      180,
+      1
+    ),
+    forgeWritebackAllowedPathPrefixes: parseCsvList(
+      process.env.FORGE_WRITEBACK_ALLOWED_PATH_PREFIXES ?? process.env.CODEX_WRITEBACK_ALLOWED_PATH_PREFIXES,
+      defaultForgeWritebackAllowedPathPrefixes
+    ),
+    forgeWritebackRequiredCommands: parseCsvList(
+      process.env.FORGE_WRITEBACK_REQUIRED_COMMANDS ?? process.env.CODEX_WRITEBACK_REQUIRED_COMMANDS,
+      defaultForgeWritebackRequiredCommands
+    ),
+    forgeWritebackRequiredBranch:
+      (process.env.FORGE_WRITEBACK_REQUIRED_BRANCH ?? process.env.CODEX_WRITEBACK_REQUIRED_BRANCH)?.trim() ||
+      undefined
   };
 }
 
@@ -268,6 +327,16 @@ export function validateProductionConfig(config: ApiConfig): string[] {
   const errors: string[] = [];
   if (!config.controlPlaneToken) {
     errors.push("LINGBASE_CONTROL_PLANE_TOKEN is required outside local development.");
+  }
+  if (config.forgeRunnerEnabled) {
+    const allowedPathPrefixes = config.forgeWritebackAllowedPathPrefixes ?? defaultForgeWritebackAllowedPathPrefixes;
+    const requiredCommands = config.forgeWritebackRequiredCommands ?? defaultForgeWritebackRequiredCommands;
+    if (allowedPathPrefixes.length === 0) {
+      errors.push("FORGE_WRITEBACK_ALLOWED_PATH_PREFIXES must not be empty when Forge runner writeback is enabled outside local development.");
+    }
+    if (requiredCommands.length === 0) {
+      errors.push("FORGE_WRITEBACK_REQUIRED_COMMANDS must not be empty when Forge runner writeback is enabled outside local development.");
+    }
   }
   if (config.apiKeyPepper === "dev_change_me") {
     errors.push("API_KEY_PEPPER must not use the development default outside local development.");
@@ -316,6 +385,14 @@ export function validateProductionConfig(config: ApiConfig): string[] {
     }
     if (!config.tencentSmsTemplateId) {
       errors.push("TENCENT_SMS_TEMPLATE_ID is required when SMS_PROVIDER=tencent-cloud.");
+    }
+  }
+  if (config.smsProvider === "webhook") {
+    if (!config.smsWebhookUrl) {
+      errors.push("SMS_WEBHOOK_URL is required when SMS_PROVIDER=webhook.");
+    }
+    if (!config.smsWebhookSecret) {
+      errors.push("SMS_WEBHOOK_SECRET is required when SMS_PROVIDER=webhook.");
     }
   }
   if (config.aiRelayRequiredForHosted) {
