@@ -1,69 +1,7 @@
-import { createClient } from "@lingbase/sdk-js";
-import { TeamsPanel } from "./components/TeamsPanel";
-import "./components/ui.css";
-import "./styles-enhanced.css";
-import "./styles-dashboard-enhanced.css";
-import "./styles-auth-enhanced.css";
-import "./styles-forge-enhanced.css";
-import type {
-  AiRelayUsageSummary,
-  AuthSession,
-  AuthAuditLog,
-  AutomationStatusResponse,
-  AuthUser,
-  AppTable,
-  BillingCheckout,
-  BillingOrder,
-  BillingPackage,
-  BillingPaymentProvider,
-  CreateForgeDirectPatchInput,
-  ForgePatchRisk,
-  ForgeRepositoryFileResponse,
-  ForgeRepositoryTreeResponse,
-  ForgeRun,
-  ForgeRunCapability,
-  ForgeSandboxApplyResult,
-  ForgeSandboxRun,
-  CreateAppTableInput,
-  CreatedProjectApiKey,
-  LingBaseProject,
-  PilotLead,
-  PilotLeadStatus,
-  PlatformSession,
-  ProjectApiKey,
-  ProjectAuthConfig,
-  RuntimeStatusResponse,
-  StorageBucket,
-  StorageObject
-} from "@lingbase/shared";
-import {
-  Activity,
-  ArrowRight,
-  BarChart3,
-  BookOpen,
-  Bot,
-  Braces,
-  CheckCircle2,
-  Copy,
-  CreditCard,
-  Database,
-  ExternalLink,
-  FileCode2,
-  FolderPlus,
-  Inbox,
-  KeyRound,
-  Layers,
-  ListChecks,
-  MessageSquarePlus,
-  PlayCircle,
-  RefreshCcw,
-  Settings,
-  Shield,
-  TerminalSquare,
-  UploadCloud,
-  Users
-} from "lucide-react";
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { Braces, Copy } from "lucide-react";
+import type { Panel } from "../types";
+import { chinaAppTemplates, chinaAppTemplateSeedRows } from "../constants";
+import { EmptyState } from "../components/ui/EmptyState";
 
 export function AiPanel(props: {
   appIdea: string;
@@ -71,7 +9,7 @@ export function AiPanel(props: {
   selectedTemplateTitle: string;
   setSelectedTemplateTitle: (value: string) => void;
   schemaPrompt: string;
-  handleGeneratePrompt: (event: FormEvent<HTMLFormElement>) => void;
+  handleGeneratePrompt: (event: React.FormEvent<HTMLFormElement>) => void;
   handleCreateTemplateTables: (nextPanel?: Panel) => void;
   copyText: (value: string) => Promise<void>;
   hasProject: boolean;
@@ -201,21 +139,6 @@ export function AiPanel(props: {
         <button type="submit" disabled={props.disabled}>生成建表提示</button>
       </form>
       <pre className="prompt-output">{props.schemaPrompt || "选择上方模板，或直接输入中文业务需求。生成结果会显示在这里，可交给 AI 或开发人员继续建表。"}</pre>
-    </div>
-  );
-}
-
-function EmptyState(props: { text: string; actionLabel?: string; onAction?: () => void; disabled?: boolean; hint?: string }) {
-  return (
-    <div className="empty-state">
-      <Inbox size={17} />
-      <span>{props.text}</span>
-      {props.hint ? <em className="muted">{props.hint}</em> : null}
-      {props.actionLabel && props.onAction ? (
-        <button type="button" disabled={props.disabled} onClick={props.onAction}>
-          {props.actionLabel}
-        </button>
-      ) : null}
     </div>
   );
 }
