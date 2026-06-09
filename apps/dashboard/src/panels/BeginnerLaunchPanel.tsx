@@ -1,69 +1,6 @@
-import { createClient } from "@lingbase/sdk-js";
-import { TeamsPanel } from "./components/TeamsPanel";
-import "./components/ui.css";
-import "./styles-enhanced.css";
-import "./styles-dashboard-enhanced.css";
-import "./styles-auth-enhanced.css";
-import "./styles-forge-enhanced.css";
-import type {
-  AiRelayUsageSummary,
-  AuthSession,
-  AuthAuditLog,
-  AutomationStatusResponse,
-  AuthUser,
-  AppTable,
-  BillingCheckout,
-  BillingOrder,
-  BillingPackage,
-  BillingPaymentProvider,
-  CreateForgeDirectPatchInput,
-  ForgePatchRisk,
-  ForgeRepositoryFileResponse,
-  ForgeRepositoryTreeResponse,
-  ForgeRun,
-  ForgeRunCapability,
-  ForgeSandboxApplyResult,
-  ForgeSandboxRun,
-  CreateAppTableInput,
-  CreatedProjectApiKey,
-  LingBaseProject,
-  PilotLead,
-  PilotLeadStatus,
-  PlatformSession,
-  ProjectApiKey,
-  ProjectAuthConfig,
-  RuntimeStatusResponse,
-  StorageBucket,
-  StorageObject
-} from "@lingbase/shared";
-import {
-  Activity,
-  ArrowRight,
-  BarChart3,
-  BookOpen,
-  Bot,
-  Braces,
-  CheckCircle2,
-  Copy,
-  CreditCard,
-  Database,
-  ExternalLink,
-  FileCode2,
-  FolderPlus,
-  Inbox,
-  KeyRound,
-  Layers,
-  ListChecks,
-  MessageSquarePlus,
-  PlayCircle,
-  RefreshCcw,
-  Settings,
-  Shield,
-  TerminalSquare,
-  UploadCloud,
-  Users
-} from "lucide-react";
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { ArrowRight, CheckCircle2 } from "lucide-react";
+import type { LingBaseProject, RuntimeStatusResponse } from "@lingbase/shared";
+import type { Panel, QuickstartItem } from "../types";
 
 export function BeginnerLaunchPanel(props: {
   selectedProject: LingBaseProject | undefined;
@@ -150,22 +87,4 @@ export function BeginnerLaunchPanel(props: {
       </div>
     </section>
   );
-}
-
-function sampleValueForColumn(name: string, type: string) {
-  const normalizedName = name.toLowerCase();
-  const normalizedType = type.toLowerCase();
-
-  if (normalizedName.includes("phone")) return "13800000000";
-  if (normalizedName.includes("email")) return "user@example.com";
-  if (normalizedName.includes("status")) return "active";
-  if (normalizedName.includes("amount") || normalizedName.includes("price")) return 9900;
-  if (normalizedName.includes("score") || normalizedName.includes("points")) return 100;
-  if (normalizedName.endsWith("_id")) return `demo-${normalizedName.replace(/_id$/, "")}`;
-  if (normalizedType.includes("int")) return 1;
-  if (normalizedType.includes("bool")) return false;
-  if (normalizedType.includes("json")) return { source: "quickstart" };
-  if (normalizedType.includes("time") || normalizedType.includes("date")) return "2026-05-25T08:00:00.000Z";
-
-  return `示例 ${name}`;
 }
