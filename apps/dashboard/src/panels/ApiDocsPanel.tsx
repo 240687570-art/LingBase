@@ -1,69 +1,23 @@
-import { createClient } from "@lingbase/sdk-js";
-import { TeamsPanel } from "./components/TeamsPanel";
-import "./components/ui.css";
-import "./styles-enhanced.css";
-import "./styles-dashboard-enhanced.css";
-import "./styles-auth-enhanced.css";
-import "./styles-forge-enhanced.css";
-import type {
-  AiRelayUsageSummary,
-  AuthSession,
-  AuthAuditLog,
-  AutomationStatusResponse,
-  AuthUser,
-  AppTable,
-  BillingCheckout,
-  BillingOrder,
-  BillingPackage,
-  BillingPaymentProvider,
-  CreateForgeDirectPatchInput,
-  ForgePatchRisk,
-  ForgeRepositoryFileResponse,
-  ForgeRepositoryTreeResponse,
-  ForgeRun,
-  ForgeRunCapability,
-  ForgeSandboxApplyResult,
-  ForgeSandboxRun,
-  CreateAppTableInput,
-  CreatedProjectApiKey,
-  LingBaseProject,
-  PilotLead,
-  PilotLeadStatus,
-  PlatformSession,
-  ProjectApiKey,
-  ProjectAuthConfig,
-  RuntimeStatusResponse,
-  StorageBucket,
-  StorageObject
-} from "@lingbase/shared";
-import {
-  Activity,
-  ArrowRight,
-  BarChart3,
-  BookOpen,
-  Bot,
-  Braces,
-  CheckCircle2,
-  Copy,
-  CreditCard,
-  Database,
-  ExternalLink,
-  FileCode2,
-  FolderPlus,
-  Inbox,
-  KeyRound,
-  Layers,
-  ListChecks,
-  MessageSquarePlus,
-  PlayCircle,
-  RefreshCcw,
-  Settings,
-  Shield,
-  TerminalSquare,
-  UploadCloud,
-  Users
-} from "lucide-react";
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import type { LingBaseProject, AppTable } from "@lingbase/shared";
+import type { Panel } from "../types";
+
+function sampleValueForColumn(name: string, type: string) {
+  const normalizedName = name.toLowerCase();
+  const normalizedType = type.toLowerCase();
+
+  if (normalizedName.includes("phone")) return "13800000000";
+  if (normalizedName.includes("email")) return "user@example.com";
+  if (normalizedName.includes("status")) return "active";
+  if (normalizedName.includes("amount") || normalizedName.includes("price")) return 9900;
+  if (normalizedName.includes("score") || normalizedName.includes("points")) return 100;
+  if (normalizedName.endsWith("_id")) return `demo-${normalizedName.replace(/_id$/, "")}`;
+  if (normalizedType.includes("int")) return 1;
+  if (normalizedType.includes("bool")) return false;
+  if (normalizedType.includes("json")) return { source: "quickstart" };
+  if (normalizedType.includes("time") || normalizedType.includes("date")) return "2026-05-25T08:00:00.000Z";
+
+  return `示例 ${name}`;
+}
 
 export function ApiDocsPanel(props: {
   selectedProject: LingBaseProject | undefined;
@@ -184,108 +138,4 @@ export function ApiDocsPanel(props: {
       </div>
     </section>
   );
-}
-
-function typeScriptTypeForColumn(type: string) {
-  const normalizedType = type.toLowerCase();
-  if (normalizedType.includes("int") || normalizedType.includes("numeric") || normalizedType.includes("float")) return "number";
-  if (normalizedType.includes("bool")) return "boolean";
-  if (normalizedType.includes("json")) return "Record<string, unknown>";
-  return "string";
-}
-
-function typePropertyName(name: string) {
-  return /^[A-Za-z_$][\w$]*$/.test(name) ? name : JSON.stringify(name);
-}
-
-function componentNameFromStarter(starterId: string) {
-  return starterId
-    .split("-")
-    .filter(Boolean)
-    .map((part) => `${part[0]?.toUpperCase() ?? ""}${part.slice(1)}`)
-    .join("");
-}
-
-type ForgeInlineDiffKind = "same" | "add" | "remove";
-
-interface ForgeInlineDiffLine {
-  kind: ForgeInlineDiffKind;
-  oldLine?: number;
-  newLine?: number;
-  text: string;
-}
-
-function splitCodeLines(value: string) {
-  return value.length > 0 ? value.split("\n") : [];
-}
-
-function buildForgeInlineDiff(original: string, updated: string, maxLines = 260) {
-  const originalLines = splitCodeLines(original);
-  const updatedLines = splitCodeLines(updated);
-  let prefix = 0;
-
-  while (
-    prefix < originalLines.length
-    && prefix < updatedLines.length
-    && originalLines[prefix] === updatedLines[prefix]
-  ) {
-    prefix += 1;
-  }
-
-  let suffix = 0;
-  while (
-    suffix < originalLines.length - prefix
-    && suffix < updatedLines.length - prefix
-    && originalLines[originalLines.length - 1 - suffix] === updatedLines[updatedLines.length - 1 - suffix]
-  ) {
-    suffix += 1;
-  }
-
-  const lines: ForgeInlineDiffLine[] = [];
-  let oldLine = 1;
-  let newLine = 1;
-
-  for (let index = 0; index < prefix; index += 1) {
-    lines.push({ kind: "same", oldLine: oldLine++, newLine: newLine++, text: originalLines[index] ?? "" });
-  }
-
-  const removed = originalLines.slice(prefix, originalLines.length - suffix);
-  const added = updatedLines.slice(prefix, updatedLines.length - suffix);
-
-  for (const text of removed) {
-    lines.push({ kind: "remove", oldLine: oldLine++, text });
-  }
-
-  for (const text of added) {
-    lines.push({ kind: "add", newLine: newLine++, text });
-  }
-
-  const suffixStart = originalLines.length - suffix;
-  for (let index = suffixStart; index < originalLines.length; index += 1) {
-    lines.push({ kind: "same", oldLine: oldLine++, newLine: newLine++, text: originalLines[index] ?? "" });
-  }
-
-  return {
-    added: added.length,
-    removed: removed.length,
-    changed: added.length + removed.length,
-    truncated: lines.length > maxLines,
-    lines: lines.slice(0, maxLines)
-  };
-}
-
-function buildForgeDraftPatch(path: string, original: string, updated: string) {
-  const diff = buildForgeInlineDiff(original, updated, Number.MAX_SAFE_INTEGER);
-  const oldLineCount = Math.max(splitCodeLines(original).length, 1);
-  const newLineCount = Math.max(splitCodeLines(updated).length, 1);
-  const lines = [
-    `diff --git a/${path} b/${path}`,
-    "index 0000000..1111111 100644",
-    `--- a/${path}`,
-    `+++ b/${path}`,
-    `@@ -1,${oldLineCount} +1,${newLineCount} @@`,
-    ...diff.lines.map((line) => `${line.kind === "add" ? "+" : line.kind === "remove" ? "-" : " "}${line.text}`)
-  ];
-
-  return lines.join("\n");
 }
