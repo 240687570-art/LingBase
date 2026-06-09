@@ -12,6 +12,7 @@ export interface AuthDeliveryMessage {
 export interface AuthNotificationProvider {
   sendPasswordReset(input: AuthDeliveryMessage): Promise<void>;
   sendEmailVerification(input: AuthDeliveryMessage): Promise<void>;
+  sendTeamInvitation?(input: AuthDeliveryMessage): Promise<void>;
 }
 
 interface AuthNotificationLogger {
@@ -19,7 +20,7 @@ interface AuthNotificationLogger {
   warn?(bindings: Record<string, unknown>, message: string): void;
 }
 
-type AuthDeliveryEventType = "password_reset" | "email_verification";
+type AuthDeliveryEventType = "password_reset" | "email_verification" | "team_invitation";
 
 interface AuthDeliveryEvent extends AuthDeliveryMessage {
   eventId: string;
@@ -28,7 +29,7 @@ interface AuthDeliveryEvent extends AuthDeliveryMessage {
 }
 
 class DevLogAuthNotificationProvider implements AuthNotificationProvider {
-  constructor(private readonly logger: AuthNotificationLogger) {}
+  constructor(private readonly logger: AuthNotificationLogger) { }
 
   async sendPasswordReset(input: AuthDeliveryMessage): Promise<void> {
     this.logger.info(
@@ -53,12 +54,26 @@ class DevLogAuthNotificationProvider implements AuthNotificationProvider {
       "Auth email verification token generated for development delivery."
     );
   }
+
+  async sendTeamInvitation(input: AuthDeliveryMessage): Promise<void> {
+    this.logger.info(
+      {
+        projectId: input.projectId,
+        email: input.email,
+        invitationToken: input.token,
+        expiresAt: input.expiresAt
+      },
+      "Team invitation token generated for development delivery."
+    );
+  }
 }
 
 class NoopAuthNotificationProvider implements AuthNotificationProvider {
-  async sendPasswordReset(): Promise<void> {}
+  async sendPasswordReset(): Promise<void> { }
 
-  async sendEmailVerification(): Promise<void> {}
+  async sendEmailVerification(): Promise<void> { }
+
+  async sendTeamInvitation(): Promise<void> { }
 }
 
 class WebhookAuthNotificationProvider implements AuthNotificationProvider {
@@ -68,7 +83,7 @@ class WebhookAuthNotificationProvider implements AuthNotificationProvider {
     private readonly maxAttempts: number,
     private readonly retryDelayMs: number,
     private readonly logger: AuthNotificationLogger
-  ) {}
+  ) { }
 
   async sendPasswordReset(input: AuthDeliveryMessage): Promise<void> {
     await this.sendWebhook({
@@ -83,6 +98,15 @@ class WebhookAuthNotificationProvider implements AuthNotificationProvider {
     await this.sendWebhook({
       eventId: randomUUID(),
       type: "email_verification",
+      createdAt: new Date().toISOString(),
+      ...input
+    });
+  }
+
+  async sendTeamInvitation(input: AuthDeliveryMessage): Promise<void> {
+    await this.sendWebhook({
+      eventId: randomUUID(),
+      type: "team_invitation",
       createdAt: new Date().toISOString(),
       ...input
     });
@@ -166,9 +190,9 @@ class SmtpAuthNotificationProvider implements AuthNotificationProvider {
       auth:
         config.authSmtpUser && config.authSmtpPassword
           ? {
-              user: config.authSmtpUser,
-              pass: config.authSmtpPassword
-            }
+            user: config.authSmtpUser,
+            pass: config.authSmtpPassword
+          }
           : undefined
     });
   }
@@ -193,6 +217,18 @@ class SmtpAuthNotificationProvider implements AuthNotificationProvider {
         "Use this code to verify your email address:",
         input.token,
         input.expiresAt ? `This code expires at ${input.expiresAt}.` : undefined
+      ].filter(Boolean) as string[]
+    });
+  }
+
+  async sendTeamInvitation(input: AuthDeliveryMessage): Promise<void> {
+    await this.sendMail(input, {
+      subject: "You have been invited to join a Basevora project",
+      title: "Project Team Invitation",
+      body: [
+        "You have been invited to join a project on Basevora.",
+        `Use this invitation token: ${input.token}`,
+        input.expiresAt ? `This invitation expires at ${input.expiresAt}.` : undefined
       ].filter(Boolean) as string[]
     });
   }

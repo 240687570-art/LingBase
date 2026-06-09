@@ -64,40 +64,10 @@ import {
   Users
 } from "lucide-react";
 import { FormEvent, useEffect, useMemo, useState } from "react";
+import type { Panel, NoticeTone, SmokeFilter, DemoReadinessFilter, DemoPrepFilter } from "./types";
+import { apiUrl, platformSessionStorageKey, firstRunGuideStorageKey, forgeRunHistoryStorageKey, legacyCodexRunHistoryStorageKey, forgeCodeDraftStorageKey, forgeCodePathStorageKey } from "./constants";
+import { inferForgeStarter, displayForgeCopy, forgeChangeTypeLabel, forgeChangeStatusLabel, forgeRiskLabel, forgeApplyStatusLabel, forgeApplyCheckLabel, forgeApplyActorLabel, forgeSandboxRunStatusLabel, forgeSandboxPatchResultLabel, forgeSandboxCommandResultLabel, forgeSandboxModeLabel, forgeCapabilityStatusLabel, forgeBenchmarkLevelLabel, goalCanStartWithoutProject, storagePathInUrl, buildUploadCurl, extractAiAssistantContent } from "./utils";
 
-const apiUrl = import.meta.env.VITE_LINGBASE_API_URL ?? "http://localhost:4300";
-const platformSessionStorageKey = "basevora_platform_session";
-const firstRunGuideStorageKey = "basevora_first_run_guide_dismissed";
-const forgeRunHistoryStorageKey = "basevora_forge_run_history";
-const legacyCodexRunHistoryStorageKey = "basevora_codex_run_history";
-const forgeCodeDraftStorageKey = "basevora_forge_code_draft";
-const forgeCodePathStorageKey = "basevora_forge_code_path";
-
-type Panel =
-  | "overview"
-  | "guide"
-  | "apiDocs"
-  | "quickstart"
-  | "forge"
-  | "authGoal"
-  | "dataGoal"
-  | "storageGoal"
-  | "aiGoal"
-  | "billingGoal"
-  | "keys"
-  | "database"
-  | "auth"
-  | "storage"
-  | "ai"
-  | "billing"
-  | "teams"
-  | "leads"
-  | "control"
-  | "settings";
-type NoticeTone = "info" | "error" | "success";
-type SmokeFilter = "all" | "passed" | "skipped" | "failed" | "blocked";
-type DemoReadinessFilter = "all" | "blocked" | "warning" | "ready";
-type DemoPrepFilter = "all" | "pending" | "recheck" | "ready";
 type DemoPrepOwnerFilter = "all" | string;
 type DiagnosticStatus = "passed" | "warning" | "failed";
 
@@ -476,123 +446,6 @@ const forgeStarters: ForgeStarter[] = [
     capabilityLabels: ["收款", "订单状态", "客户交接"]
   }
 ];
-
-function inferForgeStarter(run: ForgeRun) {
-  const byFile = forgeStarters.find((starter) =>
-    starter.files.some((file) => run.files.some((plannedFile) => plannedFile.path === file))
-  );
-  if (byFile) {
-    return byFile;
-  }
-
-  const byCapability = forgeStarters.find((starter) =>
-    starter.capabilities.every((capability) => run.capabilities.includes(capability))
-  );
-  return byCapability ?? forgeStarters[0]!;
-}
-
-function displayForgeCopy(value: string) {
-  return value
-    .replace(/\bCODEX\b/g, "Forge")
-    .replace(/\bCodex\b/g, "Forge")
-    .replace(/\bAgent Run\b/g, "开发任务");
-}
-
-function forgeChangeTypeLabel(changeType: ForgeSandboxRun["changeSet"][number]["changeType"]) {
-  if (changeType === "create") return "新增";
-  if (changeType === "update") return "修改";
-  if (changeType === "delete") return "删除";
-  return "未知";
-}
-
-function forgeChangeStatusLabel(status: ForgeSandboxRun["changeSet"][number]["status"]) {
-  return status === "ready" ? "可确认写入" : "暂不写入";
-}
-
-function forgeRiskLabel(risk: ForgeSandboxRun["changeSet"][number]["risk"]) {
-  if (risk === "high") return "高风险";
-  if (risk === "medium") return "中风险";
-  return "低风险";
-}
-
-function forgeApplyStatusLabel(status: ForgeSandboxApplyResult["status"]) {
-  if (status === "applied") return "已写入";
-  if (status === "blocked") return "已拦截";
-  return "写入失败";
-}
-
-function forgeApplyCheckLabel(status: ForgeSandboxApplyResult["checks"][number]["status"]) {
-  if (status === "passed") return "通过";
-  if (status === "blocked") return "拦截";
-  return "失败";
-}
-
-function forgeApplyActorLabel(actor: ForgeSandboxApplyResult["actor"]) {
-  if (!actor) return "未知操作者";
-  if (actor.type === "control-plane") return "Control Plane";
-  return actor.email ?? actor.id ?? "Admin";
-}
-
-function forgeSandboxRunStatusLabel(status: ForgeSandboxRun["status"]) {
-  if (status === "passed") return "已通过";
-  if (status === "failed") return "未通过";
-  if (status === "blocked") return "已拦截";
-  return "等待执行";
-}
-
-function forgeSandboxPatchResultLabel(status: ForgeSandboxRun["patchResults"][number]["status"]) {
-  return status === "applied" ? "补丁可应用" : "补丁被拒绝";
-}
-
-function forgeSandboxCommandResultLabel(status: ForgeSandboxRun["commandResults"][number]["status"]) {
-  if (status === "passed") return "命令通过";
-  if (status === "failed") return "命令失败";
-  if (status === "blocked") return "命令拦截";
-  return "等待执行";
-}
-
-function forgeSandboxModeLabel(mode: ForgeSandboxRun["mode"]) {
-  return mode === "isolated-runner" ? "隔离执行器" : "预检沙箱";
-}
-
-function forgeCapabilityStatusLabel(status: ForgeCapabilityBenchmarkStatus) {
-  if (status === "ready") return "已具备";
-  if (status === "partial") return "建设中";
-  if (status === "blocked") return "阻塞";
-  return "规划";
-}
-
-function forgeBenchmarkLevelLabel(level: RuntimeStatusResponse["forgeRunner"]["capabilityBenchmark"]["level"]) {
-  if (level === "writeback-ready") return "验证后写回";
-  if (level === "sandboxed") return "隔离运行";
-  return "预检阶段";
-}
-
-function goalCanStartWithoutProject(panel: Panel) {
-  return panel === "billingGoal" || panel === "forge";
-}
-
-function storagePathInUrl(url: string, path: string) {
-  const encodedPath = path.split("/").map(encodeURIComponent).join("/");
-  return Boolean(url && path && (url.includes(path) || url.includes(encodedPath)));
-}
-
-function buildUploadCurl(uploadUrl: string, uploadHeaders: Record<string, string>, fileName = "./avatar.png") {
-  const uploadHeaderFlags = Object.entries(uploadHeaders)
-    .map(([name, value]) => `-H "${name}: ${value}"`)
-    .join(" ");
-  return `curl -X PUT ${uploadHeaderFlags ? `${uploadHeaderFlags} ` : ""}"${uploadUrl}" --upload-file ${fileName}`;
-}
-
-function extractAiAssistantContent(response: unknown) {
-  const completion = response as { choices?: Array<{ message?: { content?: unknown } }> };
-  const content = completion.choices?.[0]?.message?.content;
-  if (typeof content === "string" && content.trim()) {
-    return content;
-  }
-
-  return JSON.stringify(response, null, 2);
-}
 
 const chinaAppTemplates = [
   {

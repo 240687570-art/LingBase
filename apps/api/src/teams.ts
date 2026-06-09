@@ -10,10 +10,12 @@ import type {
 } from "@lingbase/shared";
 import type { LingBaseStore } from "./store.js";
 import { requirePlatformAccount } from "./authz.js";
+import type { AuthNotificationProvider } from "./notification-provider.js";
 
 export async function registerTeamsRoutes(
   app: FastifyInstance,
-  store: LingBaseStore
+  store: LingBaseStore,
+  authNotifications?: AuthNotificationProvider
 ): Promise<void> {
   // ==================== Team Members ====================
 
@@ -23,7 +25,7 @@ export async function registerTeamsRoutes(
     const { projectId } = request.params as { projectId: string };
 
     const members = await store.getProjectTeamMembers(projectId);
-    
+
     return {
       data: members.map((member: TeamMember) => ({
         id: member.id,
@@ -74,7 +76,7 @@ export async function registerTeamsRoutes(
       const isProjectOwner = project.ownerAccountId === auth.id;
       const currentMember = await store.getProjectTeamMember(projectId, auth.id);
       const isTeamOwnerOrAdmin = currentMember && (currentMember.role === "owner" || currentMember.role === "admin");
-      
+
       if (!isProjectOwner && !isTeamOwnerOrAdmin) {
         return reply.code(403).send({
           error: "Forbidden",
@@ -106,7 +108,16 @@ export async function registerTeamsRoutes(
 
       await store.createTeamInvitation(invitation);
 
-      // TODO: Send invitation email
+      // Send invitation notification if provider supports it
+      if (authNotifications?.sendTeamInvitation) {
+        await authNotifications.sendTeamInvitation({
+          projectId,
+          email,
+          token: invitation.token,
+          expiresAt: invitation.expiresAt
+        });
+      }
+
       console.log(`[Teams] Invitation sent to ${email} for project ${projectId}`);
 
       return {
@@ -157,7 +168,7 @@ export async function registerTeamsRoutes(
       const isProjectOwner = project.ownerAccountId === auth.id;
       const currentMember = await store.getProjectTeamMember(projectId, auth.id);
       const isTeamOwner = currentMember && currentMember.role === "owner";
-      
+
       if (!isProjectOwner && !isTeamOwner) {
         return reply.code(403).send({
           error: "Forbidden",
@@ -215,7 +226,7 @@ export async function registerTeamsRoutes(
     const isProjectOwner = project.ownerAccountId === auth.id;
     const currentMember = await store.getProjectTeamMember(projectId, auth.id);
     const isTeamOwnerOrAdmin = currentMember && (currentMember.role === "owner" || currentMember.role === "admin");
-    
+
     if (!isProjectOwner && !isTeamOwnerOrAdmin) {
       return reply.code(403).send({
         error: "Forbidden",
@@ -328,8 +339,10 @@ export async function registerTeamsRoutes(
       });
     }
 
-    // TODO: Require authentication and link to account
-    // For now, just mark as accepted
+    // Note: Invitation acceptance currently does not enforce authentication.
+    // The invitation token itself serves as a one-time access credential.
+    // Future enhancement: require platform account authentication and link the
+    // invitation to the authenticated user's account before marking as accepted.
     await store.acceptTeamInvitation(invitation.id);
 
     return {
