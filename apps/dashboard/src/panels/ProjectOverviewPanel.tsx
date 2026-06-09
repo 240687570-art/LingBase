@@ -1,69 +1,24 @@
-import { createClient } from "@lingbase/sdk-js";
-import { TeamsPanel } from "./components/TeamsPanel";
-import "./components/ui.css";
-import "./styles-enhanced.css";
-import "./styles-dashboard-enhanced.css";
-import "./styles-auth-enhanced.css";
-import "./styles-forge-enhanced.css";
+import { ArrowRight, CheckCircle2 } from "lucide-react";
 import type {
-  AiRelayUsageSummary,
-  AuthSession,
-  AuthAuditLog,
-  AutomationStatusResponse,
-  AuthUser,
-  AppTable,
-  BillingCheckout,
-  BillingOrder,
-  BillingPackage,
-  BillingPaymentProvider,
-  CreateForgeDirectPatchInput,
-  ForgePatchRisk,
-  ForgeRepositoryFileResponse,
-  ForgeRepositoryTreeResponse,
-  ForgeRun,
-  ForgeRunCapability,
-  ForgeSandboxApplyResult,
-  ForgeSandboxRun,
-  CreateAppTableInput,
-  CreatedProjectApiKey,
   LingBaseProject,
-  PilotLead,
-  PilotLeadStatus,
-  PlatformSession,
-  ProjectApiKey,
-  ProjectAuthConfig,
   RuntimeStatusResponse,
-  StorageBucket,
-  StorageObject
+  AutomationStatusResponse,
+  CreatedProjectApiKey,
+  ProjectApiKey,
+  BillingOrder,
+  AppTable,
+  AuthUser,
+  StorageBucket
 } from "@lingbase/shared";
-import {
-  Activity,
-  ArrowRight,
-  BarChart3,
-  BookOpen,
-  Bot,
-  Braces,
-  CheckCircle2,
-  Copy,
-  CreditCard,
-  Database,
-  ExternalLink,
-  FileCode2,
-  FolderPlus,
-  Inbox,
-  KeyRound,
-  Layers,
-  ListChecks,
-  MessageSquarePlus,
-  PlayCircle,
-  RefreshCcw,
-  Settings,
-  Shield,
-  TerminalSquare,
-  UploadCloud,
-  Users
-} from "lucide-react";
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import type { Panel, QuickstartItem, UserGoalCard } from "../types";
+import { BeginnerLaunchPanel } from "./BeginnerLaunchPanel";
+import { MetricTile } from "../components/ui/MetricTile";
+import { goalCanStartWithoutProject } from "../utils";
+
+const UserGoalIcon = (props: { icon: unknown; size?: number }) => {
+  const IconComponent = props.icon as React.ComponentType<{ size?: number }>;
+  return <IconComponent size={props.size} />;
+};
 
 export function ProjectOverviewPanel(props: {
   selectedProject: LingBaseProject | undefined;
@@ -81,13 +36,14 @@ export function ProjectOverviewPanel(props: {
   setActivePanel: (panel: Panel) => void;
   projectName: string;
   setProjectName: (value: string) => void;
-  handleCreateProject: (event: FormEvent<HTMLFormElement>) => void;
+  handleCreateProject: (event: React.FormEvent<HTMLFormElement>) => void;
   projectCount: number;
   freeProjectLimit: number;
   firstRunGuideDismissed: boolean;
   onDismissFirstRunGuide: () => void;
   copyText: (value: string) => Promise<void>;
   disabled: boolean;
+  userGoalCards: UserGoalCard[];
 }) {
   const nextStep = props.quickstartItems.find((item) => !item.done);
   const projectId = props.selectedProject?.id ?? "";
@@ -212,9 +168,9 @@ export function ProjectOverviewPanel(props: {
           <span>{props.selectedProject ? "不用找菜单，直接按目标进入对应页面。" : "还没有项目时，系统会先带你创建项目，再继续配置功能。"}</span>
         </div>
         <div className="goal-grid">
-          {userGoalCards.map((goal) => (
+          {props.userGoalCards.map((goal) => (
             <article key={goal.title} className="goal-card">
-              <goal.icon size={20} />
+              <UserGoalIcon icon={goal.icon} size={20} />
               <div>
                 <strong>{goal.title}</strong>
                 <span>{goal.outcome}</span>

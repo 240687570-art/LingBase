@@ -1,69 +1,18 @@
-import { createClient } from "@lingbase/sdk-js";
-import { TeamsPanel } from "./components/TeamsPanel";
-import "./components/ui.css";
-import "./styles-enhanced.css";
-import "./styles-dashboard-enhanced.css";
-import "./styles-auth-enhanced.css";
-import "./styles-forge-enhanced.css";
-import type {
-  AiRelayUsageSummary,
-  AuthSession,
-  AuthAuditLog,
-  AutomationStatusResponse,
-  AuthUser,
-  AppTable,
-  BillingCheckout,
-  BillingOrder,
-  BillingPackage,
-  BillingPaymentProvider,
-  CreateForgeDirectPatchInput,
-  ForgePatchRisk,
-  ForgeRepositoryFileResponse,
-  ForgeRepositoryTreeResponse,
-  ForgeRun,
-  ForgeRunCapability,
-  ForgeSandboxApplyResult,
-  ForgeSandboxRun,
-  CreateAppTableInput,
-  CreatedProjectApiKey,
-  LingBaseProject,
-  PilotLead,
-  PilotLeadStatus,
-  PlatformSession,
-  ProjectApiKey,
-  ProjectAuthConfig,
-  RuntimeStatusResponse,
-  StorageBucket,
-  StorageObject
-} from "@lingbase/shared";
-import {
-  Activity,
-  ArrowRight,
-  BarChart3,
-  BookOpen,
-  Bot,
-  Braces,
-  CheckCircle2,
-  Copy,
-  CreditCard,
-  Database,
-  ExternalLink,
-  FileCode2,
-  FolderPlus,
-  Inbox,
-  KeyRound,
-  Layers,
-  ListChecks,
-  MessageSquarePlus,
-  PlayCircle,
-  RefreshCcw,
-  Settings,
-  Shield,
-  TerminalSquare,
-  UploadCloud,
-  Users
-} from "lucide-react";
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { Settings, KeyRound, Shield } from "lucide-react";
+import type { LingBaseProject, RuntimeStatusResponse, ProjectApiKey } from "@lingbase/shared";
+import type { Panel } from "../types";
+import { EmptyState } from "../components/ui/EmptyState";
+
+function buildLaunchChecks(runtimeStatus: RuntimeStatusResponse) {
+  return [
+    { label: "数据库", status: runtimeStatus.db.connected ? "ready" : "blocked" as const, detail: runtimeStatus.db.connected ? "已连接" : "未连接" },
+    { label: "认证", status: runtimeStatus.auth.configured ? "ready" : "blocked" as const, detail: runtimeStatus.auth.configured ? "已配置" : "未配置" },
+    { label: "存储", status: runtimeStatus.storage.configured ? "ready" : "blocked" as const, detail: runtimeStatus.storage.configured ? "已配置" : "未配置" },
+    { label: "AI 中转", status: runtimeStatus.aiRelay.configured ? "ready" : "blocked" as const, detail: runtimeStatus.aiRelay.configured ? "已配置" : "未配置" },
+    { label: "短信", status: runtimeStatus.sms.configured ? "ready" : "blocked" as const, detail: runtimeStatus.sms.configured ? "已配置" : "未配置" },
+    { label: "支付", status: runtimeStatus.billing.alipayConfigured ? "ready" : "blocked" as const, detail: runtimeStatus.billing.alipayConfigured ? "已配置" : "未配置" }
+  ];
+}
 
 export function ProjectSettingsPanel(props: {
   apiUrl: string;
@@ -84,13 +33,22 @@ export function ProjectSettingsPanel(props: {
 
   return (
     <section className="settings-layout">
-      <LaunchReadinessPanel
-        checks={launchChecks}
-        runtimeStatus={props.runtimeStatus}
-        setActivePanel={props.setActivePanel}
-        copyText={props.copyText}
-        disabled={props.disabled}
-      />
+      <div className="panel">
+        <div className="panel-heading">
+          <div>
+            <p>上线检查</p>
+            <h2>项目 readiness</h2>
+          </div>
+        </div>
+        <div className="settings-list">
+          {launchChecks.map((check) => (
+            <article key={check.label} className={check.status === "ready" ? "settings-check done" : "settings-check"}>
+              <span>{check.label}</span>
+              <strong>{check.detail}</strong>
+            </article>
+          ))}
+        </div>
+      </div>
 
       <div className="panel">
         <div className="panel-heading">
