@@ -798,6 +798,14 @@ export interface AuthSession {
     refreshToken: string;
     expiresAt: string;
 }
+export interface AuthSessionInfo {
+    id: string;
+    projectId: string;
+    userId: string;
+    createdAt: string;
+    expiresAt: string;
+    revokedAt: string | null;
+}
 export interface RefreshSessionInput {
     refreshToken: string;
 }
@@ -853,7 +861,7 @@ export interface UpdateProjectAuthConfigInput {
     sessionTtlSeconds?: number;
     maxActiveSessionsPerUser?: number;
 }
-export type AuthAuditAction = "auth.config.updated" | "auth.user.signed_up" | "auth.user.signed_in" | "auth.user.signin_failed" | "auth.session.refreshed" | "auth.session.refresh_failed" | "auth.session.signed_out" | "auth.user.status_updated" | "auth.user.sessions_revoked" | "auth.password_reset.requested" | "auth.password_reset.confirmed" | "auth.password_reset.failed" | "auth.email_verification.requested" | "auth.email_verification.confirmed" | "auth.email_verification.failed" | "auth.phone_verification.requested" | "auth.phone_verification.confirmed" | "auth.phone_verification.failed";
+export type AuthAuditAction = "auth.config.updated" | "auth.user.signed_up" | "auth.user.signed_in" | "auth.user.signin_failed" | "auth.session.refreshed" | "auth.session.refresh_failed" | "auth.session.signed_out" | "auth.user.status_updated" | "auth.user.sessions_revoked" | "auth.user.sessions_admin_revoked" | "auth.password_reset.requested" | "auth.password_reset.confirmed" | "auth.password_reset.failed" | "auth.email_verification.requested" | "auth.email_verification.confirmed" | "auth.email_verification.failed" | "auth.phone_verification.requested" | "auth.phone_verification.confirmed" | "auth.phone_verification.failed";
 export interface AuthAuditLog {
     id: string;
     projectId: string;

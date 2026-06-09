@@ -883,6 +883,15 @@ export interface AuthSession {
   expiresAt: string;
 }
 
+export interface AuthSessionInfo {
+  id: string;
+  projectId: string;
+  userId: string;
+  createdAt: string;
+  expiresAt: string;
+  revokedAt: string | null;
+}
+
 export interface RefreshSessionInput {
   refreshToken: string;
 }
@@ -961,6 +970,7 @@ export type AuthAuditAction =
   | "auth.session.signed_out"
   | "auth.user.status_updated"
   | "auth.user.sessions_revoked"
+  | "auth.user.sessions_admin_revoked"
   | "auth.password_reset.requested"
   | "auth.password_reset.confirmed"
   | "auth.password_reset.failed"

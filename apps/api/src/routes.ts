@@ -1583,6 +1583,53 @@ export async function registerRoutes(
     return reply.code(204).send();
   });
 
+  app.get<{
+    Params: { projectId: string; userId: string };
+  }>("/v0/projects/:projectId/auth/users/:userId/sessions", async (request, reply) => {
+    if (!(await store.getProject(request.params.projectId))) {
+      return reply.code(404).send({ error: "Project not found." });
+    }
+
+    if (!(await requireProjectApiKey(request, reply, store))) {
+      return;
+    }
+
+    const user = await store.getAuthUser(request.params.projectId, request.params.userId);
+    if (!user) {
+      return reply.code(404).send({ error: "Auth user not found." });
+    }
+
+    const sessions = await store.listAuthUserSessions(request.params.projectId, request.params.userId);
+    return { data: sessions };
+  });
+
+  app.post<{
+    Params: { projectId: string; userId: string };
+  }>("/v0/projects/:projectId/auth/users/:userId/sessions/revoke", async (request, reply) => {
+    if (!(await store.getProject(request.params.projectId))) {
+      return reply.code(404).send({ error: "Project not found." });
+    }
+
+    if (!(await requireProjectApiKey(request, reply, store))) {
+      return;
+    }
+
+    const user2 = await store.getAuthUser(request.params.projectId, request.params.userId);
+    if (!user2) {
+      return reply.code(404).send({ error: "Auth user not found." });
+    }
+
+    const revokedCount = await store.revokeAuthUserSessions(request.params.projectId, request.params.userId);
+    await store.createAuthAuditLog({
+      projectId: request.params.projectId,
+      actorType: "api_key",
+      userId: request.params.userId,
+      action: "auth.user.sessions_admin_revoked",
+      metadata: { revokedCount }
+    });
+    return { data: { revokedCount } };
+  });
+
   app.post<{
     Params: { projectId: string };
     Body: { email?: string };

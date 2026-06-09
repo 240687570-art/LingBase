@@ -1,5 +1,6 @@
 import type {
   AuthSession,
+  AuthSessionInfo,
   AiRelayUsageRecord,
   AiRelayUsageSummary,
   BillingOrder,
@@ -2607,7 +2608,28 @@ export class LingBaseStore {
     return `${safeColumn} ${safeDirection}`;
   }
 
-  private async revokeAuthUserSessions(projectId: string, userId: string): Promise<number> {
+  async listAuthUserSessions(projectId: string, userId: string): Promise<AuthSessionInfo[]> {
+    const result = await this.pool.query(
+      `
+        select id, project_id, user_id, created_at, expires_at, revoked_at
+        from lingbase_control.auth_sessions
+        where project_id = $1 and user_id = $2 and revoked_at is null
+        order by created_at desc
+      `,
+      [projectId, userId]
+    );
+
+    return result.rows.map((row) => ({
+      id: row.id,
+      projectId: row.project_id,
+      userId: row.user_id,
+      createdAt: row.created_at.toISOString(),
+      expiresAt: row.expires_at.toISOString(),
+      revokedAt: row.revoked_at?.toISOString() ?? null
+    }));
+  }
+
+  async revokeAuthUserSessions(projectId: string, userId: string): Promise<number> {
     const result = await this.pool.query(
       `
         update lingbase_control.auth_sessions
