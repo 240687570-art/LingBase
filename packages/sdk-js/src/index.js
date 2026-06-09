@@ -268,6 +268,14 @@ export class LingBaseClient {
         });
         return response.data;
     }
+    async listUserSessions(projectId, userId) {
+        const response = await this.request(`/v0/projects/${projectId}/auth/users/${userId}/sessions`);
+        return response.data;
+    }
+    async revokeUserSessions(projectId, userId) {
+        const response = await this.request(`/v0/projects/${projectId}/auth/users/${userId}/sessions/revoke`, { method: "POST" });
+        return response.data;
+    }
     async listAuthAuditLogs(projectId, limit = 50) {
         const response = await this.request(`/v0/projects/${projectId}/auth/audit-logs?limit=${encodeURIComponent(String(limit))}`);
         return response.data;

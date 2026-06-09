@@ -1,5 +1,6 @@
 import type {
   AuthSession,
+  AuthSessionInfo,
   AiChatCompletionInput,
   AiRelayUsageRecord,
   AiRelayUsageSummary,
@@ -442,6 +443,21 @@ export class LingBaseClient {
         method: "PATCH",
         body: JSON.stringify(input)
       }
+    );
+    return response.data;
+  }
+
+  async listUserSessions(projectId: string, userId: string): Promise<AuthSessionInfo[]> {
+    const response = await this.request<{ data: AuthSessionInfo[] }>(
+      `/v0/projects/${projectId}/auth/users/${userId}/sessions`
+    );
+    return response.data;
+  }
+
+  async revokeUserSessions(projectId: string, userId: string): Promise<{ revokedCount: number }> {
+    const response = await this.request<{ data: { revokedCount: number } }>(
+      `/v0/projects/${projectId}/auth/users/${userId}/sessions/revoke`,
+      { method: "POST" }
     );
     return response.data;
   }

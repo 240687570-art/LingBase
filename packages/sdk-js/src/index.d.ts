@@ -77,6 +77,8 @@ export declare class LingBaseClient {
     }>;
     listAuthUsers(projectId: string): Promise<AuthUser[]>;
     updateAuthUser(projectId: string, userId: string, input: UpdateAuthUserInput): Promise<AuthUser>;
+    listUserSessions(projectId: string, userId: string): Promise<AuthSessionInfo[]>;
+    revokeUserSessions(projectId: string, userId: string): Promise<{ revokedCount: number }>;
     listAuthAuditLogs(projectId: string, limit?: number): Promise<AuthAuditLog[]>;
     getAuthConfig(projectId: string): Promise<ProjectAuthConfig>;
     updateAuthConfig(projectId: string, input: UpdateProjectAuthConfigInput): Promise<ProjectAuthConfig>;

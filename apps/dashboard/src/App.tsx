@@ -1567,6 +1567,27 @@ export function App() {
     });
   }
 
+  async function handleRevokeUserSessions(user: AuthUser) {
+    if (!selectedProjectId) {
+      showNotice("请先创建或选择一个项目。", "info");
+      return;
+    }
+    if (!hasRuntimeKey) {
+      showNotice("撤销会话前，请先验证项目 API 密钥。", "info");
+      return;
+    }
+
+    await runAction({
+      busyMessage: `正在撤销 ${user.email} 的所有会话...`,
+      successMessage: `已撤销 ${user.email} 的所有活跃会话。`,
+      errorMessage: "撤销用户会话失败。",
+      action: async () => {
+        await authedClient.revokeUserSessions(selectedProjectId, user.id);
+        await refreshAuthAuditLogs();
+      }
+    });
+  }
+
   async function handleCreateTodosTable() {
     if (!selectedProjectId) {
       showNotice("请先创建或选择一个项目。", "info");
@@ -2843,6 +2864,7 @@ export function App() {
             handleConfirmEmailVerification={handleConfirmEmailVerification}
             handleSaveAuthConfig={handleSaveAuthConfig}
             handleUpdateAuthUser={handleUpdateAuthUser}
+            handleRevokeUserSessions={handleRevokeUserSessions}
             refreshAuthAuditLogs={() => void runAction({
               busyMessage: "正在加载认证审计日志...",
               successMessage: "认证审计日志已加载。",
@@ -10995,6 +11017,7 @@ function AuthPanel(props: {
   handleConfirmEmailVerification: () => void;
   handleSaveAuthConfig: (event: FormEvent<HTMLFormElement>) => void;
   handleUpdateAuthUser: (user: AuthUser) => void;
+  handleRevokeUserSessions: (user: AuthUser) => void;
   refreshAuthAuditLogs: () => void;
   refreshAuthConfigData: () => void;
   hasProject: boolean;
@@ -11162,6 +11185,13 @@ function AuthPanel(props: {
                   onClick={() => props.handleUpdateAuthUser(user)}
                 >
                   {user.status === "active" ? "Disable" : "Enable"}
+                </button>
+                <button
+                  type="button"
+                  disabled={configDisabled}
+                  onClick={() => props.handleRevokeUserSessions(user)}
+                >
+                  Revoke Sessions
                 </button>
               </div>
             </article>
