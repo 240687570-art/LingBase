@@ -89,3 +89,5 @@ export const productionEnvSafeDefaults = {
   FORGE_WRITEBACK_REQUIRED_COMMANDS: "npm run typecheck --workspace @lingbase/dashboard && npm run test:runtime-status",
   FORGE_WRITEBACK_REQUIRED_BRANCH: "main"
 };
+
+export { chinaAppTemplates, chinaAppTemplateSeedRows } from "./templates";
