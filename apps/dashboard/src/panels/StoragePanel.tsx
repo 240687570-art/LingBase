@@ -1,69 +1,9 @@
-import { createClient } from "@lingbase/sdk-js";
-import { TeamsPanel } from "./components/TeamsPanel";
-import "./components/ui.css";
-import "./styles-enhanced.css";
-import "./styles-dashboard-enhanced.css";
-import "./styles-auth-enhanced.css";
-import "./styles-forge-enhanced.css";
-import type {
-  AiRelayUsageSummary,
-  AuthSession,
-  AuthAuditLog,
-  AutomationStatusResponse,
-  AuthUser,
-  AppTable,
-  BillingCheckout,
-  BillingOrder,
-  BillingPackage,
-  BillingPaymentProvider,
-  CreateForgeDirectPatchInput,
-  ForgePatchRisk,
-  ForgeRepositoryFileResponse,
-  ForgeRepositoryTreeResponse,
-  ForgeRun,
-  ForgeRunCapability,
-  ForgeSandboxApplyResult,
-  ForgeSandboxRun,
-  CreateAppTableInput,
-  CreatedProjectApiKey,
-  LingBaseProject,
-  PilotLead,
-  PilotLeadStatus,
-  PlatformSession,
-  ProjectApiKey,
-  ProjectAuthConfig,
-  RuntimeStatusResponse,
-  StorageBucket,
-  StorageObject
-} from "@lingbase/shared";
-import {
-  Activity,
-  ArrowRight,
-  BarChart3,
-  BookOpen,
-  Bot,
-  Braces,
-  CheckCircle2,
-  Copy,
-  CreditCard,
-  Database,
-  ExternalLink,
-  FileCode2,
-  FolderPlus,
-  Inbox,
-  KeyRound,
-  Layers,
-  ListChecks,
-  MessageSquarePlus,
-  PlayCircle,
-  RefreshCcw,
-  Settings,
-  Shield,
-  TerminalSquare,
-  UploadCloud,
-  Users
-} from "lucide-react";
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent } from "react";
+import { UploadCloud } from "lucide-react";
+import type { StorageBucket, StorageObject } from "@lingbase/shared";
+import type { Panel } from "../types";
+import { EmptyState } from "../components/ui/EmptyState";
+import { buildUploadCurl } from "../utils";
 
 export function StoragePanel(props: {
   bucketName: string;
