@@ -425,6 +425,29 @@ const envSections = [
         required: "when private key is mounted as a file",
         secret: true,
         note: "Path to mounted WeChat Pay private key file."
+      },
+      {
+        name: "WECHAT_PLATFORM_PUBLIC_KEY_ID",
+        required: "when WeChat Pay callback auto-confirmation is in launch scope",
+        note: "WeChat Pay platform public key id used to match notification signatures."
+      },
+      {
+        name: "WECHAT_PLATFORM_PUBLIC_KEY",
+        required: "when WeChat Pay callback auto-confirmation is in launch scope unless WECHAT_PLATFORM_PUBLIC_KEY_PATH is used",
+        secret: true,
+        note: "WeChat Pay platform public key content for API v3 notification verification."
+      },
+      {
+        name: "WECHAT_PLATFORM_PUBLIC_KEY_PATH",
+        required: "when platform public key is mounted as a file",
+        secret: true,
+        note: "Path to mounted WeChat Pay platform public key file."
+      },
+      {
+        name: "WECHAT_PAY_API_BASE_URL",
+        example: "http://host.docker.internal:4305",
+        required: "only for local rehearsal or mock smoke tests",
+        note: "Optional WeChat Pay API base URL override. Leave unset in production so the official WeChat Pay API is used."
       }
     ]
   },

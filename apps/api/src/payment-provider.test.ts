@@ -1,12 +1,17 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { generateKeyPairSync } from "node:crypto";
+import { createCipheriv, createSign, generateKeyPairSync } from "node:crypto";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import type { ApiConfig } from "./config.js";
 import {
   createAlipayPagePayUrl,
   createWechatNativeOrder,
   isAlipayConfigured,
+  isWechatPayCallbackConfigured,
   isWechatPayConfigured,
+  parseWechatPayNotification,
   verifyAlipayNotification
 } from "./payment-provider.js";
 
@@ -68,6 +73,10 @@ function makeConfig(input: Partial<ApiConfig> = {}): ApiConfig {
     wechatPayNotifyUrl: undefined,
     wechatPayPrivateKey: undefined,
     wechatPayPrivateKeyPath: undefined,
+    wechatPayApiBaseUrl: undefined,
+    wechatPayPlatformPublicKeyId: undefined,
+    wechatPayPlatformPublicKey: undefined,
+    wechatPayPlatformPublicKeyPath: undefined,
     alipayAppId: undefined,
     alipayPrivateKey: undefined,
     alipayPublicKey: undefined,
@@ -99,6 +108,27 @@ function makeConfig(input: Partial<ApiConfig> = {}): ApiConfig {
 const testKeyPair = generateKeyPairSync("rsa", { modulusLength: 2048 });
 const testPrivateKey = testKeyPair.privateKey.export({ type: "pkcs8", format: "pem" }).toString();
 const testPublicKey = testKeyPair.publicKey.export({ type: "spki", format: "pem" }).toString();
+const testWechatApiV3Key = "12345678901234567890123456789012";
+
+function encryptWechatResource(resource: Record<string, unknown>) {
+  const nonce = "wechatnonce123";
+  const associatedData = "transaction";
+  const cipher = createCipheriv("aes-256-gcm", Buffer.from(testWechatApiV3Key, "utf8"), Buffer.from(nonce, "utf8"));
+  cipher.setAAD(Buffer.from(associatedData, "utf8"));
+  const encrypted = Buffer.concat([cipher.update(JSON.stringify(resource), "utf8"), cipher.final()]);
+  return {
+    associatedData,
+    ciphertext: Buffer.concat([encrypted, cipher.getAuthTag()]).toString("base64"),
+    nonce
+  };
+}
+
+function signWechatNotification(input: { bodyText: string; nonce: string; privateKey: string; timestamp: string }) {
+  const signer = createSign("RSA-SHA256");
+  signer.update(`${input.timestamp}\n${input.nonce}\n${input.bodyText}\n`);
+  signer.end();
+  return signer.sign(input.privateKey, "base64");
+}
 
 test("payment provider configuration checks required fields", () => {
   assert.equal(isWechatPayConfigured(makeConfig()), false);
@@ -108,6 +138,7 @@ test("payment provider configuration checks required fields", () => {
       makeConfig({
         wechatPayMchId: "mch",
         wechatPayAppId: "app",
+        wechatPayApiV3Key: "api-v3-key",
         wechatPayMerchantSerialNo: "serial",
         wechatPayNotifyUrl: "https://example.com/wechat",
         wechatPayPrivateKey: testPrivateKey
@@ -127,6 +158,43 @@ test("payment provider configuration checks required fields", () => {
     ),
     true
   );
+});
+
+test("WeChat Pay configuration requires a readable merchant private key path", () => {
+  assert.equal(
+    isWechatPayConfigured(
+      makeConfig({
+        wechatPayMchId: "mch",
+        wechatPayAppId: "app",
+        wechatPayApiV3Key: "api-v3-key",
+        wechatPayMerchantSerialNo: "serial",
+        wechatPayNotifyUrl: "https://example.com/wechat",
+        wechatPayPrivateKeyPath: join(tmpdir(), "lingbase-missing-wechat-private-key.pem")
+      })
+    ),
+    false
+  );
+
+  const tempDir = mkdtempSync(join(tmpdir(), "lingbase-wechat-pay-"));
+  const privateKeyPath = join(tempDir, "apiclient_key.pem");
+  try {
+    writeFileSync(privateKeyPath, testPrivateKey, "utf8");
+    assert.equal(
+      isWechatPayConfigured(
+        makeConfig({
+          wechatPayMchId: "mch",
+          wechatPayAppId: "app",
+          wechatPayApiV3Key: "api-v3-key",
+          wechatPayMerchantSerialNo: "serial",
+          wechatPayNotifyUrl: "https://example.com/wechat",
+          wechatPayPrivateKeyPath: privateKeyPath
+        })
+      ),
+      true
+    );
+  } finally {
+    rmSync(tempDir, { force: true, recursive: true });
+  }
 });
 
 test("Alipay page pay creates a signed gateway URL", () => {
@@ -175,9 +243,11 @@ test("WeChat native order signs and posts to API v3 endpoint", async () => {
     makeConfig({
       wechatPayMchId: "1486114582",
       wechatPayAppId: "wx_test",
+      wechatPayApiV3Key: "api-v3-key",
       wechatPayMerchantSerialNo: "serial_test",
       wechatPayNotifyUrl: "https://example.com/wechat",
-      wechatPayPrivateKey: testPrivateKey
+      wechatPayPrivateKey: testPrivateKey,
+      wechatPayApiBaseUrl: "http://wechat-pay.local"
     }),
     {
       outTradeNo: "bv_test_123",
@@ -197,8 +267,74 @@ test("WeChat native order signs and posts to API v3 endpoint", async () => {
     }
   );
 
-  assert.equal(requests[0]?.url, "https://api.mch.weixin.qq.com/v3/pay/transactions/native");
+  assert.equal(requests[0]?.url, "http://wechat-pay.local/v3/pay/transactions/native");
   assert.match(requests[0]?.headers.get("authorization") ?? "", /WECHATPAY2-SHA256-RSA2048/);
   assert.match(requests[0]?.body ?? "", /bv_test_123/);
   assert.equal(response.codeUrl, "weixin://wxpay/bizpayurl?pr=test");
+});
+
+test("WeChat Pay notification verifies signature and decrypts API v3 resource", async () => {
+  const resource = encryptWechatResource({
+    out_trade_no: "bv_test_123",
+    transaction_id: "wx_trade_123",
+    trade_state: "SUCCESS"
+  });
+  const bodyText = JSON.stringify({
+    id: "notify_123",
+    event_type: "TRANSACTION.SUCCESS",
+    resource_type: "encrypt-resource",
+    resource: {
+      algorithm: "AEAD_AES_256_GCM",
+      ciphertext: resource.ciphertext,
+      associated_data: resource.associatedData,
+      nonce: resource.nonce
+    }
+  });
+  const timestamp = Math.floor(Date.now() / 1000).toString();
+  const nonce = "notify_nonce_123";
+  const signature = signWechatNotification({
+    bodyText,
+    nonce,
+    privateKey: testPrivateKey,
+    timestamp
+  });
+  const config = makeConfig({
+    wechatPayApiV3Key: testWechatApiV3Key,
+    wechatPayPlatformPublicKeyId: "PUB_KEY_ID_TEST",
+    wechatPayPlatformPublicKey: testPublicKey
+  });
+
+  assert.equal(isWechatPayCallbackConfigured(config), true);
+  assert.deepEqual(
+    await parseWechatPayNotification(config, {
+      bodyText,
+      headers: {
+        timestamp,
+        nonce,
+        signature,
+        serial: "PUB_KEY_ID_TEST"
+      }
+    }),
+    {
+      outTradeNo: "bv_test_123",
+      transactionId: "wx_trade_123",
+      tradeState: "SUCCESS"
+    }
+  );
+});
+
+test("WeChat Pay notification rejects invalid signatures", async () => {
+  const bodyText = JSON.stringify({ resource: {} });
+  await assert.rejects(
+    () =>
+      parseWechatPayNotification(makeConfig({ wechatPayApiV3Key: testWechatApiV3Key, wechatPayPlatformPublicKey: testPublicKey }), {
+        bodyText,
+        headers: {
+          timestamp: Math.floor(Date.now() / 1000).toString(),
+          nonce: "notify_nonce_123",
+          signature: "bad-signature"
+        }
+      }),
+    /signature is invalid/
+  );
 });

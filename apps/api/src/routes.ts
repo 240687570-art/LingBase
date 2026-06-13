@@ -46,6 +46,7 @@ import {
   createAlipayPagePayUrl,
   createWechatNativeOrder,
   getBillingPackage,
+  parseWechatPayNotification,
   verifyAlipayNotification
 } from "./payment-provider.js";
 
@@ -1002,6 +1003,41 @@ export async function registerRoutes(
     }
 
     return reply.type("text/plain").send("success");
+  });
+
+  app.post<{
+    Body: unknown;
+  }>("/v0/billing/webhooks/wechat", async (request, reply) => {
+    const rawBody = (request as FastifyRequest & { rawBody?: string }).rawBody ?? JSON.stringify(request.body ?? {});
+    let notification: Awaited<ReturnType<typeof parseWechatPayNotification>>;
+    try {
+      notification = await parseWechatPayNotification(config, {
+        bodyText: rawBody,
+        headers: {
+          timestamp: request.headers["wechatpay-timestamp"],
+          nonce: request.headers["wechatpay-nonce"],
+          signature: request.headers["wechatpay-signature"],
+          serial: request.headers["wechatpay-serial"]
+        }
+      });
+    } catch (error) {
+      return reply.code(400).send({
+        code: "FAIL",
+        message: error instanceof Error ? error.message : "Invalid WeChat Pay notification."
+      });
+    }
+
+    if (notification.tradeState === "SUCCESS") {
+      await store.markBillingOrderPaid({
+        outTradeNo: notification.outTradeNo,
+        providerTradeNo: notification.transactionId
+      });
+    }
+
+    return {
+      code: "SUCCESS",
+      message: "成功"
+    };
   });
 
   app.get("/v0/projects", async (request, reply) => {

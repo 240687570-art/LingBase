@@ -121,7 +121,7 @@ export function ProjectSettingsPanel(props: {
         <div className="settings-note-list">
           <article>项目密钥只放服务端，不放进浏览器源码。</article>
           <article>AI 调用走 Basevora 中转，不直接暴露上游 TokenAI 密钥。</article>
-          <article>支付宝可用于首批商用交付，微信支付自动回调完成前不做公开承诺。</article>
+          <article>支付宝与微信支付可用于受控商用交付，微信回调上线前保留一次公网通知演练。</article>
           <article>涉及生产密钥、支付商户号和云账号的配置，只通过服务端或人工交接处理。</article>
         </div>
       </div>

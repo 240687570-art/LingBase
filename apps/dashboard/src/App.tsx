@@ -76,8 +76,13 @@ import {
   Users
 } from "lucide-react";
 import { FormEvent, useEffect, useMemo, useState } from "react";
+import { useNotices } from "./hooks/useNotices";
+import { usePlatformSession } from "./hooks/usePlatformSession";
+import { useUiSettings } from "./hooks/useUiSettings";
+import { navItems, userGoalCards } from "./constants/navigation";
+import { launchStatusLabel, launchCheckStatusLabel, launchApprovalStatusLabel, productionHandoffEnvGroups, productionHandoffCommands, productionFinalCheckCommands, productionHandoffSecretRules, productionEnvSecretKeys, productionEnvSafeDefaults } from "./constants/production";
 import type { Panel, NoticeTone, SmokeFilter, DemoReadinessFilter, DemoPrepFilter } from "./types";
-import { apiUrl, platformSessionStorageKey, firstRunGuideStorageKey, forgeRunHistoryStorageKey, legacyCodexRunHistoryStorageKey, forgeCodeDraftStorageKey, forgeCodePathStorageKey } from "./constants";
+import { apiUrl, forgeRunHistoryStorageKey, legacyCodexRunHistoryStorageKey, forgeCodeDraftStorageKey, forgeCodePathStorageKey } from "./constants";
 import { inferForgeStarter, displayForgeCopy, forgeChangeTypeLabel, forgeChangeStatusLabel, forgeRiskLabel, forgeApplyStatusLabel, forgeApplyCheckLabel, forgeApplyActorLabel, forgeSandboxRunStatusLabel, forgeSandboxPatchResultLabel, forgeSandboxCommandResultLabel, forgeSandboxModeLabel, forgeCapabilityStatusLabel, forgeBenchmarkLevelLabel, goalCanStartWithoutProject, storagePathInUrl, buildUploadCurl, extractAiAssistantContent } from "./utils";
 
 type DemoPrepOwnerFilter = "all" | string;
@@ -177,234 +182,7 @@ interface ProductionEnvGroupSummary extends ProductionHandoffEnvGroup {
   secretCount: number;
 }
 
-const launchStatusLabel = {
-  ready: "可上线",
-  warning: "可内测，需跟进",
-  blocked: "不建议上线"
-} satisfies Record<LaunchCheckStatus, string>;
 
-const launchCheckStatusLabel = {
-  ready: "已就绪",
-  warning: "建议修复",
-  blocked: "阻塞"
-} satisfies Record<LaunchCheckStatus, string>;
-
-const launchApprovalStatusLabel = {
-  go: "GO",
-  review: "待审批",
-  "no-go": "NO-GO"
-} satisfies Record<LaunchApprovalStatus, string>;
-
-const productionHandoffEnvGroups = [
-  {
-    title: "运行与控制面",
-    ownerRole: "运维 / 安全",
-    envKeys: [
-      "LINGBASE_ENV",
-      "LINGBASE_PUBLIC_API_URL",
-      "LINGBASE_PUBLIC_SITE_URL",
-      "DATABASE_URL",
-      "API_KEY_PEPPER",
-      "JWT_SECRET",
-      "LINGBASE_CONTROL_PLANE_TOKEN",
-      "PUBLIC_SIGNUP_ENABLED"
-    ],
-    note: "先保证生产入口、数据库、密钥哈希、会话签名和控制面保护就绪。",
-    verifyCommand: "npm run test:runtime-status"
-  },
-  {
-    title: "认证通知与限流",
-    ownerRole: "产品 / 运维",
-    envKeys: [
-      "AUTH_RETURN_TEST_TOKENS",
-      "AUTH_DELIVERY_PROVIDER",
-      "AUTH_DELIVERY_WEBHOOK_URL",
-      "AUTH_DELIVERY_WEBHOOK_SECRET",
-      "AUTH_SMTP_HOST",
-      "AUTH_SMTP_USER",
-      "AUTH_SMTP_PASSWORD",
-      "AUTH_EMAIL_FROM",
-      "REDIS_URL"
-    ],
-    note: "生产不能返回测试 token，找回密码和验证通知必须走 webhook 或 SMTP。",
-    verifyCommand: "npm run test:auth-webhook"
-  },
-  {
-    title: "短信、AI 与收款",
-    ownerRole: "服务商 / 财务 / 运维",
-    envKeys: [
-      "SMS_PROVIDER",
-      "SMS_WEBHOOK_URL",
-      "SMS_WEBHOOK_SECRET",
-      "TENCENT_CLOUD_SECRET_ID",
-      "TENCENT_CLOUD_SECRET_KEY",
-      "AI_RELAY_PROVIDER",
-      "AI_RELAY_BASE_URL",
-      "AI_RELAY_API_KEY",
-      "ALIPAY_APP_ID",
-      "ALIPAY_PRIVATE_KEY",
-      "ALIPAY_PUBLIC_KEY",
-      "WECHAT_MCH_ID",
-      "WECHAT_APP_ID",
-      "WECHAT_API_V3_KEY"
-    ],
-    note: "不在首批范围内的能力要明确关闭，避免销售和交付口径误承诺。",
-    verifyCommand: "npm run test:commercial-readiness"
-  },
-  {
-    title: "对象存储与开发工坊",
-    ownerRole: "运维 / 工程",
-    envKeys: [
-      "STORAGE_PROVIDER",
-      "S3_ENDPOINT",
-      "S3_SIGNED_URL_ENDPOINT",
-      "S3_REGION",
-      "S3_ACCESS_KEY",
-      "S3_SECRET_KEY",
-      "S3_BUCKET",
-      "FORGE_RUNNER_ENABLED",
-      "FORGE_RUNNER_REPOSITORY_ROOT",
-      "FORGE_RUNNER_WORKSPACE_ROOT",
-      "FORGE_WRITEBACK_ALLOWED_PATH_PREFIXES",
-      "FORGE_WRITEBACK_REQUIRED_COMMANDS",
-      "FORGE_WRITEBACK_REQUIRED_BRANCH"
-    ],
-    note: "文件上传要用真实对象存储，开发工坊写回只能在路径、命令和分支策略批准后开启。",
-    verifyCommand: "npm run test:commercial-readiness"
-  }
-] satisfies ProductionHandoffEnvGroup[];
-
-const productionHandoffCommands = [
-  "npm run write:production-env-handoff",
-  "npm run test:runtime-status",
-  "npm run test:redis-rate-limit",
-  "npm run test:auth-webhook",
-  "npm run test:sms-webhook",
-  "npm run test:ai-relay",
-  "npm run test:billing-checkout",
-  "npm run test:commercial-readiness",
-  "npm run check:commercial-go-live",
-  "npm run write:commercial-launch-package"
-];
-
-const productionFinalCheckCommands = [
-  "npm run write:production-env-handoff",
-  "npm run write:commercial-approval-template",
-  "npm run check:commercial-approvals",
-  "npm run check:commercial-go-live -- --env-file=commercial-approval.env",
-  "npm run write:commercial-go-live-report",
-  "npm run write:commercial-launch-package"
-];
-
-const productionHandoffSecretRules = [
-  "交接包只放变量名、占位值、负责人和验证命令。",
-  "真实数据库连接串、API Key、支付私钥、短信密钥、AI 上游密钥只进批准的密钥管理系统。",
-  "对客户交付时只共享密钥项名称、部署平台配置名或证据链接，不在聊天和文档里粘贴原值。"
-];
-
-const productionEnvSecretKeys = new Set([
-  "DATABASE_URL",
-  "API_KEY_PEPPER",
-  "JWT_SECRET",
-  "LINGBASE_CONTROL_PLANE_TOKEN",
-  "AUTH_DELIVERY_WEBHOOK_SECRET",
-  "AUTH_SMTP_PASSWORD",
-  "REDIS_URL",
-  "SMS_WEBHOOK_SECRET",
-  "TENCENT_CLOUD_SECRET_ID",
-  "TENCENT_CLOUD_SECRET_KEY",
-  "AI_RELAY_API_KEY",
-  "ALIPAY_PRIVATE_KEY",
-  "ALIPAY_PUBLIC_KEY",
-  "WECHAT_API_V3_KEY",
-  "S3_ACCESS_KEY",
-  "S3_SECRET_KEY"
-]);
-
-const productionEnvSafeDefaults = {
-  LINGBASE_ENV: "production",
-  LINGBASE_PUBLIC_API_URL: "https://api.basevora.example.com",
-  LINGBASE_PUBLIC_SITE_URL: "https://app.basevora.example.com",
-  PUBLIC_SIGNUP_ENABLED: "false",
-  AUTH_RETURN_TEST_TOKENS: "false",
-  AUTH_DELIVERY_PROVIDER: "webhook",
-  SMS_PROVIDER: "none",
-  AI_RELAY_PROVIDER: "openai-compatible",
-  STORAGE_PROVIDER: "s3",
-  FORGE_RUNNER_ENABLED: "false",
-  FORGE_WRITEBACK_ALLOWED_PATH_PREFIXES: "apps/,packages/,scripts/",
-  FORGE_WRITEBACK_REQUIRED_COMMANDS: "npm run typecheck --workspace @lingbase/dashboard && npm run test:runtime-status",
-  FORGE_WRITEBACK_REQUIRED_BRANCH: "main"
-} satisfies Record<string, string>;
-
-const navItems: Array<{ label: string; value: Panel; icon: typeof ListChecks; audience?: "internal" }> = [
-  { label: "工作台", value: "overview", icon: Layers },
-  { label: "新手教程", value: "guide", icon: BookOpen },
-  { label: "接入代码", value: "apiDocs", icon: FileCode2 },
-  { label: "AI 写页面", value: "forge", icon: TerminalSquare },
-  { label: "上线向导", value: "quickstart", icon: ListChecks },
-  { label: "项目密钥", value: "keys", icon: KeyRound },
-  { label: "业务数据", value: "database", icon: Database },
-  { label: "用户登录", value: "auth", icon: Shield },
-  { label: "文件上传", value: "storage", icon: UploadCloud },
-  { label: "数据模板", value: "ai", icon: Bot },
-  { label: "收款", value: "billing", icon: CreditCard },
-  { label: "团队", value: "teams", icon: Users },
-  { label: "客户跟进", value: "leads", icon: Inbox, audience: "internal" },
-  { label: "运营控制台", value: "control", icon: Activity, audience: "internal" },
-  { label: "设置", value: "settings", icon: Settings }
-];
-
-const userGoalCards: UserGoalCard[] = [
-  {
-    title: "让用户能注册登录",
-    outcome: "适合会员系统、小程序、客户门户。",
-    plainStep: "先创建项目和密钥，再测试邮箱、短信或密码登录。",
-    panel: "authGoal",
-    action: "做登录",
-    icon: Shield
-  },
-  {
-    title: "保存业务数据",
-    outcome: "适合会员、订单、工单、知识库。",
-    plainStep: "用中文业务模板生成表和示例数据，再交给前端调用。",
-    panel: "dataGoal",
-    action: "建数据",
-    icon: Database
-  },
-  {
-    title: "上传图片和附件",
-    outcome: "适合头像、合同、资料和工单附件。",
-    plainStep: "创建文件空间，生成上传链接，再确认文件可下载。",
-    panel: "storageGoal",
-    action: "测文件",
-    icon: UploadCloud
-  },
-  {
-    title: "接入 AI 对话",
-    outcome: "适合客服、助手、内容生成和知识问答。",
-    plainStep: "复制服务端示例，让前端不用接触模型密钥。",
-    panel: "aiGoal",
-    action: "接 AI",
-    icon: Bot
-  },
-  {
-    title: "让 AI 写业务页面",
-    outcome: "适合首屏、管理台、上传页和 AI 助手。",
-    plainStep: "先选页面类型，系统生成方案、代码骨架和验收清单。",
-    panel: "forge",
-    action: "让 AI 写",
-    icon: TerminalSquare
-  },
-  {
-    title: "开始商用收款",
-    outcome: "适合商用验证、项目定金和续费。",
-    plainStep: "确认套餐和支付通道，再生成付款链接。",
-    panel: "billingGoal",
-    action: "去收款",
-    icon: CreditCard
-  }
-];
 
 const forgeStarters: ForgeStarter[] = [
   {
@@ -523,19 +301,7 @@ const aiDecisionGates = [
 ];
 
 export function App() {
-  const [platformSession, setPlatformSession] = useState<PlatformSession | null>(() => {
-    const stored = localStorage.getItem(platformSessionStorageKey);
-    if (!stored) {
-      return null;
-    }
-
-    try {
-      return JSON.parse(stored) as PlatformSession;
-    } catch {
-      localStorage.removeItem(platformSessionStorageKey);
-      return null;
-    }
-  });
+  const { platformSession, isInternalOperator, setPlatformSession, clearPlatformSession } = usePlatformSession();
   const [platformEmail, setPlatformEmail] = useState("");
   const [platformPassword, setPlatformPassword] = useState("");
   const [signupEmail, setSignupEmail] = useState("");
@@ -543,7 +309,6 @@ export function App() {
   const [adminAccountEmail, setAdminAccountEmail] = useState("");
   const [adminAccountPassword, setAdminAccountPassword] = useState("");
   const [adminAccountPlan, setAdminAccountPlan] = useState<"free" | "paid" | "private" | "enterprise">("free");
-  const isInternalOperator = platformSession?.account.role === "admin";
   const visibleNavItems = navItems.filter((item) => item.audience !== "internal" || isInternalOperator);
   const publicClient = useMemo(
     () =>
@@ -552,10 +317,7 @@ export function App() {
         : createClient({ baseUrl: apiUrl }),
     [platformSession?.accessToken]
   );
-  const [activePanel, setActivePanel] = useState<Panel>("overview");
-  const [firstRunGuideDismissed, setFirstRunGuideDismissed] = useState(
-    () => localStorage.getItem(firstRunGuideStorageKey) === "true"
-  );
+  const { activePanel, firstRunGuideDismissed, setActivePanel, dismissFirstRunGuide } = useUiSettings();
   const [projects, setProjects] = useState<LingBaseProject[]>([]);
   const [selectedProjectId, setSelectedProjectId] = useState("");
   const [projectName, setProjectName] = useState("小程序会员系统");
@@ -642,11 +404,8 @@ export function App() {
   const [billingOrders, setBillingOrders] = useState<BillingOrder[]>([]);
   const [latestBillingCheckout, setLatestBillingCheckout] = useState<BillingCheckout | null>(null);
   const [pilotLeads, setPilotLeads] = useState<PilotLead[]>([]);
-  const [notice, setNotice] = useState("");
-  const [noticeTone, setNoticeTone] = useState<NoticeTone>("info");
+  const { notice, noticeTone, busy, showNotice, dismissNotice, runAction, setNotice, setBusy } = useNotices();
   const [diagnosticChecks, setDiagnosticChecks] = useState<DiagnosticCheck[]>([]);
-  const [busy, setBusy] = useState("");
-
   const selectedProject = projects.find((project) => project.id === selectedProjectId);
   const hasProject = Boolean(selectedProjectId);
   const hasRuntimeKey = Boolean(apiKeyInput || newApiKey?.rawKey);
@@ -654,17 +413,6 @@ export function App() {
     () => createClient({ baseUrl: apiUrl, apiKey: apiKeyInput || newApiKey?.rawKey }),
     [apiKeyInput, newApiKey]
   );
-
-  function showNotice(message: string, tone: NoticeTone = "info") {
-    setNotice(message);
-    setNoticeTone(tone);
-  }
-
-  function dismissFirstRunGuide() {
-    localStorage.setItem(firstRunGuideStorageKey, "true");
-    setFirstRunGuideDismissed(true);
-    showNotice("已收起新手引导。需要时可以从“新手教程”重新查看完整路径。", "info");
-  }
 
   function getErrorMessage(error: unknown, fallback: string) {
     if (error instanceof Error && error.message) {
@@ -680,29 +428,6 @@ export function App() {
     }
 
     return fallback;
-  }
-
-  async function runAction(options: {
-    busyMessage: string;
-    successMessage?: string;
-    errorMessage: string;
-    action: () => Promise<void>;
-  }) {
-    setBusy(options.busyMessage);
-    setNotice("");
-
-    try {
-      await options.action();
-      if (options.successMessage) {
-        showNotice(options.successMessage, "success");
-      }
-      return true;
-    } catch (error) {
-      showNotice(getErrorMessage(error, options.errorMessage), "error");
-      return false;
-    } finally {
-      setBusy("");
-    }
   }
 
   function errorSummary(error: unknown) {
@@ -1094,7 +819,6 @@ export function App() {
           email: platformEmail,
           password: platformPassword
         });
-        localStorage.setItem(platformSessionStorageKey, JSON.stringify(session));
         setPlatformSession(session);
         setPlatformPassword("");
         const platformClient = createClient({ baseUrl: apiUrl, platformToken: session.accessToken });
@@ -1127,7 +851,6 @@ export function App() {
           email: signupEmail,
           password: signupPassword
         });
-        localStorage.setItem(platformSessionStorageKey, JSON.stringify(session));
         setPlatformSession(session);
         const platformClient = createClient({ baseUrl: apiUrl, platformToken: session.accessToken });
         const nextProjects = await platformClient.listProjects();
@@ -1143,8 +866,7 @@ export function App() {
   }
 
   function handlePlatformSignOut() {
-    localStorage.removeItem(platformSessionStorageKey);
-    setPlatformSession(null);
+    clearPlatformSession();
     setProjects([]);
     setSelectedProjectId("");
     setNewApiKey(null);
@@ -1152,6 +874,11 @@ export function App() {
     setBillingOrders([]);
     setLatestBillingCheckout(null);
     showNotice("已退出平台账号。", "info");
+  }
+
+  function handleDismissFirstRunGuide() {
+    dismissFirstRunGuide();
+    showNotice("已收起新手引导。需要时可以从“新手教程”重新查看完整路径。", "info");
   }
 
   async function handleCreatePlatformAccount(event: FormEvent<HTMLFormElement>) {
@@ -2559,7 +2286,7 @@ export function App() {
             projectCount={projects.length}
             freeProjectLimit={runtimeStatus?.aiRelay.freeProjectLimit ?? 2}
             firstRunGuideDismissed={firstRunGuideDismissed}
-            onDismissFirstRunGuide={dismissFirstRunGuide}
+            onDismissFirstRunGuide={handleDismissFirstRunGuide}
             copyText={copyText}
             disabled={Boolean(busy)}
             userGoalCards={userGoalCards}
@@ -6191,7 +5918,7 @@ function ProjectSettingsPanel(props: {
         <div className="settings-note-list">
           <article>项目密钥只放服务端，不放进浏览器源码。</article>
           <article>AI 调用走 Basevora 中转，不直接暴露上游 TokenAI 密钥。</article>
-          <article>支付宝可用于首批商用交付，微信支付自动回调完成前不做公开承诺。</article>
+          <article>支付宝与微信支付可用于受控商用交付，微信回调上线前保留一次公网通知演练。</article>
           <article>涉及生产密钥、支付商户号和云账号的配置，只通过服务端或人工交接处理。</article>
         </div>
       </div>
@@ -11464,7 +11191,9 @@ const download = await lingbase.createDownloadUrl("${props.selectedProject?.id ?
               <CheckCircle2 size={18} />
               <div>
                 <strong>对象已确认</strong>
-                <span>{confirmedObject?.size ?? 0} bytes，{confirmedObject?.contentType || "file"}</span>
+                <span>{confirmedObject?.path}</span>
+                <span>{confirmedObject?.size ?? 0} bytes</span>
+                <span>{confirmedObject?.contentType || "file"}</span>
               </div>
             </div>
           ) : null}

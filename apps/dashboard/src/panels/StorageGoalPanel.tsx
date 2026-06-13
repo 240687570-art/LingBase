@@ -301,7 +301,9 @@ const download = await lingbase.createDownloadUrl("${props.selectedProject?.id ?
               <CheckCircle2 size={18} />
               <div>
                 <strong>对象已确认</strong>
-                <span>{confirmedObject?.size ?? 0} bytes，{confirmedObject?.contentType || "file"}</span>
+                <span>{confirmedObject?.path}</span>
+                <span>{confirmedObject?.size ?? 0} bytes</span>
+                <span>{confirmedObject?.contentType || "file"}</span>
               </div>
             </div>
           ) : null}

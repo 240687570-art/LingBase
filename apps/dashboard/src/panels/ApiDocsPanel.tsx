@@ -1,5 +1,7 @@
 import type { LingBaseProject, AppTable } from "@lingbase/shared";
+import { FileCode2 } from "lucide-react";
 import type { Panel } from "../types";
+import { SecondaryPageHeader } from "../components/ui/SecondaryPageHeader";
 
 function sampleValueForColumn(name: string, type: string) {
   const normalizedName = name.toLowerCase();
@@ -107,18 +109,39 @@ export function ApiDocsPanel(props: {
   ];
 
   return (
-    <section className="api-docs">
-      <div className="docs-header panel">
-        <div>
-          <p>接入代码</p>
-          <h2>复制即用的接入代码</h2>
-          <span>{props.hasRuntimeKey ? "当前项目已具备服务端凭证，可以开始接入。" : "先创建并验证项目密钥，再把下面代码放进服务端。"}</span>
-        </div>
-        <div className="overview-actions">
-          <button type="button" disabled={props.disabled} onClick={() => props.setActivePanel("keys")}>管理项目密钥</button>
-          <button type="button" className="secondary" disabled={props.disabled} onClick={() => props.setActivePanel("settings")}>项目设置</button>
-        </div>
-      </div>
+    <section className="api-docs secondary-page">
+      <SecondaryPageHeader
+        eyebrow="接入代码"
+        title="把示例代码交给服务端"
+        description="这里的代码应该放在服务端或后端函数里。先确认项目和服务端凭证，再复制数据、登录、AI 中转等片段。"
+        icon={FileCode2}
+        statusItems={[
+          {
+            label: "项目",
+            value: props.selectedProject ? "已选择" : "待选择",
+            detail: props.selectedProject?.name ?? "代码会先使用占位项目 ID",
+            tone: props.selectedProject ? "ready" : "pending"
+          },
+          {
+            label: "服务端凭证",
+            value: props.hasRuntimeKey ? "已验证" : "待验证",
+            detail: props.hasRuntimeKey ? "可以复制到服务端接入" : "先去项目密钥页验证",
+            tone: props.hasRuntimeKey ? "ready" : "pending"
+          },
+          {
+            label: "默认数据表",
+            value: props.defaultTable ? tableName : "待生成",
+            detail: props.defaultTable ? `${props.defaultTable.columns.length} 个字段` : "可先用数据模板生成",
+            tone: props.defaultTable ? "ready" : "info"
+          }
+        ]}
+        actions={
+          <>
+            <button type="button" disabled={props.disabled} onClick={() => props.setActivePanel("keys")}>管理项目密钥</button>
+            <button type="button" className="secondary" disabled={props.disabled} onClick={() => props.setActivePanel("settings")}>项目设置</button>
+          </>
+        }
+      />
 
       <div className="docs-grid">
         {snippets.map((snippet) => (

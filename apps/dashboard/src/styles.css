@@ -172,8 +172,8 @@ pre {
 .nav button.active {
   background: oklch(76% 0.13 164 / 0.16);
   color: oklch(91% 0.054 164);
-  border-left: 3px solid var(--accent);
-  padding-left: 9px;
+  border-color: oklch(82% 0.065 164 / 0.28);
+  box-shadow: inset 0 0 0 1px oklch(82% 0.065 164 / 0.16);
 }
 
 .sidebar-status {
@@ -1253,10 +1253,196 @@ button.text-button:hover:not(:disabled) {
 
 .project-overview,
 .api-docs,
+.secondary-page,
 .forge-workbench,
 .settings-layout {
   display: grid;
   gap: 14px;
+}
+
+.secondary-page-header {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+  align-items: stretch;
+  border: 1px solid oklch(83% 0.018 205);
+  background:
+    linear-gradient(135deg, oklch(99.4% 0.004 205), oklch(96.2% 0.012 198)),
+    var(--surface);
+  padding: 22px;
+  border-radius: 8px;
+  box-shadow: var(--shadow-md);
+}
+
+.secondary-page-copy {
+  display: grid;
+  align-content: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.secondary-page-copy > span {
+  width: fit-content;
+  border: 1px solid var(--line);
+  background: var(--surface-raised);
+  color: var(--accent-strong);
+  padding: 5px 8px;
+  font-size: 12px;
+  font-weight: 900;
+  border-radius: 999px;
+}
+
+.secondary-page-copy h2 {
+  max-width: 100%;
+  margin: 0;
+  color: var(--ink-strong);
+  font-size: 26px;
+  line-height: 1.18;
+}
+
+.secondary-page-copy p {
+  max-width: 66ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.secondary-page-side {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  gap: 12px;
+  align-content: start;
+  align-items: start;
+  min-width: 0;
+}
+
+.secondary-page-icon {
+  display: grid;
+  grid-row: 1 / 3;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid oklch(80% 0.06 164 / 0.32);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  border-radius: 8px;
+}
+
+.secondary-status-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.secondary-status {
+  min-width: 0;
+  border: 1px solid var(--line);
+  background: var(--surface-raised);
+  padding: 10px;
+  border-radius: 8px;
+}
+
+.secondary-status.ready {
+  border-color: oklch(77% 0.095 154);
+  background: var(--success-soft);
+}
+
+.secondary-status.pending {
+  border-color: oklch(78% 0.105 78);
+  background: var(--warning-soft);
+}
+
+.secondary-status.blocked {
+  border-color: oklch(78% 0.085 34);
+  background: var(--danger-soft);
+}
+
+.secondary-status small,
+.secondary-status strong,
+.secondary-status span {
+  display: block;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.secondary-status small {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 850;
+}
+
+.secondary-status strong {
+  margin-top: 3px;
+  color: var(--ink-strong);
+  line-height: 1.25;
+}
+
+.secondary-status span {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.secondary-page-actions {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-start;
+}
+
+.secondary-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.api-key-page .secondary-list-panel {
+  grid-column: 1 / -1;
+}
+
+.secondary-tool-panel,
+.secondary-list-panel {
+  display: grid;
+  gap: 12px;
+}
+
+.secondary-panel-copy {
+  max-width: 70ch;
+  margin: -4px 0 2px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.secondary-status-note {
+  margin: 0;
+  border: 1px solid var(--line);
+  background: var(--surface-muted);
+  color: var(--muted);
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.55;
+  border-radius: 8px;
+}
+
+.secondary-form-stack {
+  display: grid;
+  gap: 10px;
+}
+
+.secondary-form-stack label {
+  display: grid;
+  gap: 6px;
+}
+
+.secondary-form-stack label span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 850;
 }
 
 .overview-header,
@@ -11846,6 +12032,33 @@ button:disabled {
     grid-template-columns: 1fr;
   }
 
+  .secondary-page-header,
+  .secondary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .secondary-page-header {
+    padding: 18px;
+  }
+
+  .secondary-page-side {
+    grid-template-columns: 1fr;
+  }
+
+  .secondary-page-icon,
+  .secondary-page-actions {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .secondary-status-grid {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  }
+
+  .secondary-page-actions {
+    justify-content: stretch;
+  }
+
   .overview-header,
   .docs-header,
   .forge-coding-command,
@@ -11875,6 +12088,7 @@ button:disabled {
   .launch-health-priority-actions,
   .launch-final-check-actions,
   .launch-approval-actions,
+  .secondary-page-actions,
   .forge-command-actions,
   .forge-hero-actions,
   .forge-repository-actions,
@@ -11898,6 +12112,7 @@ button:disabled {
   .launch-final-check-group button,
   .launch-approval-actions button,
   .launch-approval-gate button,
+  .secondary-page-actions button,
   .launch-check-actions button,
   .forge-command-actions button,
   .forge-hero-actions button,
@@ -11951,6 +12166,7 @@ button:disabled {
 
   .overview-metrics,
   .overview-grid,
+  .secondary-grid,
   .beginner-launch,
   .beginner-launch-steps,
   .activation-coach,
@@ -12270,6 +12486,29 @@ button:disabled {
 
   .quickstart-copy h2 {
     font-size: 22px;
+  }
+
+  .secondary-page-header {
+    padding: 16px;
+  }
+
+  .secondary-page-copy h2 {
+    font-size: 24px;
+  }
+
+  .secondary-status-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .empty-state {
+    grid-template-columns: 1fr;
+    justify-items: start;
+  }
+
+  .empty-state button {
+    grid-column: auto;
+    justify-self: stretch;
+    white-space: normal;
   }
 
   .check-item strong {

@@ -61,6 +61,10 @@ function makeConfig(input: Partial<ApiConfig> = {}): ApiConfig {
     wechatPayNotifyUrl: undefined,
     wechatPayPrivateKey: undefined,
     wechatPayPrivateKeyPath: undefined,
+    wechatPayApiBaseUrl: undefined,
+    wechatPayPlatformPublicKeyId: undefined,
+    wechatPayPlatformPublicKey: undefined,
+    wechatPayPlatformPublicKeyPath: undefined,
     alipayAppId: undefined,
     alipayPrivateKey: undefined,
     alipayPublicKey: undefined,
@@ -282,10 +286,60 @@ test("runtime status reports hosted TokenAI relay posture", () => {
   assert.equal(status.aiRelay.freeProjectLimit, 2);
   assert.equal(status.platform.publicSignupEnabled, false);
   assert.equal(status.billing.alipayConfigured, true);
+  assert.equal(status.billing.wechatPayApiBaseUrlOverridden, false);
+  assert.equal(status.billing.wechatPayCallbackConfigured, false);
   assert.equal(
     status.forgeRunner.capabilityBenchmark.items.find((item) => item.id === "model-patch-generation")?.status,
     "partial"
   );
+});
+
+test("runtime status does not mark WeChat Pay ready when the private key path is unreadable", () => {
+  const status = buildRuntimeStatus(
+    makeConfig({
+      authReturnTestTokens: false,
+      authDeliveryProvider: "none",
+      wechatPayMchId: "mch",
+      wechatPayAppId: "app",
+      wechatPayApiV3Key: "api-v3-key",
+      wechatPayMerchantSerialNo: "serial",
+      wechatPayNotifyUrl: "https://example.com/wechat",
+      wechatPayPrivateKeyPath: "__missing_wechat_private_key__.pem"
+    })
+  );
+
+  assert.equal(status.billing.wechatPayConfigured, false);
+  assert.equal(status.billing.wechatPayApiBaseUrlOverridden, false);
+  assert.equal(status.billing.wechatPayCallbackConfigured, false);
+  assert.equal(
+    status.warnings.includes("WeChat Pay private key path is configured, but the file is not readable."),
+    true
+  );
+});
+
+test("runtime status reports when WeChat Pay API base URL is overridden", () => {
+  const status = buildRuntimeStatus(
+    makeConfig({
+      authReturnTestTokens: false,
+      authDeliveryProvider: "none",
+      wechatPayApiBaseUrl: "http://host.docker.internal:4305"
+    })
+  );
+
+  assert.equal(status.billing.wechatPayApiBaseUrlOverridden, true);
+});
+
+test("runtime status reports WeChat Pay callback readiness", () => {
+  const status = buildRuntimeStatus(
+    makeConfig({
+      authReturnTestTokens: false,
+      authDeliveryProvider: "none",
+      wechatPayApiV3Key: "12345678901234567890123456789012",
+      wechatPayPlatformPublicKey: "public-key"
+    })
+  );
+
+  assert.equal(status.billing.wechatPayCallbackConfigured, true);
 });
 
 test("runtime status marks Forge benchmark as preflight when isolated runner is disabled", () => {

@@ -89,6 +89,47 @@ async function waitForVisible(locator, label) {
   return locator;
 }
 
+async function waitForAnyVisible(page, candidates, label) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    for (const text of candidates) {
+      const locator = page.getByText(text);
+      if (await locator.count() > 0 && await locator.first().isVisible()) {
+        return locator.first();
+      }
+    }
+    await page.waitForTimeout(250);
+  }
+
+  throw new Error(`${label} was not visible. Expected one of: ${candidates.join(" | ")}`);
+}
+
+async function waitForBucketReady(page) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    const ready = page.getByText("文件空间已准备");
+    if (await ready.count() > 0 && await ready.first().isVisible()) {
+      return;
+    }
+
+    const bodyText = await page.locator("body").innerText({ timeout: 1000 }).catch(() => "");
+    const failureSignals = ["文件桶创建失败", "Database is unavailable", "Storage provider"];
+    const failure = failureSignals.find((signal) => bodyText.includes(signal));
+    if (failure) {
+      const excerpt = bodyText
+        .split(/\r?\n/)
+        .filter((line) => failureSignals.some((signal) => line.includes(signal)))
+        .slice(0, 3)
+        .join(" | ");
+      throw new Error(`Bucket creation did not reach ready state. UI reported: ${excerpt || failure}`);
+    }
+
+    await page.waitForTimeout(250);
+  }
+
+  throw new Error("Bucket creation did not reach ready state before timeout.");
+}
+
 async function clickUnique(locator, label) {
   await locator.waitFor({ state: "visible", timeout: timeoutMs });
   const count = await locator.count();
@@ -128,16 +169,16 @@ async function createVerifiedProject(page) {
     await clickUnique(page.getByRole("button", { name: "注册", exact: true }), "signup button");
     await waitForVisible(page.getByText("免费账号已创建，请用邮箱和密码登录。"), "signup success notice");
   } else {
-    await waitForVisible(page.getByText("注册通道正在维护"), "invite-only account notice");
+    await waitForAnyVisible(page, ["仅限已分配账号登录", "当前仅支持已分配账号登录"], "invite-only account notice");
   }
 
   await fillUnique(page.getByPlaceholder("you@example.com"), email, "login email input");
   await fillUnique(page.getByPlaceholder("密码"), password, "login password input");
   await clickUnique(page.getByRole("button", { name: "登录", exact: true }), "login button");
   await waitForVisible(page.getByText(email), "signed-in account email");
-  await waitForVisible(page.getByText("Free projects"), "free project quota label");
+  await waitForVisible(page.getByText("项目").first(), "project quota label");
 
-  await clickUnique(page.getByRole("button", { name: "开始接入", exact: true }), "quickstart nav button");
+  await clickUnique(page.getByRole("button", { name: "上线向导", exact: true }), "quickstart nav button");
   const projectNameInput = page.getByPlaceholder("例如：门店会员小程序");
   await fillUnique(projectNameInput, projectName, "project name input");
   const createProjectButton = page
@@ -211,8 +252,10 @@ async function runStorageSmoke() {
     const bucketName = `ui-smoke-${runId}`;
     const objectPath = `avatars/u-${runId}.png`;
 
-    await clickUnique(page.getByRole("button", { name: "文件存储", exact: true }), "storage nav button");
-    const storageForm = page.locator("form.stack").filter({ hasText: "Create bucket" });
+    await clickUnique(page.getByRole("button", { name: "工作台", exact: true }), "overview nav button");
+    await clickUnique(page.getByRole("button", { name: "测文件", exact: true }), "storage goal button");
+    const storageForm = page.locator("form.storage-goal-form");
+    await waitForVisible(storageForm, "storage form");
     const formCount = await storageForm.count();
     if (formCount !== 1) {
       throw new Error(`storage form expected 1 match, found ${formCount}.`);
@@ -224,12 +267,12 @@ async function runStorageSmoke() {
     await inputs.nth(0).fill(bucketName, { timeout: timeoutMs });
     await inputs.nth(1).fill(objectPath, { timeout: timeoutMs });
 
-    await clickUnique(storageForm.getByRole("button", { name: "Create bucket", exact: true }), "create bucket button");
-    await waitForVisible(page.getByText(bucketName), "created bucket row");
+    await clickUnique(storageForm.getByRole("button", { name: "创建文件空间", exact: true }), "create bucket button");
+    await waitForBucketReady(page);
 
-    await clickUnique(storageForm.getByRole("button", { name: "Upload URL", exact: true }), "upload URL button");
-    await waitForVisible(page.getByText("Upload URL created."), "upload URL success notice");
-    const uploadCommand = await page.locator("pre.prompt-output").filter({ hasText: "curl -X PUT" }).textContent();
+    await clickUnique(storageForm.getByRole("button", { name: "生成上传链接", exact: true }), "upload URL button");
+    await waitForVisible(page.getByText("上传链接已生成").first(), "upload URL success notice");
+    const uploadCommand = await page.locator("pre.storage-upload-command").filter({ hasText: "curl -X PUT" }).textContent();
     if (!uploadCommand?.includes('content-type: image/png')) {
       throw new Error(`Upload curl does not include the required content-type header: ${uploadCommand}`);
     }
@@ -246,17 +289,16 @@ async function runStorageSmoke() {
       throw new Error(`Signed upload URL returned ${uploadResponse.status}.`);
     }
 
-    await clickUnique(storageForm.getByRole("button", { name: "Confirm", exact: true }), "confirm upload button");
-    await waitForVisible(page.getByText("Upload confirmed."), "upload confirmed notice");
+    await clickUnique(storageForm.getByRole("button", { name: "确认上传", exact: true }), "confirm upload button");
+    await waitForVisible(page.getByText("文件已确认").first(), "upload confirmed notice");
     await waitForVisible(page.getByText(objectPath, { exact: true }), "confirmed object row");
     await waitForVisible(page.getByText(`${uploadBytes.length} bytes`, { exact: true }), "confirmed object size");
 
-    await clickUnique(storageForm.getByRole("button", { name: "Download URL", exact: true }), "download URL button");
-    await waitForVisible(page.getByText("Download URL created."), "download URL success notice");
+    await clickUnique(storageForm.getByRole("button", { name: "生成下载链接", exact: true }), "download URL button");
+    await waitForVisible(page.getByText("下载链接已生成").first(), "download URL success notice");
     const downloadUrlText = await page
-      .locator("pre.prompt-output")
+      .locator("pre.storage-download-output")
       .filter({ hasText: "http" })
-      .filter({ hasNotText: "curl -X PUT" })
       .textContent();
     const downloadUrl = extractFirstUrl(downloadUrlText ?? "", "download URL output");
     const downloadResponse = await fetch(downloadUrl);
@@ -268,7 +310,7 @@ async function runStorageSmoke() {
       throw new Error(`Downloaded object length ${downloaded.length} did not match uploaded length ${uploadBytes.length}.`);
     }
 
-    await clickUnique(page.getByRole("button", { name: "Copy download URL", exact: true }), "copy download URL button");
+    await clickUnique(page.getByRole("button", { name: "复制链接", exact: true }), "copy download URL button");
     await waitForVisible(page.getByText("已复制到剪贴板。"), "download copy success notice");
     const copied = await page.evaluate(() => window.__basevoraCopiedTexts.at(-1) ?? "");
     if (!copied.includes(downloadUrl)) {

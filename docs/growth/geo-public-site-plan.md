@@ -54,7 +54,7 @@ Not allowed:
 
 - Fully open self-serve SaaS.
 - Enterprise SLA.
-- Automatic WeChat Pay callback completion.
+- Public WeChat Pay callback completion before the live public-HTTPS callback drill passes.
 - Unlimited free usage.
 
 ## Conversion Path

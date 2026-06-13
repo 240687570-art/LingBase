@@ -2,6 +2,7 @@ import cors from "@fastify/cors";
 import swagger from "@fastify/swagger";
 import swaggerUi from "@fastify/swagger-ui";
 import Fastify from "fastify";
+import { PassThrough } from "node:stream";
 import { createClient } from "redis";
 import { loadConfig, validateProductionConfig } from "./config.js";
 import { createDbPool, ensureControlPlaneSchema } from "./db.js";
@@ -47,6 +48,22 @@ if (redisClient) {
 
 await app.register(cors, {
   origin: true
+});
+
+app.addHook("preParsing", async (request, _reply, payload) => {
+  const passthrough = new PassThrough();
+  (passthrough as PassThrough & { receivedEncodedLength?: number }).receivedEncodedLength = (
+    payload as typeof payload & { receivedEncodedLength?: number }
+  ).receivedEncodedLength;
+  const chunks: Buffer[] = [];
+  payload.on("data", (chunk: Buffer | string) => {
+    chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+  });
+  payload.on("end", () => {
+    (request as typeof request & { rawBody?: string }).rawBody = Buffer.concat(chunks).toString("utf8");
+  });
+  payload.pipe(passthrough);
+  return passthrough;
 });
 
 // 注册 Swagger

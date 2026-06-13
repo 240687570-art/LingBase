@@ -79,6 +79,7 @@ export function BillingPanel(props: {
 }) {
   const alipayReady = Boolean(props.runtimeStatus?.billing.alipayConfigured);
   const wechatReady = Boolean(props.runtimeStatus?.billing.wechatPayConfigured);
+  const wechatCallbackReady = Boolean(props.runtimeStatus?.billing.wechatPayCallbackConfigured);
   const pilotScopeTemplate = [
     "Basevora 30 天商用交付范围",
     "",
@@ -158,6 +159,9 @@ export function BillingPanel(props: {
         <div className="billing-status-row">
           <span className={alipayReady ? "status-pill ready" : "status-pill"}>支付宝 {alipayReady ? "可用" : "未配置"}</span>
           <span className={wechatReady ? "status-pill ready" : "status-pill pending"}>微信支付 {wechatReady ? "可用" : "待启用"}</span>
+          <span className={wechatCallbackReady ? "status-pill ready" : "status-pill pending"}>
+            微信回调 {wechatCallbackReady ? "已启用" : "待验收"}
+          </span>
           <span className={props.isSignedIn ? "status-pill ready" : "status-pill pending"}>
             平台账号 {props.isSignedIn ? "已登录" : "待登录"}
           </span>

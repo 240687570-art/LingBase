@@ -95,7 +95,7 @@ Commercial validation is successful if at least 3 are true:
 ## Risks To Avoid
 
 - Do not sell unlimited custom development inside the 30-day package.
-- Do not promise WeChat Pay automatic callback before it is implemented.
+- Do not promise public WeChat Pay callback completion before the live public-HTTPS callback drill passes.
 - Do not open public signup for unknown users.
 - Do not give production secrets to customer-side browser code.
 - Do not accept vague customers without a real project owner.

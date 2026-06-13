@@ -473,6 +473,8 @@ export interface RuntimeStatusResponse {
     };
     billing: {
         wechatPayConfigured: boolean;
+        wechatPayApiBaseUrlOverridden: boolean;
+        wechatPayCallbackConfigured: boolean;
         alipayConfigured: boolean;
     };
     rateLimit: {

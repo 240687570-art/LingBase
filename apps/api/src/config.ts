@@ -63,6 +63,10 @@ export interface ApiConfig {
   wechatPayNotifyUrl?: string;
   wechatPayPrivateKey?: string;
   wechatPayPrivateKeyPath?: string;
+  wechatPayApiBaseUrl?: string;
+  wechatPayPlatformPublicKeyId?: string;
+  wechatPayPlatformPublicKey?: string;
+  wechatPayPlatformPublicKeyPath?: string;
   alipayAppId?: string;
   alipayPrivateKey?: string;
   alipayPublicKey?: string;
@@ -164,6 +168,11 @@ function parseCsvList(value: string | undefined, fallback: string[]): string[] {
     .filter(Boolean);
 }
 
+function parseOptionalString(value: string | undefined): string | undefined {
+  const trimmed = value?.trim();
+  return trimmed ? trimmed : undefined;
+}
+
 export function loadConfig(): ApiConfig {
   const s3ForcePathStyle = (process.env.S3_FORCE_PATH_STYLE ?? "true") === "true";
   const storageProvider = parseStorageProvider(process.env.STORAGE_PROVIDER);
@@ -253,6 +262,10 @@ export function loadConfig(): ApiConfig {
     wechatPayNotifyUrl: process.env.WECHAT_NOTIFY_URL,
     wechatPayPrivateKey: process.env.WECHAT_PAY_PRIVATE_KEY,
     wechatPayPrivateKeyPath: process.env.WECHAT_PAY_PRIVATE_KEY_PATH,
+    wechatPayApiBaseUrl: parseOptionalString(process.env.WECHAT_PAY_API_BASE_URL),
+    wechatPayPlatformPublicKeyId: process.env.WECHAT_PLATFORM_PUBLIC_KEY_ID,
+    wechatPayPlatformPublicKey: process.env.WECHAT_PLATFORM_PUBLIC_KEY,
+    wechatPayPlatformPublicKeyPath: process.env.WECHAT_PLATFORM_PUBLIC_KEY_PATH,
     alipayAppId: process.env.ALIPAY_APP_ID,
     alipayPrivateKey: process.env.ALIPAY_PRIVATE_KEY,
     alipayPublicKey: process.env.ALIPAY_PUBLIC_KEY,

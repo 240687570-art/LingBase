@@ -88,6 +88,21 @@ async function waitForVisible(locator, label) {
   return locator;
 }
 
+async function waitForAnyVisible(page, candidates, label) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    for (const text of candidates) {
+      const locator = page.getByText(text);
+      if (await locator.count() > 0 && await locator.first().isVisible()) {
+        return locator.first();
+      }
+    }
+    await page.waitForTimeout(250);
+  }
+
+  throw new Error(`${label} was not visible. Expected one of: ${candidates.join(" | ")}`);
+}
+
 async function clickUnique(locator, label) {
   await locator.waitFor({ state: "visible", timeout: timeoutMs });
   const count = await locator.count();
@@ -171,16 +186,16 @@ async function runOnboardingSmoke() {
       await clickUnique(page.getByRole("button", { name: "注册", exact: true }), "signup button");
       await waitForVisible(page.getByText("免费账号已创建，请用邮箱和密码登录。"), "signup success notice");
     } else {
-      await waitForVisible(page.getByText("注册通道正在维护"), "invite-only account notice");
+      await waitForAnyVisible(page, ["仅限已分配账号登录", "当前仅支持已分配账号登录"], "invite-only account notice");
     }
 
     await fillUnique(page.getByPlaceholder("you@example.com"), email, "login email input");
     await fillUnique(page.getByPlaceholder("密码"), password, "login password input");
     await clickUnique(page.getByRole("button", { name: "登录", exact: true }), "login button");
     await waitForVisible(page.getByText(email), "signed-in account email");
-    await waitForVisible(page.getByText("Free projects"), "free project quota label");
+    await waitForVisible(page.getByText("项目").first(), "project quota label");
 
-    await clickUnique(page.getByRole("button", { name: "开始接入", exact: true }), "quickstart nav button");
+    await clickUnique(page.getByRole("button", { name: "上线向导", exact: true }), "quickstart nav button");
     const projectNameInput = page.getByPlaceholder("例如：门店会员小程序");
     await fillUnique(projectNameInput, projectName, "project name input");
     const createProjectButton = page
@@ -193,13 +208,14 @@ async function runOnboardingSmoke() {
     await clickUnique(page.getByRole("button", { name: "验证密钥", exact: true }), "verify API key button");
     await waitForVisible(page.getByText("API 密钥已通过当前项目验证。").first(), "API key verified notice");
 
-    await clickUnique(page.getByRole("button", { name: "AI 建表", exact: true }), "AI table nav button");
-    await clickUnique(page.getByRole("button", { name: "创建模板表", exact: true }), "template table create button");
+    await clickUnique(page.getByRole("button", { name: "工作台", exact: true }), "overview nav button");
+    await clickUnique(page.getByRole("button", { name: "建数据", exact: true }), "data goal button");
+    await clickUnique(page.locator("button.data-create-template"), "template table create button");
     await waitForVisible(page.getByText("模板表和示例数据已准备好"), "template table success notice");
     await waitForVisible(page.getByText("app_members").first(), "app_members table label");
     await waitForVisible(page.getByText("13800000001"), "member seed row");
 
-    await clickUnique(page.getByRole("button", { name: "API 文档", exact: true }), "API docs nav button");
+    await clickUnique(page.getByRole("button", { name: "接入代码", exact: true }), "API docs nav button");
     const queryCard = page.locator(".docs-grid article").filter({ hasText: "查询数据" });
     await clickUnique(queryCard.getByRole("button", { name: "复制", exact: true }), "database query copy button");
     await waitForVisible(page.getByText("已复制到剪贴板。"), "copy success notice");

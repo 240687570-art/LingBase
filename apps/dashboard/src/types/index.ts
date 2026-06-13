@@ -28,7 +28,7 @@ export type Panel =
   | "control"
   | "settings";
 
-export type NoticeTone = "info" | "error" | "success";
+export type NoticeTone = "info" | "success" | "error" | "warning";
 
 export type SmokeFilter = "all" | "passed" | "skipped" | "failed" | "blocked";
 

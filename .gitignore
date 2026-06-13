@@ -14,6 +14,7 @@ npm-debug.log*
 .private/
 .agents/
 outputs/
+.playwright-cli/
 .playwright-mcp/
 pnpm-lock.yaml
 yarn.lock

@@ -27,6 +27,7 @@
     "test:sms-webhook": "node scripts/sms-webhook-smoke.mjs",
     "test:ai-relay": "node scripts/ai-relay-smoke.mjs",
     "test:billing-checkout": "node scripts/billing-checkout-smoke.mjs",
+    "test:wechat-pay-checkout": "node scripts/wechat-pay-checkout-smoke.mjs",
     "test:template-preview": "node scripts/template-row-preview-smoke.mjs",
     "test:onboarding-browser": "node scripts/dashboard-onboarding-browser-smoke.mjs",
     "test:storage-browser": "node scripts/dashboard-storage-browser-smoke.mjs",

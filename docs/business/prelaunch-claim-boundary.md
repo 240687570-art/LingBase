@@ -15,7 +15,7 @@ Status: current for controlled commercial testing.
 - Do not claim open public self-serve launch.
 - Do not claim public registration.
 - Do not claim a free hosted plan is available.
-- Do not claim WeChat Pay automatic callback completion until encrypted callback handling is finished and verified.
+- Do not claim public WeChat Pay callback completion until one live public-HTTPS callback drill has passed.
 - Do not claim enterprise SLA.
 - Do not claim ICP-ready primary-domain launch until the final domain and备案 path are complete.
 - Do not claim multi-tenant abuse prevention is complete beyond the current rate limits and quota guardrails.

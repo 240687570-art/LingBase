@@ -1,7 +1,11 @@
-import { createSign, createVerify, randomUUID } from "node:crypto";
+import { createDecipheriv, createSign, createVerify, randomUUID, timingSafeEqual } from "node:crypto";
+import { existsSync, statSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import type { BillingPackage } from "@lingbase/shared";
 import type { ApiConfig } from "./config.js";
+
+const defaultWechatPayApiBaseUrl = "https://api.mch.weixin.qq.com";
+const wechatPayTimestampToleranceSeconds = 5 * 60;
 
 export const billingPackages: BillingPackage[] = [
   {
@@ -35,10 +39,31 @@ export function isWechatPayConfigured(config: ApiConfig): boolean {
   return Boolean(
     config.wechatPayMchId &&
       config.wechatPayAppId &&
+      config.wechatPayApiV3Key &&
       config.wechatPayMerchantSerialNo &&
       config.wechatPayNotifyUrl &&
-      (config.wechatPayPrivateKey || config.wechatPayPrivateKeyPath)
+      hasWechatPayPrivateKey(config)
   );
+}
+
+export function getWechatPayConfigurationWarning(config: ApiConfig): string | undefined {
+  if (config.wechatPayPrivateKeyPath && !config.wechatPayPrivateKey && !isReadableFile(config.wechatPayPrivateKeyPath)) {
+    return "WeChat Pay private key path is configured, but the file is not readable.";
+  }
+
+  if (
+    config.wechatPayPlatformPublicKeyPath &&
+    !config.wechatPayPlatformPublicKey &&
+    !isReadableFile(config.wechatPayPlatformPublicKeyPath)
+  ) {
+    return "WeChat Pay platform public key path is configured, but the file is not readable.";
+  }
+
+  return undefined;
+}
+
+export function isWechatPayCallbackConfigured(config: ApiConfig): boolean {
+  return Boolean(config.wechatPayApiV3Key && hasWechatPayPlatformPublicKey(config));
 }
 
 export function isAlipayConfigured(config: ApiConfig): boolean {
@@ -76,7 +101,8 @@ export async function createWechatNativeOrder(
     }
   });
   const path = "/v3/pay/transactions/native";
-  const endpoint = `https://api.mch.weixin.qq.com${path}`;
+  const apiBaseUrl = config.wechatPayApiBaseUrl ?? defaultWechatPayApiBaseUrl;
+  const endpoint = `${apiBaseUrl.replace(/\/$/, "")}${path}`;
   const timestamp = Math.floor(Date.now() / 1000).toString();
   const nonce = randomUUID().replaceAll("-", "");
   const privateKey = await loadWechatPrivateKey(config);
@@ -181,6 +207,83 @@ export function verifyAlipayNotification(config: ApiConfig, params: Record<strin
   }
 }
 
+export async function parseWechatPayNotification(
+  config: ApiConfig,
+  input: {
+    bodyText: string;
+    headers: {
+      timestamp?: string | string[];
+      nonce?: string | string[];
+      signature?: string | string[];
+      serial?: string | string[];
+    };
+  }
+): Promise<{ outTradeNo: string; transactionId?: string; tradeState?: string }> {
+  if (!isWechatPayCallbackConfigured(config)) {
+    throw new Error("WeChat Pay callback verification is not configured.");
+  }
+
+  const timestamp = firstHeaderValue(input.headers.timestamp);
+  const nonce = firstHeaderValue(input.headers.nonce);
+  const signature = firstHeaderValue(input.headers.signature);
+  const serial = firstHeaderValue(input.headers.serial);
+  if (!timestamp || !nonce || !signature) {
+    throw new Error("WeChat Pay notification signature headers are incomplete.");
+  }
+
+  if (config.wechatPayPlatformPublicKeyId && serial && serial !== config.wechatPayPlatformPublicKeyId) {
+    throw new Error("WeChat Pay notification public key id does not match the configured key.");
+  }
+
+  if (!isWechatTimestampFresh(timestamp)) {
+    throw new Error("WeChat Pay notification timestamp is outside the accepted tolerance.");
+  }
+
+  const platformPublicKey = await loadWechatPlatformPublicKey(config);
+  if (!verifyWechatNotificationSignature({ bodyText: input.bodyText, nonce, platformPublicKey, signature, timestamp })) {
+    throw new Error("WeChat Pay notification signature is invalid.");
+  }
+
+  const payload = safeJson(input.bodyText) as { resource?: unknown } | undefined;
+  const resource = payload?.resource as
+    | {
+        associated_data?: unknown;
+        ciphertext?: unknown;
+        nonce?: unknown;
+      }
+    | undefined;
+  if (
+    !resource ||
+    typeof resource.ciphertext !== "string" ||
+    typeof resource.nonce !== "string"
+  ) {
+    throw new Error("WeChat Pay notification resource is invalid.");
+  }
+
+  const decrypted = decryptWechatResource({
+    apiV3Key: config.wechatPayApiV3Key!,
+    associatedData: typeof resource.associated_data === "string" ? resource.associated_data : "",
+    ciphertext: resource.ciphertext,
+    nonce: resource.nonce
+  });
+  const transaction = safeJson(decrypted) as
+    | {
+        out_trade_no?: unknown;
+        transaction_id?: unknown;
+        trade_state?: unknown;
+      }
+    | undefined;
+  if (!transaction || typeof transaction.out_trade_no !== "string" || !transaction.out_trade_no) {
+    throw new Error("WeChat Pay notification transaction is missing out_trade_no.");
+  }
+
+  return {
+    outTradeNo: transaction.out_trade_no,
+    ...(typeof transaction.transaction_id === "string" ? { transactionId: transaction.transaction_id } : {}),
+    ...(typeof transaction.trade_state === "string" ? { tradeState: transaction.trade_state } : {})
+  };
+}
+
 function signWechatRequest(input: {
   method: "POST";
   path: string;
@@ -200,6 +303,52 @@ function signRsaSha256(content: string, privateKey: string): string {
   return signer.sign(privateKey, "base64");
 }
 
+function verifyWechatNotificationSignature(input: {
+  bodyText: string;
+  nonce: string;
+  platformPublicKey: string;
+  signature: string;
+  timestamp: string;
+}): boolean {
+  const message = `${input.timestamp}\n${input.nonce}\n${input.bodyText}\n`;
+  const verifier = createVerify("RSA-SHA256");
+  verifier.update(message);
+  verifier.end();
+
+  try {
+    return verifier.verify(normalizeRsaPublicKey(input.platformPublicKey), input.signature, "base64");
+  } catch {
+    return false;
+  }
+}
+
+function decryptWechatResource(input: {
+  apiV3Key: string;
+  associatedData: string;
+  ciphertext: string;
+  nonce: string;
+}): string {
+  const key = Buffer.from(input.apiV3Key, "utf8");
+  if (key.length !== 32) {
+    throw new Error("WeChat Pay API v3 key must be 32 bytes.");
+  }
+
+  const payload = Buffer.from(input.ciphertext, "base64");
+  if (payload.length <= 16) {
+    throw new Error("WeChat Pay notification ciphertext is too short.");
+  }
+
+  const encrypted = payload.subarray(0, payload.length - 16);
+  const authTag = payload.subarray(payload.length - 16);
+  const decipher = createDecipheriv("aes-256-gcm", key, Buffer.from(input.nonce, "utf8"));
+  if (input.associatedData) {
+    decipher.setAAD(Buffer.from(input.associatedData, "utf8"));
+  }
+  decipher.setAuthTag(authTag);
+
+  return Buffer.concat([decipher.update(encrypted), decipher.final()]).toString("utf8");
+}
+
 async function loadWechatPrivateKey(config: ApiConfig): Promise<string> {
   if (config.wechatPayPrivateKey) {
     return normalizeRsaPrivateKey(config.wechatPayPrivateKey);
@@ -210,6 +359,50 @@ async function loadWechatPrivateKey(config: ApiConfig): Promise<string> {
   }
 
   return readFile(config.wechatPayPrivateKeyPath, "utf8");
+}
+
+async function loadWechatPlatformPublicKey(config: ApiConfig): Promise<string> {
+  if (config.wechatPayPlatformPublicKey) {
+    return normalizeRsaPublicKey(config.wechatPayPlatformPublicKey);
+  }
+
+  if (!config.wechatPayPlatformPublicKeyPath) {
+    throw new Error("WeChat Pay platform public key is missing.");
+  }
+
+  return readFile(config.wechatPayPlatformPublicKeyPath, "utf8");
+}
+
+function hasWechatPayPrivateKey(config: ApiConfig): boolean {
+  if (config.wechatPayPrivateKey) {
+    return true;
+  }
+
+  if (!config.wechatPayPrivateKeyPath) {
+    return false;
+  }
+
+  return isReadableFile(config.wechatPayPrivateKeyPath);
+}
+
+function hasWechatPayPlatformPublicKey(config: ApiConfig): boolean {
+  if (config.wechatPayPlatformPublicKey) {
+    return true;
+  }
+
+  if (!config.wechatPayPlatformPublicKeyPath) {
+    return false;
+  }
+
+  return isReadableFile(config.wechatPayPlatformPublicKeyPath);
+}
+
+function isReadableFile(path: string): boolean {
+  try {
+    return existsSync(path) && statSync(path).isFile();
+  } catch {
+    return false;
+  }
 }
 
 function normalizeRsaPrivateKey(value: string): string {
@@ -228,6 +421,39 @@ function normalizeRsaPublicKey(value: string): string {
 
   const body = value.match(/.{1,64}/g)?.join("\n") ?? value;
   return `-----BEGIN PUBLIC KEY-----\n${body}\n-----END PUBLIC KEY-----`;
+}
+
+function firstHeaderValue(value: string | string[] | undefined): string | undefined {
+  if (Array.isArray(value)) {
+    return value[0];
+  }
+
+  return value;
+}
+
+function isWechatTimestampFresh(value: string): boolean {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) {
+    return false;
+  }
+
+  const nowSeconds = Math.floor(Date.now() / 1000);
+  const delta = Math.abs(nowSeconds - parsed);
+  if (delta > wechatPayTimestampToleranceSeconds) {
+    return false;
+  }
+
+  return timingSafeStringEqual(String(Math.trunc(parsed)), value);
+}
+
+function timingSafeStringEqual(left: string, right: string): boolean {
+  const leftBuffer = Buffer.from(left);
+  const rightBuffer = Buffer.from(right);
+  if (leftBuffer.length !== rightBuffer.length) {
+    return false;
+  }
+
+  return timingSafeEqual(leftBuffer, rightBuffer);
 }
 
 function buildAlipaySignContent(params: Record<string, string>): string {

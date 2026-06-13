@@ -4,6 +4,12 @@ import {
   defaultForgeWritebackRequiredCommands,
   type ApiConfig
 } from "./config.js";
+import {
+  getWechatPayConfigurationWarning,
+  isAlipayConfigured,
+  isWechatPayCallbackConfigured,
+  isWechatPayConfigured
+} from "./payment-provider.js";
 
 export function buildRuntimeStatus(config: ApiConfig): RuntimeStatusResponse {
   const warnings: string[] = [];
@@ -42,6 +48,11 @@ export function buildRuntimeStatus(config: ApiConfig): RuntimeStatusResponse {
 
   if (!config.forgeRunnerEnabled) {
     warnings.push("Forge isolated runner is disabled; patch execution is limited to preflight sandbox reports.");
+  }
+
+  const wechatPayWarning = getWechatPayConfigurationWarning(config);
+  if (wechatPayWarning) {
+    warnings.push(wechatPayWarning);
   }
 
   const allowedPathPrefixes = config.forgeWritebackAllowedPathPrefixes ?? defaultForgeWritebackAllowedPathPrefixes;
@@ -95,6 +106,8 @@ export function buildRuntimeStatus(config: ApiConfig): RuntimeStatusResponse {
     },
     billing: {
       wechatPayConfigured: isWechatPayConfigured(config),
+      wechatPayApiBaseUrlOverridden: Boolean(config.wechatPayApiBaseUrl),
+      wechatPayCallbackConfigured: isWechatPayCallbackConfigured(config),
       alipayConfigured: isAlipayConfigured(config)
     },
     rateLimit: {
@@ -242,26 +255,6 @@ function buildForgeCapabilityBenchmark(
     nextMilestone,
     items
   };
-}
-
-function isWechatPayConfigured(config: ApiConfig): boolean {
-  return Boolean(
-    config.wechatPayMchId &&
-      config.wechatPayAppId &&
-      config.wechatPayMerchantSerialNo &&
-      config.wechatPayNotifyUrl &&
-      (config.wechatPayPrivateKey || config.wechatPayPrivateKeyPath)
-  );
-}
-
-function isAlipayConfigured(config: ApiConfig): boolean {
-  return Boolean(
-    config.alipayAppId &&
-      config.alipayPrivateKey &&
-      config.alipayPublicKey &&
-      config.alipayNotifyUrl &&
-      config.alipayReturnUrl
-  );
 }
 
 function isTencentSmsConfigured(config: ApiConfig): boolean {
