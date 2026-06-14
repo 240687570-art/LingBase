@@ -1,4 +1,4 @@
-import { buildSchemaPrompt } from "@lingbase/ai-engine";
+﻿import { buildSchemaPrompt } from "@lingbase/ai-engine";
 import { randomUUID } from "node:crypto";
 import type { FastifyBaseLogger, FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import nodemailer from "nodemailer";
@@ -68,9 +68,7 @@ export async function registerRoutes(
   redisClient?: ConstructorParameters<typeof RedisSlidingWindowRateLimiter>[0],
   smsProvider?: SmsProvider
 ): Promise<void> {
-  const forgeRunHistory: ForgeRun[] = [];
-  const forgeSandboxHistory: ForgeSandboxRun[] = [];
-  const forgeSandboxApplyHistory: ForgeSandboxApplyResult[] = [];
+
   const authEmailLimiter =
     redisClient && config.redisUrl
       ? new RedisSlidingWindowRateLimiter(
@@ -232,12 +230,7 @@ export async function registerRoutes(
   }
 
   async function findForgeRun(runId: string): Promise<ForgeRun | undefined> {
-    const persistedRun = await getPersistedForgeRun(runId);
-    if (persistedRun) {
-      return persistedRun;
-    }
-
-    return forgeRunHistory.find((run) => run.id === runId);
+    return getPersistedForgeRun(runId);
   }
 
   async function persistForgeSandboxRun(sandboxRun: ForgeSandboxRun): Promise<void> {
@@ -261,15 +254,8 @@ export async function registerRoutes(
   }
 
   async function findForgeSandboxRun(runId: string, sandboxRunId: string): Promise<ForgeSandboxRun | undefined> {
-    const persistedRuns = await listPersistedForgeSandboxRuns(runId, 20);
-    const persistedRun = persistedRuns?.find((sandboxRun) => sandboxRun.id === sandboxRunId);
-    if (persistedRun) {
-      return persistedRun;
-    }
-
-    return forgeSandboxHistory.find(
-      (sandboxRun) => sandboxRun.forgeRunId === runId && sandboxRun.id === sandboxRunId
-    );
+    const persistedRuns = await listPersistedForgeSandboxRuns(runId, 100);
+    return persistedRuns?.find((sandboxRun) => sandboxRun.id === sandboxRunId);
   }
 
   async function persistForgeSandboxApplyRun(applyResult: ForgeSandboxApplyResult): Promise<void> {
@@ -296,20 +282,9 @@ export async function registerRoutes(
     }
   }
 
-  function rememberForgeSandboxApplyRun(applyResult: ForgeSandboxApplyResult): void {
-    forgeSandboxApplyHistory.unshift(applyResult);
-    forgeSandboxApplyHistory.splice(50);
-  }
 
-  function listMemoryForgeSandboxApplyRuns(
-    runId: string,
-    sandboxRunId: string,
-    limit: number
-  ): ForgeSandboxApplyResult[] {
-    return forgeSandboxApplyHistory
-      .filter((applyRun) => applyRun.forgeRunId === runId && applyRun.sandboxRunId === sandboxRunId)
-      .slice(0, limit);
-  }
+
+
 
   function safeLimit(value: string | undefined, fallback: number, max: number): number {
     const requestedLimit = Number(value ?? fallback);
@@ -353,7 +328,7 @@ export async function registerRoutes(
       return { data: persistedHistory };
     }
 
-    return { data: forgeRunHistory.slice(0, limit).map(summarizeForgeRun) };
+    return { data: [] };
   });
 
   app.get<{ Params: { runId: string } }>("/v0/codex/runs/:runId", async (request, reply) => {
@@ -381,11 +356,7 @@ export async function registerRoutes(
       return { data: persistedRuns };
     }
 
-    return {
-      data: forgeSandboxHistory
-        .filter((sandboxRun) => sandboxRun.forgeRunId === request.params.runId)
-        .slice(0, limit)
-    };
+    return { data: [] };
   });
 
   app.post<{ Params: { runId: string } }>("/v0/codex/runs/:runId/sandbox-runs", async (request, reply) => {
@@ -395,8 +366,6 @@ export async function registerRoutes(
     }
 
     const sandboxRun = createForgeSandboxRun(run);
-    forgeSandboxHistory.unshift(sandboxRun);
-    forgeSandboxHistory.splice(50);
     await persistForgeSandboxRun(sandboxRun);
     return { data: sandboxRun };
   });
@@ -420,8 +389,6 @@ export async function registerRoutes(
       workspaceRoot: config.forgeRunnerWorkspaceRoot,
       maxCommandTimeoutSeconds: config.forgeRunnerMaxCommandTimeoutSeconds
     });
-    forgeSandboxHistory.unshift(sandboxRun);
-    forgeSandboxHistory.splice(50);
     await persistForgeSandboxRun(sandboxRun);
     return { data: sandboxRun };
   });
@@ -450,7 +417,7 @@ export async function registerRoutes(
       return { data: persistedRuns };
     }
 
-    return { data: listMemoryForgeSandboxApplyRuns(request.params.runId, request.params.sandboxRunId, limit) };
+    return { data: [] };
   });
 
   app.post<{ Params: { runId: string; sandboxRunId: string } }>(
@@ -483,8 +450,7 @@ export async function registerRoutes(
         requiredBranch: config.forgeWritebackRequiredBranch,
         actor
       });
-      rememberForgeSandboxApplyRun(result);
-      await persistForgeSandboxApplyRun(result);
+        await persistForgeSandboxApplyRun(result);
       return { data: result };
     }
   );
@@ -492,8 +458,6 @@ export async function registerRoutes(
   app.post<{ Body: CreateForgeRunInput }>("/v0/codex/runs", async (request, reply) => {
     try {
       const run = await createForgeRun(request.body ?? { objective: "" });
-      forgeRunHistory.unshift(run);
-      forgeRunHistory.splice(50);
       await persistForgeRun(run);
       return { data: run };
     } catch (error) {
@@ -511,7 +475,7 @@ export async function registerRoutes(
       return { data: persistedHistory };
     }
 
-    return { data: forgeRunHistory.slice(0, limit).map(summarizeForgeRun) };
+    return { data: [] };
   });
 
   app.get<{ Params: { runId: string } }>("/v0/forge/runs/:runId", async (request, reply) => {
@@ -539,11 +503,7 @@ export async function registerRoutes(
       return { data: persistedRuns };
     }
 
-    return {
-      data: forgeSandboxHistory
-        .filter((sandboxRun) => sandboxRun.forgeRunId === request.params.runId)
-        .slice(0, limit)
-    };
+    return { data: [] };
   });
 
   app.post<{ Params: { runId: string } }>("/v0/forge/runs/:runId/sandbox-runs", async (request, reply) => {
@@ -553,8 +513,6 @@ export async function registerRoutes(
     }
 
     const sandboxRun = createForgeSandboxRun(run);
-    forgeSandboxHistory.unshift(sandboxRun);
-    forgeSandboxHistory.splice(50);
     await persistForgeSandboxRun(sandboxRun);
     return { data: sandboxRun };
   });
@@ -578,8 +536,6 @@ export async function registerRoutes(
       workspaceRoot: config.forgeRunnerWorkspaceRoot,
       maxCommandTimeoutSeconds: config.forgeRunnerMaxCommandTimeoutSeconds
     });
-    forgeSandboxHistory.unshift(sandboxRun);
-    forgeSandboxHistory.splice(50);
     await persistForgeSandboxRun(sandboxRun);
     return { data: sandboxRun };
   });
@@ -608,7 +564,7 @@ export async function registerRoutes(
       return { data: persistedRuns };
     }
 
-    return { data: listMemoryForgeSandboxApplyRuns(request.params.runId, request.params.sandboxRunId, limit) };
+    return { data: [] };
   });
 
   app.post<{ Params: { runId: string; sandboxRunId: string } }>(
@@ -641,8 +597,7 @@ export async function registerRoutes(
         requiredBranch: config.forgeWritebackRequiredBranch,
         actor
       });
-      rememberForgeSandboxApplyRun(result);
-      await persistForgeSandboxApplyRun(result);
+        await persistForgeSandboxApplyRun(result);
       return { data: result };
     }
   );
@@ -650,8 +605,6 @@ export async function registerRoutes(
   app.post<{ Body: CreateForgeRunInput }>("/v0/forge/runs", async (request, reply) => {
     try {
       const run = await createForgeRun(request.body ?? { objective: "" });
-      forgeRunHistory.unshift(run);
-      forgeRunHistory.splice(50);
       await persistForgeRun(run);
       return { data: run };
     } catch (error) {
@@ -789,7 +742,7 @@ export async function registerRoutes(
       return reply
         .code(429)
         .header("retry-after", Math.ceil((signupLimit.resetAt.getTime() - Date.now()) / 1000))
-        .send({ error: "注册请求过于频繁，请稍后再试。" });
+        .send({ error: "娉ㄥ唽璇锋眰杩囦簬棰戠箒锛岃绋嶅悗鍐嶈瘯銆? });
     }
 
     try {
@@ -802,7 +755,7 @@ export async function registerRoutes(
       return reply.code(201).send({ data: account });
     } catch (error) {
       if (isUniqueConstraintError(error)) {
-        return reply.code(409).send({ error: "该邮箱已注册，请直接登录。" });
+        return reply.code(409).send({ error: "璇ラ偖绠卞凡娉ㄥ唽锛岃鐩存帴鐧诲綍銆? });
       }
 
       throw error;
@@ -1036,7 +989,7 @@ export async function registerRoutes(
 
     return {
       code: "SUCCESS",
-      message: "成功"
+      message: "鎴愬姛"
     };
   });
 

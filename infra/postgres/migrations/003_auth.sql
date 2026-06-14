@@ -1,0 +1,51 @@
+﻿-- LingBase Migration 003: Auth users, configs, sessions, and verification
+
+create table if not exists lingbase_control.auth_users (
+  id text primary key,
+  project_id text not null references lingbase_control.projects(id) on delete cascade,
+  email text not null,
+  phone_number text,
+  password_hash text,
+  status text not null default 'active',
+  created_at timestamptz not null default now(),
+  last_sign_in_at timestamptz,
+  email_verified_at timestamptz,
+  phone_verified_at timestamptz
+);
+
+create unique index if not exists auth_users_project_email_idx
+  on lingbase_control.auth_users (project_id, lower(email));
+
+create unique index if not exists auth_users_project_phone_idx
+  on lingbase_control.auth_users (project_id, phone_number)
+  where phone_number is not null;
+
+create table if not exists lingbase_control.project_auth_configs (
+  project_id text primary key references lingbase_control.projects(id) on delete cascade,
+  email_password_enabled boolean not null default true,
+  sign_up_enabled boolean not null default true,
+  session_ttl_seconds integer not null default 604800,
+  max_active_sessions_per_user integer not null default 5,
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists lingbase_control.auth_sessions (
+  id text primary key,
+  project_id text not null references lingbase_control.projects(id) on delete cascade,
+  user_id text not null references lingbase_control.auth_users(id) on delete cascade,
+  refresh_token_hash text not null,
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null,
+  revoked_at timestamptz
+);
+
+create table if not exists lingbase_control.auth_audit_logs (
+  id text primary key,
+  project_id text not null references lingbase_control.projects(id) on delete cascade,
+  actor_type text not null,
+  actor_id text,
+  user_id text,
+  action text not null,
+  metadata jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now()
+);

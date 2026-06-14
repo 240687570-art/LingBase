@@ -1,4 +1,4 @@
-import type { RuntimeStatusResponse } from "@lingbase/shared";
+﻿import type { RuntimeStatusResponse } from "@lingbase/shared";
 import {
   defaultForgeWritebackAllowedPathPrefixes,
   defaultForgeWritebackRequiredCommands,
@@ -121,6 +121,9 @@ export function buildRuntimeStatus(config: ApiConfig): RuntimeStatusResponse {
       tokenConfigured: Boolean(config.controlPlaneToken)
     },
     forgeRunner: {
+      repositoryRoot: config.forgeRunnerRepositoryRoot ?? null,
+      workspaceRoot: config.forgeRunnerWorkspaceRoot ?? null,
+      maxCommandTimeoutSeconds: config.forgeRunnerMaxCommandTimeoutSeconds,
       enabled: config.forgeRunnerEnabled,
       workspaceRootConfigured: Boolean(config.forgeRunnerWorkspaceRoot),
       maxCommandTimeoutSeconds: config.forgeRunnerMaxCommandTimeoutSeconds,
@@ -155,67 +158,67 @@ function buildForgeCapabilityBenchmark(
   const items: RuntimeStatusResponse["forgeRunner"]["capabilityBenchmark"]["items"] = [
     {
       id: "repo-task-intake",
-      label: "代码库任务理解",
+      label: "浠ｇ爜搴撲换鍔＄悊瑙?,
       status: "ready",
-      current: "已按项目、仓库类型、文件范围和能力标签生成任务包。",
-      target: "像专业编码代理一样先理解目标、上下文和验收边界。",
-      nextAction: "继续把客户需求转成明确验收条件。"
+      current: "宸叉寜椤圭洰銆佷粨搴撶被鍨嬨€佹枃浠惰寖鍥村拰鑳藉姏鏍囩鐢熸垚浠诲姟鍖呫€?,
+      target: "鍍忎笓涓氱紪鐮佷唬鐞嗕竴鏍峰厛鐞嗚В鐩爣銆佷笂涓嬫枃鍜岄獙鏀惰竟鐣屻€?,
+      nextAction: "缁х画鎶婂鎴烽渶姹傝浆鎴愭槑纭獙鏀舵潯浠躲€?
     },
     {
       id: "agent-plan",
-      label: "执行计划拆解",
+      label: "鎵ц璁″垝鎷嗚В",
       status: "ready",
-      current: "已输出阶段、文件计划、验证命令和风险提示。",
-      target: "先给出可审查的实施计划，再进入补丁执行。",
-      nextAction: "把更多真实项目模板沉淀成可复用 starter。"
+      current: "宸茶緭鍑洪樁娈点€佹枃浠惰鍒掋€侀獙璇佸懡浠ゅ拰椋庨櫓鎻愮ず銆?,
+      target: "鍏堢粰鍑哄彲瀹℃煡鐨勫疄鏂借鍒掞紝鍐嶈繘鍏ヨˉ涓佹墽琛屻€?,
+      nextAction: "鎶婃洿澶氱湡瀹為」鐩ā鏉挎矇娣€鎴愬彲澶嶇敤 starter銆?
     },
     {
       id: "model-patch-generation",
-      label: "AI 补丁生成",
+      label: "AI 琛ヤ竵鐢熸垚",
       status: aiRelayConfigured ? "partial" : "blocked",
-      current: aiRelayConfigured ? "AI Relay 已接入 Forge 任务包补强，可生成受控 patch 草案并保留模板兜底。" : "AI 中转未配置，暂不能承诺真实模型写代码。",
-      target: "根据代码库上下文生成可应用 patch，并保留人工审查口径。",
-      nextAction: aiRelayConfigured ? "继续接入仓库检索上下文，让 patch 草案基于真实文件内容。" : "先配置 AI Relay，再接入 Forge patch 生成。"
+      current: aiRelayConfigured ? "AI Relay 宸叉帴鍏?Forge 浠诲姟鍖呰ˉ寮猴紝鍙敓鎴愬彈鎺?patch 鑽夋骞朵繚鐣欐ā鏉垮厹搴曘€? : "AI 涓浆鏈厤缃紝鏆備笉鑳芥壙璇虹湡瀹炴ā鍨嬪啓浠ｇ爜銆?,
+      target: "鏍规嵁浠ｇ爜搴撲笂涓嬫枃鐢熸垚鍙簲鐢?patch锛屽苟淇濈暀浜哄伐瀹℃煡鍙ｅ緞銆?,
+      nextAction: aiRelayConfigured ? "缁х画鎺ュ叆浠撳簱妫€绱笂涓嬫枃锛岃 patch 鑽夋鍩轰簬鐪熷疄鏂囦欢鍐呭銆? : "鍏堥厤缃?AI Relay锛屽啀鎺ュ叆 Forge patch 鐢熸垚銆?
     },
     {
       id: "preflight-sandbox",
-      label: "预检沙箱",
+      label: "棰勬娌欑",
       status: "ready",
-      current: "已支持虚拟 patch 预检、变更摘要和命令清单。",
-      target: "在写真实仓库前先发现路径、风险和验证缺口。",
-      nextAction: "保留预检作为所有写回前置步骤。"
+      current: "宸叉敮鎸佽櫄鎷?patch 棰勬銆佸彉鏇存憳瑕佸拰鍛戒护娓呭崟銆?,
+      target: "鍦ㄥ啓鐪熷疄浠撳簱鍓嶅厛鍙戠幇璺緞銆侀闄╁拰楠岃瘉缂哄彛銆?,
+      nextAction: "淇濈暀棰勬浣滀负鎵€鏈夊啓鍥炲墠缃楠ゃ€?
     },
     {
       id: "isolated-runner",
-      label: "隔离执行器",
+      label: "闅旂鎵ц鍣?,
       status: runnerStatus,
-      current: config.forgeRunnerEnabled ? "隔离执行器已启用，可复制仓库、应用 patch 并跑命令。" : "生产当前关闭隔离执行器，只能做预检报告。",
-      target: "在隔离工作区运行补丁和测试，避免直接污染生产仓库。",
-      nextAction: config.forgeRunnerEnabled ? "持续收紧命令白名单和超时策略。" : "配置 FORGE_RUNNER_ENABLED、工作区和执行权限后再开放。"
+      current: config.forgeRunnerEnabled ? "闅旂鎵ц鍣ㄥ凡鍚敤锛屽彲澶嶅埗浠撳簱銆佸簲鐢?patch 骞惰窇鍛戒护銆? : "鐢熶骇褰撳墠鍏抽棴闅旂鎵ц鍣紝鍙兘鍋氶妫€鎶ュ憡銆?,
+      target: "鍦ㄩ殧绂诲伐浣滃尯杩愯琛ヤ竵鍜屾祴璇曪紝閬垮厤鐩存帴姹℃煋鐢熶骇浠撳簱銆?,
+      nextAction: config.forgeRunnerEnabled ? "鎸佺画鏀剁揣鍛戒护鐧藉悕鍗曞拰瓒呮椂绛栫暐銆? : "閰嶇疆 FORGE_RUNNER_ENABLED銆佸伐浣滃尯鍜屾墽琛屾潈闄愬悗鍐嶅紑鏀俱€?
     },
     {
       id: "verified-writeback",
-      label: "验证后写回",
+      label: "楠岃瘉鍚庡啓鍥?,
       status: writebackStatus,
       current: writebackReady
-        ? "路径、必过命令和目标分支策略已齐备。"
+        ? "璺緞銆佸繀杩囧懡浠ゅ拰鐩爣鍒嗘敮绛栫暐宸查綈澶囥€?
         : writebackPolicyReady
-          ? "已有路径和必过命令策略，目标分支仍未强制。"
-          : "写回策略不足，不能自动写入真实仓库。",
-      target: "只有通过隔离测试、路径策略和分支策略后才允许写回。",
+          ? "宸叉湁璺緞鍜屽繀杩囧懡浠ょ瓥鐣ワ紝鐩爣鍒嗘敮浠嶆湭寮哄埗銆?
+          : "鍐欏洖绛栫暐涓嶈冻锛屼笉鑳借嚜鍔ㄥ啓鍏ョ湡瀹炰粨搴撱€?,
+      target: "鍙湁閫氳繃闅旂娴嬭瘯銆佽矾寰勭瓥鐣ュ拰鍒嗘敮绛栫暐鍚庢墠鍏佽鍐欏洖銆?,
       nextAction: writebackReady
-        ? "接入 PR 创建和负责人 review。"
+        ? "鎺ュ叆 PR 鍒涘缓鍜岃礋璐ｄ汉 review銆?
         : writebackPolicyReady
-          ? "配置 FORGE_WRITEBACK_REQUIRED_BRANCH。"
-          : "配置允许路径和必过命令策略。"
+          ? "閰嶇疆 FORGE_WRITEBACK_REQUIRED_BRANCH銆?
+          : "閰嶇疆鍏佽璺緞鍜屽繀杩囧懡浠ょ瓥鐣ャ€?
     },
     {
       id: "audit-release",
-      label: "审计与交付包",
+      label: "瀹¤涓庝氦浠樺寘",
       status: "ready",
-      current: "已记录 apply 检查、执行者、命令、回滚和交付说明。",
-      target: "每次 AI 写代码都能追溯、复核、回滚和交接。",
-      nextAction: "把交付包同步到团队 handoff 和客户验收记录。"
+      current: "宸茶褰?apply 妫€鏌ャ€佹墽琛岃€呫€佸懡浠ゃ€佸洖婊氬拰浜や粯璇存槑銆?,
+      target: "姣忔 AI 鍐欎唬鐮侀兘鑳借拷婧€佸鏍搞€佸洖婊氬拰浜ゆ帴銆?,
+      nextAction: "鎶婁氦浠樺寘鍚屾鍒板洟闃?handoff 鍜屽鎴烽獙鏀惰褰曘€?
     }
   ];
   const points = items.reduce((total, item) => {
@@ -234,24 +237,24 @@ function buildForgeCapabilityBenchmark(
       ? "writeback-ready"
       : "sandboxed";
   const nextMilestone = !aiRelayConfigured
-    ? "接入 AI Relay 到 Forge 真实补丁生成。"
+    ? "鎺ュ叆 AI Relay 鍒?Forge 鐪熷疄琛ヤ竵鐢熸垚銆?
     : !config.forgeRunnerEnabled
-      ? "启用隔离执行器，进入可运行 patch 阶段。"
+      ? "鍚敤闅旂鎵ц鍣紝杩涘叆鍙繍琛?patch 闃舵銆?
       : !writebackReady
-        ? "补齐写回分支策略和审批边界。"
-        : "接入 PR 创建、代码评审和多任务队列。";
+        ? "琛ラ綈鍐欏洖鍒嗘敮绛栫暐鍜屽鎵硅竟鐣屻€?
+        : "鎺ュ叆 PR 鍒涘缓銆佷唬鐮佽瘎瀹″拰澶氫换鍔￠槦鍒椼€?;
 
   return {
     target: "codex-class-ai-coding-loop",
-    publicLabel: "Forge AI 编码闭环",
+    publicLabel: "Forge AI 缂栫爜闂幆",
     level,
     score,
     summary:
       level === "preflight"
-        ? "当前具备任务拆解、预检和审计底座，但生产写代码仍需人工执行。"
+        ? "褰撳墠鍏峰浠诲姟鎷嗚В銆侀妫€鍜屽璁″簳搴э紝浣嗙敓浜у啓浠ｇ爜浠嶉渶浜哄伐鎵ц銆?
         : level === "sandboxed"
-          ? "当前已进入隔离运行阶段，写回仍需补齐策略和审批。"
-          : "当前具备隔离执行和验证后写回底座，可以继续推进 PR 评审闭环。",
+          ? "褰撳墠宸茶繘鍏ラ殧绂昏繍琛岄樁娈碉紝鍐欏洖浠嶉渶琛ラ綈绛栫暐鍜屽鎵广€?
+          : "褰撳墠鍏峰闅旂鎵ц鍜岄獙璇佸悗鍐欏洖搴曞骇锛屽彲浠ョ户缁帹杩?PR 璇勫闂幆銆?,
     nextMilestone,
     items
   };

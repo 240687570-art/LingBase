@@ -1,4 +1,4 @@
-import cors from "@fastify/cors";
+﻿import cors from "@fastify/cors";
 import swagger from "@fastify/swagger";
 import swaggerUi from "@fastify/swagger-ui";
 import Fastify from "fastify";
@@ -9,6 +9,7 @@ import { createDbPool, ensureControlPlaneSchema } from "./db.js";
 import { createAuthNotificationProvider } from "./notification-provider.js";
 import { registerRoutes } from "./routes.js";
 import { createSmsProvider } from "./sms-provider.js";
+import { registerHttpMetrics, registerMetricsRoutes } from "./observability.js";
 import { S3StorageProvider } from "./storage-provider.js";
 import { LingBaseStore } from "./store.js";
 
@@ -50,6 +51,8 @@ await app.register(cors, {
   origin: true
 });
 
+registerHttpMetrics(app);
+
 app.addHook("preParsing", async (request, _reply, payload) => {
   const passthrough = new PassThrough();
   (passthrough as PassThrough & { receivedEncodedLength?: number }).receivedEncodedLength = (
@@ -66,12 +69,12 @@ app.addHook("preParsing", async (request, _reply, payload) => {
   return passthrough;
 });
 
-// 注册 Swagger
+// 娉ㄥ唽 Swagger
 await app.register(swagger, {
   openapi: {
     info: {
       title: "LingBase API",
-      description: "LingBase 平台 API - 提供 AI 应用开发所需的核心能力",
+      description: "AI-native backend cloud for Chinese developers — Auth, Database, Storage, AI Relay, WeChat Pay & Alipay.",
       version: "0.1.0",
       contact: {
         name: "LingBase Support",
@@ -81,7 +84,7 @@ await app.register(swagger, {
     servers: [
       {
         url: `http://localhost:${config.port}`,
-        description: "本地开发环境"
+        description: "Local development environment"
       }
     ],
     components: {
@@ -90,22 +93,22 @@ await app.register(swagger, {
           type: "http",
           scheme: "bearer",
           bearerFormat: "JWT",
-          description: "项目用户 JWT Token（从 /auth/login 获取）"
+          description: "Project user JWT token (obtain from POST /auth/login)"
         },
         apiKeyAuth: {
           type: "apiKey",
           in: "header",
           name: "X-API-Key",
-          description: "平台账户 API Key（用于管理操作）"
+          description: "Platform account API key (used for management operations)"
         }
       }
     },
     tags: [
-      { name: "认证", description: "用户认证与会话管理" },
-      { name: "数据库", description: "数据表 CRUD 操作" },
-      { name: "存储", description: "文件上传与下载" },
-      { name: "AI", description: "AI 引擎集成" },
-      { name: "项目管理", description: "项目与团队协作" }
+      { name: "Auth", description: "User authentication and session management" },
+      { name: "Database", description: "Table CRUD operations" },
+      { name: "Storage", description: "File upload and download" },
+      { name: "AI", description: "AI engine integration" },
+      { name: "Project", description: "Project and team management" }
     ]
   }
 });
@@ -157,10 +160,29 @@ app.setErrorHandler((error, _request, reply) => {
   return reply.code(500).send({ error: "Internal server error." });
 });
 
-ensureControlPlaneSchema(pool).catch((error: unknown) => {
+
+  // Forge Runner startup validation
+  if (config.forgeRunnerEnabled) {
+    const { existsSync } = await import("node:fs");
+    const forgeIssues: string[] = [];
+    if (!config.forgeRunnerRepositoryRoot || !existsSync(config.forgeRunnerRepositoryRoot)) {
+      forgeIssues.push(`Forge Runner repository root does not exist: ${config.forgeRunnerRepositoryRoot ?? "(not set)"}`);
+    }
+    if (config.forgeRunnerWorkspaceRoot && !existsSync(config.forgeRunnerWorkspaceRoot)) {
+      try { const { mkdirSync } = await import("node:fs"); mkdirSync(config.forgeRunnerWorkspaceRoot, { recursive: true }); }
+      catch { forgeIssues.push(`Forge Runner workspace root cannot be created: ${config.forgeRunnerWorkspaceRoot}`); }
+    }
+    if (forgeIssues.length > 0) {
+      app.log.warn({ forgeIssues }, "Forge Runner startup checks found issues.");
+    } else {
+      app.log.info("Forge Runner startup checks passed.");
+    }
+  }
+  ensureControlPlaneSchema(pool).catch((error: unknown) => {
   app.log.warn({ error }, "Postgres schema setup skipped. Database-backed routes may fail.");
 });
 
+registerMetricsRoutes(app, pool, config);
 await registerRoutes(app, store, storageProvider, config, authNotificationProvider, redisClient, smsProvider);
 
 try {
