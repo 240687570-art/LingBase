@@ -1,0 +1,119 @@
+﻿# LingBase Monitoring Stack
+# 监控组件 Docker Compose 配置
+#
+# 使用方式:
+#   docker compose -f docker-compose.yml -f monitoring/docker-compose.monitoring.yml up -d
+#
+# 访问地址:
+#   Grafana:    http://localhost:3000  (admin/admin)
+#   Prometheus: http://localhost:9090
+#   Alertmanager: http://localhost:9093
+
+services:
+  # Prometheus - 指标收集
+  prometheus:
+    image: prom/prometheus:v2.51.0
+    container_name: lingbase-prometheus
+    restart: unless-stopped
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/prometheus/alert_rules.yml:/etc/prometheus/alert_rules.yml:ro
+      - prometheus-data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--storage.tsdb.retention.time=30d'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--web.enable-lifecycle'
+    ports:
+      - "9090:9090"
+    networks:
+      - lingbase-net
+
+  # Grafana - 可视化
+  grafana:
+    image: grafana/grafana:10.4.0
+    container_name: lingbase-grafana
+    restart: unless-stopped
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./monitoring/grafana/lingbase-dashboard.json:/etc/grafana/provisioning/dashboards/lingbase.json:ro
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=
+      - GF_SERVER_ROOT_URL=
+      - GF_USERS_ALLOW_SIGN_UP=false
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+    networks:
+      - lingbase-net
+
+  # Alertmanager - 告警管理
+  alertmanager:
+    image: prom/alertmanager:v0.27.0
+    container_name: lingbase-alertmanager
+    restart: unless-stopped
+    volumes:
+      - ./monitoring/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+    command:
+      - '--config.file=/etc/alertmanager/alertmanager.yml'
+      - '--storage.path=/alertmanager'
+    ports:
+      - "9093:9093"
+    networks:
+      - lingbase-net
+
+  # PostgreSQL Exporter
+  postgres-exporter:
+    image: prometheuscommunity/postgres-exporter:v0.15.0
+    container_name: lingbase-postgres-exporter
+    restart: unless-stopped
+    environment:
+      - DATA_SOURCE_NAME=postgresql://:@:5432/?sslmode=disable
+    ports:
+      - "9187:9187"
+    networks:
+      - lingbase-net
+
+  # Redis Exporter
+  redis-exporter:
+    image: oliver006/redis_exporter:v1.58.0
+    container_name: lingbase-redis-exporter
+    restart: unless-stopped
+    environment:
+      - REDIS_ADDR=redis://:6379
+      - REDIS_PASSWORD=
+    ports:
+      - "9121:9121"
+    networks:
+      - lingbase-net
+
+  # Node Exporter - 主机指标
+  node-exporter:
+    image: prom/node-exporter:v1.7.0
+    container_name: lingbase-node-exporter
+    restart: unless-stopped
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    command:
+      - '--path.procfs=/host/proc'
+      - '--path.rootfs=/rootfs'
+      - '--path.sysfs=/host/sys'
+      - '--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)(|/)'
+    ports:
+      - "9100:9100"
+    networks:
+      - lingbase-net
+
+volumes:
+  prometheus-data:
+  grafana-data:
+
+networks:
+  lingbase-net:
+    external: true

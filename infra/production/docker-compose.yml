@@ -1,4 +1,4 @@
-name: lingbase-production
+﻿name: lingbase-production
 
 services:
   nginx:
@@ -13,9 +13,9 @@ services:
       LINGBASE_CONTROL_PLANE_TOKEN: ${LINGBASE_CONTROL_PLANE_TOKEN}
     volumes:
       - ./public-site:/var/www/basevora-public:ro
-      - ./nginx/templates:/etc/nginx/templates:ro
+      #- ./nginx/templates:/etc/nginx/templates:ro
       - ./nginx/.htpasswd:/etc/nginx/.htpasswd:ro
-      - /etc/letsencrypt:/etc/letsencrypt:ro
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
       - /var/www/certbot:/var/www/certbot:ro
     depends_on:
       api:

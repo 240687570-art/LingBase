@@ -2,7 +2,7 @@ export type AuthDeliveryProvider = "dev-log" | "none" | "webhook" | "smtp";
 export type LingBaseEnvironment = "local" | "production" | "private";
 export type SmsProviderKind = "none" | "tencent-cloud" | "webhook";
 export type StorageProviderKind = "minio" | "oss" | "s3";
-export type AiRelayProviderKind = "none" | "tokenai";
+export type AiRelayProviderKind = "none" | "tokenai" | "qwen";
 export type ChecksumMode = "WHEN_SUPPORTED" | "WHEN_REQUIRED";
 
 export interface ApiConfig {
@@ -133,7 +133,7 @@ function parseStorageProvider(value: string | undefined): StorageProviderKind {
 }
 
 function parseAiRelayProvider(value: string | undefined): AiRelayProviderKind {
-  if (value === "tokenai") {
+  if (value === "tokenai" || value === "qwen") {
     return value;
   }
 
@@ -227,8 +227,8 @@ export function loadConfig(): ApiConfig {
       1000
     ),
     smsProvider: parseSmsProvider(process.env.SMS_PROVIDER),
-    tencentCloudSecretId: process.env.TENCENT_CLOUD_SECRET_ID,
-    tencentCloudSecretKey: process.env.TENCENT_CLOUD_SECRET_KEY,
+    tencentCloudSecretId: process.env.TENCENT_CLOUD_SECRET_ID || process.env.TENCENT_SMS_SECRET_ID,
+    tencentCloudSecretKey: process.env.TENCENT_CLOUD_SECRET_KEY || process.env.TENCENT_SMS_SECRET_KEY,
     tencentSmsRegion: process.env.TENCENT_SMS_REGION ?? "ap-guangzhou",
     tencentSmsEndpoint: process.env.TENCENT_SMS_ENDPOINT ?? "sms.tencentcloudapi.com",
     tencentSmsSdkAppId: process.env.TENCENT_SMS_SDK_APP_ID,

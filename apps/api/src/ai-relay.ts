@@ -11,6 +11,13 @@ export function isAiRelayConfigured(config: ApiConfig): boolean {
   return Boolean(config.aiRelayProvider !== "none" && config.aiRelayBaseUrl && config.aiRelayApiKey);
 }
 
+function authHeader(config: ApiConfig): Record<string, string> {
+  if (config.aiRelayProvider === "qwen") {
+    return { "Authorization": `Bearer ${config.aiRelayApiKey}`, "content-type": "application/json" };
+  }
+  return { "x-api-key": config.aiRelayApiKey!, "content-type": "application/json" };
+}
+
 export async function relayChatCompletion(
   config: ApiConfig,
   payload: unknown,
@@ -23,10 +30,7 @@ export async function relayChatCompletion(
   const endpoint = buildChatCompletionsEndpoint(config.aiRelayBaseUrl!);
   const response = await fetchImpl(endpoint, {
     method: "POST",
-    headers: {
-      "x-api-key": config.aiRelayApiKey!,
-      "content-type": "application/json"
-    },
+    headers: authHeader(config),
     body: JSON.stringify(payload)
   });
 

@@ -9,11 +9,17 @@ export interface LingBaseProject {
   createdAt: string;
 }
 
+
+export type ApiKeyScope = "read" | "write" | "auth" | "storage" | "database" | "ai" | "admin";
+
+export const ALL_API_KEY_SCOPES: ApiKeyScope[] = ["read", "write", "auth", "storage", "database", "ai", "admin"];
+
 export interface ProjectApiKey {
   id: string;
   projectId: string;
   name: string;
   prefix: string;
+  scopes: ApiKeyScope[];
   createdAt: string;
   lastUsedAt?: string;
   revokedAt?: string;
@@ -28,6 +34,7 @@ export interface VerifiedProjectApiKey {
   projectId: string;
   name: string;
   prefix: string;
+  scopes: ApiKeyScope[];
 }
 
 export interface CreateProjectInput {
@@ -466,6 +473,7 @@ export interface UpdatePilotLeadInput {
 
 export interface CreateApiKeyInput {
   name: string;
+  scopes?: ApiKeyScope[];
 }
 
 export interface HealthResponse {
@@ -521,7 +529,7 @@ export interface RuntimeStatusResponse {
     webhookRetryDelayMs: number;
   };
   aiRelay: {
-    provider: "none" | "tokenai";
+    provider: "none" | "tokenai" | "qwen";
     configured: boolean;
     requiredForHosted: boolean;
     rateLimitMax: number;
@@ -546,6 +554,8 @@ export interface RuntimeStatusResponse {
     tokenConfigured: boolean;
   };
   forgeRunner: {
+    repositoryRoot: string | null;
+    workspaceRoot: string | null;
     enabled: boolean;
     workspaceRootConfigured: boolean;
     maxCommandTimeoutSeconds: number;
@@ -894,6 +904,15 @@ export interface AuthSessionInfo {
   revokedAt: string | null;
 }
 
+
+export interface ActiveSessionSummary {
+  id: string;
+  userId: string;
+  createdAt: string;
+  expiresAt: string;
+  isCurrent: boolean;
+}
+
 export interface RefreshSessionInput {
   refreshToken: string;
 }
@@ -970,6 +989,7 @@ export type AuthAuditAction =
   | "auth.session.refreshed"
   | "auth.session.refresh_failed"
   | "auth.session.signed_out"
+  | "auth.session.revoked"
   | "auth.user.status_updated"
   | "auth.user.sessions_revoked"
   | "auth.user.sessions_admin_revoked"
@@ -1159,4 +1179,4 @@ export const ROLE_PERMISSIONS: Record<TeamRole, TeamPermissions> = {
     billing: "read",
     settings: "read",
   },
-};
+};

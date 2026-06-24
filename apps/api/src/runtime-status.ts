@@ -126,7 +126,6 @@ export function buildRuntimeStatus(config: ApiConfig): RuntimeStatusResponse {
       maxCommandTimeoutSeconds: config.forgeRunnerMaxCommandTimeoutSeconds,
       enabled: config.forgeRunnerEnabled,
       workspaceRootConfigured: Boolean(config.forgeRunnerWorkspaceRoot),
-      maxCommandTimeoutSeconds: config.forgeRunnerMaxCommandTimeoutSeconds,
       writebackPolicy: {
         allowedPathPrefixes,
         requiredCommands,
@@ -158,67 +157,67 @@ function buildForgeCapabilityBenchmark(
   const items: RuntimeStatusResponse["forgeRunner"]["capabilityBenchmark"]["items"] = [
     {
       id: "repo-task-intake",
-      label: "浠ｇ爜搴撲换鍔＄悊瑙?,
+      label: "Repository task intake",
       status: "ready",
-      current: "宸叉寜椤圭洰銆佷粨搴撶被鍨嬨€佹枃浠惰寖鍥村拰鑳藉姏鏍囩鐢熸垚浠诲姟鍖呫€?,
-      target: "鍍忎笓涓氱紪鐮佷唬鐞嗕竴鏍峰厛鐞嗚В鐩爣銆佷笂涓嬫枃鍜岄獙鏀惰竟鐣屻€?,
-      nextAction: "缁х画鎶婂鎴烽渶姹傝浆鎴愭槑纭獙鏀舵潯浠躲€?
+      current: "Generated task packages from project directory, repo type, file scope and capability tags.",
+      target: "Understand goals, context and acceptance criteria like a professional coding agent.",
+      nextAction: "Convert customer requirements into clear acceptance criteria."
     },
     {
       id: "agent-plan",
-      label: "鎵ц璁″垝鎷嗚В",
+      label: "Execution plan breakdown",
       status: "ready",
-      current: "宸茶緭鍑洪樁娈点€佹枃浠惰鍒掋€侀獙璇佸懡浠ゅ拰椋庨櫓鎻愮ず銆?,
-      target: "鍏堢粰鍑哄彲瀹℃煡鐨勫疄鏂借鍒掞紝鍐嶈繘鍏ヨˉ涓佹墽琛屻€?,
-      nextAction: "鎶婃洿澶氱湡瀹為」鐩ā鏉挎矇娣€鎴愬彲澶嶇敤 starter銆?
+      current: "Output stages, files, verification commands and risk hints.",
+      target: "Provide reviewable implementation plan before patch execution.",
+      nextAction: "Distill more real project templates into reusable starters.",
     },
     {
       id: "model-patch-generation",
-      label: "AI 琛ヤ竵鐢熸垚",
+      label: "AI patch generation",
       status: aiRelayConfigured ? "partial" : "blocked",
-      current: aiRelayConfigured ? "AI Relay 宸叉帴鍏?Forge 浠诲姟鍖呰ˉ寮猴紝鍙敓鎴愬彈鎺?patch 鑽夋骞朵繚鐣欐ā鏉垮厹搴曘€? : "AI 涓浆鏈厤缃紝鏆備笉鑳芥壙璇虹湡瀹炴ā鍨嬪啓浠ｇ爜銆?,
-      target: "鏍规嵁浠ｇ爜搴撲笂涓嬫枃鐢熸垚鍙簲鐢?patch锛屽苟淇濈暀浜哄伐瀹℃煡鍙ｅ緞銆?,
-      nextAction: aiRelayConfigured ? "缁х画鎺ュ叆浠撳簱妫€绱笂涓嬫枃锛岃 patch 鑽夋鍩轰簬鐪熷疄鏂囦欢鍐呭銆? : "鍏堥厤缃?AI Relay锛屽啀鎺ュ叆 Forge patch 鐢熸垚銆?
+      current: aiRelayConfigured ? "AI Relay connected to Forge task enhancement, can generate controlled patch drafts with template fallback." : "AI relay not configured, cannot commit to real model code generation.",
+      target: "Generate applicable patches based on codebase context, with manual review interface.",
+      nextAction: aiRelayConfigured ? "Continue integrating repository search context, make patch drafts based on real file content." : "Configure AI Relay first, then integrate Forge patch generation.",
     },
     {
       id: "preflight-sandbox",
-      label: "棰勬娌欑",
+      label: "Preflight sandbox",
       status: "ready",
-      current: "宸叉敮鎸佽櫄鎷?patch 棰勬銆佸彉鏇存憳瑕佸拰鍛戒护娓呭崟銆?,
-      target: "鍦ㄥ啓鐪熷疄浠撳簱鍓嶅厛鍙戠幇璺緞銆侀闄╁拰楠岃瘉缂哄彛銆?,
-      nextAction: "淇濈暀棰勬浣滀负鎵€鏈夊啓鍥炲墠缃楠ゃ€?
+      current: "Supports virtual patch preflight, change summary and command list.",
+      target: "Discover path, risk and verification gaps before writing to real repository.",
+      nextAction: "Keep preflight as prerequisite for all writebacks.",
     },
     {
       id: "isolated-runner",
-      label: "闅旂鎵ц鍣?,
+      label: "Isolated runner",
       status: runnerStatus,
-      current: config.forgeRunnerEnabled ? "闅旂鎵ц鍣ㄥ凡鍚敤锛屽彲澶嶅埗浠撳簱銆佸簲鐢?patch 骞惰窇鍛戒护銆? : "鐢熶骇褰撳墠鍏抽棴闅旂鎵ц鍣紝鍙兘鍋氶妫€鎶ュ憡銆?,
-      target: "鍦ㄩ殧绂诲伐浣滃尯杩愯琛ヤ竵鍜屾祴璇曪紝閬垮厤鐩存帴姹℃煋鐢熶骇浠撳簱銆?,
-      nextAction: config.forgeRunnerEnabled ? "鎸佺画鏀剁揣鍛戒护鐧藉悕鍗曞拰瓒呮椂绛栫暐銆? : "閰嶇疆 FORGE_RUNNER_ENABLED銆佸伐浣滃尯鍜屾墽琛屾潈闄愬悗鍐嶅紑鏀俱€?
+      current: config.forgeRunnerEnabled ? "Isolated runner enabled, can clone repository, apply patches and run commands." : "Production currently has isolated runner disabled, can only do preflight reports.",
+      target: "Run patches and tests in isolated workspace to avoid polluting production repository.",
+      nextAction: config.forgeRunnerEnabled ? "Continue tightening command whitelist and timeout policies." : "Configure FORGE_RUNNER_ENABLED, workspace and execution permissions before opening up.",
     },
     {
       id: "verified-writeback",
-      label: "楠岃瘉鍚庡啓鍥?,
+      label: "Verified writeback",
       status: writebackStatus,
       current: writebackReady
-        ? "璺緞銆佸繀杩囧懡浠ゅ拰鐩爣鍒嗘敮绛栫暐宸查綈澶囥€?
+        ? "Path, required commands and target branch policies are ready."
         : writebackPolicyReady
-          ? "宸叉湁璺緞鍜屽繀杩囧懡浠ょ瓥鐣ワ紝鐩爣鍒嗘敮浠嶆湭寮哄埗銆?
-          : "鍐欏洖绛栫暐涓嶈冻锛屼笉鑳借嚜鍔ㄥ啓鍏ョ湡瀹炰粨搴撱€?,
-      target: "鍙湁閫氳繃闅旂娴嬭瘯銆佽矾寰勭瓥鐣ュ拰鍒嗘敮绛栫暐鍚庢墠鍏佽鍐欏洖銆?,
+          ? "Have path and required command policies, target branch not yet enforced."
+          : "Writeback policy insufficient, cannot automatically write to real repository.",
+      target: "Only allow writeback after passing isolated tests, path policy and branch policy.",
       nextAction: writebackReady
-        ? "鎺ュ叆 PR 鍒涘缓鍜岃礋璐ｄ汉 review銆?
+        ? "Integrate PR creation and owner review."
         : writebackPolicyReady
-          ? "閰嶇疆 FORGE_WRITEBACK_REQUIRED_BRANCH銆?
-          : "閰嶇疆鍏佽璺緞鍜屽繀杩囧懡浠ょ瓥鐣ャ€?
+          ? "Configure FORGE_WRITEBACK_REQUIRED_BRANCH."
+          : "Configure allowed paths and required command policies.",
     },
     {
       id: "audit-release",
-      label: "瀹¤涓庝氦浠樺寘",
+      label: "Audit and delivery package",
       status: "ready",
-      current: "宸茶褰?apply 妫€鏌ャ€佹墽琛岃€呫€佸懡浠ゃ€佸洖婊氬拰浜や粯璇存槑銆?,
-      target: "姣忔 AI 鍐欎唬鐮侀兘鑳借拷婧€佸鏍搞€佸洖婊氬拰浜ゆ帴銆?,
-      nextAction: "鎶婁氦浠樺寘鍚屾鍒板洟闃?handoff 鍜屽鎴烽獙鏀惰褰曘€?
+      current: "Recorded apply checks, executor, commands, rollback and delivery instructions.",
+      target: "Every AI code write can be traced, reviewed, rolled back and handed over.",
+      nextAction: "Sync delivery package to team handoff and customer acceptance records.",
     }
   ];
   const points = items.reduce((total, item) => {
@@ -237,24 +236,24 @@ function buildForgeCapabilityBenchmark(
       ? "writeback-ready"
       : "sandboxed";
   const nextMilestone = !aiRelayConfigured
-    ? "鎺ュ叆 AI Relay 鍒?Forge 鐪熷疄琛ヤ竵鐢熸垚銆?
+    ? "Integrate AI Relay into Forge real patch generation."
     : !config.forgeRunnerEnabled
-      ? "鍚敤闅旂鎵ц鍣紝杩涘叆鍙繍琛?patch 闃舵銆?
+      ? "启用隔离执行器，进入可运行 patch 阶段。"
       : !writebackReady
-        ? "琛ラ綈鍐欏洖鍒嗘敮绛栫暐鍜屽鎵硅竟鐣屻€?
-        : "鎺ュ叆 PR 鍒涘缓銆佷唬鐮佽瘎瀹″拰澶氫换鍔￠槦鍒椼€?;
+        ? "Complete writeback branch policy and approval boundaries."
+        : "Integrate PR creation, code review and multi-task queue.";
 
   return {
     target: "codex-class-ai-coding-loop",
-    publicLabel: "Forge AI 缂栫爜闂幆",
+    publicLabel: "Forge AI 编码闭环",
     level,
     score,
     summary:
       level === "preflight"
-        ? "褰撳墠鍏峰浠诲姟鎷嗚В銆侀妫€鍜屽璁″簳搴э紝浣嗙敓浜у啓浠ｇ爜浠嶉渶浜哄伐鎵ц銆?
+        ? "Currently has task breakdown, preflight and audit foundation, but production code writing still requires manual execution."
         : level === "sandboxed"
-          ? "褰撳墠宸茶繘鍏ラ殧绂昏繍琛岄樁娈碉紝鍐欏洖浠嶉渶琛ラ綈绛栫暐鍜屽鎵广€?
-          : "褰撳墠鍏峰闅旂鎵ц鍜岄獙璇佸悗鍐欏洖搴曞骇锛屽彲浠ョ户缁帹杩?PR 璇勫闂幆銆?,
+          ? "Currently in isolated runtime stage, writeback still needs policy and approval completion."
+          : "Currently has isolated execution and verified writeback foundation, can continue pushing PR review closed loop.",
     nextMilestone,
     items
   };

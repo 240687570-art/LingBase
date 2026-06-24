@@ -1,5 +1,7 @@
 import { createClient } from "@lingbase/sdk-js";
+import { useLocation, useNavigate } from "react-router-dom";
 import { TeamsPanel } from "./components/TeamsPanel";
+import { ConversationalForgePanel } from "./components/ConversationalForgePanel";
 import { EmptyState } from "./components/ui/EmptyState";
 import { MetricTile } from "./components/ui/MetricTile";
 import { ApiKeyPanel } from "./panels/ApiKeyPanel";
@@ -309,6 +311,22 @@ export function App() {
   const [adminAccountEmail, setAdminAccountEmail] = useState("");
   const [adminAccountPassword, setAdminAccountPassword] = useState("");
   const [adminAccountPlan, setAdminAccountPlan] = useState<"free" | "paid" | "private" | "enterprise">("free");
+  const location = useLocation();
+  const navigate = useNavigate();
+  const activePanel = location.pathname === "/" ? "overview" : location.pathname.slice(1);
+
+  function navigateToPanel(panel: string) {
+    const path = panel === "overview" ? "/" : `/${panel}`;
+    if (location.pathname !== path) {
+      navigate(path);
+    }
+  }
+
+  const setActivePanel = (panel: string) => {
+    _setUiActivePanel(panel as any);
+    navigateToPanel(panel);
+  };
+
   const visibleNavItems = navItems.filter((item) => item.audience !== "internal" || isInternalOperator);
   const publicClient = useMemo(
     () =>
@@ -317,7 +335,7 @@ export function App() {
         : createClient({ baseUrl: apiUrl }),
     [platformSession?.accessToken]
   );
-  const { activePanel, firstRunGuideDismissed, setActivePanel, dismissFirstRunGuide } = useUiSettings();
+  const { activePanel: _activePanel, firstRunGuideDismissed, setActivePanel: _setUiActivePanel, dismissFirstRunGuide } = useUiSettings();
   const [projects, setProjects] = useState<LingBaseProject[]>([]);
   const [selectedProjectId, setSelectedProjectId] = useState("");
   const [projectName, setProjectName] = useState("小程序会员系统");
@@ -2422,50 +2440,23 @@ export function App() {
         ) : null}
 
         {activePanel === "forge" ? (
-          <ForgePanel
+          <ConversationalForgePanel
             selectedProject={selectedProject}
             hasRuntimeKey={hasRuntimeKey}
-            defaultTableName={recommendedTableName}
-            defaultTable={recommendedTable}
-            authUserCount={authUsers.length}
-            bucketCount={buckets.length}
             aiRelayReady={Boolean(runtimeStatus?.aiRelay.configured)}
-            alipayReady={Boolean(runtimeStatus?.billing.alipayConfigured)}
-            selectedStarterId={selectedForgeStarterId}
-            setSelectedStarterId={setSelectedForgeStarterId}
-            featureBrief={forgeFeatureBrief}
-            setFeatureBrief={setForgeFeatureBrief}
-            chatDraft={forgeChatDraft}
-            setChatDraft={setForgeChatDraft}
-            chatMessages={forgeChatMessages}
-            appendUserMessage={appendForgeUserMessage}
-            failureLog={forgeFailureLog}
-            setFailureLog={setForgeFailureLog}
+            canRunForgeRunner={Boolean(runtimeStatus && (!runtimeStatus.controlPlane.tokenConfigured || isInternalOperator))}
             latestRun={latestForgeRun}
             latestSandboxRun={latestForgeSandboxRun}
             latestApplyResult={latestForgeApplyResult}
-            applyHistory={forgeApplyHistory}
-            runHistory={forgeRunHistory}
-            repositoryTree={forgeRepositoryTree}
-            repositoryFile={forgeRepositoryFile}
-            repositoryBrowserStatus={forgeRepositoryBrowserStatus}
-            runtimeStatus={runtimeStatus}
-            canRunForgeRunner={Boolean(runtimeStatus && (!runtimeStatus.controlPlane.tokenConfigured || isInternalOperator))}
+            busy={Boolean(busy)}
+            failureLog={forgeFailureLog}
+            setFailureLog={setForgeFailureLog}
             handleCreateForgeRun={handleCreateForgeRun}
-            handleCreateForgeRunFromDirectPatch={handleCreateForgeRunFromDirectPatch}
             handleRunForgeSandbox={handleRunForgeSandbox}
             handleRunForgeSandboxRunner={handleRunForgeSandboxRunner}
             handleRepairForgeSandboxRun={handleRepairForgeSandboxRun}
             handleApplyForgeSandboxRun={handleApplyForgeSandboxRun}
-            handleRefreshForgeApplyHistory={handleRefreshForgeApplyHistory}
-            handleSelectForgeRun={handleSelectForgeRun}
             handleReplayForgeRunWithFailure={handleReplayForgeRunWithFailure}
-            handleClearForgeRunHistory={handleClearForgeRunHistory}
-            handleLoadRepositoryTree={loadForgeRepositoryTree}
-            handleOpenRepositoryFile={openForgeRepositoryFile}
-            setActivePanel={setActivePanel}
-            copyText={copyText}
-            disabled={Boolean(busy)}
           />
         ) : null}
 

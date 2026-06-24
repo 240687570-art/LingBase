@@ -14,7 +14,7 @@ export class ForgeStore {
     const repairStatus: ForgeRunPhaseStatus = payload.phases?.find((p: { id: string }) => p.id === "repair")?.status ?? "manual";
     await this.pool.query(
       `insert into lingbase_control.forge_runs (id, project_id, objective, repository_kind, table_name, capabilities, patch_count, verification_count, repair_status, run_payload) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
-      [run.id ?? run.forgeRunId ?? run.codexRunId, payload.projectId ?? null, payload.objective, payload.repositoryKind, payload.tableName, JSON.stringify(payload.capabilities ?? []), patchCount, verificationCount, repairStatus, JSON.stringify(payload)]
+      [run.id, payload.projectId ?? null, payload.objective, payload.repositoryKind, payload.tableName, JSON.stringify(payload.capabilities ?? []), patchCount, verificationCount, repairStatus, JSON.stringify(payload)]
     );
     return payload;
   }
@@ -80,7 +80,7 @@ export class ForgeStore {
 function mapForgeRunHistory(row: {
   id: string; project_id: string | null; objective: string; repository_kind: CodexRunRepositoryKind;
   table_name: string; capabilities: CodexRunCapability[]; patch_count: number;
-  verification_count: number; repair_status: CodexRunPhaseStatus; created_at: Date;
+  verification_count: number; repair_status: ForgeRunPhaseStatus; created_at: Date;
 }): CodexRunHistoryItem {
   return {
     id: row.id, objective: row.objective, repositoryKind: row.repository_kind,

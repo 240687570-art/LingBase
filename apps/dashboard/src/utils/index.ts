@@ -110,6 +110,7 @@ export function buildUploadCurl(uploadUrl: string, uploadHeaders: Record<string,
 }
 
 export function extractAiAssistantContent(response: unknown) {
+  if (response == null) return String(response);
   const completion = response as { choices?: Array<{ message?: { content?: unknown } }> };
   const content = completion.choices?.[0]?.message?.content;
   if (typeof content === "string" && content.trim()) {

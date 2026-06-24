@@ -1,0 +1,82 @@
+﻿# LingBase Prometheus Configuration
+# 生产环境监控配置
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  scrape_timeout: 10s
+
+# 告警规则文件
+rule_files:
+  - "alert_rules.yml"
+
+# Alertmanager 配置
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+            - "alertmanager:9093"
+
+# 抓取配置
+scrape_configs:
+  # Prometheus 自身指标
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["localhost:9090"]
+        labels:
+          service: "prometheus"
+
+  # LingBase API 服务
+  - job_name: "lingbase-api"
+    metrics_path: "/metrics"
+    scrape_interval: 10s
+    static_configs:
+      - targets: ["api:4300"]
+        labels:
+          service: "lingbase-api"
+          environment: "production"
+
+  # LingBase Dashboard
+  - job_name: "lingbase-dashboard"
+    scrape_interval: 30s
+    static_configs:
+      - targets: ["dashboard:4301"]
+        labels:
+          service: "lingbase-dashboard"
+          environment: "production"
+
+  # PostgreSQL (需要 postgres_exporter)
+  - job_name: "postgresql"
+    scrape_interval: 15s
+    static_configs:
+      - targets: ["postgres-exporter:9187"]
+        labels:
+          service: "postgresql"
+          environment: "production"
+
+  # Redis (需要 redis_exporter)
+  - job_name: "redis"
+    scrape_interval: 15s
+    static_configs:
+      - targets: ["redis-exporter:9121"]
+        labels:
+          service: "redis"
+          environment: "production"
+
+  # Node Exporter (主机指标)
+  - job_name: "node-exporter"
+    scrape_interval: 15s
+    static_configs:
+      - targets: ["node-exporter:9100"]
+        labels:
+          service: "host"
+          environment: "production"
+
+  # Nginx (需要 nginx-exporter)
+  - job_name: "nginx"
+    scrape_interval: 15s
+    static_configs:
+      - targets: ["nginx-exporter:9113"]
+        labels:
+          service: "nginx"
+          environment: "production"

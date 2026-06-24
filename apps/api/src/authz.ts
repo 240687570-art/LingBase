@@ -1,6 +1,7 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
 import type { PlatformAccount } from "@lingbase/shared";
 import type { LingBaseStore } from "./store.js";
+import { attachApiKeyScopes } from "./rbac.js";
 
 export function requireControlPlaneToken(
   request: FastifyRequest,
@@ -66,6 +67,8 @@ export async function requireProjectApiKey(
     reply.code(401).send({ error: "Invalid or revoked project API key." });
     return false;
   }
+
+  attachApiKeyScopes(request, verifiedKey.scopes);
 
   request.log.info(
     {

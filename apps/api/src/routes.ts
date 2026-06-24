@@ -742,7 +742,7 @@ export async function registerRoutes(
       return reply
         .code(429)
         .header("retry-after", Math.ceil((signupLimit.resetAt.getTime() - Date.now()) / 1000))
-        .send({ error: "娉ㄥ唽璇锋眰杩囦簬棰戠箒锛岃绋嶅悗鍐嶈瘯銆? });
+        .send({ error: "注册请求过于频繁，请稍后再试。" });
     }
 
     try {
@@ -755,7 +755,7 @@ export async function registerRoutes(
       return reply.code(201).send({ data: account });
     } catch (error) {
       if (isUniqueConstraintError(error)) {
-        return reply.code(409).send({ error: "璇ラ偖绠卞凡娉ㄥ唽锛岃鐩存帴鐧诲綍銆? });
+        return reply.code(409).send({ error: "该邮箱已注册，请直接登录。" });
       }
 
       throw error;
@@ -989,7 +989,7 @@ export async function registerRoutes(
 
     return {
       code: "SUCCESS",
-      message: "鎴愬姛"
+      message: "成功"
     };
   });
 
@@ -1570,6 +1570,53 @@ export async function registerRoutes(
 
     await store.signOut(request.params.projectId, { refreshToken });
     return reply.code(204).send();
+  });
+
+
+  // User-facing session control routes (authenticated via access token)
+  app.get<{
+    Params: { projectId: string };
+  }>("/v0/projects/:projectId/auth/sessions", async (request, reply) => {
+    if (!(await store.getProject(request.params.projectId))) {
+      return reply.code(404).send({ error: "Project not found." });
+    }
+
+    const user = await requireAuthUser(request, reply, store, config);
+    if (!user) return;
+
+    const sessions = await store.listActiveSessions(request.params.projectId, user.id);
+    return { data: sessions };
+  });
+
+  app.delete<{
+    Params: { projectId: string; sessionId: string };
+  }>("/v0/projects/:projectId/auth/sessions/:sessionId", async (request, reply) => {
+    if (!(await store.getProject(request.params.projectId))) {
+      return reply.code(404).send({ error: "Project not found." });
+    }
+
+    const user = await requireAuthUser(request, reply, store, config);
+    if (!user) return;
+
+    const revoked = await store.revokeSessionById(request.params.projectId, request.params.sessionId, user.id);
+    if (!revoked) {
+      return reply.code(404).send({ error: "Session not found or already revoked." });
+    }
+    return reply.code(204).send();
+  });
+
+  app.post<{
+    Params: { projectId: string };
+  }>("/v0/projects/:projectId/auth/sessions/revoke-all", async (request, reply) => {
+    if (!(await store.getProject(request.params.projectId))) {
+      return reply.code(404).send({ error: "Project not found." });
+    }
+
+    const user = await requireAuthUser(request, reply, store, config);
+    if (!user) return;
+
+    const revokedCount = await store.revokeAuthUserSessions(request.params.projectId, user.id);
+    return { data: { revokedCount } };
   });
 
   app.get<{

@@ -563,6 +563,29 @@ export class LingBaseClient {
       body: JSON.stringify(input)
     });
   }
+  async listMySessions(projectId: string): Promise<import("@lingbase/shared").ActiveSessionSummary[]> {
+    const result = await this.request<{ data: import("@lingbase/shared").ActiveSessionSummary[] }>(
+      `/v0/projects/${projectId}/auth/sessions`,
+      { method: "GET" }
+    );
+    return result.data;
+  }
+
+  async revokeMySession(projectId: string, sessionId: string): Promise<void> {
+    await this.request<void>(
+      `/v0/projects/${projectId}/auth/sessions/${sessionId}`,
+      { method: "DELETE" }
+    );
+  }
+
+  async revokeAllMySessions(projectId: string): Promise<{ revokedCount: number }> {
+    const result = await this.request<{ data: { revokedCount: number } }>(
+      `/v0/projects/${projectId}/auth/sessions/revoke-all`,
+      { method: "POST" }
+    );
+    return result.data;
+  }
+
 
   async requestPasswordReset(
     projectId: string,

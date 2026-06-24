@@ -7,11 +7,17 @@ export interface LingBaseProject {
     ownerAccountId?: string;
     createdAt: string;
 }
+
+export type ApiKeyScope = "read" | "write" | "auth" | "storage" | "database" | "ai" | "admin";
+
+export const ALL_API_KEY_SCOPES: ApiKeyScope[] = ["read", "write", "auth", "storage", "database", "ai", "admin"];
+
 export interface ProjectApiKey {
     id: string;
     projectId: string;
     name: string;
     prefix: string;
+  scopes: ApiKeyScope[];
     createdAt: string;
     lastUsedAt?: string;
     revokedAt?: string;
@@ -24,6 +30,7 @@ export interface VerifiedProjectApiKey {
     projectId: string;
     name: string;
     prefix: string;
+  scopes: ApiKeyScope[];
 }
 export interface CreateProjectInput {
     name: string;
@@ -413,6 +420,7 @@ export interface UpdatePilotLeadInput {
 }
 export interface CreateApiKeyInput {
     name: string;
+  scopes?: ApiKeyScope[];
 }
 export interface HealthResponse {
     ok: boolean;
@@ -808,6 +816,15 @@ export interface AuthSessionInfo {
     expiresAt: string;
     revokedAt: string | null;
 }
+
+export interface ActiveSessionSummary {
+  id: string;
+  userId: string;
+  createdAt: string;
+  expiresAt: string;
+  isCurrent: boolean;
+}
+
 export interface RefreshSessionInput {
     refreshToken: string;
 }
@@ -863,7 +880,8 @@ export interface UpdateProjectAuthConfigInput {
     sessionTtlSeconds?: number;
     maxActiveSessionsPerUser?: number;
 }
-export type AuthAuditAction = "auth.config.updated" | "auth.user.signed_up" | "auth.user.signed_in" | "auth.user.signin_failed" | "auth.session.refreshed" | "auth.session.refresh_failed" | "auth.session.signed_out" | "auth.user.status_updated" | "auth.user.sessions_revoked" | "auth.user.sessions_admin_revoked" | "auth.password_reset.requested" | "auth.password_reset.confirmed" | "auth.password_reset.failed" | "auth.email_verification.requested" | "auth.email_verification.confirmed" | "auth.email_verification.failed" | "auth.phone_verification.requested" | "auth.phone_verification.confirmed" | "auth.phone_verification.failed";
+export type AuthAuditAction = "auth.config.updated" | "auth.user.signed_up" | "auth.user.signed_in" | "auth.user.signin_failed" | "auth.session.refreshed" | "auth.session.refresh_failed" | "auth.session.signed_out"
+  | "auth.session.revoked" | "auth.user.status_updated" | "auth.user.sessions_revoked" | "auth.user.sessions_admin_revoked" | "auth.password_reset.requested" | "auth.password_reset.confirmed" | "auth.password_reset.failed" | "auth.email_verification.requested" | "auth.email_verification.confirmed" | "auth.email_verification.failed" | "auth.phone_verification.requested" | "auth.phone_verification.confirmed" | "auth.phone_verification.failed";
 export interface AuthAuditLog {
     id: string;
     projectId: string;

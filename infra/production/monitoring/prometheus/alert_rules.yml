@@ -1,0 +1,260 @@
+﻿# LingBase Alert Rules
+# 生产环境告警规则
+
+groups:
+  # ===== 服务可用性告警 =====
+  - name: service_availability
+    interval: 30s
+    rules:
+      - alert: ServiceDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "服务不可用: {{ .job }}"
+          description: "服务 {{ .job }} 已停止响应超过 1 分钟"
+
+      - alert: ServiceDegraded
+        expr: up{job="lingbase-api"} == 0
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "API 服务降级"
+          description: "LingBase API 服务不可用"
+
+  # ===== API 性能告警 =====
+  - name: api_performance
+    interval: 30s
+    rules:
+      - alert: HighRequestLatency
+        expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[5m])) > 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "API 请求延迟过高"
+          description: "P95 延迟超过 1 秒，当前值: {{  }}s"
+
+      - alert: CriticalRequestLatency
+        expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[5m])) > 5
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "API 请求延迟严重"
+          description: "P95 延迟超过 5 秒，当前值: {{  }}s"
+
+      - alert: HighErrorRate
+        expr: rate(http_requests_total{status=~"5.."}[5m]) / rate(http_requests_total[5m]) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "API 错误率升高"
+          description: "5xx 错误率超过 5%，当前值: {{  | humanizePercentage }}"
+
+      - alert: CriticalErrorRate
+        expr: rate(http_requests_total{status=~"5.."}[5m]) / rate(http_requests_total[5m]) > 0.15
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "API 错误率严重"
+          description: "5xx 错误率超过 15%，当前值: {{  | humanizePercentage }}"
+
+  # ===== 速率限制告警 =====
+  - name: rate_limiting
+    interval: 30s
+    rules:
+      - alert: HighRateLimitRejections
+        expr: rate(http_requests_total{status="429"}[5m]) > 10
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "速率限制触发频繁"
+          description: "每分钟超过 10 次 429 响应"
+
+  # ===== 数据库告警 =====
+  - name: database
+    interval: 30s
+    rules:
+      - alert: PostgreSQLDown
+        expr: pg_up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "PostgreSQL 不可用"
+          description: "PostgreSQL 数据库连接失败"
+
+      - alert: PostgreSQLHighConnections
+        expr: pg_stat_activity_count > 150
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "PostgreSQL 连接数过高"
+          description: "活跃连接数: {{  }}，接近上限"
+
+      - alert: PostgreSQLSlowQueries
+        expr: rate(pg_stat_activity_max_tx_duration{datname!~"template.*"}[5m]) > 30
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "PostgreSQL 存在慢查询"
+          description: "最长事务持续时间超过 30 秒"
+
+      - alert: PostgreSQLReplicationLag
+        expr: pg_replication_lag > 30
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "PostgreSQL 复制延迟"
+          description: "复制延迟超过 30 秒"
+
+  # ===== Redis 告警 =====
+  - name: redis
+    interval: 30s
+    rules:
+      - alert: RedisDown
+        expr: redis_up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Redis 不可用"
+          description: "Redis 连接失败"
+
+      - alert: RedisHighMemory
+        expr: redis_memory_used_bytes / redis_memory_max_bytes > 0.9
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Redis 内存使用率高"
+          description: "内存使用率超过 90%"
+
+      - alert: RedisHighConnections
+        expr: redis_connected_clients > 500
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Redis 连接数过高"
+          description: "连接数: {{  }}"
+
+  # ===== 主机资源告警 =====
+  - name: host_resources
+    interval: 30s
+    rules:
+      - alert: HighCPUUsage
+        expr: 100 - (avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "CPU 使用率高"
+          description: "CPU 使用率超过 80%，当前值: {{  }}%"
+
+      - alert: CriticalCPUUsage
+        expr: 100 - (avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 95
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "CPU 使用率严重"
+          description: "CPU 使用率超过 95%，当前值: {{  }}%"
+
+      - alert: HighMemoryUsage
+        expr: (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) * 100 > 85
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "内存使用率高"
+          description: "内存使用率超过 85%"
+
+      - alert: CriticalMemoryUsage
+        expr: (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) * 100 > 95
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "内存使用率严重"
+          description: "内存使用率超过 95%"
+
+      - alert: HighDiskUsage
+        expr: (1 - node_filesystem_avail_bytes{fstype!~"tmpfs|fuse.lxcfs"} / node_filesystem_size_bytes{fstype!~"tmpfs|fuse.lxcfs"}) * 100 > 85
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "磁盘使用率高"
+          description: "磁盘使用率超过 85%"
+
+      - alert: CriticalDiskUsage
+        expr: (1 - node_filesystem_avail_bytes{fstype!~"tmpfs|fuse.lxcfs"} / node_filesystem_size_bytes{fstype!~"tmpfs|fuse.lxcfs"}) * 100 > 95
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "磁盘使用率严重"
+          description: "磁盘使用率超过 95%"
+
+      - alert: DiskWillFillIn24h
+        expr: predict_linear(node_filesystem_avail_bytes{fstype!~"tmpfs|fuse.lxcfs"}[6h], 24*3600) < 0
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: "磁盘将在 24 小时内填满"
+          description: "按当前趋势，磁盘将在 24 小时内耗尽"
+
+  # ===== 安全告警 =====
+  - name: security
+    interval: 30s
+    rules:
+      - alert: BruteForceAttempt
+        expr: rate(http_requests_total{path="/api/auth/login",status="401"}[5m]) > 5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "疑似暴力破解攻击"
+          description: "登录失败频率异常高"
+
+      - alert: UnusualTrafficSpike
+        expr: rate(http_requests_total[5m]) > 10 * rate(http_requests_total[5m] offset 1h)
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "流量异常飙升"
+          description: "当前流量超过 1 小时前的 10 倍"
+
+  # ===== 备份告警 =====
+  - name: backup
+    interval: 5m
+    rules:
+      - alert: BackupStale
+        expr: time() - backup_last_success_timestamp > 86400 * 2
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: "备份过期"
+          description: "超过 2 天没有成功备份"
+
+      - alert: BackupFailed
+        expr: backup_last_status == 0
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: "备份失败"
+          description: "最近一次备份失败"

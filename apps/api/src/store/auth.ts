@@ -33,7 +33,7 @@ export class AuthStore {
         `insert into lingbase_control.project_auth_configs (project_id) values ($1) on conflict do nothing`,
         [projectId]
       );
-      return defaultAuthConfig(projectId);
+      return { ...defaultAuthConfig, projectId, updatedAt: new Date().toISOString() };
     }
     return {
       projectId: result.rows[0].project_id,
@@ -106,9 +106,7 @@ export class AuthStore {
       `select id, created_at, expires_at, revoked_at from lingbase_control.auth_sessions where project_id = $1 and user_id = $2 and revoked_at is null order by created_at desc`,
       [projectId, userId]
     );
-    return result.rows.map((row: { id: string; created_at: Date; expires_at: Date; revoked_at: Date | null }) => ({
-      id: row.id, createdAt: row.created_at.toISOString(), expiresAt: row.expires_at.toISOString(), ...(row.revoked_at ? { revokedAt: row.revoked_at.toISOString() } : {})
-    }));
+    return result.rows.map((row) => ({ id: row.id, projectId, userId, createdAt: row.created_at.toISOString(), expiresAt: row.expires_at.toISOString(), revokedAt: row.revoked_at ? row.revoked_at.toISOString() : null }));
   }
 
   async listAuthAuditLogs(projectId: string, limit = 50): Promise<AuthAuditLog[]> {
@@ -124,7 +122,7 @@ export class AuthStore {
   }
 
   private async createSession(projectId: string, user: { id: string; project_id: string; email: string; phone_number: string | null; status: string; created_at: Date; last_sign_in_at: Date | null; email_verified_at: Date | null; phone_verified_at: Date | null }): Promise<AuthSession> {
-    const accessToken = createAccessToken({ sub: user.id, projectId }, this.jwtSecret, this.sessionTtlSeconds);
+    const accessToken = createAccessToken({ sub: user.id, projectId, email: user.email, exp: Math.floor(Date.now() / 1000) + this.sessionTtlSeconds }, this.jwtSecret);
     const refreshToken = createOpaqueSecret("lb_refresh");
     const expiresAt = new Date(Date.now() + this.sessionTtlSeconds * 1000);
     await this.pool.query(

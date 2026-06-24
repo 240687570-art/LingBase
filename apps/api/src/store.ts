@@ -57,7 +57,7 @@ import type {
   TeamInvitation,
   TeamRole,
   TeamMemberStatus
-} from "@lingbase/shared";
+, ActiveSessionSummary} from "@lingbase/shared";
 import { randomUUID } from "node:crypto";
 import type { Pool } from "pg";
 import {
@@ -108,6 +108,7 @@ interface ApiKeyRow {
   project_id: string;
   name: string;
   key_prefix: string;
+  scopes: string[] | null;
   created_at: Date;
   last_used_at: Date | null;
   revoked_at: Date | null;
@@ -358,6 +359,7 @@ function mapApiKey(row: ApiKeyRow): ProjectApiKey {
     projectId: row.project_id,
     name: row.name,
     prefix: row.key_prefix,
+    scopes: (row.scopes ?? ["read", "write"]) as import("@lingbase/shared").ApiKeyScope[],
     createdAt: row.created_at.toISOString(),
     ...(row.last_used_at ? { lastUsedAt: row.last_used_at.toISOString() } : {}),
     ...(row.revoked_at ? { revokedAt: row.revoked_at.toISOString() } : {})
@@ -757,9 +759,9 @@ export class LingBaseStore {
     projectId: string,
     input: CreateApiKeyInput
   ): Promise<CreatedProjectApiKey> {
-    const rawKey = createProjectApiKeySecret();
-    const prefix = getApiKeyPrefix(rawKey);
-    const keyHash = hashApiKey(rawKey, this.apiKeyPepper);
+    const { rawKey, prefix, hash } = createProjectApiKeySecret(this.apiKeyPepper);
+
+
 
     const result = await this.pool.query<ApiKeyRow>(
       `
@@ -767,7 +769,7 @@ export class LingBaseStore {
         values ($1, $2, $3, $4, $5)
         returning id, project_id, name, key_prefix, created_at, last_used_at, revoked_at
       `,
-      [createId("key"), projectId, input.name.trim(), keyHash, prefix]
+      [createId("key"), projectId, input.name.trim(), hash, prefix]
     );
 
     return {
@@ -1069,7 +1071,8 @@ export class LingBaseStore {
       id: row.id,
       projectId: row.project_id,
       name: row.name,
-      prefix: row.key_prefix
+      prefix: row.key_prefix,
+      scopes: (row.scopes ?? ["read", "write"]) as import("@lingbase/shared").ApiKeyScope[]
     };
   }
 
@@ -2642,6 +2645,52 @@ export class LingBaseStore {
     );
 
     return result.rowCount ?? 0;
+  }
+
+
+  async listActiveSessions(projectId: string, userId: string, currentSessionId?: string): Promise<ActiveSessionSummary[]> {
+    const result = await this.pool.query<{
+      id: string;
+      user_id: string;
+      created_at: Date;
+      expires_at: Date;
+      revoked_at: Date | null;
+    }>(
+      `select id, user_id, created_at, expires_at, revoked_at
+        from lingbase_control.auth_sessions
+        where project_id = $1 and user_id = $2 and revoked_at is null and expires_at > now()
+        order by created_at desc`,
+      [projectId, userId]
+    );
+    return result.rows.map((row) => ({
+      id: row.id,
+      userId: row.user_id,
+      createdAt: row.created_at.toISOString(),
+      expiresAt: row.expires_at.toISOString(),
+      isCurrent: row.id === currentSessionId
+    }));
+  }
+
+  async revokeSessionById(projectId: string, sessionId: string, userId?: string): Promise<boolean> {
+    const params: unknown[] = [projectId, sessionId];
+    let sql = `update lingbase_control.auth_sessions set revoked_at = now()
+      where project_id = $1 and id = $2 and revoked_at is null`;
+    if (userId) {
+      params.push(userId);
+      sql += ` and user_id = $3`;
+    }
+    const result = await this.pool.query(sql, params);
+    const revoked = (result.rowCount ?? 0) > 0;
+    if (revoked) {
+      await this.createAuthAuditLog({
+        projectId,
+        actorType: "auth_user",
+        ...(userId ? { userId } : {}),
+        action: "auth.session.revoked",
+        metadata: { sessionId }
+      });
+    }
+    return revoked;
   }
 
   private async enforceMaxActiveSessions(user: AuthUser, maxActiveSessionsPerUser: number): Promise<number> {

@@ -995,3 +995,64 @@ test("automation status reads AI control console state", async () => {
     globalThis.fetch = originalFetch;
   }
 });
+
+test("client lists user sessions", async () => {
+  const requested = [];
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (input) => {
+    requested.push(String(input));
+    return new Response(JSON.stringify({ data: [{ id: "sess_001", userId: "user_001", createdAt: "2026-01-01T00:00:00Z", expiresAt: "2026-01-08T00:00:00Z", isCurrent: true }] }), {
+      status: 200,
+      headers: { "content-type": "application/json" }
+    });
+  };
+
+  try {
+    const client = createClient({ baseUrl: "http://api.test" });
+    const sessions = await client.listMySessions("proj_test");
+    assert.equal(sessions.length, 1);
+    assert.equal(sessions[0].id, "sess_001");
+    assert.ok(requested[0].includes("/auth/sessions"));
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("client revokes a user session", async () => {
+  const requested = [];
+  const methods = [];
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (input, init) => {
+    requested.push(String(input));
+    methods.push(init?.method);
+    return new Response(null, { status: 204 });
+  };
+
+  try {
+    const client = createClient({ baseUrl: "http://api.test" });
+    await client.revokeMySession("proj_test", "sess_001");
+    assert.ok(requested[0].includes("/auth/sessions/sess_001"));
+    assert.equal(methods[0], "DELETE");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("client revokes all user sessions", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => {
+    return new Response(JSON.stringify({ data: { revokedCount: 3 } }), {
+      status: 200,
+      headers: { "content-type": "application/json" }
+    });
+  };
+
+  try {
+    const client = createClient({ baseUrl: "http://api.test" });
+    const result = await client.revokeAllMySessions("proj_test");
+    assert.equal(result.revokedCount, 3);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+

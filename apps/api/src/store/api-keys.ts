@@ -7,7 +7,7 @@ export class ApiKeyStore {
 
   async verifyApiKey(projectId: string, rawKey: string): Promise<VerifiedProjectApiKey | undefined> {
     const result = await this.pool.query(
-      `select id, project_id, name, key_hash, key_prefix, created_at, last_used_at, revoked_at from lingbase_control.project_api_keys where project_id = $1 and revoked_at is null`,
+      `select id, project_id, name, key_hash, key_prefix, scopes, created_at, last_used_at, revoked_at from lingbase_control.project_api_keys where project_id = $1 and revoked_at is null`,
       [projectId]
     );
     const targetHash = hashApiKey(rawKey, this.apiKeyPepper);
@@ -16,6 +16,6 @@ export class ApiKeyStore {
       return undefined;
     }
     await this.pool.query(`update lingbase_control.project_api_keys set last_used_at = now() where id = $1`, [row.id]);
-    return { id: row.id, projectId: row.project_id, name: row.name, prefix: row.key_prefix };
+    return { id: row.id, projectId: row.project_id, name: row.name, prefix: row.key_prefix, scopes: (row.scopes ?? ["read", "write"]) as import("@lingbase/shared").ApiKeyScope[] };
   }
 }

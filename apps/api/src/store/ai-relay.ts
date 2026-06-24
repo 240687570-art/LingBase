@@ -28,15 +28,18 @@ export class AiRelayStore {
 
   async getAiRelayUsageSummary(projectId: string): Promise<AiRelayUsageSummary> {
     const result = await this.pool.query(
-      `select count(*)::text as request_count, coalesce(sum(prompt_tokens_estimate), 0)::text as total_prompt_tokens, coalesce(sum(completion_tokens_estimate), 0)::text as total_completion_tokens, coalesce(sum(total_tokens_estimate), 0)::text as total_tokens from lingbase_control.ai_relay_requests where project_id = $1`,
+      `select count(*)::text as request_count, count(*) filter (where status = 'success')::text as success_count, count(*) filter (where status = 'upstream_error')::text as upstream_error_count, coalesce(sum(prompt_tokens_estimate), 0)::text as prompt_tokens_estimate, coalesce(sum(completion_tokens_estimate), 0)::text as completion_tokens_estimate, coalesce(sum(total_tokens_estimate), 0)::text as total_tokens_estimate from lingbase_control.ai_relay_requests where project_id = $1`,
       [projectId]
     );
     const row = result.rows[0];
     return {
-      requestCount: Number(row.request_count ?? 0),
-      totalPromptTokens: Number(row.total_prompt_tokens ?? 0),
-      totalCompletionTokens: Number(row.total_completion_tokens ?? 0),
-      totalTokens: Number(row.total_tokens ?? 0)
+      projectId,
+      requestCount: Number(row?.request_count ?? 0),
+      successCount: Number(row?.success_count ?? 0),
+      upstreamErrorCount: Number(row?.upstream_error_count ?? 0),
+      promptTokensEstimate: Number(row?.prompt_tokens_estimate ?? 0),
+      completionTokensEstimate: Number(row?.completion_tokens_estimate ?? 0),
+      totalTokensEstimate: Number(row?.total_tokens_estimate ?? 0)
     };
   }
 

@@ -1,38 +1,38 @@
 {
   "smoke_runtime_status": {
     "status": "passed",
-    "checkedAt": "2026-06-13T02:28:37.599Z",
-    "summary": "Runtime smoke passed with 1 warning(s)",
+    "checkedAt": "2026-06-23T13:50:13.089Z",
+    "summary": "Runtime smoke passed with 3 warning(s)",
     "detail": "API health ok; automation status ok; next action: Collect founder production launch inputs so production host, domain, payment path, contract/order form, provider credentials, pricing, public wording, and support owner are ready.",
     "history": [
       {
         "status": "passed",
-        "checkedAt": "2026-06-13T02:28:37.599Z",
-        "summary": "Runtime smoke passed with 1 warning(s)",
+        "checkedAt": "2026-06-23T13:50:13.089Z",
+        "summary": "Runtime smoke passed with 3 warning(s)",
         "detail": "API health ok; automation status ok; next action: Collect founder production launch inputs so production host, domain, payment path, contract/order form, provider credentials, pricing, public wording, and support owner are ready."
       },
       {
         "status": "passed",
-        "checkedAt": "2026-06-13T01:56:43.054Z",
-        "summary": "Runtime smoke passed with 1 warning(s)",
+        "checkedAt": "2026-06-23T13:50:05.171Z",
+        "summary": "Runtime smoke passed with 3 warning(s)",
         "detail": "API health ok; automation status ok; next action: Collect founder production launch inputs so production host, domain, payment path, contract/order form, provider credentials, pricing, public wording, and support owner are ready."
       },
       {
         "status": "passed",
-        "checkedAt": "2026-06-13T01:54:10.331Z",
-        "summary": "Runtime smoke passed with 1 warning(s)",
+        "checkedAt": "2026-06-23T13:04:35.412Z",
+        "summary": "Runtime smoke passed with 3 warning(s)",
         "detail": "API health ok; automation status ok; next action: Collect founder production launch inputs so production host, domain, payment path, contract/order form, provider credentials, pricing, public wording, and support owner are ready."
       },
       {
         "status": "passed",
-        "checkedAt": "2026-06-13T01:52:00.249Z",
-        "summary": "Runtime smoke passed with 1 warning(s)",
+        "checkedAt": "2026-06-23T08:29:24.959Z",
+        "summary": "Runtime smoke passed with 3 warning(s)",
         "detail": "API health ok; automation status ok; next action: Collect founder production launch inputs so production host, domain, payment path, contract/order form, provider credentials, pricing, public wording, and support owner are ready."
       },
       {
         "status": "passed",
-        "checkedAt": "2026-06-12T01:52:33.566Z",
-        "summary": "Runtime smoke passed with 1 warning(s)",
+        "checkedAt": "2026-06-15T00:24:23.541Z",
+        "summary": "Runtime smoke passed with 2 warning(s)",
         "detail": "API health ok; automation status ok; next action: Collect founder production launch inputs so production host, domain, payment path, contract/order form, provider credentials, pricing, public wording, and support owner are ready."
       }
     ]
@@ -76,11 +76,29 @@
     ]
   },
   "dashboard_onboarding_browser_smoke": {
-    "status": "passed",
-    "checkedAt": "2026-06-13T02:29:18.963Z",
-    "summary": "Dashboard onboarding browser smoke passed",
-    "detail": "Created Basevora Onboarding Smoke 1781317752291, verified API key, generated app_members template data, and copied the SDK query snippet.",
+    "status": "skipped",
+    "checkedAt": "2026-06-23T13:50:48.861Z",
+    "summary": "Dashboard or API is not reachable",
+    "detail": "Dashboard onboarding browser smoke skipped: fetch failed",
     "history": [
+      {
+        "status": "skipped",
+        "checkedAt": "2026-06-23T13:50:48.861Z",
+        "summary": "Dashboard or API is not reachable",
+        "detail": "Dashboard onboarding browser smoke skipped: fetch failed"
+      },
+      {
+        "status": "skipped",
+        "checkedAt": "2026-06-23T13:05:04.743Z",
+        "summary": "Dashboard or API is not reachable",
+        "detail": "Dashboard onboarding browser smoke skipped: fetch failed"
+      },
+      {
+        "status": "skipped",
+        "checkedAt": "2026-06-23T08:29:46.617Z",
+        "summary": "Dashboard or API is not reachable",
+        "detail": "Dashboard onboarding browser smoke skipped: fetch failed"
+      },
       {
         "status": "passed",
         "checkedAt": "2026-06-13T02:29:18.963Z",
@@ -92,33 +110,33 @@
         "checkedAt": "2026-06-13T01:57:35.707Z",
         "summary": "Dashboard onboarding browser smoke passed",
         "detail": "Created Basevora Onboarding Smoke 1781315847968, verified API key, generated app_members template data, and copied the SDK query snippet."
-      },
-      {
-        "status": "passed",
-        "checkedAt": "2026-06-13T01:54:51.681Z",
-        "summary": "Dashboard onboarding browser smoke passed",
-        "detail": "Created Basevora Onboarding Smoke 1781315685111, verified API key, generated app_members template data, and copied the SDK query snippet."
-      },
-      {
-        "status": "passed",
-        "checkedAt": "2026-06-13T01:52:45.048Z",
-        "summary": "Dashboard onboarding browser smoke passed",
-        "detail": "Created Basevora Onboarding Smoke 1781315558264, verified API key, generated app_members template data, and copied the SDK query snippet."
-      },
-      {
-        "status": "passed",
-        "checkedAt": "2026-06-12T01:53:22.143Z",
-        "summary": "Dashboard onboarding browser smoke passed",
-        "detail": "Created Basevora Onboarding Smoke 1781229195267, verified API key, generated app_members template data, and copied the SDK query snippet."
       }
     ]
   },
   "dashboard_storage_browser_smoke": {
-    "status": "passed",
-    "checkedAt": "2026-06-13T02:29:32.209Z",
-    "summary": "Dashboard storage browser smoke passed",
-    "detail": "Created ui-smoke-1781317768818, uploaded and confirmed avatars/u-1781317768818.png, generated a download URL, and copied it from the Storage UI.",
+    "status": "skipped",
+    "checkedAt": "2026-06-23T13:50:54.537Z",
+    "summary": "Dashboard or API is not reachable",
+    "detail": "Dashboard storage browser smoke skipped: fetch failed",
     "history": [
+      {
+        "status": "skipped",
+        "checkedAt": "2026-06-23T13:50:54.537Z",
+        "summary": "Dashboard or API is not reachable",
+        "detail": "Dashboard storage browser smoke skipped: fetch failed"
+      },
+      {
+        "status": "skipped",
+        "checkedAt": "2026-06-23T13:05:13.586Z",
+        "summary": "Dashboard or API is not reachable",
+        "detail": "Dashboard storage browser smoke skipped: fetch failed"
+      },
+      {
+        "status": "skipped",
+        "checkedAt": "2026-06-23T08:29:51.389Z",
+        "summary": "Dashboard or API is not reachable",
+        "detail": "Dashboard storage browser smoke skipped: fetch failed"
+      },
       {
         "status": "passed",
         "checkedAt": "2026-06-13T02:29:32.209Z",
@@ -130,33 +148,33 @@
         "checkedAt": "2026-06-13T01:57:50.445Z",
         "summary": "Dashboard storage browser smoke passed",
         "detail": "Created ui-smoke-1781315866779, uploaded and confirmed avatars/u-1781315866779.png, generated a download URL, and copied it from the Storage UI."
-      },
-      {
-        "status": "passed",
-        "checkedAt": "2026-06-13T01:55:05.310Z",
-        "summary": "Dashboard storage browser smoke passed",
-        "detail": "Created ui-smoke-1781315701807, uploaded and confirmed avatars/u-1781315701807.png, generated a download URL, and copied it from the Storage UI."
-      },
-      {
-        "status": "passed",
-        "checkedAt": "2026-06-13T01:52:57.444Z",
-        "summary": "Dashboard storage browser smoke passed",
-        "detail": "Created ui-smoke-1781315574080, uploaded and confirmed avatars/u-1781315574080.png, generated a download URL, and copied it from the Storage UI."
-      },
-      {
-        "status": "passed",
-        "checkedAt": "2026-06-12T01:53:35.498Z",
-        "summary": "Dashboard storage browser smoke passed",
-        "detail": "Created ui-smoke-1781229211803, uploaded and confirmed avatars/u-1781229211803.png, generated a download URL, and copied it from the Storage UI."
       }
     ]
   },
   "redis_rate_limit_smoke": {
     "status": "passed",
-    "checkedAt": "2026-06-13T02:28:43.380Z",
+    "checkedAt": "2026-06-23T13:50:21.400Z",
     "summary": "Redis-backed rate limiting passed",
     "detail": "Attempt 9 returned 429 with provider=redis.",
     "history": [
+      {
+        "status": "passed",
+        "checkedAt": "2026-06-23T13:50:21.400Z",
+        "summary": "Redis-backed rate limiting passed",
+        "detail": "Attempt 9 returned 429 with provider=redis."
+      },
+      {
+        "status": "passed",
+        "checkedAt": "2026-06-23T13:04:42.460Z",
+        "summary": "Redis-backed rate limiting passed",
+        "detail": "Attempt 9 returned 429 with provider=redis."
+      },
+      {
+        "status": "passed",
+        "checkedAt": "2026-06-23T08:29:29.835Z",
+        "summary": "Redis-backed rate limiting passed",
+        "detail": "Attempt 9 returned 429 with provider=redis."
+      },
       {
         "status": "passed",
         "checkedAt": "2026-06-13T02:28:43.380Z",
@@ -168,33 +186,33 @@
         "checkedAt": "2026-06-13T01:56:49.735Z",
         "summary": "Redis-backed rate limiting passed",
         "detail": "Attempt 9 returned 429 with provider=redis."
-      },
-      {
-        "status": "passed",
-        "checkedAt": "2026-06-13T01:54:16.029Z",
-        "summary": "Redis-backed rate limiting passed",
-        "detail": "Attempt 9 returned 429 with provider=redis."
-      },
-      {
-        "status": "passed",
-        "checkedAt": "2026-06-13T01:52:06.399Z",
-        "summary": "Redis-backed rate limiting passed",
-        "detail": "Attempt 9 returned 429 with provider=redis."
-      },
-      {
-        "status": "passed",
-        "checkedAt": "2026-06-12T01:52:39.484Z",
-        "summary": "Redis-backed rate limiting passed",
-        "detail": "Attempt 9 returned 429 with provider=redis."
       }
     ]
   },
   "commercial_readiness_smoke": {
-    "status": "passed",
-    "checkedAt": "2026-06-13T02:29:32.538Z",
-    "summary": "Commercial readiness smoke passed",
-    "detail": "8/8 checks passed; 0 failed; 0 skipped.",
+    "status": "failed",
+    "checkedAt": "2026-06-23T13:50:55.326Z",
+    "summary": "Commercial readiness smoke failed",
+    "detail": "2/8 checks passed; 4 failed; 2 skipped.",
     "history": [
+      {
+        "status": "failed",
+        "checkedAt": "2026-06-23T13:50:55.326Z",
+        "summary": "Commercial readiness smoke failed",
+        "detail": "2/8 checks passed; 4 failed; 2 skipped."
+      },
+      {
+        "status": "failed",
+        "checkedAt": "2026-06-23T13:05:15.289Z",
+        "summary": "Commercial readiness smoke failed",
+        "detail": "2/8 checks passed; 4 failed; 2 skipped."
+      },
+      {
+        "status": "failed",
+        "checkedAt": "2026-06-23T08:29:51.531Z",
+        "summary": "Commercial readiness smoke failed",
+        "detail": "2/8 checks passed; 4 failed; 2 skipped."
+      },
       {
         "status": "passed",
         "checkedAt": "2026-06-13T02:29:32.538Z",
@@ -204,24 +222,6 @@
       {
         "status": "passed",
         "checkedAt": "2026-06-13T01:57:52.988Z",
-        "summary": "Commercial readiness smoke passed",
-        "detail": "8/8 checks passed; 0 failed; 0 skipped."
-      },
-      {
-        "status": "failed",
-        "checkedAt": "2026-06-13T01:55:05.901Z",
-        "summary": "Commercial readiness smoke failed",
-        "detail": "7/8 checks passed; 1 failed; 0 skipped."
-      },
-      {
-        "status": "failed",
-        "checkedAt": "2026-06-13T01:52:57.805Z",
-        "summary": "Commercial readiness smoke failed",
-        "detail": "7/8 checks passed; 1 failed; 0 skipped."
-      },
-      {
-        "status": "passed",
-        "checkedAt": "2026-06-12T01:53:37.106Z",
         "summary": "Commercial readiness smoke passed",
         "detail": "8/8 checks passed; 0 failed; 0 skipped."
       }

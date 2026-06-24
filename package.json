@@ -51,7 +51,9 @@
     "write:commercial-launch-workorders": "node scripts/commercial-go-live-check.mjs --write-workorders=outputs/commercial-launch-workorders.md",
     "write:production-env-handoff": "node scripts/production-env-handoff.mjs",
     "write:commercial-launch-package": "node scripts/commercial-launch-package.mjs",
-    "lint": "npm run lint --workspaces --if-present"
+    "lint": "npm run lint --workspaces --if-present",
+    "migrate": "tsx scripts/migrate.ts",
+    "security-audit": "node scripts/security-audit.mjs infra/production/.env.production.example"
   },
   "engines": {
     "node": ">=20.11.0"

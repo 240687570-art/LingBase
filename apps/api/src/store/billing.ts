@@ -13,7 +13,7 @@ export class BillingStore {
     amountCents: number;
   }): Promise<BillingOrder> {
     const result = await this.pool.query(
-      \insert into lingbase_control.billing_orders (id, account_id, package_id, provider, out_trade_no, amount_cents) values (\, \, \, \, \, \) returning id, account_id, package_id, provider, out_trade_no, amount_cents, currency, status, payment_url, code_url, provider_trade_no, paid_at, created_at, updated_at\,
+      `insert into lingbase_control.billing_orders (id, account_id, package_id, provider, out_trade_no, amount_cents) values ($1, $2, $3, $4, $5, $6) returning id, account_id, package_id, provider, out_trade_no, amount_cents, currency, status, payment_url, code_url, provider_trade_no, paid_at, created_at, updated_at`,
       [createId("bo"), input.accountId, input.packageId, input.provider, input.outTradeNo, input.amountCents]
     );
     return mapBillingOrder(result.rows[0]!);
@@ -25,7 +25,7 @@ export class BillingStore {
     codeUrl?: string;
   }): Promise<BillingOrder | undefined> {
     const result = await this.pool.query(
-      \update lingbase_control.billing_orders set payment_url = coalesce(\, payment_url), code_url = coalesce(\, code_url), updated_at = now() where id = \ returning id, account_id, package_id, provider, out_trade_no, amount_cents, currency, status, payment_url, code_url, provider_trade_no, paid_at, created_at, updated_at\,
+      `update lingbase_control.billing_orders set payment_url = coalesce($1, payment_url), code_url = coalesce($2, code_url), updated_at = now() where id = $3 returning id, account_id, package_id, provider, out_trade_no, amount_cents, currency, status, payment_url, code_url, provider_trade_no, paid_at, created_at, updated_at`,
       [input.orderId, input.paymentUrl ?? null, input.codeUrl ?? null]
     );
     const row = result.rows[0];
@@ -37,7 +37,7 @@ export class BillingStore {
     providerTradeNo?: string;
   }): Promise<BillingOrder | undefined> {
     const result = await this.pool.query(
-      \update lingbase_control.billing_orders set status = 'paid', provider_trade_no = coalesce(\, provider_trade_no), paid_at = now(), updated_at = now() where out_trade_no = \ and status = 'pending' returning id, account_id, package_id, provider, out_trade_no, amount_cents, currency, status, payment_url, code_url, provider_trade_no, paid_at, created_at, updated_at\,
+      `update lingbase_control.billing_orders set status = 'paid', provider_trade_no = coalesce($1, provider_trade_no), paid_at = now(), updated_at = now() where out_trade_no = $2 and status = 'pending' returning id, account_id, package_id, provider, out_trade_no, amount_cents, currency, status, payment_url, code_url, provider_trade_no, paid_at, created_at, updated_at`,
       [input.outTradeNo, input.providerTradeNo ?? null]
     );
     const row = result.rows[0];
@@ -46,7 +46,7 @@ export class BillingStore {
 
   async listBillingOrders(accountId: string, limit = 50): Promise<BillingOrder[]> {
     const result = await this.pool.query(
-      \select id, account_id, package_id, provider, out_trade_no, amount_cents, currency, status, payment_url, code_url, provider_trade_no, paid_at, created_at, updated_at from lingbase_control.billing_orders where account_id = \ order by created_at desc limit \\,
+      `select id, account_id, package_id, provider, out_trade_no, amount_cents, currency, status, payment_url, code_url, provider_trade_no, paid_at, created_at, updated_at from lingbase_control.billing_orders where account_id = $1 order by created_at desc limit $2`,
       [accountId, limit]
     );
     return result.rows.map(mapBillingOrder);
